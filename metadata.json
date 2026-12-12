@@ -1,0 +1,9 @@
+{
+  "version": "v7.4-rc3",
+  "source": "https://github.com/torvalds/linux/tree/v7.4-rc3/Documentation",
+  "files": [
+    "sysctl.schema.json",
+    "sysctl.lean.schema.json"
+  ],
+  "prerelease": true
+}
