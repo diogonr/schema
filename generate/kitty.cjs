@@ -42,18 +42,23 @@ function repeatable() {
   return { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] };
 }
 
-// Comments and strings are matched as whole tokens, so that neither is read inside the other.
+// One token of Python: space or a `# comment` (no group), a string literal with its prefix (group 1), a name or number
+// (2) or any other character (3). Comments and strings are matched as whole tokens, so that neither is read inside the
+// other.
 const TOKEN =
-  /\s+|#[^\n]*|([rRfFbBuU]{0,2}(?:'''(?:\\[\s\S]|[^\\])*?'''|"""(?:\\[\s\S]|[^\\])*?"""|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"))|([\w.]+)|([\s\S])/y;
+  /\s+|#[^\n]*|([rRfFbBuU]{0,2}(?:'''(?:\\[\s\S]|[^\\])*?'''|"{3}(?:\\[\s\S]|[^\\])*?"{3}|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"))|([\w.]+)|([\s\S])/y;
+const TRIPLE_QUOTE = /^('''|"{3})/;
+const ESCAPES = { '\n': '', n: '\n', t: '\t', '\\': '\\', "'": "'", '"': '"' };
+
 // A Python string literal's text, or nothing for an f-string.
 function unquote(token) {
   const [, prefix, rest] = token.match(/^(\w*)([\s\S]*)$/);
   if (/f/i.test(prefix)) return;
-  const quote = /^('''|""")/.test(rest) ? 3 : 1;
+  const quote = TRIPLE_QUOTE.test(rest) ? 3 : 1;
   const body = rest.slice(quote, -quote);
-  return /r/i.test(prefix)
-    ? body
-    : body.replace(/\\(\n|.)/g, (all, c) => ({ '\n': '', n: '\n', t: '\t', '\\': '\\', "'": "'", '"': '"' })[c] ?? all);
+  if (/r/i.test(prefix)) return body;
+  // A backslash at the end of a line joins it with the next; unknown escapes stay as written.
+  return body.replace(/\\(\n|.)/g, (all, c) => ESCAPES[c] ?? all);
 }
 
 // The arguments of the call whose `(` ends at `start`: each a list of tokens.
@@ -64,7 +69,11 @@ function args(source, start) {
   for (let match; (match = TOKEN.exec(source)); ) {
     const [, string, word, symbol] = match;
     if (symbol && '([{'.includes(symbol)) depth++;
-    else if (symbol && ')]}'.includes(symbol) && !depth--) return found.filter(tokens => tokens.length);
+    else if (symbol && ')]}'.includes(symbol)) {
+      // The parenthesis of the call itself ends it.
+      if (!depth) return found.filter(tokens => tokens.length);
+      depth--;
+    }
     if (symbol === ',' && !depth) found.push([]);
     else if (string || word || symbol) found.at(-1).push({ string, word, symbol });
   }
@@ -78,41 +87,62 @@ function literal(tokens = []) {
 }
 const strings = tokens => tokens.filter(token => token.string).map(token => unquote(token.string));
 
+// The start of an `opt(` call on its own line.
+const OPTION_CALL = /^[ \t]*opt\(/gm;
+
+// One `opt('name', 'default', keyword=…)` call whose `(` ends at `start`.
+function optionCall(source, start) {
+  const positional = [],
+    named = {};
+  for (const tokens of args(source, start)) {
+    if (tokens[1]?.symbol === '=') named[tokens[0].word] = tokens.slice(2);
+    else positional.push(tokens);
+  }
+  return { name: literal(positional[0]), value: literal(positional[1]), raw: positional[0], named };
+}
+
 // The `opt(...)` calls, in order.
 function options(source) {
-  return [...source.matchAll(/^[ \t]*opt\(/gm)].map(match => {
-    const positional = [],
-      named = {};
-    for (const tokens of args(source, match.index + match[0].length)) {
-      if (tokens[1]?.symbol === '=') named[tokens[0].word] = tokens.slice(2);
-      else positional.push(tokens);
-    }
-    return { name: literal(positional[0]), value: literal(positional[1]), raw: positional[0], named };
-  });
+  return [...source.matchAll(OPTION_CALL)].map(match => optionCall(source, match.index + match[0].length));
 }
 
 // reStructuredText roles and directives, as plain Markdown.
 const plain = text =>
   text
+    // :link:`text <url>`
     .replace(/:link:`([^`<]+?)\s*<([^`>]+)>`(?:__)?/g, '[$1]($2)')
+    // `text <https://…>`__
     .replace(/`([^`<]+?)\s*<(https?:[^`>]+)>`__/g, '[$1]($2)')
+    // :role:`text <target>` keeps the text.
     .replace(/:[a-z:]+:`([^`<]+?)\s*<[^`>]+>`/g, '$1')
+    // :role:`target` or :role:`~target`
     .replace(/:[a-z:]+:`~?([^`]+)`/g, '`$1`')
+    // ``code``
     .replace(/``([^`]+)``/g, '`$1`')
+    // The directive line above a code block goes, the block stays.
     .replace(/^[ \t]*\.\. (?:code-block|highlight)::.*\n/gm, '')
+    // `.. note::` becomes `Note:`.
     .replace(/^([ \t]*)\.\. (\w+)::/gm, (_, indent, name) => `${indent}${name[0].toUpperCase()}${name.slice(1)}:`)
     .replace(/::$/gm, ':')
     .trim();
 
-// The keys of a dict or the members of a tuple assigned at the top of utils.py.
+// What `name = …` holds at the top of utils.py, as the group of `pattern` finds it.
 function names(utils, name, pattern) {
   const body = utils.match(new RegExp(`^${name} = ${pattern}`, 'm'))?.[1];
   if (!body) throw new Error(`No ${name} in utils.py`);
   return body;
 }
-const members = (utils, name) =>
-  [...names(utils, name, '\\(([\\s\\S]*?)^\\)').matchAll(/^\s*'([^']+)',/gm)].map(m => m[1]);
-const keys = (utils, name) => [...names(utils, name, '\\{([^}]*)\\}').matchAll(/'([^']+)':/g)].map(m => m[1]);
+// The `'value',` lines of a tuple.
+function members(utils, name) {
+  const body = names(utils, name, '\\(([\\s\\S]*?)^\\)');
+  return [...body.matchAll(/^\s*'([^']+)',/gm)].map(m => m[1]);
+}
+// The `'key':` entries of a dict.
+function keys(utils, name) {
+  const body = names(utils, name, '\\{([^}]*)\\}');
+  return [...body.matchAll(/'([^']+)':/g)].map(m => m[1]);
+}
+// A function of utils.py: its `def` line and the indented or empty lines after it.
 const body = (utils, name) => utils.match(new RegExp(`^def ${name}\\(.*\\n(?:(?:[ \\t].*)?\\n)*`, 'm'))?.[0] || '';
 
 // A choice list. kitty spells flags `yes`/`no`, which the JSON view may give as booleans.
@@ -131,31 +161,61 @@ function typed(value, type) {
   return type.includes('string') ? value : undefined;
 }
 
-function convert(definition, utils, loader = '') {
-  const shapes = {
-    to_cursor_shape: () => keys(utils, 'cshapes'),
-    to_cursor_unfocused_shape: () => keys(utils, 'cshapes_unfocused'),
-    show_hyperlink_targets: () =>
-      [...body(utils, 'show_hyperlink_targets').matchAll(/\bif q (?:in \(([^)]*)\)|== ('[^']*'))/g)].flatMap(
-        ([, list, one]) => [...(list || one).matchAll(/'([^']*)'/g)].map(m => m[1]),
-      ),
+// `if q in ('a', 'b')` or `if q == 'a'`
+const COMPARISON = /\bif q (?:in \(([^)]*)\)|== ('[^']*'))/g;
+
+// Parsers whose choices are in utils.py: the function that lists them.
+const SHAPES = {
+  to_cursor_shape: utils => keys(utils, 'cshapes'),
+  to_cursor_unfocused_shape: utils => keys(utils, 'cshapes_unfocused'),
+  show_hyperlink_targets: utils =>
+    [...body(utils, 'show_hyperlink_targets').matchAll(COMPARISON)].flatMap(([, list, one]) =>
+      [...(list || one).matchAll(/'([^']*)'/g)].map(m => m[1]),
+    ),
+};
+
+// The only computed name: color16 to color255 come from a loop.
+function colorTable(definition, raw) {
+  const prefix = raw?.[0]?.string?.match(/^f'(\w+)\{i\}'$/)?.[1];
+  if (prefix !== 'color' || !/for i in range\(16, 256\):\s+opt\(f'color\{i\}'/.test(definition))
+    throw new Error('Unknown computed option name');
+  return {
+    '^color(1[6-9]|[2-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$': {
+      type: 'string',
+      description: 'A color of the 256 color table.',
+    },
   };
+}
+
+// The values an option takes, from its `choices=` or its parser.
+function valueSchema(key, named, utils) {
+  const parser = literal(named.option_type) || 'str';
+  let list;
+  if (named.choices) {
+    // A tuple written there, or the name of one in utils.py.
+    const written = named.choices[0].symbol === '(';
+    list = written ? strings(named.choices) : members(utils, named.choices[0].word);
+  } else if (SHAPES[parser]) list = SHAPES[parser](utils);
+  else {
+    const type = TYPES[parser] || SCALAR;
+    return { type: type.length === 1 ? type[0] : type };
+  }
+  if (!list.length) throw new Error(`No choices for ${key}`);
+  return choice(list);
+}
+
+// The properties the `opt()` calls declare, and the patterns.
+function declaredOptions(definition, utils) {
   const properties = {},
     patternProperties = {};
   // kitty documents an option without a text of its own together with the one before it.
   let text;
   for (const { name, value, raw, named } of options(definition)) {
     if (name === undefined) {
-      // color16 to color255 come from a loop.
-      const prefix = raw?.[0]?.string?.match(/^f'(\w+)\{i\}'$/)?.[1];
-      if (prefix !== 'color' || !/for i in range\(16, 256\):\s+opt\(f'color\{i\}'/.test(definition))
-        throw new Error('Unknown computed option name');
-      patternProperties['^color(1[6-9]|[2-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$'] = {
-        type: 'string',
-        description: 'A color of the 256 color table.',
-      };
+      Object.assign(patternProperties, colorTable(definition, raw));
       continue;
     }
+    // `+name` may be written more than once.
     const multiple = name.startsWith('+');
     const key = multiple ? name.slice(1) : name;
     const own = literal(named.long_text)?.trim();
@@ -164,22 +224,11 @@ function convert(definition, utils, loader = '') {
       properties[key] ||= { ...repeatable(), ...(own && { description: plain(own) }) };
       continue;
     }
-    if (literal(named.documented) === undefined && named.documented?.[0].word !== 'False') text = own || text;
-    const description = named.documented?.[0].word === 'False' ? own : text;
-    const parser = literal(named.option_type) || 'str';
-    let schema;
-    if (named.choices) {
-      const list = named.choices[0].symbol === '(' ? strings(named.choices) : members(utils, named.choices[0].word);
-      if (!list.length) throw new Error(`No choices for ${key}`);
-      schema = choice(list);
-    } else if (shapes[parser]) {
-      const list = shapes[parser]();
-      if (!list.length) throw new Error(`No choices for ${key}`);
-      schema = choice(list);
-    } else {
-      const type = TYPES[parser] || SCALAR;
-      schema = { type: type.length === 1 ? type[0] : type };
-    }
+    // `documented=False` leaves an option out of its neighbour's text.
+    const undocumented = named.documented?.[0].word === 'False';
+    if (literal(named.documented) === undefined && !undocumented) text = own || text;
+    const description = undocumented ? own : text;
+    const schema = valueSchema(key, named, utils);
     // A default that is computed, or differs on macOS, is left out.
     const fallback = value === undefined || named.macos_default ? undefined : typed(value, [schema.type].flat());
     properties[key] = {
@@ -188,16 +237,12 @@ function convert(definition, utils, loader = '') {
       ...(fallback !== undefined && { default: fallback }),
     };
   }
+  return { properties, patternProperties };
+}
 
-  // `map` and `mouse_map`.
-  for (const match of definition.matchAll(/\bAction\(\s*'(\w+)'/g)) {
-    const help = match[1] === 'map' ? 'A keyboard shortcut.' : 'A mouse action.';
-    properties[match[1]] = { ...repeatable(), description: help };
-  }
-  // Directives of the file loader.
-  const includes = loader.match(/^include_keys = (.+)$/m)?.[1] || '';
-  for (const [, name] of includes.matchAll(/'(\w+)'/g))
-    properties[name] = { ...repeatable(), description: 'Reads more configuration.' };
+// The deprecated names, from `definition.add_deprecation('parser', 'alias', …)`.
+function deprecations(definition, utils) {
+  const properties = {};
   for (const match of definition.matchAll(/\bdefinition\.add_deprecation\(/g)) {
     const [parser, ...aliases] = args(definition, match.index + match[0].length).map(literal);
     const instead = body(utils, parser)
@@ -213,6 +258,22 @@ function convert(definition, utils, loader = '') {
       };
     }
   }
+  return properties;
+}
+
+// `definition` is options/definition.py, `utils` options/utils.py and `loader` conf/utils.py.
+function convert(definition, utils, loader = '') {
+  const { properties, patternProperties } = declaredOptions(definition, utils);
+  // `map` and `mouse_map`.
+  for (const match of definition.matchAll(/\bAction\(\s*'(\w+)'/g)) {
+    const help = match[1] === 'map' ? 'A keyboard shortcut.' : 'A mouse action.';
+    properties[match[1]] = { ...repeatable(), description: help };
+  }
+  // Directives of the file loader.
+  const includes = loader.match(/^include_keys = (.+)$/m)?.[1] || '';
+  for (const [, name] of includes.matchAll(/'(\w+)'/g))
+    properties[name] = { ...repeatable(), description: 'Reads more configuration.' };
+  Object.assign(properties, deprecations(definition, utils));
   return {
     $schema: DIALECT,
     title: 'kitty options',

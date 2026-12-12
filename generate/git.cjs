@@ -3,51 +3,82 @@ const path = require('node:path');
 const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'git/git';
+// `v2.47.0` or `v2.48.0-rc1`.
 const TAG = /^v(\d+)\.(\d+)\.(\d+)(?:-rc(\d+))?$/;
+
+// [major, minor, patch, candidate]; a final release sorts after its candidates.
+function versionKey(version) {
+  const [, major, minor, patch, candidate] = version.match(TAG);
+  return [+major, +minor, +patch, candidate === undefined ? Infinity : +candidate];
+}
+
 function compare(a, b) {
-  const key = version => {
-    const m = version.match(TAG);
-    return [+m[1], +m[2], +m[3], m[4] === undefined ? Infinity : +m[4]];
-  };
-  const x = key(a),
-    y = key(b);
+  const x = versionKey(a);
+  const y = versionKey(b);
   for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
   return 0;
 }
 
-// The text of an entry without AsciiDoc markup. `ifdef::git-add[]` text is only for that manual page.
-function prose(lines) {
+// `ifdef::git-add[]` opens a block that is only for that manual page.
+const PAGE_BLOCK = /^ifdef::.*\[\]$/;
+// Inside one, `ifndef::git-add[]` nests as well.
+const NESTED_BLOCK = /^ifn?def::.*\[\]$/;
+
+// The lines that are for every page, `+` continuations as blank lines, without their indentation.
+function commonLines(lines) {
   const out = [];
   let skip = 0;
   for (const line of lines) {
-    if (/^ifdef::.*\[\]$/.test(line) || (skip && /^ifn?def::.*\[\]$/.test(line))) skip++;
+    if (PAGE_BLOCK.test(line) || (skip && NESTED_BLOCK.test(line))) skip++;
     else if (/^endif::/.test(line)) skip = Math.max(0, skip - 1);
     else if (!skip && !/^(ifndef|include)::/.test(line) && line !== '--')
       out.push(line === '+' ? '' : line.replace(/^\t/, ''));
   }
-  return out
-    .join('\n')
-    .replaceAll('{litdd}', '--')
-    .replace(/linkgit:([\w.-]+)\[(\d)\]/g, '$1($2)')
-    .replace(/_(<[^>\n]+>)_/g, '$1')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+  return out;
 }
+
+// The text of an entry without AsciiDoc markup.
+function prose(lines) {
+  return (
+    commonLines(lines)
+      .join('\n')
+      .replaceAll('{litdd}', '--')
+      // `linkgit:git-add[1]` is git-add(1).
+      .replace(/linkgit:([\w.-]+)\[(\d)\]/g, '$1($2)')
+      // `_<name>_` is an emphasised placeholder.
+      .replace(/_(<[^>\n]+>)_/g, '$1')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  );
+}
+
+// A leading note such as `(Windows only)` or `[DEPRECATED]`.
+const LEADING_NOTE = /^(\([^)]*\)|\[[^\]]*\]) /;
+// "A boolean …", "If this boolean …", "positive integer …", but not "boolean or …" or "boolean value, or …".
+const STATED_TYPE = /^(?:(?:A|An|This|If this) )?(?:positive )?(boolean|integer)\b(?!(?: value)?,? or\b)/i;
+// A quoted word that a boolean also takes, such as `auto`.
+const BOOLEAN_WORD = /[`"'](auto|always|never|whenAble)[`"']/;
 
 // Only a type the first words of the text name, and not when they also allow something else.
 function stated(description) {
-  const start = description.replace(/\s+/g, ' ').replace(/^(\([^)]*\)|\[[^\]]*\]) /, '');
-  const match = start.match(/^(?:(?:A|An|This|If this) )?(?:positive )?(boolean|integer)\b(?!(?: value)?,? or\b)/i);
-  const type = match?.[1].toLowerCase();
+  const start = description.replace(/\s+/g, ' ').replace(LEADING_NOTE, '');
+  const type = start.match(STATED_TYPE)?.[1].toLowerCase();
   // Some booleans also take words.
-  return type === 'boolean' && /[`"'](auto|always|never|whenAble)[`"']/.test(description)
-    ? ['boolean', 'string']
-    : type;
+  return type === 'boolean' && BOOLEAN_WORD.test(description) ? ['boolean', 'string'] : type;
 }
+
+// A variable's term, such as `core.bare::`, `branch.<name>.remote::` or `` `a.b` (deprecated):: ``. Group 2 is the key.
+const TERM = /^(`?)([A-Za-z][\w-]*\.[^\s`]+?)\1( \(deprecated\))?::$/;
+// Names listed under a `section.*` term: indented and ending in `::`, or ending in `:::`.
+const INDENTED_NAME = /^\t([A-Za-z][\w-]*)::$/;
+const COLON_NAME = /^([A-Za-z][\w-]*):::$/;
+// The key `advice.*`, which introduces a list; group 1 is the section.
+const SECTION_LIST = /^([\w-]+)\.\*$/;
 
 // `section.name` entries, sub-lists such as `advice.*` included: [{ key, description }].
 function read(text) {
   const entries = [];
+  // The keys that share the text being collected, and the section whose names are listed below it.
   let terms = [],
     body = [],
     parent;
@@ -60,12 +91,13 @@ function read(text) {
     body = [];
   };
   for (const line of text.split('\n').map(line => line.trimEnd())) {
-    const top = line.match(/^(`?)([A-Za-z][\w-]*\.[^\s`]+?)\1( \(deprecated\))?::$/);
+    const top = line.match(TERM);
     // `advice.*` lists its names indented, `extensions.*` with a third colon.
-    const sub = parent && (line.match(/^\t([A-Za-z][\w-]*)::$/) || line.match(/^([A-Za-z][\w-]*):::$/));
+    const sub = parent && (line.match(INDENTED_NAME) || line.match(COLON_NAME));
     if (top || sub) {
+      // Terms with no text between them share the text that follows.
       if (body.some(line => line)) flush();
-      if (top) parent = top[2].match(/^([\w-]+)\.\*$/)?.[1];
+      if (top) parent = top[2].match(SECTION_LIST)?.[1];
       terms.push(top ? top[2] : `${parent}.${sub[1]}`);
     } else if (terms.length) body.push(line);
   }
@@ -75,47 +107,52 @@ function read(text) {
 
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// A part of a key that the user names: `<name>` or `*`.
+const PLACEHOLDER = /<[^>]*>|\*/;
+const EVERY_PLACEHOLDER = new RegExp(PLACEHOLDER, 'g');
+
+// `branch.<name>.remote` as `^branch\..+\.remote$`.
+const keyPattern = key => `^${key.split(EVERY_PLACEHOLDER).map(escape).join('.+')}$`;
+// A key that a pattern built by keyPattern matches: `branch.x.remote`.
+const sampleKey = pattern => pattern.slice(1, -1).replace(/\\/g, '').replaceAll('.+', 'x');
+
+// The sections whose names are written out as keys of their own.
+function listedSections(entries) {
+  const written = entries.map(({ key }) => key).filter(key => !/[<*]/.test(key));
+  return new Set(written.map(key => key.split('.')[0]));
+}
+
+// A pattern also applies to the plain keys it matches, so it may not contradict their type.
+function dropContradictingTypes(properties, patternProperties) {
+  for (const [pattern, schema] of Object.entries(patternProperties)) {
+    const expression = new RegExp(pattern);
+    const otherPatterns = Object.entries(patternProperties)
+      .filter(([other]) => other !== pattern)
+      .map(([other, s]) => [sampleKey(other), s]);
+    const others = [...Object.entries(properties), ...otherPatterns];
+    if (schema.type && others.some(([key, other]) => expression.test(key) && other.type !== schema.type))
+      delete schema.type;
+  }
+}
+
 function convert(texts) {
   const entries = texts.flatMap(read);
   // A `section.*` entry that lists its names only introduces them.
-  const listed = new Set(
-    entries
-      .map(({ key }) => key)
-      .filter(key => !/[<*]/.test(key))
-      .map(key => key.split('.')[0]),
-  );
+  const listed = listedSections(entries);
   const properties = {},
     patternProperties = {};
   for (const { key, description } of entries) {
     if (/^(advice|extensions)\.\*$/.test(key) && listed.has(key.split('.')[0])) continue;
     const type = stated(description);
     const schema = { ...(type && { type }), ...(description && { description }) };
-    const placeholder = /<[^>]*>|\*/;
-    const [target, name] = placeholder.test(key)
-      ? [
-          patternProperties,
-          `^${key
-            .split(/<[^>]*>|\*/)
-            .map(escape)
-            .join('.+')}$`,
-        ]
-      : [properties, key];
+    const isPattern = PLACEHOLDER.test(key);
+    const target = isPattern ? patternProperties : properties;
+    const name = isPattern ? keyPattern(key) : key;
     const known = target[name];
     if (!known) target[name] = schema;
     else if (known.type !== schema.type) delete known.type; // Two entries that share a pattern.
   }
-  // A pattern also applies to the plain keys it matches, so it may not contradict their type.
-  for (const [pattern, schema] of Object.entries(patternProperties)) {
-    const expression = new RegExp(pattern);
-    const others = [
-      ...Object.entries(properties),
-      ...Object.entries(patternProperties)
-        .filter(([other]) => other !== pattern)
-        .map(([other, s]) => [other.slice(1, -1).replace(/\\/g, '').replaceAll('.+', 'x'), s]),
-    ];
-    if (schema.type && others.some(([key, other]) => expression.test(key) && other.type !== schema.type))
-      delete schema.type;
-  }
+  dropContradictingTypes(properties, patternProperties);
   return {
     $schema: DIALECT,
     title: 'git config',
@@ -158,17 +195,12 @@ async function main(version, out = path.join(__dirname, '../git')) {
     .map(file => file.name)
     .filter(name => /\.(adoc|txt)$/.test(name))
     .sort();
+  const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/Documentation/config`;
   const texts = [];
+  // Eight downloads at a time.
   for (let i = 0; i < names.length; i += 8) {
-    texts.push(
-      ...(await Promise.all(
-        names
-          .slice(i, i + 8)
-          .map(name =>
-            download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/Documentation/config/${name}`),
-          ),
-      )),
-    );
+    const batch = names.slice(i, i + 8);
+    texts.push(...(await Promise.all(batch.map(name => download(`${base}/${name}`)))));
   }
   const schema = convert(texts);
   const keys = Object.keys(schema.properties).length,

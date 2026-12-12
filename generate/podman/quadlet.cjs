@@ -10,136 +10,186 @@ const TYPES = { container: 70, network: 12, volume: 10, image: 12, build: 18, po
 const MIXED = { 'Container.Notify': ['boolean', 'string'] };
 const title = name => name[0].toUpperCase() + name.slice(1);
 
-// The supported keys and the typed ones, per section.
-function keys(source) {
+// `KeyImage = "Image" // comment`: the Go constant, the key and the rest of the line.
+const KEY_CONSTANT = /^\s*(Key\w+)\s*=\s*"(\w+)"(.*)$/gm;
+// An entry of a set of keys, `KeyImage: true`.
+const KEY_ENTRY = /\b(Key\w+):/g;
+// `ContainerGroup: { GroupName: …, XGroupName: …, SupportedKeys: map[string]bool{…}`: the group and its keys.
+const GROUP = /\b(\w+)Group: \{\s*GroupName:[^\n]*\s*XGroupName:[^\n]*\s*SupportedKeys: map\[string\]bool\{([^}]*)\}/g;
+const QUADLET_KEYS = /supportedQuadletKeys = map\[string\]bool\{([^}]*)\}/;
+// `.LookupBoolean(ContainerGroup, KeyNotify`: how the value is read, the group argument and the key.
+const TYPED_LOOKUP = /\.Lookup(Boolean|BooleanWithDefault|Int|Uint32)\((\w+), (Key\w+|"\w+")/g;
+// `boolKeys := map[string]string{…}` passed to `lookupAndAddBoolean(unit, ContainerGroup,`.
+const BOOLEAN_KEYS = /boolKeys := map\[string\]string\{([^}]*)\}\s*lookupAndAddBoolean\(\w+, (\w+),/g;
+
+// The key constants, and those a comment deprecates.
+function keyConstants(source) {
   const constants = new Map(),
     deprecated = new Set();
-  for (const [, id, name, comment] of source.matchAll(/^\s*(Key\w+)\s*=\s*"(\w+)"(.*)$/gm)) {
+  for (const [, id, name, comment] of source.matchAll(KEY_CONSTANT)) {
     constants.set(id, name);
     if (/\/\/\s*deprecated/i.test(comment)) deprecated.add(name);
   }
+  return { constants, deprecated };
+}
+
+// Section to its supported keys.
+function supportedKeys(source, constants) {
   const names = body =>
-    [...body.matchAll(/\b(Key\w+):/g)].map(([, id]) => {
+    [...body.matchAll(KEY_ENTRY)].map(([, id]) => {
       if (!constants.has(id)) throw new Error(`Unknown key constant: ${id}`);
       return constants.get(id);
     });
   const sections = new Map();
-  for (const [, group, body] of source.matchAll(
-    /\b(\w+)Group: \{\s*GroupName:[^\n]*\s*XGroupName:[^\n]*\s*SupportedKeys: map\[string\]bool\{([^}]*)\}/g,
-  )) {
-    sections.set(group, names(body));
-  }
-  const quadlet = source.match(/supportedQuadletKeys = map\[string\]bool\{([^}]*)\}/);
+  for (const [, group, body] of source.matchAll(GROUP)) sections.set(group, names(body));
+  const quadlet = source.match(QUADLET_KEYS);
   if (quadlet) sections.set('Quadlet', names(quadlet[1]));
+  return sections;
+}
 
-  const types = new Map(); // "Group.Key" -> type; "*" where shared code reads the key for any group.
+const lookupType = method => {
+  if (method.startsWith('Boolean')) return 'boolean';
+  return method === 'Int' ? 'integer' : 'unsigned';
+};
+
+// "Group.Key" to type; the group is "*" where shared code reads the key for any group.
+function keyTypes(source, constants) {
+  const types = new Map();
+  // `key` is a constant or a quoted name.
   const typed = (group, key, type) => types.set(`${group}.${constants.get(key) || key.replaceAll('"', '')}`, type);
-  const group = id => id.match(/^([A-Z]\w*)Group$/)?.[1] || '*';
-  for (const [, method, id, key] of source.matchAll(
-    /\.Lookup(Boolean|BooleanWithDefault|Int|Uint32)\((\w+), (Key\w+|"\w+")/g,
-  )) {
-    typed(group(id), key, method.startsWith('Boolean') ? 'boolean' : method === 'Int' ? 'integer' : 'unsigned');
+  const groupOf = id => id.match(/^([A-Z]\w*)Group$/)?.[1] || '*';
+  for (const [, method, id, key] of source.matchAll(TYPED_LOOKUP)) typed(groupOf(id), key, lookupType(method));
+  for (const [, body, id] of source.matchAll(BOOLEAN_KEYS)) {
+    for (const [, key] of body.matchAll(KEY_ENTRY)) typed(groupOf(id), key, 'boolean');
   }
-  for (const [, body, id] of source.matchAll(
-    /boolKeys := map\[string\]string\{([^}]*)\}\s*lookupAndAddBoolean\(\w+, (\w+),/g,
-  )) {
-    for (const [, key] of body.matchAll(/\b(Key\w+):/g)) typed(group(id), key, 'boolean');
-  }
+  return types;
+}
+
+// The supported keys and the typed ones, per section.
+function keys(source) {
+  const { constants, deprecated } = keyConstants(source);
+  const sections = supportedKeys(source, constants);
+  const types = keyTypes(source, constants);
   return { sections, types, deprecated };
+}
+
+// Lines of the option files that only say where they are included.
+const INCLUDE_NOTE = /^####>.*\n/gm;
+// `<< 'quadlet text' if is_quadlet else 'other text' >>`: the first is kept.
+const INLINE_CONDITION = /<<\s*'((?:[^'\\]|\\.)*)'\s+if\s+is_quadlet\s+else\s+'(?:[^'\\]|\\.)*'\s*>>/g;
+// Splits at `<< if … >>`, `<< else >>` and `<< endif >>`, keeping them.
+const BLOCK_TAG = /(<<\s*(?:if\b[^>]*|else|endif)\s*>>)/;
+const BLOCK_TAG_PARTS = /^<<\s*(if|else|endif)\b([^>]*?)\s*>>$/;
+// `<<container|pod>>`
+const EITHER_UNIT = /<<([\w ]+)\|([\w ]+)>>/g;
+
+// The text of the branches of `<< if >>` blocks that are for Quadlet.
+function quadletBranches(text) {
+  // Whether each open block is in a branch that is kept.
+  const stack = [];
+  const kept = part => {
+    const tag = part.match(BLOCK_TAG_PARTS);
+    if (!tag) return stack.every(Boolean) ? part : '';
+    const [, word, condition] = tag;
+    if (word === 'if') stack.push(/\bis_quadlet\b/.test(condition) && !/\bnot\s+is_quadlet\b/.test(condition));
+    else if (word === 'else') stack.push(!stack.pop());
+    else stack.pop();
+    return '';
+  };
+  return text.split(BLOCK_TAG).map(kept).join('');
 }
 
 // Resolves the templating of the option files for Quadlet.
 function render(text, unit) {
-  const stack = [];
-  return text
-    .replace(/^####>.*\n/gm, '')
-    .replace(/<<\s*'((?:[^'\\]|\\.)*)'\s+if\s+is_quadlet\s+else\s+'(?:[^'\\]|\\.)*'\s*>>/g, '$1')
-    .split(/(<<\s*(?:if\b[^>]*|else|endif)\s*>>)/)
-    .map(part => {
-      const tag = part.match(/^<<\s*(if|else|endif)\b([^>]*?)\s*>>$/);
-      if (!tag) return stack.every(Boolean) ? part : '';
-      if (tag[1] === 'if') stack.push(/\bis_quadlet\b/.test(tag[2]) && !/\bnot\s+is_quadlet\b/.test(tag[2]));
-      else if (tag[1] === 'else') stack.push(!stack.pop());
-      else stack.pop();
-      return '';
-    })
-    .join('')
-    .replace(/<<([\w ]+)\|([\w ]+)>>/g, (_, container, pod) => (unit === 'pod' ? pod : container));
+  const inlined = text.replace(INCLUDE_NOTE, '').replace(INLINE_CONDITION, '$1');
+  return quadletBranches(inlined).replace(EITHER_UNIT, (_, container, pod) => (unit === 'pod' ? pod : container));
 }
+
+// `@@option quadlet:name` includes an option file.
+const OPTION_INCLUDE = /^@@option quadlet:(\S+)\s*$/gm;
+// The "### `Key=…`" heading of a key.
+const KEY_HEADING = /^### `(\w+)=.*\n/;
+
+const firstParagraphs = text =>
+  text
+    .split(/\n\s*\n/)
+    .map(p => p.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join('\n\n');
 
 // Key to the first paragraphs under its "### `Key=`" heading, `@@option` files included.
 function describe(markdown, options, unit) {
-  const text = render(
-    markdown.replace(/^@@option quadlet:(\S+)\s*$/gm, (_, name) => options[name] || '### -'),
-    unit,
-  );
+  // A missing option file leaves a heading that names no key.
+  const included = markdown.replace(OPTION_INCLUDE, (_, name) => options[name] || '### -');
+  const text = render(included, unit);
   const found = new Map();
+  // Split before every heading of the first three levels.
   for (const block of text.split(/^(?=#{1,3} )/m)) {
-    const heading = block.match(/^### `(\w+)=.*\n/);
+    const heading = block.match(KEY_HEADING);
     if (!heading) continue;
-    const description = block
-      .slice(heading[0].length)
-      .split(/\n\s*\n/)
-      .map(p => p.trim())
-      .filter(Boolean)
-      .slice(0, 3)
-      .join('\n\n');
+    const description = firstParagraphs(block.slice(heading[0].length));
     if (description && !found.has(heading[1])) found.set(heading[1], description);
   }
   return found;
 }
 
-// `source` is quadlet.go, `docs` maps a unit type (or `quadlet`) to markdown, `options` an option name to its file.
-function convert(source, docs = {}, options = {}) {
-  const { sections, types, deprecated } = keys(source);
-  const extension = { '^X-': {} };
-  const section = (name, described) => ({
+// Keys and sections starting with `X-` are ignored by systemd.
+const EXTENSION = { '^X-': {} };
+// These sections are copied into the generated service, so systemd decides what they accept.
+const SYSTEMD_SECTION = { type: 'object' };
+
+// The type of a key; one read as text may hold a number or a boolean.
+function keyType(name, key, types) {
+  return (
+    MIXED[`${name}.${key}`] || types.get(`${name}.${key}`) || types.get(`*.${key}`) || ['string', 'number', 'boolean']
+  );
+}
+
+// The schema of the Quadlet section `name`, its keys described by `described`.
+function section(name, described, { sections, types, deprecated }) {
+  const property = key => {
+    const type = keyType(name, key, types);
+    const value = type === 'unsigned' ? { type: 'integer', minimum: 0 } : { type };
+    const description = described.get(key);
+    return {
+      anyOf: [value, { type: 'array', items: value }],
+      ...(description && { description }),
+      ...(deprecated.has(key) && { deprecated: true }),
+    };
+  };
+  return {
     type: 'object',
     additionalProperties: false,
-    patternProperties: extension,
-    properties: Object.fromEntries(
-      sections.get(name).map(key => {
-        // A key read as text may hold a number or a boolean.
-        const type = MIXED[`${name}.${key}`] ||
-          types.get(`${name}.${key}`) ||
-          types.get(`*.${key}`) || ['string', 'number', 'boolean'];
-        const value = type === 'unsigned' ? { type: 'integer', minimum: 0 } : { type };
-        const description = described.get(key);
-        return [
-          key,
-          {
-            anyOf: [value, { type: 'array', items: value }],
-            ...(description && { description }),
-            ...(deprecated.has(key) && { deprecated: true }),
-          },
-        ];
-      }),
-    ),
-  });
+    patternProperties: EXTENSION,
+    properties: Object.fromEntries(sections.get(name).map(key => [key, property(key)])),
+  };
+}
+
+// `source` is quadlet.go, `docs` maps a unit type (or `quadlet`) to markdown, `options` an option name to its file.
+function convert(source, docs = {}, options = {}) {
+  const parsed = keys(source);
+  const { sections } = parsed;
   const shared = describe(docs.quadlet || '', options, 'quadlet');
-  // These three are copied into the generated service, so systemd decides what they accept.
-  const systemd = { type: 'object' };
-  return Object.fromEntries(
-    Object.keys(TYPES)
-      .filter(type => sections.has(title(type)))
-      .map(type => [
-        type,
-        {
-          $schema: DIALECT,
-          title: `*.${type}`,
-          type: 'object',
-          additionalProperties: false,
-          patternProperties: extension,
-          properties: {
-            [title(type)]: section(title(type), describe(docs[type] || '', options, type)),
-            ...(sections.has('Quadlet') && { Quadlet: section('Quadlet', shared) }),
-            Unit: systemd,
-            Service: systemd,
-            Install: systemd,
-          },
-        },
-      ]),
-  );
+  const unitSchema = type => {
+    const name = title(type);
+    return {
+      $schema: DIALECT,
+      title: `*.${type}`,
+      type: 'object',
+      additionalProperties: false,
+      patternProperties: EXTENSION,
+      properties: {
+        [name]: section(name, describe(docs[type] || '', options, type), parsed),
+        ...(sections.has('Quadlet') && { Quadlet: section('Quadlet', shared, parsed) }),
+        Unit: SYSTEMD_SECTION,
+        Service: SYSTEMD_SECTION,
+        Install: SYSTEMD_SECTION,
+      },
+    };
+  };
+  const present = Object.keys(TYPES).filter(type => sections.has(title(type)));
+  return Object.fromEntries(present.map(type => [type, unitSchema(type)]));
 }
 
 async function recent(since) {

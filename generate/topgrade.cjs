@@ -2,24 +2,28 @@
 const path = require('node:path');
 const { DIALECT, download, release, emit } = require('../lib/schema.cjs');
 
-// serde's renaming of an enum variant.
-const rename = (variant, rule) =>
-  rule === 'snake_case'
-    ? variant.replace(/(?!^)([A-Z])/g, '_$1').toLowerCase()
-    : rule === 'kebab-case'
-      ? variant.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()
-      : rule === 'lowercase'
-        ? variant.toLowerCase()
-        : variant;
+// serde's renaming of an enum variant, `GitRepos` by each rule.
+function rename(variant, rule) {
+  // Every capital but the first starts a word.
+  if (rule === 'snake_case') return variant.replace(/(?!^)([A-Z])/g, '_$1').toLowerCase();
+  if (rule === 'kebab-case') return variant.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase();
+  if (rule === 'lowercase') return variant.toLowerCase();
+  return variant;
+}
+
+// A `struct` or `enum` at the margin: the `#[…]` and `///` lines above it, the keyword, the name and the body.
+const ITEM = /((?:^#\[[\s\S]*?\]\n|^\/\/\/.*\n)*)^(?:pub )?(struct|enum) (\w+) \{\n([\s\S]*?)^\}/gm;
+// `Name,`
+const VARIANT = /^([A-Z]\w*),$/;
+// `pub name: Type,`
+const FIELD = /^(?:pub )?(\w+): (.+),$/;
+const RENAME = /rename = "([^"]+)"/;
+const ALIAS = /alias = "([^"]+)"/g;
 
 // Every `struct` and `enum` with the attributes above it, and its body.
 function items(source) {
   const found = new Map();
-  for (const [, attributes, kind, id, body] of source.matchAll(
-    /((?:^#\[[\s\S]*?\]\n|^\/\/\/.*\n)*)^(?:pub )?(struct|enum) (\w+) \{\n([\s\S]*?)^\}/gm,
-  )) {
-    found.set(id, { kind, attributes, body });
-  }
+  for (const [, attributes, kind, id, body] of source.matchAll(ITEM)) found.set(id, { kind, attributes, body });
   return found;
 }
 
@@ -43,9 +47,35 @@ function members(body, pattern) {
   return out;
 }
 
+// The names serde reads a member by: its own, possibly renamed, and its aliases.
+const serdeNames = (attributes, own) => [
+  attributes.match(RENAME)?.[1] || own,
+  ...[...attributes.matchAll(ALIAS)].map(alias => alias[1]),
+];
+
+function enumSchema(body, attributes) {
+  const rule = attributes.match(/serde\(rename_all = "([^"]+)"\)/)?.[1];
+  const values = members(body, VARIANT).flatMap(({ match, attributes }) =>
+    serdeNames(attributes, rename(match[1], rule)),
+  );
+  return { type: 'string', enum: values };
+}
+
+// `type` gives the schema of a field's Rust type.
+function structSchema(body, attributes, type) {
+  const properties = {};
+  for (const { match, docs, attributes } of members(body, FIELD)) {
+    const [, field, rust] = match;
+    const property = { ...type(rust), ...(docs ? { description: docs } : {}) };
+    for (const key of serdeNames(attributes, field)) properties[key] = property;
+  }
+  return { type: 'object', additionalProperties: !attributes.includes('deny_unknown_fields'), properties };
+}
+
 function convert(source, stepSource) {
   const known = new Map([...items(source), ...items(stepSource)]);
   const definitions = {};
+  // The schema of a Rust type.
   function type(rust) {
     const option = rust.match(/^Option<(.*)>$/);
     if (option) return type(option[1]);
@@ -61,32 +91,9 @@ function convert(source, stepSource) {
   function define(id) {
     if (definitions[id]) return id;
     const { kind, attributes, body } = known.get(id);
+    // Taken before reading, so that a type that holds itself does not recurse.
     const schema = (definitions[id] = {});
-    if (kind === 'enum') {
-      const rule = attributes.match(/serde\(rename_all = "([^"]+)"\)/)?.[1];
-      const values = members(body, /^([A-Z]\w*),$/).flatMap(({ match, attributes }) => [
-        attributes.match(/rename = "([^"]+)"/)?.[1] || rename(match[1], rule),
-        ...[...attributes.matchAll(/alias = "([^"]+)"/g)].map(alias => alias[1]),
-      ]);
-      Object.assign(schema, { type: 'string', enum: values });
-    } else {
-      const properties = {};
-      for (const { match, docs, attributes } of members(body, /^(?:pub )?(\w+): (.+),$/)) {
-        const [, field, rust] = match;
-        const property = { ...type(rust), ...(docs ? { description: docs } : {}) };
-        for (const key of [
-          attributes.match(/rename = "([^"]+)"/)?.[1] || field,
-          ...[...attributes.matchAll(/alias = "([^"]+)"/g)].map(a => a[1]),
-        ]) {
-          properties[key] = property;
-        }
-      }
-      Object.assign(schema, {
-        type: 'object',
-        additionalProperties: !attributes.includes('deny_unknown_fields'),
-        properties,
-      });
-    }
+    Object.assign(schema, kind === 'enum' ? enumSchema(body, attributes) : structSchema(body, attributes, type));
     return id;
   }
   define('ConfigFile');
@@ -98,6 +105,7 @@ function describe(schema, example) {
   let section,
     comment = [];
   for (const line of example.split(/\r?\n/)) {
+    // `[git]`, and `key = value` or `# key = value`.
     const table = line.match(/^\[([\w.]+)\]/);
     const entry = line.match(/^(?:# ?)?([a-z][\w-]*)\s*=\s*\S/);
     if (table) {

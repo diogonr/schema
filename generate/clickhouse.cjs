@@ -17,62 +17,97 @@ const SOURCES = {
 };
 
 // Raw strings, strings, characters and comments are one token each, so that nothing is read inside another. A quote
-// between digits is a separator, not a character.
-const TOKEN =
-  /R"([^()\\\s]*)\(([\s\S]*?)\)\1"|"((?:\\.|[^"\\\n])*)"|(?<![0-9A-Za-z])'(?:\\.|[^'\\\n])+'|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|[([{]|[)\]}]|,/g;
+// between digits is a separator (1'000), not a character. The alternatives, in order:
+const TOKEN = new RegExp(
+  [
+    // R"sql(text)sql": the delimiter (group 1) and the text (2).
+    String.raw`R"([^()\\\s]*)\(([\s\S]*?)\)\1"`,
+    // "text": the text (3).
+    String.raw`"((?:\\.|[^"\\\n])*)"`,
+    // 'c'
+    String.raw`(?<![0-9A-Za-z])'(?:\\.|[^'\\\n])+'`,
+    // // or /* */ comment (4).
+    String.raw`(\/\/[^\n]*|\/\*[\s\S]*?\*\/)`,
+    // Brackets and the separator of arguments.
+    String.raw`[([{]|[)\]}]|,`,
+  ].join('|'),
+  'g',
+);
 const unescape = text => text.replace(/\\([\s\S])/g, (_, c) => ({ n: '\n', t: '\t', '\n': '' })[c] ?? c);
 
-// The arguments of every call of a declaring macro, each as { code, text } where text joins its string literals.
+// `DECLARE(`, `MAKE_OBSOLETE(` and the other macros that declare a setting.
+const DECLARING_CALL =
+  /\b(DECLARE|DECLARE_WITH_ALIAS|MAKE_OBSOLETE|MAKE_OBSOLETE_MERGE_TREE_SETTING|MAKE_DEPRECATED_BY_SERVER_CONFIG)\(/g;
+
+// The arguments of the call whose `(` ends at `from`, and where it ends. Each argument is { code, text } where text
+// joins its string literals.
+function readArguments(source, from) {
+  const args = [];
+  let depth = 0,
+    code = '',
+    text,
+    last = from;
+  TOKEN.lastIndex = last;
+  for (let token; (token = TOKEN.exec(source)); ) {
+    const [whole, , raw, string, comment] = token;
+    code += source.slice(last, token.index);
+    last = TOKEN.lastIndex;
+    if (comment) {
+      code += ' ';
+      continue;
+    }
+    if (raw !== undefined || string !== undefined) text = (text || '') + (raw ?? unescape(string));
+    if ('([{'.includes(whole)) depth++;
+    else if (')]}'.includes(whole)) depth--;
+    // A comma of the call itself, or its closing parenthesis, ends an argument.
+    const closed = depth < 0;
+    if (closed || (!depth && whole === ',')) {
+      // Backslashes continue a macro's lines.
+      args.push({ code: code.replace(/\\\n/g, ' ').trim(), text });
+      code = '';
+      text = undefined;
+      if (closed) break;
+    } else code += whole;
+  }
+  return { args, end: last };
+}
+
+// A declaration starts with a type and a name.
+function declares(args) {
+  if (args.length < 3) return false;
+  const [type, name] = args.map(arg => arg.code);
+  return /^[A-Z]\w*$/.test(type) && /^[a-z]\w*$/.test(name) && name !== 'name';
+}
+
+// The arguments of every call of a declaring macro.
 function calls(source) {
   const found = [];
-  const opening =
-    /\b(DECLARE|DECLARE_WITH_ALIAS|MAKE_OBSOLETE|MAKE_OBSOLETE_MERGE_TREE_SETTING|MAKE_DEPRECATED_BY_SERVER_CONFIG)\(/g;
+  const opening = new RegExp(DECLARING_CALL);
   for (let match; (match = opening.exec(source)); ) {
-    const args = [];
-    let depth = 0,
-      code = '',
-      text,
-      last = opening.lastIndex;
-    TOKEN.lastIndex = last;
-    for (let token; (token = TOKEN.exec(source)); ) {
-      const [whole, , raw, string, comment] = token;
-      code += source.slice(last, token.index);
-      last = TOKEN.lastIndex;
-      if (comment) {
-        code += ' ';
-        continue;
-      }
-      if (raw !== undefined || string !== undefined) text = (text || '') + (raw ?? unescape(string));
-      if ('([{'.includes(whole)) depth++;
-      else if (')]}'.includes(whole)) depth--;
-      if (depth < 0 || (!depth && whole === ',')) {
-        args.push({ code: code.replace(/\\\n/g, ' ').trim(), text });
-        code = '';
-        text = undefined;
-        if (depth < 0) break;
-      } else code += whole;
-    }
-    opening.lastIndex = last;
+    const [, macro] = match;
+    const { args, end } = readArguments(source, opening.lastIndex);
+    opening.lastIndex = end;
+    // MAKE_ macros take the class first.
+    if (macro.startsWith('MAKE_')) args.shift();
     // A macro's own definition has parameters where a declaration has a type and a name.
-    if (match[1].startsWith('MAKE_')) args.shift();
-    if (
-      args.length >= 3 &&
-      /^[A-Z]\w*$/.test(args[0].code) &&
-      /^[a-z]\w*$/.test(args[1].code) &&
-      args[1].code !== 'name'
-    ) {
-      found.push({ macro: match[1], args });
-    }
+    if (declares(args)) found.push({ macro, args });
   }
   return found;
 }
 
-// Constants as if built without sanitizers, for Linux, outside ClickHouse Cloud.
-function constants(source) {
+// `#if X`, `#ifdef X`, `#else`…: the word and the condition.
+const CONDITIONAL = /^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b\s*(.*)/;
+// `constexpr UInt64 NAME = value;` (groups 1 and 2) or `#define NAME value` (3 and 4).
+const CONSTANT = /\bconstexpr\b[^=;(){}]*?\b(\w+)\s*=\s*([^;]+);|^\s*#\s*define\s+(\w+)[ \t]+([^\n\\]+)$/gm;
+
+// The lines of the branches taken when nothing is defined: `#if X` and `#ifdef X` are false, `#if !X` and `#ifndef X`
+// true.
+function takenLines(source) {
   const lines = [],
+    // Whether each open conditional is in a taken branch.
     taken = [];
   for (const line of source.split('\n')) {
-    const directive = line.match(/^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b\s*(.*)/);
+    const directive = line.match(CONDITIONAL);
     if (!directive) {
       if (taken.every(Boolean)) lines.push(line);
       continue;
@@ -83,23 +118,42 @@ function constants(source) {
     else if (word === 'endif') taken.pop();
     else taken.push(!taken.pop());
   }
-  const code = lines.join('\n').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ' ');
-  return new Map(
-    [...code.matchAll(/\bconstexpr\b[^=;(){}]*?\b(\w+)\s*=\s*([^;]+);|^\s*#\s*define\s+(\w+)[ \t]+([^\n\\]+)$/gm)].map(
-      match => [match[1] || match[3], (match[2] || match[4]).trim()],
-    ),
-  );
+  return lines.join('\n');
+}
+
+// Constants as if built without sanitizers, for Linux, outside ClickHouse Cloud: name to expression.
+function constants(source) {
+  const code = takenLines(source).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ' ');
+  const found = [...code.matchAll(CONSTANT)];
+  return new Map(found.map(match => [match[1] || match[3], (match[2] || match[4]).trim()]));
 }
 
 const UNITS = { KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4 };
-// The value of a constant arithmetic expression, or undefined.
+
+// One token of a constant expression: a hexadecimal number, a decimal number with a unit (`10_MiB`) or suffix (`1ULL`),
+// a name (`DBMS::DEFAULT`), a shift or any other character.
+const EXPRESSION_TOKEN =
+  /0x[\da-f]+[ul]*|(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:_[KMGT]iB|[ulf]*)|[A-Za-z_][\w:]*|<<|\S/gi;
+// The digits and the unit of a decimal number.
+const DECIMAL = /^([\d.]+(?:e[+-]?\d+)?)(?:_([KMGT]iB)|[ulf]*)$/i;
+// The quote of 1'000.
+const DIGIT_SEPARATOR = /(?<=\d)'(?=\d)/g;
+
+// The value of a constant arithmetic expression, or undefined. A recursive descent over `<<`, `+ -`, `* /` and signs.
 function evaluate(expression, names, seen = new Set()) {
-  const tokens =
-    expression
-      .replace(/(?<=\d)'(?=\d)/g, '')
-      .match(/0x[\da-f]+[ul]*|(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:_[KMGT]iB|[ulf]*)|[A-Za-z_][\w:]*|<<|\S/gi) || [];
+  const tokens = expression.replace(DIGIT_SEPARATOR, '').match(EXPRESSION_TOKEN) || [];
   let index = 0,
     failed = false;
+
+  // The value of a named constant; a constant defined by itself has none.
+  const named = token => {
+    const name = token.split('::').pop();
+    if (names.has(name) && !seen.has(name)) {
+      const value = evaluate(names.get(name), names, new Set([...seen, name]));
+      if (value !== undefined) return value;
+    }
+    failed = true;
+  };
   const primary = () => {
     const token = tokens[index++] ?? '';
     if (token === '(') {
@@ -109,25 +163,26 @@ function evaluate(expression, names, seen = new Set()) {
     }
     if (token === '-') return -primary();
     if (/^0x/i.test(token)) return Number(token.replace(/[ul]+$/i, ''));
-    const number = token.match(/^([\d.]+(?:e[+-]?\d+)?)(?:_([KMGT]iB)|[ulf]*)$/i);
+    const number = token.match(DECIMAL);
     if (number) return Number(number[1]) * (UNITS[number[2]] || 1);
-    const name = token.split('::').pop();
-    if (names.has(name) && !seen.has(name)) {
-      const value = evaluate(names.get(name), names, new Set([...seen, name]));
-      if (value !== undefined) return value;
-    }
-    failed = true;
+    return named(token);
   };
   const product = () => {
     let value = primary();
-    while (tokens[index] === '*' || tokens[index] === '/')
-      value = tokens[index++] === '*' ? value * primary() : value / primary();
+    while (tokens[index] === '*' || tokens[index] === '/') {
+      const operator = tokens[index++];
+      if (operator === '*') value = value * primary();
+      else value = value / primary();
+    }
     return value;
   };
   const sum = () => {
     let value = product();
-    while (tokens[index] === '+' || tokens[index] === '-')
-      value = tokens[index++] === '+' ? value + product() : value - product();
+    while (tokens[index] === '+' || tokens[index] === '-') {
+      const operator = tokens[index++];
+      if (operator === '+') value = value + product();
+      else value = value - product();
+    }
     return value;
   };
   const shift = () => {
@@ -138,23 +193,27 @@ function evaluate(expression, names, seen = new Set()) {
     }
     return value;
   };
+
   const value = shift();
   // Larger integers would be rounded.
-  return failed || index < tokens.length || !(Math.abs(value) <= Number.MAX_SAFE_INTEGER) ? undefined : value;
+  const exact = Math.abs(value) <= Number.MAX_SAFE_INTEGER;
+  return failed || index < tokens.length || !exact ? undefined : value;
 }
+
+// `IMPLEMENT_SETTING_ENUM(Mode, ErrorCodes::X, {{"fast", Mode::FAST}, …})`: MULTI_, the type and the braced list.
+const ENUMERATION = /IMPLEMENT_SETTING_(MULTI_)?ENUM\(\s*(\w+)\s*,[^{]*(\{[\s\S]*?\})\s*\)/g;
+// `{"fast", Mode::FAST}`
+const ENUM_PAIR = /\{\s*"([^"]*)"\s*,\s*([\w:]+)\s*\}/g;
 
 // The accepted names of each enumeration that lists them, and the name of each member.
 function enumerations(source) {
   const found = new Map();
-  for (const [, multi, type, body] of source.matchAll(
-    /IMPLEMENT_SETTING_(MULTI_)?ENUM\(\s*(\w+)\s*,[^{]*(\{[\s\S]*?\})\s*\)/g,
-  )) {
-    const pairs = [...body.matchAll(/\{\s*"([^"]*)"\s*,\s*([\w:]+)\s*\}/g)];
-    found.set(type, {
-      multi: !!multi,
-      names: [...new Set(pairs.map(pair => pair[1]))],
-      members: new Map(pairs.reverse().map(([, name, member]) => [member.split('::').pop(), name])),
-    });
+  for (const [, multi, type, body] of source.matchAll(ENUMERATION)) {
+    const pairs = [...body.matchAll(ENUM_PAIR)];
+    const names = [...new Set(pairs.map(pair => pair[1]))];
+    // Reversed, so that the first name of a member is the one the Map keeps.
+    const members = new Map(pairs.reverse().map(([, name, member]) => [member.split('::').pop(), name]));
+    found.set(type, { multi: !!multi, names, members });
   }
   return found;
 }
@@ -194,44 +253,62 @@ function typed(type, enums) {
   return scalar(['string', 'null']);
 }
 
-// The settings of one source file: { name, path, aliases, schema }.
+// A type whose default is a number or boolean.
+const NUMERIC_TYPE = /^(Bool|U?Int|NonZero|Float|Double|Seconds|Milliseconds|MaxThreads)/;
+
+// The default of a setting as written in C++, or undefined when it is not certain. `literal` is the text of its string
+// literals, `all` the constants.
+function defaultValue(type, fallback, literal, enums, all) {
+  const member = fallback.match(/^[\w:]+::(\w+)$/)?.[1];
+  // A string literal; an empty `fallback` is what is left of one.
+  if (literal !== undefined && /^R?"/.test(fallback || '"')) return literal;
+  if (fallback === 'true' || fallback === 'false') return fallback === 'true';
+  // A character: 'x' or '\n'.
+  if (/^'\\?.'$/.test(fallback)) return unescape(fallback.slice(1, -1));
+  if (type === 'String') return all.get(fallback)?.match(/^"([^"\\]*)"$/)?.[1];
+  if (enums.has(type)) return enums.get(type).members.get(member);
+  if (NUMERIC_TYPE.test(type)) {
+    const value = evaluate(fallback, all);
+    return value !== undefined && /^Bool/.test(type) ? !!value : value;
+  }
+  return member || undefined;
+}
+
+// The description of a declaration, or what an obsolete macro stands for.
+function describeSetting(macro, args) {
+  if (!macro.startsWith('MAKE_')) return args[3]?.text?.trim() || undefined;
+  const effect = macro.startsWith('MAKE_OBSOLETE') ? 'does nothing' : 'belongs in the server configuration';
+  return `Obsolete setting, ${effect}.`;
+}
+
+// One declaration as { name, path, aliases, schema }.
+function setting({ macro, args }, enums, all) {
+  const [type, name, fallback] = args.map(arg => arg.code);
+  const made = macro.startsWith('MAKE_');
+  // Some are declared with their own text and only marked by the tier.
+  const obsolete = made || /\bOBSOLETE\b/.test(args[4]?.code);
+  const description = describeSetting(macro, args);
+  const value = defaultValue(type, fallback, args[2].text, enums, all);
+  // Server settings follow their flags with the path of a nested element; the others with an alias.
+  const nestedPath = macro === 'DECLARE' ? args[5]?.text : undefined;
+  const alias = macro === 'DECLARE_WITH_ALIAS' ? args[5]?.code : undefined;
+  return {
+    name,
+    path: nestedPath,
+    aliases: alias && /^\w+$/.test(alias) ? [alias] : [],
+    schema: {
+      ...typed(type, enums),
+      ...(description && { description }),
+      ...(value !== undefined && { default: value }),
+      ...(obsolete && { deprecated: true, deprecationMessage: made ? description : 'Obsolete setting.' }),
+    },
+  };
+}
+
+// The settings of one source file.
 function settings(source, enums, names) {
   const all = new Map([...names, ...constants(source)]);
-  return calls(source).map(({ macro, args }) => {
-    const [type, name, fallback] = args.map(arg => arg.code);
-    const made = macro.startsWith('MAKE_');
-    // Some are declared with their own text and only marked by the tier.
-    const obsolete = made || /\bOBSOLETE\b/.test(args[4]?.code);
-    const description =
-      (made
-        ? `Obsolete setting, ${macro.startsWith('MAKE_OBSOLETE') ? 'does nothing' : 'belongs in the server configuration'}.`
-        : args[3]?.text?.trim()) || undefined;
-    let value;
-    const member = fallback.match(/^[\w:]+::(\w+)$/)?.[1];
-    if (args[2].text !== undefined && /^R?"/.test(fallback || '"')) value = args[2].text;
-    else if (fallback === 'true' || fallback === 'false') value = fallback === 'true';
-    else if (/^'\\?.'$/.test(fallback)) value = unescape(fallback.slice(1, -1));
-    else if (type === 'String') value = all.get(fallback)?.match(/^"([^"\\]*)"$/)?.[1];
-    else if (enums.has(type)) value = enums.get(type).members.get(member);
-    else if (/^(Bool|U?Int|NonZero|Float|Double|Seconds|Milliseconds|MaxThreads)/.test(type)) {
-      value = evaluate(fallback, all);
-      if (value !== undefined && /^Bool/.test(type)) value = !!value;
-    } else if (member) value = member;
-    // Server settings follow their flags with the path of a nested element; the others with an alias.
-    const extra = macro === 'DECLARE' ? args[5]?.text : undefined;
-    const alias = macro === 'DECLARE_WITH_ALIAS' ? args[5]?.code : undefined;
-    return {
-      name,
-      path: extra,
-      aliases: alias && /^\w+$/.test(alias) ? [alias] : [],
-      schema: {
-        ...typed(type, enums),
-        ...(description && { description }),
-        ...(value !== undefined && { default: value }),
-        ...(obsolete && { deprecated: true, deprecationMessage: made ? description : 'Obsolete setting.' }),
-      },
-    };
-  });
+  return calls(source).map(call => setting(call, enums, all));
 }
 
 const object = (properties, rest) => ({ type: 'object', properties, ...rest });
@@ -268,16 +345,16 @@ function server(sources, enums, names) {
   };
 }
 
-function users(sources, enums, names) {
-  const profile = byName([...settings(sources.settings, enums, names), ...settings(sources.formats, enums, names)]);
-  const quotaTypes = [...sources.quotas.matchAll(/make_info\(\s*"([A-Z_0-9]+)"/g)].map(match => match[1].toLowerCase());
-  const bool = typed('Bool', enums),
-    integer = typed('UInt64', enums),
-    text = typed('String', enums);
-  const value = scalar(['string', 'number', 'boolean', 'null']);
-  const attributes = { '^@': ATTRIBUTES['^(@|#text$)'] };
-  const described = (schema, description) => ({ ...schema, description });
+// An XML attribute of a section.
+const ATTRIBUTE_KEYS = { '^@': ATTRIBUTES['^(@|#text$)'] };
+const described = (schema, description) => ({ ...schema, description });
+const anyScalar = () => scalar(['string', 'number', 'boolean', 'null']);
+// Sections whose keys are the user's own and hold one value or a list.
+const lists = () => section({ additionalProperties: list() });
 
+// A settings profile: every query setting, and the constraints on them.
+function profileSchema(settingProperties) {
+  const value = anyScalar();
   const constraint = object(
     {
       min: value,
@@ -287,23 +364,25 @@ function users(sources, enums, names) {
       const: {},
       changeable_in_readonly: {},
     },
-    { patternProperties: { ...attributes, '^disallowed\\[': value }, additionalProperties: false },
+    { patternProperties: { ...ATTRIBUTE_KEYS, '^disallowed\\[': value }, additionalProperties: false },
   );
-  const profileSchema = section({
+  return section({
     properties: {
       profile: described(list(), 'Parent settings profile.'),
       constraints: described(map(null, constraint), 'Limits on what users of this profile may change.'),
-      ...profile,
+      ...settingProperties,
     },
     patternProperties: {
-      ...attributes,
+      ...ATTRIBUTE_KEYS,
       '^(profile|constraints)\\[': {},
       '^SQL_': { description: 'A custom setting, under the default `custom_settings_prefixes`.' },
       '^merge_tree_': { description: 'A MergeTree setting.' },
     },
     additionalProperties: false,
   });
+}
 
+function userSchema({ bool, integer, text }) {
   const auth = {
     no_password: scalar(['string', 'null']),
     password: described(text, 'Password in plain text.'),
@@ -316,8 +395,7 @@ function users(sources, enums, names) {
     ssh_keys: { type: 'object' },
     http_authentication: object({ server: text, scheme: text }),
   };
-  const strings = () => section({ additionalProperties: list() });
-  const user = section({
+  return section({
     properties: {
       ...auth,
       auth_methods: map(null, object(auth)),
@@ -328,30 +406,35 @@ function users(sources, enums, names) {
       networks: section({
         description: 'Where the user may connect from.',
         properties: { ip: list(), host: list(), host_regexp: list() },
-        patternProperties: { ...attributes, '^(ip|host|host_regexp)([_\\[0-9]|$)': list() },
+        // Repeated elements: `ip_2` or `ip[1]`.
+        patternProperties: { ...ATTRIBUTE_KEYS, '^(ip|host|host_regexp)([_\\[0-9]|$)': list() },
         additionalProperties: false,
       }),
-      allow_databases: strings(),
-      allow_dictionaries: strings(),
-      grants: described(strings(), 'GRANT statements. Excludes the other access settings.'),
+      allow_databases: lists(),
+      allow_dictionaries: lists(),
+      grants: described(lists(), 'GRANT statements. Excludes the other access settings.'),
       access_management: described(bool, 'The user may manage users, roles and grants with SQL.'),
       named_collection_control: described(bool, 'The user may manage named collections.'),
       named_collection_admin: described(bool, 'Another name of `named_collection_control`.'),
       show_named_collections_secrets: described(bool, 'The user may see the values of named collections.'),
     },
   });
+}
 
+// `quotaTypes` are the resources a quota limits.
+function quotaSchema(quotaTypes, { bool, integer }) {
+  const limit = () => scalar(['number', 'string']);
   const interval = object(
     {
       duration: described(integer, 'Length of the interval, in seconds.'),
       randomize: bool,
-      ...Object.fromEntries(quotaTypes.map(type => [type, scalar(['number', 'string'])])),
+      ...Object.fromEntries(quotaTypes.map(type => [type, limit()])),
     },
     {
       additionalProperties: scalar(['number', 'string'], { description: 'A limit on the profile event of this name.' }),
     },
   );
-  const quota = section({
+  return section({
     properties: {
       keyed: {},
       keyed_by_ip: {},
@@ -363,7 +446,19 @@ function users(sources, enums, names) {
     },
     patternProperties: { '^interval.': interval },
   });
+}
 
+// `make_info("READ_ROWS"`
+const QUOTA_TYPE = /make_info\(\s*"([A-Z_0-9]+)"/g;
+
+function users(sources, enums, names) {
+  const declared = [...settings(sources.settings, enums, names), ...settings(sources.formats, enums, names)];
+  const quotaTypes = [...sources.quotas.matchAll(QUOTA_TYPE)].map(match => match[1].toLowerCase());
+  const types = {
+    bool: typed('Bool', enums),
+    integer: typed('UInt64', enums),
+    text: typed('String', enums),
+  };
   return {
     $schema: DIALECT,
     title: 'ClickHouse users configuration',
@@ -372,9 +467,13 @@ function users(sources, enums, names) {
       profiles: map('profile'),
       users: map('user'),
       quotas: map('quota'),
-      roles: map(null, object({ grants: strings() })),
+      roles: map(null, object({ grants: lists() })),
     },
-    definitions: { profile: profileSchema, user, quota },
+    definitions: {
+      profile: profileSchema(byName(declared)),
+      user: userSchema(types),
+      quota: quotaSchema(quotaTypes, types),
+    },
   };
 }
 
@@ -429,6 +528,29 @@ async function recent(since) {
   return [...lines.values()].map(version => ({ version, prerelease: false }));
 }
 
+// Throws when the schemas are evidently incomplete; returns the counts.
+function checkComplete(schemas) {
+  const count = schema => Object.keys(schema.properties).length;
+  const {
+    definitions: { profile, quota },
+  } = schemas.users;
+  const mergeTree = schemas.server.definitions.mergeTree;
+  const counts = { server: count(schemas.server), mergeTree: count(mergeTree), profile: count(profile) };
+  const expected = [
+    schemas.server.properties.max_server_memory_usage,
+    schemas.server.properties.logger,
+    profile.properties.max_threads,
+    profile.properties.input_format_parallel_parsing,
+    quota.properties.interval.anyOf[0].properties.read_rows,
+  ];
+  if (counts.server < 300 || counts.profile < 1500 || counts.mergeTree < 250 || !expected.every(Boolean)) {
+    throw new Error(
+      `Incomplete parse: ${counts.server} server keys, ${counts.profile} profile keys, ${counts.mergeTree} MergeTree settings`,
+    );
+  }
+  return counts;
+}
+
 async function main(version, out = path.join(__dirname, '../clickhouse')) {
   // The newest by number: patches of older branches are released later.
   version ||= (await releases(Date.now() - 31 * 86_400_000)).map(release => release.tag_name).sort(newestFirst)[0];
@@ -439,28 +561,10 @@ async function main(version, out = path.join(__dirname, '../clickhouse')) {
   );
   const license = await download(`${base}/LICENSE`);
   const schemas = convert(sources);
-  const count = schema => Object.keys(schema.properties).length;
-  const {
-    definitions: { profile, quota },
-  } = schemas.users;
-  const mergeTree = schemas.server.definitions.mergeTree;
-  if (
-    count(schemas.server) < 300 ||
-    !schemas.server.properties.max_server_memory_usage ||
-    !schemas.server.properties.logger ||
-    count(profile) < 1500 ||
-    !profile.properties.max_threads ||
-    !profile.properties.input_format_parallel_parsing ||
-    count(mergeTree) < 250 ||
-    !quota.properties.interval.anyOf[0].properties.read_rows
-  ) {
-    throw new Error(
-      `Incomplete parse: ${count(schemas.server)} server keys, ${count(profile)} profile keys, ${count(mergeTree)} MergeTree settings`,
-    );
-  }
+  const counts = checkComplete(schemas);
   emit(out, { schemas, license, version, source: `${base}/src` });
   console.log(
-    `clickhouse ${version}: ${count(schemas.server)} server keys, ${count(mergeTree)} MergeTree settings, ${count(profile)} profile keys`,
+    `clickhouse ${version}: ${counts.server} server keys, ${counts.mergeTree} MergeTree settings, ${counts.profile} profile keys`,
   );
 }
 module.exports = { convert, main, recent };

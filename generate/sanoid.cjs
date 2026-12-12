@@ -38,34 +38,43 @@ function list(script, name) {
   return body.split(',').map(value => value.trim().replace(/^['"]|['"]$/g, ''));
 }
 
+// The settings that are on or off, in any of the script's words for that.
+function toggleSchema(key, words) {
+  // `recursive = zfs` takes one recursive snapshot.
+  const extra = key === 'recursive' ? ['zfs'] : [];
+  return { anyOf: [{ type: 'boolean' }, { enum: [0, 1] }, { type: 'string', enum: ['0', '1', ...words, ...extra] }] };
+}
+
+// An age or count threshold, which may have a unit: `90m`.
+const threshold = () => ({
+  anyOf: [
+    { type: 'integer', minimum: 0 },
+    { type: 'string', pattern: '^[0-9]+[ywdhmsYWDHMS]?$' },
+  ],
+});
+
+// The schema of a setting whose default in sanoid.defaults.conf is `value`.
+function settingSchema(key, value, toggles, words) {
+  if (toggles.has(key)) return toggleSchema(key, words);
+  if (/_(warn|crit)$/.test(key) && !key.startsWith('capacity_')) return threshold();
+  if (!/^\d+$/.test(value)) return { type: 'string' };
+  // Percentages.
+  const percent = /^(capacity_|prune_defer$)/.test(key);
+  return { type: 'integer', minimum: 0, ...(percent && { maximum: 100 }) };
+}
+
 function convert(defaults, script) {
   const toggles = new Set(list(script, 'toggles'));
+  // Digits are listed apart.
   const words = [...list(script, 'istrue'), ...list(script, 'isfalse')].filter(value => !/^\d$/.test(value));
   const properties = {};
   for (const [key, { value, description }] of read(defaults)) {
-    let schema;
-    if (toggles.has(key)) {
-      // `recursive = zfs` takes one recursive snapshot.
-      schema = {
-        anyOf: [
-          { type: 'boolean' },
-          { enum: [0, 1] },
-          { type: 'string', enum: ['0', '1', ...words, ...(key === 'recursive' ? ['zfs'] : [])] },
-        ],
-      };
-    } else if (/_(warn|crit)$/.test(key) && !key.startsWith('capacity_')) {
-      schema = {
-        anyOf: [
-          { type: 'integer', minimum: 0 },
-          { type: 'string', pattern: '^[0-9]+[ywdhmsYWDHMS]?$' },
-        ],
-      };
-    } else if (/^\d+$/.test(value)) {
-      schema = { type: 'integer', minimum: 0, ...(/^(capacity_|prune_defer$)/.test(key) && { maximum: 100 }) };
-    } else schema = { type: 'string' };
+    const schema = settingSchema(key, value, toggles, words);
     if (description) schema.description = description;
-    if (value)
-      schema.default = schema.type === 'integer' || (/^\d+$/.test(value) && !toggles.has(key)) ? Number(value) : value;
+    if (value) {
+      const numeric = schema.type === 'integer' || (/^\d+$/.test(value) && !toggles.has(key));
+      schema.default = numeric ? Number(value) : value;
+    }
     properties[key] = schema;
   }
   return {
