@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "2.11.14",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/scim-bridge/"
+    }
+  ]
+}

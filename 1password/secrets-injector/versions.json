@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "1.2.1",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/secrets-injector/"
+    }
+  ]
+}

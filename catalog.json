@@ -9,7 +9,10 @@
         "**/1Password/ssh/agent.toml",
         "**/1Password/config/ssh/agent.toml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/agent.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/agent.schema.json",
+      "versions": {
+        "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/agent.schema.json"
+      }
     },
     {
       "name": "1Password: environments",
@@ -17,12 +20,18 @@
       "fileMatch": [
         "**/.1password/environments.toml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/environments.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/environments.schema.json",
+      "versions": {
+        "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/environments.schema.json"
+      }
     },
     {
       "name": "1Password: policies",
       "description": "Unofficial: 1Password policies as JSON (plist file)",
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/policies.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/policies.schema.json",
+      "versions": {
+        "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/policies.schema.json"
+      }
     },
     {
       "name": "1Password: settings",
@@ -31,7 +40,25 @@
         "**/1Password/settings/settings.json",
         "**/1Password/Data/settings/settings.json"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/settings.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/settings.schema.json",
+      "versions": {
+        "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/settings.schema.json"
+      }
+    },
+    {
+      "name": "1Password Operator: onepassworditem",
+      "description": "Unofficial: 1Password Operator onepassworditem file",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/operator/onepassworditem.schema.json"
+    },
+    {
+      "name": "1Password SCIM bridge: values",
+      "description": "Unofficial: 1Password SCIM bridge values file",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/scim-bridge/values.schema.json"
+    },
+    {
+      "name": "1Password Secrets Injector: values",
+      "description": "Unofficial: 1Password Secrets Injector values file",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/secrets-injector/values.schema.json"
     },
     {
       "name": "Apple: declaration",
@@ -1316,7 +1343,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/machine.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/machine.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/machine.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/d97802a0700b351107c37631d63c4ff02bc87e8014bacc0e849de256a70669c7/machine.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/bcb33f3a332e843e201440ff51ce2f895aa5739e9b9f13c1c79a1b379f3ca9e1/machine.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/machine.schema.json"
       }
     },
@@ -1332,7 +1359,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/profile.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/profile.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/profile.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/d97802a0700b351107c37631d63c4ff02bc87e8014bacc0e849de256a70669c7/profile.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/bcb33f3a332e843e201440ff51ce2f895aa5739e9b9f13c1c79a1b379f3ca9e1/profile.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/profile.schema.json"
       }
     },
@@ -1348,7 +1375,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/user.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/user.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/user.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/d97802a0700b351107c37631d63c4ff02bc87e8014bacc0e849de256a70669c7/user.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/bcb33f3a332e843e201440ff51ce2f895aa5739e9b9f13c1c79a1b379f3ca9e1/user.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/user.schema.json"
       }
     },
@@ -1364,7 +1391,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/workspace.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/workspace.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/workspace.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/d97802a0700b351107c37631d63c4ff02bc87e8014bacc0e849de256a70669c7/workspace.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/bcb33f3a332e843e201440ff51ce2f895aa5739e9b9f13c1c79a1b379f3ca9e1/workspace.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/workspace.schema.json"
       }
     },

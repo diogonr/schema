@@ -27,5 +27,6 @@
     "UPSTREAM-LICENSE.txt",
     "onepassworditem.lean.schema.json",
     "onepassworditem.schema.json"
-  ]
+  ],
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/operator/versions.json"
 }
