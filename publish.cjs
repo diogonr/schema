@@ -299,6 +299,26 @@ function tag({ push = false, dist = DIST, root = __dirname, run = git } = {}) {
   return made;
 }
 
+// Writes into an app's metadata.json every tagged version, newest first, so that they are found from the folder.
+function listVersions(app, entries, root) {
+  const file = path.join(root, folder(app), 'metadata.json');
+  const metadata = load(file);
+  const found = new Map();
+  for (const { version, revision, prerelease, url } of entries.filter(entry => entry.app === app)) {
+    const base = url.slice(0, url.lastIndexOf('/') + 1);
+    found.set(`${version} ${revision}`, { version, revision, prerelease, url: base });
+  }
+  // The version the folder holds may be older than any tag.
+  if (![...found.values()].some(entry => entry.version === metadata.version.replace(/^.*\//, ''))) {
+    const { version, prerelease = false } = metadata;
+    found.set(version, { version: version.replace(/^.*\//, ''), prerelease, url: `${RAW}main/${folder(app)}/` });
+  }
+  const versions = [...found.values()].sort(
+    (a, b) => releases_.order(b.version, a.version) || (b.revision ?? 0) - (a.revision ?? 0),
+  );
+  fs.writeFileSync(file, `${JSON.stringify({ ...metadata, versions }, null, 2)}\n`);
+}
+
 function writeIndex(root = __dirname) {
   const file = path.join(root, 'index.json');
   const entries = releases_.index(root);
@@ -306,6 +326,7 @@ function writeIndex(root = __dirname) {
   fs.writeFileSync(file, releases_.serialize(entries));
   const current = published(root).map(({ app, name }) => ({ app, name }));
   fs.writeFileSync(path.join(root, 'catalog.json'), `${JSON.stringify(catalog(current, entries), null, 2)}\n`);
+  for (const app of new Set(current.map(entry => entry.app))) listVersions(app, entries, root);
   console.log(`${entries.length} files indexed, ${current.length} schemas in the catalog`);
 }
 

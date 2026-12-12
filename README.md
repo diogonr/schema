@@ -46,7 +46,8 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `systemd/` `network`, `netdev`, `link`, `nspawn`, `system`, `logind` and other daemon files     | networkd, nspawn and daemon ini files                                                      | systemd's parser tables and manuals                                                                                                                                                                              |
 
 Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
-validates. `metadata.json` records the version and source.
+validates. `metadata.json` records the version and source, and lists every published version under `versions`, each with the URL
+of its folder.
 
 ```text
 https://raw.githubusercontent.com/diogonr/schemas/main/brave/policies.schema.json
