@@ -1,0 +1,12 @@
+{
+  "version": "153.9.0esr",
+  "source": "https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_9_0esr_RELEASE",
+  "files": [
+    "prefs.schema.json",
+    "prefs.lean.schema.json",
+    "prefs.nested.schema.json",
+    "policies.schema.json",
+    "policies.lean.schema.json"
+  ],
+  "prerelease": false
+}
