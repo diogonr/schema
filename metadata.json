@@ -8,7 +8,7 @@
     "thirdPartyExtensions": false
   },
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "ee90550b278158d08f825e76a72df54af1f0a3beec250acc978dad2674c44276",
     "method": "settings registry of a running VS Code"
   },
   "coverage": {
