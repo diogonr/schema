@@ -20,6 +20,8 @@ const kde = require('./kde/generate.cjs');
 const mimir = require('./mimir/generate.cjs');
 const { tag, tagName } = require('./publish.cjs');
 const jetbrains = require('./jetbrains/generate.cjs');
+const { validate, equivalent, resolve } = require('./lib/verify.cjs');
+const { published } = require('./lib/corpus.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -589,4 +591,54 @@ test('litellm: typed keys take os.environ references', () => {
   const validate = new Ajv({ strict: false }).compile(require('./litellm/generate.cjs').convert(file => files[file]));
   assert.ok(validate({ general_settings: { port: 'os.environ/PORT' } }));
   assert.ok(!validate({ general_settings: { port: 'eighty' } }));
+});
+
+test('minimize: inlines the metaschema, and refuses other references out of the file', () => {
+  const out = minimize(new Map([['r', { $schema: 'http://json-schema.org/draft-07/schema#', type: 'object',
+    properties: { schema: { $ref: 'http://json-schema.org/draft-07/schema#' } } }]]), 'r');
+  validate(out);
+  const accepts = new Ajv({ strict: false }).compile(out);
+  assert.equal(accepts({ schema: { type: 'string' } }), true);
+  assert.equal(accepts({ schema: { type: 'nothing' } }), false);
+  for (const $ref of ['https://example.com/a.json', 'missing.json#/a', 'r#anchor']) {
+    assert.throws(() => minimize(new Map([['r', { properties: { a: { $ref } } }]]), 'r'), /reference/i);
+  }
+});
+
+test('verify: rejects invalid schemas, dangling references and variants that disagree', () => {
+  const $schema = 'http://json-schema.org/draft-07/schema#';
+  assert.throws(() => validate({ $schema, type: 'text' }), /Invalid schema/);
+  assert.throws(() => validate({ $schema, properties: { a: { $ref: '#/definitions/a' } } }), /Unresolved/);
+  assert.throws(() => validate({ $schema, $ref: 'b.json' }), /local/);
+  assert.throws(() => validate({ type: 'string' }), /dialect/);
+  const full = { $schema, properties: { a: { anyOf: [{ enum: ['x'], description: 'x' }, { enum: ['y'] }] } } };
+  equivalent(full, { $schema, properties: { a: { anyOf: [{ enum: ['x', 'y'] }] } } });
+  assert.throws(() => equivalent(full, { $schema, properties: { a: { anyOf: [{ enum: ['x'] }] } } }), /differ|different/);
+  assert.throws(() => equivalent(full, { $schema, properties: {} }), /different/);
+});
+
+test('published schemas: valid offline, and each lean variant accepts what its full one does', () => {
+  const all = published(__dirname);
+  assert.ok(all.length > 50);
+  for (const { app, name, variants } of all) {
+    const load = variant => JSON.parse(fs.readFileSync(variants[variant], 'utf8'));
+    try {
+      for (const variant of Object.keys(variants)) validate(load(variant));
+      equivalent(load('full'), load('lean'));
+      if (variants.nested) {
+        const full = load('full');
+        const walk = node => {
+          if (node['x-path'] !== undefined) {
+            const value = resolve(full, '#/properties/' + encodeURIComponent(node['x-path'].replace(/~/g, '~0').replace(/\//g, '~1')));
+            const { 'x-path': key, ...rest } = node;
+            assert.deepEqual(rest, value.$ref ? { allOf: [value] } : value, key);
+          } else for (const child of Object.values(node.properties || {})) walk(child);
+        };
+        walk(load('nested'));
+      }
+    } catch (error) {
+      error.message = `${app}/${name}: ${error.message}`;
+      throw error;
+    }
+  }
 });
