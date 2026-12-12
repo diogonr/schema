@@ -1,0 +1,8 @@
+{
+  "version": "v2.56.1",
+  "source": "https://github.com/git/git/tree/v2.56.1/Documentation/config",
+  "files": [
+    "config.schema.json",
+    "config.lean.schema.json"
+  ]
+}

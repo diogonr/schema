@@ -6,6 +6,16 @@ const ghostty = require('./ghostty/generate.cjs');
 const topgrade = require('./topgrade/generate.cjs');
 const containers = require('./containers/generate.cjs');
 const chromium = require('./chromium/generate.cjs');
+const systemd = require('./systemd/generate.cjs');
+const quadlet = require('./quadlet/generate.cjs');
+const sysctl = require('./sysctl/generate.cjs');
+const openssh = require('./openssh/generate.cjs');
+const tmux = require('./tmux/generate.cjs');
+const gitConfig = require('./git/generate.cjs');
+const readline = require('./readline/generate.cjs');
+const sanoid = require('./sanoid/generate.cjs');
+const kde = require('./kde/generate.cjs');
+const mimir = require('./mimir/generate.cjs');
 const { tag, tagName } = require('./publish.cjs');
 const jetbrains = require('./jetbrains/generate.cjs');
 const fs = require('node:fs');
@@ -186,4 +196,170 @@ test('jetbrains: types registry keys and settings from their defaults', () => {
   assert.deepEqual(out.registry.properties['a.mode'], { type: 'string', enum: ['x', 'y'], default: 'y' });
   assert.equal(out.registry.properties['b.on'].type, 'boolean');
   assert.deepEqual(out['advanced-settings'].properties.s, { type: 'string', default: 'ONE', title: 'Label' });
+});
+test('systemd: reads keys and types from gperf tables and descriptions from man pages', () => {
+  const { service } = systemd.convert(`{%- macro KILL(type) -%}
+{{type}}.SendSIGHUP, config_parse_bool, 0, 0
+{%- endmacro -%}
+Service.ExecStart, config_parse_exec, 0, 0
+{{ KILL('Service') }}
+`, { 'systemd.service': '<varlistentry><term><varname>ExecStart=</varname></term><listitem><para>Runs <command>it</command>.</para></listitem></varlistentry>' });
+  const { properties, additionalProperties } = service.properties.Service;
+  assert.equal(additionalProperties, false);
+  assert.equal(properties.ExecStart.description, 'Runs it.');
+  assert.deepEqual(properties.SendSIGHUP.anyOf[0], { type: 'boolean' });
+});
+test('quadlet: reads supported keys, types and descriptions', () => {
+  const { container } = quadlet.convert(`const (
+	KeyImage    = "Image"
+	KeyReadOnly = "ReadOnly"
+)
+	ContainerGroup: {
+		GroupName:  ContainerGroup,
+		XGroupName: XContainerGroup,
+		SupportedKeys: map[string]bool{
+			KeyImage:    true,
+			KeyReadOnly: true,
+		},
+	},
+	readOnly, ok := container.LookupBoolean(ContainerGroup, KeyReadOnly)
+`, { container: '@@option quadlet:image\n' }, { image: '<< if is_quadlet >>\n### `Image=name`\n<< else >>\n#### --image\n<< endif >>\n\nThe image.\n' });
+  const { properties } = container.properties.Container;
+  assert.equal(properties.Image.description, 'The image.');
+  assert.deepEqual(properties.ReadOnly.anyOf[0], { type: 'boolean' });
+});
+test('sysctl: reads headings and networking entries, with per-interface patterns', () => {
+  const { properties, patternProperties } = sysctl.convert({
+    'vm.rst': 'swappiness\n==========\n\nHow eagerly to swap.\n',
+    'ip-sysctl.rst': '/proc/sys/net/ipv4/* Variables\n==============================\n\nip_forward - BOOLEAN\n\tForward.\n\n``conf/interface/*``\n\tPer interface.\n\nsend_redirects - BOOLEAN\n\tSend.\n',
+  });
+  assert.deepEqual(properties['vm.swappiness'], { description: 'How eagerly to swap.' });
+  assert.equal(properties['net.ipv4.ip_forward'].type, 'integer');
+  assert.equal(patternProperties['^net\\.ipv4\\.conf\\.[^.]+\\.send_redirects$'].type, 'integer');
+});
+test('openssh: types keywords from the parser and describes them from the manual', () => {
+  const { properties, additionalProperties } = openssh.convert(`static const struct multistate multistate_flag[] = {
+	{ "yes",			1 },
+	{ "no",				0 },
+	{ NULL, -1 }
+};
+} keywords[] = {
+	{ "usedns", sUseDNS, SSHCFG_GLOBAL },
+	{ "allowusers", sAllowUsers, SSHCFG_ALL },
+	{ "protocol", sIgnore, SSHCFG_GLOBAL },
+};
+process_server_config_line_depth(void)
+{
+	switch (opcode) {
+	case sUseDNS:
+		intptr = &options->use_dns;
+		goto parse_flag;
+	case sAllowUsers:
+		while ((arg = argv_next(&ac, &av)) != NULL) {
+		}
+		break;
+	default:
+		break;
+	}
+}
+`, '.Nm sshd_config\n.Bl -tag\n.It Cm AllowUsers\nUser patterns.\n.It Cm UseDNS\nLook up\n.Cm yes .\n.El\n', 'sshd_config');
+  assert.deepEqual(properties.UseDNS, { type: 'string', enum: ['yes', 'no'], description: 'Look up yes.' });
+  assert.equal(properties.AllowUsers.anyOf[1].type, 'array');
+  assert.deepEqual(Object.keys(properties), ['AllowUsers', 'UseDNS']);
+  assert.equal(additionalProperties, false);
+});
+test('tmux: reads options, choices and hooks from options-table.c', () => {
+  const { properties, patternProperties } = tmux.convert(`static const char *keys_list[] = { "emacs", "vi", NULL };
+const struct options_table_entry options_table[] = {
+	{ .name = "mode-keys", .type = OPTIONS_TABLE_CHOICE, .choices = keys_list, .default_num = 1, .text = "Keys." },
+	{ .name = "limit", .type = OPTIONS_TABLE_NUMBER, .minimum = 0, .maximum = INT_MAX, .default_num = 5,
+	  .text = "Lines " /* note */ "kept." },
+	OPTIONS_TABLE_AFTER_HOOK("new-window"),
+	{ .name = NULL }
+};`);
+  assert.deepEqual(properties['mode-keys'], { type: 'string', enum: ['emacs', 'vi'], description: 'Keys.', default: 'vi' });
+  assert.deepEqual(properties.limit, { type: 'integer', minimum: 0, maximum: 2147483647, description: 'Lines kept.', default: 5 });
+  assert.equal(properties['after-new-window'].anyOf.length, 2);
+  assert.ok('^@' in patternProperties);
+});
+test('git: reads keys, placeholders, sub-lists and stated types', () => {
+  const { properties, patternProperties } = gitConfig.convert([`core.bare::
+\`core.other\`::
+	A boolean to do it.
+
+branch.<name>.remote::
+	The remote.
+
+advice.*::
+	Messages.
++
+--
+	detachedHead::
+		Shown when detached.
+--
+`]);
+  assert.deepEqual(properties['core.bare'], { type: 'boolean', description: 'A boolean to do it.' });
+  assert.equal(properties['core.other'].type, 'boolean');
+  assert.equal(properties['advice.detachedHead'].description, 'Shown when detached.');
+  assert.deepEqual(Object.keys(patternProperties), ['^branch\\..+\\.remote$']);
+});
+test('readline: types the variables of bind.c and describes them from the manual', () => {
+  const { properties } = readline.convert(`boolean_varlist [] = {
+  { "mark-directories",	&a, 0 },
+};
+string_varlist[] = {
+  { "keyseq-timeout",	V_INT,	sv_seqtimeout },
+  { "keymap",	V_STRING,	sv_keymap },
+};
+builtin_keymap_names[] = {
+  { "emacs", e },
+};`, `@item mark-directories
+If set to @samp{on} (the default), a slash is added.
+@item keyseq-timeout
+The default value is @code{500}.
+@end table`);
+  assert.equal(properties['mark-directories'].default, true);
+  assert.equal(properties['keyseq-timeout'].type, 'integer');
+  assert.equal(properties['keyseq-timeout'].default, 500);
+  assert.deepEqual(properties.keymap.enum, ['emacs']);
+});
+test('sanoid: takes the settings of template_default and the script toggles', () => {
+  const { definitions } = sanoid.convert(`[template_default]
+# Where.
+path =
+autosnap = 1
+# Age.
+hourly_warn = 90m
+hourly = 48
+`, `my @toggles = ('autosnap');
+my @istrue=(1,"yes");
+my @isfalse=(0,"no");`);
+  const { properties, additionalProperties } = definitions.section;
+  assert.equal(additionalProperties, false);
+  assert.deepEqual(properties.path, { type: 'string', description: 'Where.' });
+  assert.deepEqual(properties.autosnap.anyOf[2].enum, ['0', '1', 'yes', 'no']);
+  assert.deepEqual(properties.hourly, { type: 'integer', minimum: 0, description: 'Age.', default: 48 });
+});
+test('kde: reads groups and keys from kcfg files', () => {
+  const { kwinrc } = kde.convert([{ file: 'kwin/src/kwin.kcfg', text: `<kcfg><kcfgfile arg="true"/>
+<group name="Windows">
+  <entry name="Placement" type="Enum"><label>Where &amp; how</label>
+    <choices><choice name="PlacementSmart" value="Smart"/><choice name="PlacementCentered" value="Centered"/></choices>
+    <default>PlacementCentered</default></entry>
+  <entry name="level" key="Level" type="Int"><default>1</default><min>0</min><max>4</max></entry>
+</group>
+<group name="$(Screen)"><entry name="x" type="Bool"/></group></kcfg>` }]);
+  assert.deepEqual(Object.keys(kwinrc.properties), ['Windows']);
+  assert.deepEqual(kwinrc.properties.Windows.properties.Placement, { type: 'string', enum: ['Smart', 'Centered'], description: 'Where & how', default: 'Centered' });
+  assert.deepEqual(kwinrc.properties.Windows.properties.Level, { type: 'integer', minimum: 0, maximum: 4, default: 1 });
+});
+test('mimir: nests the config descriptor and rejects unknown keys', () => {
+  const field = (name, fieldType, fieldDefaultValue) => ({ kind: 'field', name, fieldType, fieldDefaultValue, desc: '' });
+  const block = (name, blockEntries, kind = 'block') => ({ kind, name, blockEntries, desc: '' });
+  const out = mimir.convert(block('', [block('server', [field('timeout', 'duration', 90e9)]),
+    { kind: 'map', name: 'trackers', fieldType: 'string', fieldElement: block('trackers', [field('internal', 'boolean', false)]) }]));
+  assert.equal(out.additionalProperties, false);
+  assert.deepEqual(out.properties.server.properties.timeout, { type: ['string', 'integer'], default: '1m30s' });
+  assert.equal(out.properties.trackers.additionalProperties.properties.internal.type, 'boolean');
+  assert.throws(() => mimir.convert(block('', [field('x', 'new type', null)])), /new type/);
 });

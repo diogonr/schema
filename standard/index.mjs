@@ -42,13 +42,15 @@ function checkObject(schema) {
 
 // The schema an app has by default, when `scope` is left out.
 const SCOPES = { vscode: "user", zed: "settings", chromium: "policies", brave: "policies", ghostty: "config",
-  topgrade: "topgrade", containers: "containers", goland: "registry", idea: "registry" };
+  topgrade: "topgrade", containers: "containers", goland: "registry", idea: "registry", systemd: "service",
+  quadlet: "container", sysctl: "sysctl", openssh: "sshd_config", tmux: "options", git: "config", readline: "inputrc",
+  sanoid: "sanoid", kde: "kwinrc", mimir: "mimir" };
 
 export function editorSchemaURL(selection = {}, baseURL = BASE) {
   const { editor = "vscode", version = "latest", lean = false } = selection;
   if (!own(SCOPES, editor)) throw new TypeError("Unknown editor: " + editor);
   const scope = selection.scope ?? SCOPES[editor];
-  if (!/^[a-z-]+$/.test(scope)) throw new TypeError("Invalid scope: " + scope);
+  if (!/^[a-z_-]+$/.test(scope)) throw new TypeError("Invalid scope: " + scope);
   if (!/^[0-9A-Za-z][0-9A-Za-z.-]*$/.test(version)) throw new TypeError("Expected latest or a tagged version");
   const base = new URL(baseURL);
   if (!base.pathname.endsWith("/") || base.search || base.hash)

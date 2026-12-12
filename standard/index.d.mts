@@ -23,7 +23,8 @@ export interface StandardSchema extends StandardJSONSchema {
   };
 }
 export type Selection = {
-  editor?: "vscode" | "zed" | "chromium" | "brave" | "ghostty" | "topgrade" | "containers" | "goland" | "idea";
+  editor?: "vscode" | "zed" | "chromium" | "brave" | "ghostty" | "topgrade" | "containers" | "goland" | "idea"
+    | "systemd" | "quadlet" | "sysctl" | "openssh" | "tmux" | "git" | "readline" | "sanoid" | "kde" | "mimir";
   /** Schema name within the app, such as "user", "keymap" or "policies". */
   scope?: string;
   /** "latest", or the version of an APP/VERSION tag. */

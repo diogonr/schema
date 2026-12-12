@@ -1,0 +1,20 @@
+{
+  "version": "v262.2",
+  "source": "https://github.com/systemd/systemd/tree/v262.2",
+  "files": [
+    "journald.lean.schema.json",
+    "journald.schema.json",
+    "mount.lean.schema.json",
+    "mount.schema.json",
+    "path.lean.schema.json",
+    "path.schema.json",
+    "resolved.lean.schema.json",
+    "resolved.schema.json",
+    "service.lean.schema.json",
+    "service.schema.json",
+    "socket.lean.schema.json",
+    "socket.schema.json",
+    "timer.lean.schema.json",
+    "timer.schema.json"
+  ]
+}

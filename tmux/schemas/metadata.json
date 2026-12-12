@@ -1,0 +1,8 @@
+{
+  "version": "3.8a",
+  "source": "https://raw.githubusercontent.com/tmux/tmux/3.8a/options-table.c",
+  "files": [
+    "options.schema.json",
+    "options.lean.schema.json"
+  ]
+}

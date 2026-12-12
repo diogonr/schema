@@ -1,0 +1,8 @@
+{
+  "version": "v2.3.0",
+  "source": "https://raw.githubusercontent.com/jimsalterjrs/sanoid/v2.3.0/sanoid.defaults.conf",
+  "files": [
+    "sanoid.schema.json",
+    "sanoid.lean.schema.json"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "version": "v7.3",
+  "source": "https://github.com/torvalds/linux/tree/v7.3/Documentation",
+  "files": [
+    "sysctl.schema.json",
+    "sysctl.lean.schema.json"
+  ]
+}

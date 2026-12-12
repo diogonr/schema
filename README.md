@@ -12,6 +12,16 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `brave/schemas` `policies` | Brave managed policy JSON | Chromium's definitions and Brave's own, for the stable Brave |
 | `goland/schemas`, `idea/schemas` `registry`, `advanced-settings` | JetBrains registry keys and advanced settings, as a JSON object | The IDE's jars |
 | the same, `qodana`, `http-client-env`, `http-client-private-env` | `qodana.yaml`, `http-client.env.json` | Schemas the IDE ships |
+| `systemd/schemas` `service`, `timer`, `path`, `socket`, `mount`, `resolved`, `journald` | Unit and daemon ini files, as `{Section: {Key: value}}` | systemd's gperf tables and manuals |
+| `quadlet/schemas` `container`, `network`, `volume`, `image`, `build`, `pod` | Podman Quadlet files | `quadlet.go` |
+| `sysctl/schemas` `sysctl` | `sysctl.d` keys | Linux documentation |
+| `openssh/schemas` `sshd_config`, `ssh_config` | Their keywords | OpenSSH's parsers and manuals |
+| `tmux/schemas` `options` | `tmux.conf` options | `options-table.c` |
+| `git/schemas` `config` | git config keys | git's documentation |
+| `readline/schemas` `inputrc` | `inputrc` variables | `bind.c` and the manual |
+| `sanoid/schemas` `sanoid` | `sanoid.conf` | `sanoid.defaults.conf` |
+| `kde/schemas` `kwinrc`, `kdeglobals`, `dolphinrc`, `kscreenlockerrc`, `kwalletrc` | KDE config files | KConfigXT files |
+| `mimir/schemas` `mimir` | Mimir YAML | Its config descriptor |
 | `ghostty/schemas` `config` | `ghostty/config` keys and values | `Config.zig` |
 | `topgrade/schemas` `topgrade` | `topgrade.toml` | `config.rs` and `step.rs` |
 | `containers/schemas` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
@@ -70,6 +80,12 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 - **JetBrains**: the IDE stores registry and advanced settings as XML, so those two schemas describe a JSON view of
   them. Enum settings give only their default. Options of `.idea/*.xml`, inspections and `.editorconfig` `ij_*` keys
   are not covered.
+- **ini, sysctl, ssh and tmux files** are not JSON: their schemas describe a JSON view of them.
+- **systemd, quadlet**: booleans are JSON booleans; a type is set only where the parser makes it certain.
+- **sysctl**: only the networking documents state types. **git**: most keys are untyped. Both allow unknown keys.
+- **openssh**: `Host` and `Match` blocks cannot be expressed.
+- **kde**: only what `.kcfg` files declare, so colour sections of `kdeglobals` are missing.
+- **mimir**: hidden settings are not in the descriptor, so they are rejected.
 - **containers**: types come from the example values, and unknown keys are allowed.
 
 ## Schemas published elsewhere
@@ -98,4 +114,6 @@ Not affiliated with any of these projects. The code here is MIT (see [LICENSE](L
 from their upstreams, documentation text included, and keep those licenses: VS Code (MIT), Zed (GPL-3.0 and
 Apache-2.0), Chromium (BSD-3-Clause), Brave (MPL-2.0), Ghostty (MIT), topgrade (GPL-3.0), containers (Apache-2.0). JetBrains
 schemas come from the IDE distributions, which are not all open source.
-Check them before publishing generated files.
+systemd (LGPL-2.1+), Podman
+(Apache-2.0), Linux and git (GPL-2.0), OpenSSH (BSD), tmux (ISC), readline and sanoid (GPL-3.0), KDE (GPL/LGPL) and
+Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.

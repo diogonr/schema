@@ -9,7 +9,8 @@ const { execFileSync } = require('node:child_process');
 
 const DIST = path.join(__dirname, 'dist');
 const DAYS = 31;
-const APPS = ['vscode', 'chromium', 'brave', 'ghostty', 'topgrade', 'containers', 'goland', 'idea', 'zed'];
+const APPS = ['vscode', 'chromium', 'brave', 'ghostty', 'topgrade', 'containers', 'goland', 'idea', 'zed',
+  'systemd', 'quadlet', 'sysctl', 'openssh', 'tmux', 'git', 'readline', 'sanoid', 'kde', 'mimir'];
 
 const git = (args, env) => execFileSync('git', args, { cwd: __dirname, encoding: 'utf8', env: { ...process.env, ...env } }).trim();
 const tagName = (app, version) => `${app}/${version.replace(/^.*\//, '')}`;
@@ -57,7 +58,8 @@ async function versions(app, since) {
     // Elsewhere than Linux, Zed exports from the installed app, whatever its version.
     zed: async () => process.platform !== 'linux' ? [{ version: undefined, prerelease: false }]
       : (await fromGithub('zed-industries/zed')).map(({ version, prerelease }) => ({ version: version.replace(/^v/, ''), prerelease })),
-  })[app]();
+    // The other apps' generators list their own versions.
+  }[app] ?? (() => require(`./${app}/generate.cjs`).recent(since)))();
   if (!list.length) {
     const repository = { ghostty: 'ghostty-org/ghostty', topgrade: 'topgrade-rs/topgrade' }[app];
     if (repository) return [{ version: await release(repository), prerelease: false }];
