@@ -11,6 +11,7 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `chromium/schemas` `policies` | Chromium managed policy JSON | Policy definitions of the stable Chromium |
 | `brave/schemas` `policies` | Brave managed policy JSON | Chromium's definitions and Brave's own, for the stable Brave |
 | `goland/schemas`, `idea/schemas` `registry`, `advanced-settings` | JetBrains registry keys and advanced settings, as a JSON object | The IDE's jars |
+| `goland/schemas`, `idea/schemas` `options` | The XML files under `options/` and `.idea/`, as `{file: {component: {option: value}}}` | The state classes, read by running the IDE |
 | `goland/schemas`, `idea/schemas` `idea-properties` | `idea.properties`, as a JSON object | `bin/idea.properties` and the JetBrains reference page |
 | the same, `qodana`, `http-client-env`, `http-client-private-env` | `qodana.yaml`, `http-client.env.json` | Schemas the IDE ships |
 | `systemd/schemas` `service`, `timer`, `path`, `socket`, `mount`, `resolved`, `journald` | Unit and daemon ini files, as `{Section: {Key: value}}` | systemd's gperf tables and manuals |

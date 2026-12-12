@@ -409,3 +409,8 @@ test('apple: keys payloads by type and reads launchd items', () => {
   assert.equal(job.properties.KeepAlive.anyOf[1].properties.Crashed.type, 'boolean');
   assert.equal(job.properties.Label.description, 'The name.');
 });
+
+test('jetbrains: views option components by the file that stores them', () => {
+  const { properties } = require('./jetbrains/generate.cjs').options([{ component: 'C', files: ['editor.xml'], options: { a: { type: 'boolean', default: false, deprecated: true } } }]);
+  assert.deepEqual(properties['editor.xml'].properties.C.properties.a, { type: 'boolean', deprecated: true, default: false });
+});

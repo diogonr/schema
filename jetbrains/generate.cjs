@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const JSZip = require('jszip');
 const { DIALECT, download, save, write, metadata } = require('../lib/schema.cjs');
 
@@ -94,7 +94,7 @@ function platform(file, rows) {
 }
 
 async function scan(home) {
-  const found = { registry: new Map(), keys: [], settings: [], messages: new Map(), bundled: {} };
+  const found = { registry: new Map(), keys: [], settings: [], messages: new Map(), bundled: {}, stateClasses: new Set() };
   const jars = ['lib', 'plugins', 'modules'].filter(directory => fs.existsSync(path.join(home, directory)))
     .flatMap(directory => fs.readdirSync(path.join(home, directory), { recursive: true }).filter(file => file.endsWith('.jar') && !/localization-/.test(file)).map(file => path.join(home, directory, file)))
     .sort();
@@ -106,6 +106,11 @@ async function scan(home) {
         const xml = await text();
         found.keys.push(...elements(xml, 'registryKey').filter(e => e.key));
         found.settings.push(...elements(xml, 'advancedSetting').filter(e => e.id));
+      } else if (name.endsWith('.class') && !name.startsWith('META-INF/')) {
+        // A class that carries @State names the annotation in its constants, so no class needs parsing.
+        if ((await zip.files[name].async('nodebuffer')).includes('Lcom/intellij/openapi/components/State;')) {
+          found.stateClasses.add(name.slice(0, -6).replaceAll('/', '.'));
+        }
       } else if (name === 'misc/registry.properties') {
         for (const entry of properties(await text())) found.registry.set(...entry);
       } else if (/^messages\/.*\.properties$/.test(name)) {
@@ -118,6 +123,47 @@ async function scan(home) {
     }
   }
   return found;
+}
+
+// {storage file: {component: {option: …}}}: the JSON view of the XML files under `options/` and `.idea/`.
+function options(components) {
+  const files = {};
+  for (const { component, files: storages, deprecated, options } of components) {
+    for (const file of storages) {
+      const views = files[file] ||= {};
+      const view = views[component] ||= { type: 'object', properties: {}, ...(deprecated && { deprecated }) };
+      for (const [name, { default: value, ...schema }] of Object.entries(options)) {
+        view.properties[name] = { ...schema, ...(value !== undefined && { default: value }) };
+      }
+    }
+  }
+  const sorted = object => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a < b ? -1 : 1));
+  return { $schema: DIALECT, title: 'JetBrains option files', type: 'object', properties: sorted(Object.fromEntries(
+    Object.entries(files).map(([file, views]) => [file, { type: 'object', properties: sorted(views) }]))) };
+}
+
+// Runs options.groovy in the IDE (which needs a display, such as xvfb-run's), with every directory it may write to inside `work`.
+function dump(home, info, work, classes) {
+  const at = (...names) => path.join(work, ...names);
+  const settings = ['config', 'system', 'plugins', 'log'].map(name => `idea.${name}.path=${at('profile', name)}`);
+  fs.writeFileSync(at('idea.properties'), settings.join('\n') + '\n');
+  const os_ = { linux: 'Linux', darwin: 'macOS' }[process.platform];
+  const launch = info.launch.find(entry => entry.os === os_);
+  if (!launch) throw new Error(`${home} has no ${os_} launcher`);
+  const launcher = [path.join(home, launch.launcherPath), path.join(home, 'Resources', launch.launcherPath)].find(fs.existsSync);
+  const output = at('components.json');
+  fs.writeFileSync(at('classes.txt'), [...classes].sort().join('\n'));
+  // The first start of a new profile can sit idle without running the script; the next one runs it.
+  let result;
+  for (let attempt = 0; attempt < 3 && !fs.existsSync(output); attempt++) {
+    result = spawnSync(launcher, ['ideScript', path.join(__dirname, 'options.groovy')], { encoding: 'utf8', timeout: 240_000,
+      env: { ...process.env, [`${info.envVarBaseName}_PROPERTIES`]: at('idea.properties'), SCHEMA_OUTPUT: output, SCHEMA_CLASSES: at('classes.txt') } });
+  }
+  // Without its own log there, the IDE did not use the throwaway profile.
+  if (!fs.existsSync(at('profile', 'log', 'idea.log')) || !fs.existsSync(output)) {
+    throw new Error(`options.groovy failed (${result.status ?? result.signal}): ${String(result.stderr).slice(-2000)}`);
+  }
+  return JSON.parse(fs.readFileSync(output, 'utf8'));
 }
 
 async function main(code, version, out) {
@@ -145,6 +191,8 @@ async function main(code, version, out) {
     const properties = platform(fs.readFileSync(path.join(home, 'bin/idea.properties'), 'utf8'), reference(await download(REFERENCE)));
     if (Object.keys(properties.properties).length < 20) throw new Error('Incomplete idea.properties');
     const schemas = convert(found);
+    const views = options(dump(home, info, work, found.stateClasses));
+    if (Object.keys(views.properties).length < 100) throw new Error(`Incomplete option dump: ${Object.keys(views.properties).length} files`);
     const counts = Object.values(schemas).map(schema => Object.keys(schema.properties).length);
     if (counts[0] < 500 || counts[1] < 30) throw new Error(`Incomplete scan: ${counts}`);
     fs.rmSync(out, { recursive: true, force: true });
@@ -152,11 +200,11 @@ async function main(code, version, out) {
     for (const schema of Object.values(found.bundled)) {
       if (/draft-0[47]\/schema/.test(schema.$schema)) schema.$schema = DIALECT;
     }
-    const files = Object.entries({ ...schemas, 'idea-properties': properties, ...found.bundled }).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
+    const files = Object.entries({ ...schemas, 'idea-properties': properties, options: views, ...found.bundled }).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
     metadata(out, { version: info.buildNumber, release: info.version, product: code, source: `${FEED}?code=${code}`, files: files.sort() });
     console.log(`${code} ${info.buildNumber}: ${counts[0]} registry keys, ${counts[1]} advanced settings, ${Object.keys(found.bundled).join(', ')}`);
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
 }
-module.exports = { main, recent, convert, platform, reference };
+module.exports = { main, recent, convert, platform, reference, options };
