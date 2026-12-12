@@ -24795,6 +24795,74 @@
       "scope": 4,
       "restricted": false
     },
+    "terminal.integrated.defaultProfile.linux": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on Linux.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
+    "terminal.integrated.defaultProfile.osx": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on macOS.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
+    "terminal.integrated.defaultProfile.windows": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on Windows.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "enum": [
+        null,
+        "PowerShell",
+        "Windows PowerShell",
+        "Git Bash",
+        "Command Prompt",
+        "bash (MSYS2)",
+        "JavaScript Debug Terminal",
+        "Agent Host (This Computer)"
+      ],
+      "markdownEnumDescriptions": [
+        "Automatically detect the default",
+        "$(terminal-powershell) PowerShell\n- path: C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "$(terminal-powershell) Windows PowerShell\n- path: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "$(terminal-git-bash) Git Bash\n- path: C:\\Program Files\\Git\\usr\\bin\\bash.exe\n- args: ['--login','-i']",
+        "$(terminal-cmd) Command Prompt\n- path: C:\\Windows\\System32\\cmd.exe\n- args: []",
+        "$(terminal-bash) bash (MSYS2)\n- path: C:\\msys64\\usr\\bin\\bash.exe\n- args: ['--login','-i']\n- env: {\"CHERE_INVOKING\":\"1\"}",
+        "$($(debug)) JavaScript Debug Terminal\n- extensionIdentifier: ms-vscode.js-debug",
+        "$(remote) Agent Host (This Computer)\n- extensionIdentifier: vscode.agent-host-terminal"
+      ],
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
     "onboarding.developerMode": {
       "type": "object",
       "default": {
@@ -24913,74 +24981,6 @@
       "defaultDefaultValue": "integrated",
       "scope": 4,
       "restricted": false
-    },
-    "terminal.integrated.defaultProfile.linux": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on Linux.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
-    },
-    "terminal.integrated.defaultProfile.osx": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on macOS.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
-    },
-    "terminal.integrated.defaultProfile.windows": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on Windows.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "enum": [
-        null,
-        "PowerShell",
-        "Windows PowerShell",
-        "Git Bash",
-        "Command Prompt",
-        "bash (MSYS2)",
-        "JavaScript Debug Terminal",
-        "Agent Host (This Computer)"
-      ],
-      "markdownEnumDescriptions": [
-        "Automatically detect the default",
-        "$(terminal-powershell) PowerShell\n- path: C:\\Program Files\\PowerShell\\7\\pwsh.exe",
-        "$(terminal-powershell) Windows PowerShell\n- path: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-        "$(terminal-git-bash) Git Bash\n- path: C:\\Program Files\\Git\\usr\\bin\\bash.exe\n- args: ['--login','-i']",
-        "$(terminal-cmd) Command Prompt\n- path: C:\\Windows\\System32\\cmd.exe\n- args: []",
-        "$(terminal-bash) bash (MSYS2)\n- path: C:\\msys64\\usr\\bin\\bash.exe\n- args: ['--login','-i']\n- env: {\"CHERE_INVOKING\":\"1\"}",
-        "$($(debug)) JavaScript Debug Terminal\n- extensionIdentifier: ms-vscode.js-debug",
-        "$(remote) Agent Host (This Computer)\n- extensionIdentifier: vscode.agent-host-terminal"
-      ],
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
     },
     "editor.tabSize": {
       "type": "number",

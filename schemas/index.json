@@ -16,5 +16,6 @@
     "default",
     "profile",
     "machine"
-  ]
+  ],
+  "strictVariants": true
 }

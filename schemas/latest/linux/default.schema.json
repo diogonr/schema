@@ -2406,6 +2406,51 @@
       "scope": 4,
       "restricted": false
     },
+    "workbench.editorAssociations": {
+      "type": "object",
+      "markdownDescription": "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `\"*.hex\": \"hexEditor.hexedit\"`). These have precedence over the default behavior.",
+      "patternProperties": {
+        ".*": {
+          "$ref": "#/$defs/_263"
+        }
+      },
+      "agentsWindow": {
+        "default": {
+          "*.html": "workbench.editor.browser",
+          "*.md": "vscode.markdown.editor"
+        }
+      },
+      "section": {
+        "id": "workbench",
+        "title": "Workbench",
+        "order": 7
+      },
+      "default": {},
+      "scope": 4,
+      "restricted": false
+    },
+    "workbench.diffEditorAssociations": {
+      "type": "object",
+      "markdownDescription": "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `\"*.md\": \"vscode.markdown.preview.editor\"`). These override `workbench.editorAssociations` for diffs.",
+      "patternProperties": {
+        ".*": {
+          "$ref": "#/$defs/_263"
+        }
+      },
+      "agentsWindow": {
+        "default": {
+          "*.md": "vscode.markdown.editor"
+        }
+      },
+      "section": {
+        "id": "workbench",
+        "title": "Workbench",
+        "order": 7
+      },
+      "default": {},
+      "scope": 4,
+      "restricted": false
+    },
     "workbench.editor.hiddenEditorTypes": {
       "type": "array",
       "default": [],
@@ -5818,66 +5863,66 @@
         {
           "properties": {
             "[Abyss]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Visual Studio Dark]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Dark 2026]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Default High Contrast]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Dark Modern]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Dark+]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Kimbie Dark]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Visual Studio Light]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Light 2026]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Default High Contrast Light]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Light Modern]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Light+]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Monokai]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Monokai Dimmed]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Quiet Light]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Red]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Solarized Dark]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Solarized Light]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             },
             "[Tomorrow Night Blue]": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             }
           },
           "patternProperties": {
             "^\\[[^\\]]*(\\]\\s*\\[[^\\]]*)*\\]$": {
-              "$ref": "#/$defs/_263"
+              "$ref": "#/$defs/_264"
             }
           }
         }
@@ -5976,31 +6021,31 @@
           "type": "object",
           "properties": {
             "comments": {
-              "$ref": "#/$defs/_264"
-            },
-            "strings": {
               "$ref": "#/$defs/_265"
             },
-            "keywords": {
+            "strings": {
               "$ref": "#/$defs/_266"
             },
-            "numbers": {
+            "keywords": {
               "$ref": "#/$defs/_267"
             },
-            "types": {
+            "numbers": {
               "$ref": "#/$defs/_268"
             },
-            "functions": {
+            "types": {
               "$ref": "#/$defs/_269"
             },
-            "variables": {
+            "functions": {
               "$ref": "#/$defs/_270"
             },
-            "textMateRules": {
+            "variables": {
               "$ref": "#/$defs/_271"
             },
-            "semanticHighlighting": {
+            "textMateRules": {
               "$ref": "#/$defs/_272"
+            },
+            "semanticHighlighting": {
+              "$ref": "#/$defs/_273"
             }
           },
           "additionalProperties": false,
@@ -6011,66 +6056,66 @@
         {
           "properties": {
             "[Abyss]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Visual Studio Dark]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Dark 2026]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Default High Contrast]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Dark Modern]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Dark+]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Kimbie Dark]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Visual Studio Light]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Light 2026]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Default High Contrast Light]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Light Modern]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Light+]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Monokai]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Monokai Dimmed]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Quiet Light]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Red]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Solarized Dark]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Solarized Light]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             },
             "[Tomorrow Night Blue]": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             }
           },
           "patternProperties": {
             "^\\[[^\\]]*(\\]\\s*\\[[^\\]]*)*\\]$": {
-              "$ref": "#/$defs/_273"
+              "$ref": "#/$defs/_274"
             }
           }
         }
@@ -6091,10 +6136,10 @@
           "type": "object",
           "properties": {
             "enabled": {
-              "$ref": "#/$defs/_274"
+              "$ref": "#/$defs/_275"
             },
             "rules": {
-              "$ref": "#/$defs/_275"
+              "$ref": "#/$defs/_276"
             }
           },
           "additionalProperties": false,
@@ -6105,66 +6150,66 @@
         {
           "properties": {
             "[Abyss]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Visual Studio Dark]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Dark 2026]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Default High Contrast]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Dark Modern]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Dark+]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Kimbie Dark]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Visual Studio Light]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Light 2026]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Default High Contrast Light]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Light Modern]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Light+]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Monokai]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Monokai Dimmed]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Quiet Light]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Red]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Solarized Dark]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Solarized Light]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             },
             "[Tomorrow Night Blue]": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             }
           },
           "patternProperties": {
             "^\\[[^\\]]*(\\]\\s*\\[[^\\]]*)*\\]$": {
-              "$ref": "#/$defs/_276"
+              "$ref": "#/$defs/_277"
             }
           }
         }
@@ -8163,16 +8208,16 @@
       "type": "object",
       "properties": {
         "markupSource": {
-          "$ref": "#/$defs/_277"
+          "$ref": "#/$defs/_278"
         },
         "markupPreview": {
-          "$ref": "#/$defs/_277"
+          "$ref": "#/$defs/_278"
         },
         "codeSource": {
-          "$ref": "#/$defs/_277"
+          "$ref": "#/$defs/_278"
         },
         "codeOutput": {
-          "$ref": "#/$defs/_277"
+          "$ref": "#/$defs/_278"
         }
       },
       "default": {
@@ -10996,7 +11041,7 @@
       "description": "Rules for extracting artifacts from tool results by MIME type. Maps MIME type patterns (e.g. 'image/*') to group configuration.",
       "type": "object",
       "additionalProperties": {
-        "$ref": "#/$defs/_278"
+        "$ref": "#/$defs/_279"
       },
       "tags": [
         "experimental"
@@ -11023,7 +11068,7 @@
       "description": "Rules for extracting artifacts from written files by file path pattern. Maps glob patterns to group configuration.",
       "type": "object",
       "additionalProperties": {
-        "$ref": "#/$defs/_278"
+        "$ref": "#/$defs/_279"
       },
       "tags": [
         "experimental"
@@ -11049,7 +11094,7 @@
       "description": "Rules for extracting artifacts from memory tool calls by memory file path pattern. Maps glob patterns to group configuration.",
       "type": "object",
       "additionalProperties": {
-        "$ref": "#/$defs/_278"
+        "$ref": "#/$defs/_279"
       },
       "tags": [
         "experimental"
@@ -12095,7 +12140,7 @@
           "type": "string"
         },
         "args": {
-          "$ref": "#/$defs/_279"
+          "$ref": "#/$defs/_280"
         }
       },
       "required": [
@@ -13011,7 +13056,7 @@
         "type": "boolean"
       },
       "propertyNames": {
-        "$ref": "#/$defs/_280"
+        "$ref": "#/$defs/_281"
       },
       "restricted": true,
       "tags": [
@@ -13058,7 +13103,7 @@
         "type": "boolean"
       },
       "propertyNames": {
-        "$ref": "#/$defs/_280"
+        "$ref": "#/$defs/_281"
       },
       "restricted": true,
       "tags": [
@@ -13140,7 +13185,7 @@
         "type": "boolean"
       },
       "propertyNames": {
-        "$ref": "#/$defs/_281"
+        "$ref": "#/$defs/_282"
       },
       "restricted": true,
       "tags": [
@@ -13353,7 +13398,7 @@
         "type": "boolean"
       },
       "propertyNames": {
-        "$ref": "#/$defs/_281"
+        "$ref": "#/$defs/_282"
       },
       "restricted": true,
       "tags": [
@@ -13402,7 +13447,7 @@
         "type": "boolean"
       },
       "propertyNames": {
-        "$ref": "#/$defs/_281"
+        "$ref": "#/$defs/_282"
       },
       "restricted": true,
       "tags": [
@@ -16306,7 +16351,7 @@
             "description": "The glob pattern to match file paths against. Set to true or false to enable or disable the pattern."
           },
           {
-            "$ref": "#/$defs/_282"
+            "$ref": "#/$defs/_283"
           }
         ]
       },
@@ -17090,7 +17135,7 @@
       "additionalProperties": {
         "anyOf": [
           {
-            "$ref": "#/$defs/_283"
+            "$ref": "#/$defs/_284"
           },
           {
             "type": "object",
@@ -17508,10 +17553,10 @@
       "additionalProperties": {
         "anyOf": [
           {
-            "$ref": "#/$defs/_283"
+            "$ref": "#/$defs/_284"
           },
           {
-            "$ref": "#/$defs/_282"
+            "$ref": "#/$defs/_283"
           }
         ]
       },
@@ -19621,7 +19666,7 @@
           "type": "null"
         },
         {
-          "$ref": "#/$defs/_284"
+          "$ref": "#/$defs/_285"
         }
       ],
       "defaultSnippets": [
@@ -19653,7 +19698,7 @@
           "type": "null"
         },
         {
-          "$ref": "#/$defs/_284"
+          "$ref": "#/$defs/_285"
         }
       ],
       "defaultSnippets": [
@@ -19685,7 +19730,7 @@
           "type": "null"
         },
         {
-          "$ref": "#/$defs/_284"
+          "$ref": "#/$defs/_285"
         }
       ],
       "defaultSnippets": [
@@ -19721,7 +19766,7 @@
           "type": "string"
         },
         {
-          "$ref": "#/$defs/_284"
+          "$ref": "#/$defs/_285"
         }
       ],
       "defaultSnippets": [
@@ -19757,7 +19802,7 @@
           "type": "string"
         },
         {
-          "$ref": "#/$defs/_284"
+          "$ref": "#/$defs/_285"
         }
       ],
       "defaultSnippets": [
@@ -19793,7 +19838,7 @@
           "type": "string"
         },
         {
-          "$ref": "#/$defs/_284"
+          "$ref": "#/$defs/_285"
         }
       ],
       "defaultSnippets": [
@@ -19850,27 +19895,27 @@
                 ]
               },
               "args": {
-                "$ref": "#/$defs/_285"
-              },
-              "icon": {
                 "$ref": "#/$defs/_286"
               },
-              "color": {
+              "icon": {
                 "$ref": "#/$defs/_287"
               },
-              "env": {
+              "color": {
                 "$ref": "#/$defs/_288"
+              },
+              "env": {
+                "$ref": "#/$defs/_289"
               }
             }
           },
           {
-            "$ref": "#/$defs/_289"
+            "$ref": "#/$defs/_290"
           },
           {
             "type": "null"
           },
           {
-            "$ref": "#/$defs/_290"
+            "$ref": "#/$defs/_291"
           }
         ]
       },
@@ -19933,7 +19978,7 @@
         }
       },
       "additionalProperties": {
-        "$ref": "#/$defs/_291"
+        "$ref": "#/$defs/_292"
       },
       "section": {
         "id": "terminal",
@@ -19996,7 +20041,7 @@
         }
       },
       "additionalProperties": {
-        "$ref": "#/$defs/_291"
+        "$ref": "#/$defs/_292"
       },
       "section": {
         "id": "terminal",
@@ -20081,7 +20126,7 @@
       "markdownDescription": "A set of process names to ignore when using the `#terminal.integrated.confirmOnKill#` setting.",
       "type": "array",
       "items": {
-        "$ref": "#/$defs/_292"
+        "$ref": "#/$defs/_293"
       },
       "default": [
         "starship",
@@ -22472,13 +22517,13 @@
     "terminal.integrated.fontWeight": {
       "anyOf": [
         {
-          "$ref": "#/$defs/_293"
-        },
-        {
           "$ref": "#/$defs/_294"
         },
         {
           "$ref": "#/$defs/_295"
+        },
+        {
+          "$ref": "#/$defs/_296"
         }
       ],
       "description": "The font weight to use within the terminal for non-bold text. Accepts \"normal\" and \"bold\" keywords or numbers between 1 and 1000.",
@@ -22495,13 +22540,13 @@
     "terminal.integrated.fontWeightBold": {
       "anyOf": [
         {
-          "$ref": "#/$defs/_293"
-        },
-        {
           "$ref": "#/$defs/_294"
         },
         {
           "$ref": "#/$defs/_295"
+        },
+        {
+          "$ref": "#/$defs/_296"
         }
       ],
       "description": "The font weight to use within the terminal for bold text. Accepts \"normal\" and \"bold\" keywords or numbers between 1 and 1000.",
@@ -23535,13 +23580,13 @@
       "additionalProperties": {
         "anyOf": [
           {
-            "$ref": "#/$defs/_296"
+            "$ref": "#/$defs/_297"
           },
           {
             "type": "object",
             "properties": {
               "approve": {
-                "$ref": "#/$defs/_296"
+                "$ref": "#/$defs/_297"
               },
               "matchCommandLine": {
                 "type": "boolean",
@@ -23953,7 +23998,7 @@
           "type": "null"
         },
         {
-          "$ref": "#/$defs/_297"
+          "$ref": "#/$defs/_298"
         }
       ],
       "defaultSnippets": [
@@ -23984,7 +24029,7 @@
           "type": "null"
         },
         {
-          "$ref": "#/$defs/_297"
+          "$ref": "#/$defs/_298"
         }
       ],
       "defaultSnippets": [
@@ -24015,7 +24060,7 @@
           "type": "null"
         },
         {
-          "$ref": "#/$defs/_297"
+          "$ref": "#/$defs/_298"
         }
       ],
       "defaultSnippets": [
@@ -24469,16 +24514,16 @@
       "type": "object",
       "properties": {
         "denyRead": {
-          "$ref": "#/$defs/_298"
-        },
-        "allowRead": {
           "$ref": "#/$defs/_299"
         },
-        "allowWrite": {
+        "allowRead": {
           "$ref": "#/$defs/_300"
         },
-        "denyWrite": {
+        "allowWrite": {
           "$ref": "#/$defs/_301"
+        },
+        "denyWrite": {
+          "$ref": "#/$defs/_302"
         }
       },
       "default": {
@@ -24518,16 +24563,16 @@
       "type": "object",
       "properties": {
         "denyRead": {
-          "$ref": "#/$defs/_298"
-        },
-        "allowRead": {
           "$ref": "#/$defs/_299"
         },
-        "allowWrite": {
+        "allowRead": {
           "$ref": "#/$defs/_300"
         },
-        "denyWrite": {
+        "allowWrite": {
           "$ref": "#/$defs/_301"
+        },
+        "denyWrite": {
+          "$ref": "#/$defs/_302"
         }
       },
       "default": {
@@ -24693,16 +24738,16 @@
       "scope": 4
     },
     "chat.agent.terminal.allowList": {
-      "$ref": "#/$defs/_302"
+      "$ref": "#/$defs/_303"
     },
     "chat.agent.terminal.denyList": {
-      "$ref": "#/$defs/_302"
+      "$ref": "#/$defs/_303"
     },
     "github.copilot.chat.agent.terminal.allowList": {
-      "$ref": "#/$defs/_302"
+      "$ref": "#/$defs/_303"
     },
     "github.copilot.chat.agent.terminal.denyList": {
-      "$ref": "#/$defs/_302"
+      "$ref": "#/$defs/_303"
     },
     "chat.agent.terminal.autoApprove": {
       "deprecationMessage": "Use chat.tools.terminal.autoApprove instead",
@@ -25119,7 +25164,7 @@
       "description": "Local echo will be disabled when any of these program names are found in the terminal title.",
       "type": "array",
       "items": {
-        "$ref": "#/$defs/_292"
+        "$ref": "#/$defs/_293"
       },
       "default": [
         "vim",
@@ -25410,11 +25455,11 @@
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/_303"
+                "$ref": "#/$defs/_304"
               }
             },
             {
-              "$ref": "#/$defs/_303"
+              "$ref": "#/$defs/_304"
             }
           ],
           "default": [
@@ -25538,16 +25583,16 @@
               "default": "notify"
             },
             "elevateIfNeeded": {
-              "$ref": "#/$defs/_304"
-            },
-            "label": {
               "$ref": "#/$defs/_305"
             },
-            "requireLocalPort": {
+            "label": {
               "$ref": "#/$defs/_306"
             },
-            "protocol": {
+            "requireLocalPort": {
               "$ref": "#/$defs/_307"
+            },
+            "protocol": {
+              "$ref": "#/$defs/_308"
             }
           },
           "default": {
@@ -25615,16 +25660,16 @@
           "default": "notify"
         },
         "elevateIfNeeded": {
-          "$ref": "#/$defs/_304"
-        },
-        "label": {
           "$ref": "#/$defs/_305"
         },
-        "requireLocalPort": {
+        "label": {
           "$ref": "#/$defs/_306"
         },
-        "protocol": {
+        "requireLocalPort": {
           "$ref": "#/$defs/_307"
+        },
+        "protocol": {
+          "$ref": "#/$defs/_308"
         }
       },
       "defaultSnippets": [
@@ -26688,10 +26733,10 @@
     "editor.codeActionsOnSave": {
       "oneOf": [
         {
-          "$ref": "#/$defs/_308"
+          "$ref": "#/$defs/_309"
         },
         {
-          "$ref": "#/$defs/_279"
+          "$ref": "#/$defs/_280"
         }
       ],
       "markdownDescription": "Run Code Actions for the editor on save. Code Actions must be specified and the editor must not be shutting down. When `#files.autoSave#` is set to `afterDelay`, Code Actions will only be run when the file is saved explicitly. Example: `\"source.organizeImports\": \"explicit\" `",
@@ -26723,10 +26768,10 @@
     "notebook.codeActionsOnSave": {
       "oneOf": [
         {
-          "$ref": "#/$defs/_308"
+          "$ref": "#/$defs/_309"
         },
         {
-          "$ref": "#/$defs/_279"
+          "$ref": "#/$defs/_280"
         }
       ],
       "markdownDescription": "Run a series of Code Actions for a notebook on save. Code Actions must be specified and the editor must not be shutting down. When `#files.autoSave#` is set to `afterDelay`, Code Actions will only be run when the file is saved explicitly. Example: `\"notebook.source.organizeImports\": \"explicit\"`",
@@ -27997,7 +28042,7 @@
       "description": "Plays a signal - sound (audio cue) and/or announcement (alert) - when the active line has a warning.",
       "properties": {
         "sound": {
-          "$ref": "#/$defs/_309"
+          "$ref": "#/$defs/_310"
         },
         "announcement": {
           "description": "Announces when the active line has a warning.",
@@ -28028,10 +28073,10 @@
       "restricted": false
     },
     "accessibility.signals.positionHasError": {
-      "$ref": "#/$defs/_310"
+      "$ref": "#/$defs/_311"
     },
     "accessibility.signals.positionHasWarning": {
-      "$ref": "#/$defs/_310"
+      "$ref": "#/$defs/_311"
     },
     "accessibility.signals.onDebugBreak": {
       "type": "object",
@@ -31006,52 +31051,68 @@
       "restricted": false
     },
     "[code-text-binary]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[scminput]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[Log]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[log]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[bat]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[clojure]": {
       "$ref": "#/$defs/_312"
     },
-    "[coffeescript]": {
+    "[scminput]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[Log]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[log]": {
+      "$ref": "#/$defs/_312"
+    },
+    "chat.agent.maxRequests": {
+      "type": "number",
+      "markdownDescription": "The maximum number of requests to allow per-turn when using an agent. When the limit is reached, will ask to confirm to continue.",
+      "default": 50,
+      "order": 2,
+      "agentsWindow": {
+        "default": 1000
+      },
+      "section": {
+        "id": "chatSidebar",
+        "title": "Chat"
+      },
+      "defaultDefaultValue": 50,
+      "scope": 4,
+      "restricted": false
+    },
+    "[bat]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[clojure]": {
       "$ref": "#/$defs/_313"
     },
+    "[coffeescript]": {
+      "$ref": "#/$defs/_314"
+    },
     "[jsonc]": {
-      "$ref": "#/$defs/_314"
-    },
-    "[json]": {
-      "$ref": "#/$defs/_314"
-    },
-    "[c]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[cpp]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[cuda-cpp]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[csharp]": {
       "$ref": "#/$defs/_315"
     },
-    "[css]": {
+    "[json]": {
+      "$ref": "#/$defs/_315"
+    },
+    "[c]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[cpp]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[cuda-cpp]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[csharp]": {
       "$ref": "#/$defs/_316"
     },
+    "[css]": {
+      "$ref": "#/$defs/_317"
+    },
     "[dart]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[diff]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[dockerfile]": {
       "type": "object",
@@ -31066,13 +31127,13 @@
       "defaultValueSource": {}
     },
     "[dotenv]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[ignore]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[fsharp]": {
-      "$ref": "#/$defs/_312"
+      "$ref": "#/$defs/_313"
     },
     "[git-commit]": {
       "type": "object",
@@ -31100,67 +31161,67 @@
       "defaultValueSource": {}
     },
     "[groovy]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[handlebars]": {
-      "$ref": "#/$defs/_316"
-    },
-    "[hlsl]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[html]": {
-      "$ref": "#/$defs/_316"
-    },
-    "[ini]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[properties]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[java]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[javascriptreact]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[javascript]": {
-      "$ref": "#/$defs/_315"
-    },
-    "[jsx-tags]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[jsonl]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[snippets]": {
-      "$ref": "#/$defs/_314"
-    },
-    "[julia]": {
       "$ref": "#/$defs/_317"
     },
-    "[juliamarkdown]": {
-      "$ref": "#/$defs/_311"
+    "[hlsl]": {
+      "$ref": "#/$defs/_312"
     },
-    "[tex]": {
-      "$ref": "#/$defs/_311"
+    "[html]": {
+      "$ref": "#/$defs/_317"
     },
-    "[latex]": {
-      "$ref": "#/$defs/_311"
+    "[ini]": {
+      "$ref": "#/$defs/_312"
     },
-    "[bibtex]": {
-      "$ref": "#/$defs/_311"
+    "[properties]": {
+      "$ref": "#/$defs/_312"
     },
-    "[cpp_embedded_latex]": {
-      "$ref": "#/$defs/_311"
+    "[java]": {
+      "$ref": "#/$defs/_312"
     },
-    "[markdown_latex_combined]": {
-      "$ref": "#/$defs/_311"
+    "[javascriptreact]": {
+      "$ref": "#/$defs/_312"
     },
-    "[less]": {
+    "[javascript]": {
       "$ref": "#/$defs/_316"
     },
+    "[jsx-tags]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[jsonl]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[snippets]": {
+      "$ref": "#/$defs/_315"
+    },
+    "[julia]": {
+      "$ref": "#/$defs/_318"
+    },
+    "[juliamarkdown]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[tex]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[latex]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[bibtex]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[cpp_embedded_latex]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[markdown_latex_combined]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[less]": {
+      "$ref": "#/$defs/_317"
+    },
     "[lua]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[markdown]": {
       "type": "object",
@@ -31181,64 +31242,64 @@
       "defaultValueSource": {}
     },
     "[markdown-math]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[wat]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[objective-c]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[objective-cpp]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[perl]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[raku]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[php]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[powershell]": {
-      "$ref": "#/$defs/_311"
-    },
-    "[prompt]": {
-      "$ref": "#/$defs/_318"
-    },
-    "[instructions]": {
-      "$ref": "#/$defs/_318"
-    },
-    "[chatagent]": {
-      "$ref": "#/$defs/_318"
-    },
-    "[skill]": {
-      "$ref": "#/$defs/_318"
-    },
-    "[jade]": {
       "$ref": "#/$defs/_312"
     },
-    "[python]": {
+    "[wat]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[objective-c]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[objective-cpp]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[perl]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[raku]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[php]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[powershell]": {
+      "$ref": "#/$defs/_312"
+    },
+    "[prompt]": {
+      "$ref": "#/$defs/_319"
+    },
+    "[instructions]": {
+      "$ref": "#/$defs/_319"
+    },
+    "[chatagent]": {
+      "$ref": "#/$defs/_319"
+    },
+    "[skill]": {
+      "$ref": "#/$defs/_319"
+    },
+    "[jade]": {
       "$ref": "#/$defs/_313"
     },
+    "[python]": {
+      "$ref": "#/$defs/_314"
+    },
     "[r]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[razor]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[restructuredtext]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[ruby]": {
-      "$ref": "#/$defs/_317"
+      "$ref": "#/$defs/_318"
     },
     "[rust]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[scss]": {
-      "$ref": "#/$defs/_316"
+      "$ref": "#/$defs/_317"
     },
     "[search-result]": {
       "type": "object",
@@ -31251,28 +31312,28 @@
       "defaultValueSource": {}
     },
     "[shaderlab]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[sql]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[swift]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[typescript]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[typescriptreact]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[vb]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[xml]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[xsl]": {
-      "$ref": "#/$defs/_311"
+      "$ref": "#/$defs/_312"
     },
     "[dockercompose]": {
       "type": "object",
@@ -39387,85 +39448,85 @@
       "restricted": true,
       "properties": {
         "resolveSourceMapLocations": {
-          "$ref": "#/$defs/_319"
-        },
-        "outFiles": {
           "$ref": "#/$defs/_320"
         },
-        "pauseForSourceMap": {
+        "outFiles": {
           "$ref": "#/$defs/_321"
         },
-        "showAsyncStacks": {
+        "pauseForSourceMap": {
           "$ref": "#/$defs/_322"
         },
-        "skipFiles": {
+        "showAsyncStacks": {
           "$ref": "#/$defs/_323"
         },
-        "smartStep": {
+        "skipFiles": {
           "$ref": "#/$defs/_324"
         },
-        "sourceMaps": {
+        "smartStep": {
           "$ref": "#/$defs/_325"
         },
-        "sourceMapRenames": {
+        "sourceMaps": {
           "$ref": "#/$defs/_326"
         },
-        "sourceMapPathOverrides": {
+        "sourceMapRenames": {
           "$ref": "#/$defs/_327"
         },
-        "timeout": {
+        "sourceMapPathOverrides": {
           "$ref": "#/$defs/_328"
         },
-        "timeouts": {
+        "timeout": {
           "$ref": "#/$defs/_329"
         },
-        "trace": {
+        "timeouts": {
           "$ref": "#/$defs/_330"
         },
-        "outputCapture": {
+        "trace": {
           "$ref": "#/$defs/_331"
         },
-        "enableContentValidation": {
+        "outputCapture": {
           "$ref": "#/$defs/_332"
         },
-        "customDescriptionGenerator": {
+        "enableContentValidation": {
           "$ref": "#/$defs/_333"
         },
-        "customPropertiesGenerator": {
+        "customDescriptionGenerator": {
           "$ref": "#/$defs/_334"
         },
-        "cascadeTerminateToConfigurations": {
+        "customPropertiesGenerator": {
           "$ref": "#/$defs/_335"
         },
-        "enableDWARF": {
+        "cascadeTerminateToConfigurations": {
           "$ref": "#/$defs/_336"
         },
-        "cwd": {
+        "enableDWARF": {
           "$ref": "#/$defs/_337"
         },
-        "localRoot": {
+        "cwd": {
           "$ref": "#/$defs/_338"
         },
-        "remoteRoot": {
+        "localRoot": {
           "$ref": "#/$defs/_339"
         },
-        "autoAttachChildProcesses": {
+        "remoteRoot": {
           "$ref": "#/$defs/_340"
         },
-        "env": {
+        "autoAttachChildProcesses": {
           "$ref": "#/$defs/_341"
         },
-        "envFile": {
+        "env": {
           "$ref": "#/$defs/_342"
         },
-        "runtimeSourcemapPausePatterns": {
+        "envFile": {
           "$ref": "#/$defs/_343"
         },
-        "nodeVersionHint": {
+        "runtimeSourcemapPausePatterns": {
           "$ref": "#/$defs/_344"
         },
-        "command": {
+        "nodeVersionHint": {
           "$ref": "#/$defs/_345"
+        },
+        "command": {
+          "$ref": "#/$defs/_346"
         }
       },
       "scope": 4,
@@ -39508,7 +39569,7 @@
       "description": "Options used when debugging open links clicked from inside the JavaScript Debug Terminal. Can be set to \"off\" to disable this behavior, or \"always\" to enable debugging in all terminals.",
       "oneOf": [
         {
-          "$ref": "#/$defs/_346"
+          "$ref": "#/$defs/_347"
         },
         {
           "type": "object",
@@ -39525,55 +39586,55 @@
               }
             },
             "outFiles": {
-              "$ref": "#/$defs/_320"
-            },
-            "pauseForSourceMap": {
               "$ref": "#/$defs/_321"
             },
-            "showAsyncStacks": {
+            "pauseForSourceMap": {
               "$ref": "#/$defs/_322"
             },
-            "skipFiles": {
+            "showAsyncStacks": {
               "$ref": "#/$defs/_323"
             },
-            "smartStep": {
+            "skipFiles": {
               "$ref": "#/$defs/_324"
             },
-            "sourceMaps": {
+            "smartStep": {
               "$ref": "#/$defs/_325"
             },
-            "sourceMapRenames": {
+            "sourceMaps": {
               "$ref": "#/$defs/_326"
             },
-            "sourceMapPathOverrides": {
+            "sourceMapRenames": {
               "$ref": "#/$defs/_327"
             },
-            "timeout": {
+            "sourceMapPathOverrides": {
               "$ref": "#/$defs/_328"
             },
-            "timeouts": {
+            "timeout": {
               "$ref": "#/$defs/_329"
             },
-            "trace": {
+            "timeouts": {
               "$ref": "#/$defs/_330"
             },
-            "outputCapture": {
+            "trace": {
               "$ref": "#/$defs/_331"
             },
-            "enableContentValidation": {
+            "outputCapture": {
               "$ref": "#/$defs/_332"
             },
-            "customDescriptionGenerator": {
+            "enableContentValidation": {
               "$ref": "#/$defs/_333"
             },
-            "customPropertiesGenerator": {
+            "customDescriptionGenerator": {
               "$ref": "#/$defs/_334"
             },
-            "cascadeTerminateToConfigurations": {
+            "customPropertiesGenerator": {
               "$ref": "#/$defs/_335"
             },
-            "enableDWARF": {
+            "cascadeTerminateToConfigurations": {
               "$ref": "#/$defs/_336"
+            },
+            "enableDWARF": {
+              "$ref": "#/$defs/_337"
             },
             "disableNetworkCache": {
               "type": "boolean",
@@ -39632,58 +39693,58 @@
                   },
                   "properties": {
                     "resolveSourceMapLocations": {
-                      "$ref": "#/$defs/_319"
-                    },
-                    "outFiles": {
                       "$ref": "#/$defs/_320"
                     },
-                    "pauseForSourceMap": {
+                    "outFiles": {
                       "$ref": "#/$defs/_321"
                     },
-                    "showAsyncStacks": {
+                    "pauseForSourceMap": {
                       "$ref": "#/$defs/_322"
                     },
-                    "skipFiles": {
+                    "showAsyncStacks": {
                       "$ref": "#/$defs/_323"
                     },
-                    "smartStep": {
+                    "skipFiles": {
                       "$ref": "#/$defs/_324"
                     },
-                    "sourceMaps": {
+                    "smartStep": {
                       "$ref": "#/$defs/_325"
                     },
-                    "sourceMapRenames": {
+                    "sourceMaps": {
                       "$ref": "#/$defs/_326"
                     },
-                    "sourceMapPathOverrides": {
+                    "sourceMapRenames": {
                       "$ref": "#/$defs/_327"
                     },
-                    "timeout": {
+                    "sourceMapPathOverrides": {
                       "$ref": "#/$defs/_328"
                     },
-                    "timeouts": {
+                    "timeout": {
                       "$ref": "#/$defs/_329"
                     },
-                    "trace": {
+                    "timeouts": {
                       "$ref": "#/$defs/_330"
                     },
-                    "outputCapture": {
+                    "trace": {
                       "$ref": "#/$defs/_331"
                     },
-                    "enableContentValidation": {
+                    "outputCapture": {
                       "$ref": "#/$defs/_332"
                     },
-                    "customDescriptionGenerator": {
+                    "enableContentValidation": {
                       "$ref": "#/$defs/_333"
                     },
-                    "customPropertiesGenerator": {
+                    "customDescriptionGenerator": {
                       "$ref": "#/$defs/_334"
                     },
-                    "cascadeTerminateToConfigurations": {
+                    "customPropertiesGenerator": {
                       "$ref": "#/$defs/_335"
                     },
-                    "enableDWARF": {
+                    "cascadeTerminateToConfigurations": {
                       "$ref": "#/$defs/_336"
+                    },
+                    "enableDWARF": {
+                      "$ref": "#/$defs/_337"
                     },
                     "cwd": {
                       "type": "string",
@@ -39694,25 +39755,25 @@
                       ]
                     },
                     "localRoot": {
-                      "$ref": "#/$defs/_338"
-                    },
-                    "remoteRoot": {
                       "$ref": "#/$defs/_339"
                     },
-                    "autoAttachChildProcesses": {
+                    "remoteRoot": {
                       "$ref": "#/$defs/_340"
                     },
-                    "env": {
+                    "autoAttachChildProcesses": {
                       "$ref": "#/$defs/_341"
                     },
-                    "envFile": {
+                    "env": {
                       "$ref": "#/$defs/_342"
                     },
-                    "runtimeSourcemapPausePatterns": {
+                    "envFile": {
                       "$ref": "#/$defs/_343"
                     },
-                    "nodeVersionHint": {
+                    "runtimeSourcemapPausePatterns": {
                       "$ref": "#/$defs/_344"
+                    },
+                    "nodeVersionHint": {
+                      "$ref": "#/$defs/_345"
                     },
                     "program": {
                       "type": "string",
@@ -39760,7 +39821,7 @@
                       ]
                     },
                     "restart": {
-                      "$ref": "#/$defs/_347"
+                      "$ref": "#/$defs/_348"
                     },
                     "runtimeExecutable": {
                       "type": [
@@ -39797,7 +39858,7 @@
                           "type": "integer"
                         },
                         {
-                          "$ref": "#/$defs/_348"
+                          "$ref": "#/$defs/_349"
                         }
                       ],
                       "description": "If set, attaches to the process via the given port. This is generally no longer necessary for Node.js programs and loses the ability to debug child processes, but can be useful in more esoteric scenarios such as with Deno and Docker launches. If set to 0, a random port will be chosen and --inspect-brk added to the launch arguments automatically.",
@@ -39834,85 +39895,85 @@
                   },
                   "properties": {
                     "resolveSourceMapLocations": {
-                      "$ref": "#/$defs/_319"
-                    },
-                    "outFiles": {
                       "$ref": "#/$defs/_320"
                     },
-                    "pauseForSourceMap": {
+                    "outFiles": {
                       "$ref": "#/$defs/_321"
                     },
-                    "showAsyncStacks": {
+                    "pauseForSourceMap": {
                       "$ref": "#/$defs/_322"
                     },
-                    "skipFiles": {
+                    "showAsyncStacks": {
                       "$ref": "#/$defs/_323"
                     },
-                    "smartStep": {
+                    "skipFiles": {
                       "$ref": "#/$defs/_324"
                     },
-                    "sourceMaps": {
+                    "smartStep": {
                       "$ref": "#/$defs/_325"
                     },
-                    "sourceMapRenames": {
+                    "sourceMaps": {
                       "$ref": "#/$defs/_326"
                     },
-                    "sourceMapPathOverrides": {
+                    "sourceMapRenames": {
                       "$ref": "#/$defs/_327"
                     },
-                    "timeout": {
+                    "sourceMapPathOverrides": {
                       "$ref": "#/$defs/_328"
                     },
-                    "timeouts": {
+                    "timeout": {
                       "$ref": "#/$defs/_329"
                     },
-                    "trace": {
+                    "timeouts": {
                       "$ref": "#/$defs/_330"
                     },
-                    "outputCapture": {
+                    "trace": {
                       "$ref": "#/$defs/_331"
                     },
-                    "enableContentValidation": {
+                    "outputCapture": {
                       "$ref": "#/$defs/_332"
                     },
-                    "customDescriptionGenerator": {
+                    "enableContentValidation": {
                       "$ref": "#/$defs/_333"
                     },
-                    "customPropertiesGenerator": {
+                    "customDescriptionGenerator": {
                       "$ref": "#/$defs/_334"
                     },
-                    "cascadeTerminateToConfigurations": {
+                    "customPropertiesGenerator": {
                       "$ref": "#/$defs/_335"
                     },
-                    "enableDWARF": {
+                    "cascadeTerminateToConfigurations": {
                       "$ref": "#/$defs/_336"
                     },
-                    "cwd": {
+                    "enableDWARF": {
                       "$ref": "#/$defs/_337"
                     },
-                    "localRoot": {
+                    "cwd": {
                       "$ref": "#/$defs/_338"
                     },
-                    "remoteRoot": {
+                    "localRoot": {
                       "$ref": "#/$defs/_339"
                     },
-                    "autoAttachChildProcesses": {
+                    "remoteRoot": {
                       "$ref": "#/$defs/_340"
                     },
-                    "env": {
+                    "autoAttachChildProcesses": {
                       "$ref": "#/$defs/_341"
                     },
-                    "envFile": {
+                    "env": {
                       "$ref": "#/$defs/_342"
                     },
-                    "runtimeSourcemapPausePatterns": {
+                    "envFile": {
                       "$ref": "#/$defs/_343"
                     },
-                    "nodeVersionHint": {
+                    "runtimeSourcemapPausePatterns": {
                       "$ref": "#/$defs/_344"
                     },
-                    "command": {
+                    "nodeVersionHint": {
                       "$ref": "#/$defs/_345"
+                    },
+                    "command": {
+                      "$ref": "#/$defs/_346"
                     }
                   }
                 }
@@ -40026,7 +40087,7 @@
               ]
             },
             "enabled": {
-              "$ref": "#/$defs/_346"
+              "$ref": "#/$defs/_347"
             }
           }
         }
@@ -40053,82 +40114,82 @@
       "markdownDescription": "Default options used when debugging a process through the `Debug: Attach to Node.js Process` command",
       "properties": {
         "resolveSourceMapLocations": {
-          "$ref": "#/$defs/_319"
-        },
-        "outFiles": {
           "$ref": "#/$defs/_320"
         },
-        "pauseForSourceMap": {
+        "outFiles": {
           "$ref": "#/$defs/_321"
         },
-        "showAsyncStacks": {
+        "pauseForSourceMap": {
           "$ref": "#/$defs/_322"
         },
-        "skipFiles": {
+        "showAsyncStacks": {
           "$ref": "#/$defs/_323"
         },
-        "smartStep": {
+        "skipFiles": {
           "$ref": "#/$defs/_324"
         },
-        "sourceMaps": {
+        "smartStep": {
           "$ref": "#/$defs/_325"
         },
-        "sourceMapRenames": {
+        "sourceMaps": {
           "$ref": "#/$defs/_326"
         },
-        "sourceMapPathOverrides": {
+        "sourceMapRenames": {
           "$ref": "#/$defs/_327"
         },
-        "timeout": {
+        "sourceMapPathOverrides": {
           "$ref": "#/$defs/_328"
         },
-        "timeouts": {
+        "timeout": {
           "$ref": "#/$defs/_329"
         },
-        "trace": {
+        "timeouts": {
           "$ref": "#/$defs/_330"
         },
-        "outputCapture": {
+        "trace": {
           "$ref": "#/$defs/_331"
         },
-        "enableContentValidation": {
+        "outputCapture": {
           "$ref": "#/$defs/_332"
         },
-        "customDescriptionGenerator": {
+        "enableContentValidation": {
           "$ref": "#/$defs/_333"
         },
-        "customPropertiesGenerator": {
+        "customDescriptionGenerator": {
           "$ref": "#/$defs/_334"
         },
-        "cascadeTerminateToConfigurations": {
+        "customPropertiesGenerator": {
           "$ref": "#/$defs/_335"
         },
-        "enableDWARF": {
+        "cascadeTerminateToConfigurations": {
           "$ref": "#/$defs/_336"
         },
-        "cwd": {
+        "enableDWARF": {
           "$ref": "#/$defs/_337"
         },
-        "localRoot": {
+        "cwd": {
           "$ref": "#/$defs/_338"
         },
-        "remoteRoot": {
+        "localRoot": {
           "$ref": "#/$defs/_339"
         },
-        "autoAttachChildProcesses": {
+        "remoteRoot": {
           "$ref": "#/$defs/_340"
         },
-        "env": {
+        "autoAttachChildProcesses": {
           "$ref": "#/$defs/_341"
         },
-        "envFile": {
+        "env": {
           "$ref": "#/$defs/_342"
         },
-        "runtimeSourcemapPausePatterns": {
+        "envFile": {
           "$ref": "#/$defs/_343"
         },
-        "nodeVersionHint": {
+        "runtimeSourcemapPausePatterns": {
           "$ref": "#/$defs/_344"
+        },
+        "nodeVersionHint": {
+          "$ref": "#/$defs/_345"
         },
         "address": {
           "type": "string",
@@ -40143,7 +40204,7 @@
               "type": "integer"
             },
             {
-              "$ref": "#/$defs/_348"
+              "$ref": "#/$defs/_349"
             }
           ],
           "tags": [
@@ -40159,7 +40220,7 @@
           "description": "Explicit Host header to use when connecting to the websocket of inspector. If unspecified, the host header will be set to 'localhost'. This is useful when the inspector is running behind a proxy that only accept particular Host header."
         },
         "restart": {
-          "$ref": "#/$defs/_347"
+          "$ref": "#/$defs/_348"
         },
         "processId": {
           "type": "string",
@@ -41083,10 +41144,10 @@
       "restricted": false
     },
     "javascript.preferences.quoteStyle": {
-      "$ref": "#/$defs/_349"
+      "$ref": "#/$defs/_350"
     },
     "typescript.preferences.quoteStyle": {
-      "$ref": "#/$defs/_349"
+      "$ref": "#/$defs/_350"
     },
     "js/ts.preferences.importModuleSpecifier": {
       "type": "string",
@@ -41125,10 +41186,10 @@
       "restricted": false
     },
     "javascript.preferences.importModuleSpecifier": {
-      "$ref": "#/$defs/_350"
+      "$ref": "#/$defs/_351"
     },
     "typescript.preferences.importModuleSpecifier": {
-      "$ref": "#/$defs/_350"
+      "$ref": "#/$defs/_351"
     },
     "js/ts.preferences.importModuleSpecifierEnding": {
       "type": "string",
@@ -41173,10 +41234,10 @@
       "restricted": false
     },
     "javascript.preferences.importModuleSpecifierEnding": {
-      "$ref": "#/$defs/_351"
+      "$ref": "#/$defs/_352"
     },
     "typescript.preferences.importModuleSpecifierEnding": {
-      "$ref": "#/$defs/_351"
+      "$ref": "#/$defs/_352"
     },
     "js/ts.preferences.jsxAttributeCompletionStyle": {
       "type": "string",
@@ -41368,10 +41429,10 @@
       "restricted": false
     },
     "javascript.preferences.autoImportFileExcludePatterns": {
-      "$ref": "#/$defs/_352"
+      "$ref": "#/$defs/_353"
     },
     "typescript.preferences.autoImportFileExcludePatterns": {
-      "$ref": "#/$defs/_352"
+      "$ref": "#/$defs/_353"
     },
     "js/ts.preferences.autoImportSpecifierExcludeRegexes": {
       "type": "array",
@@ -41400,10 +41461,10 @@
       "restricted": false
     },
     "javascript.preferences.autoImportSpecifierExcludeRegexes": {
-      "$ref": "#/$defs/_353"
+      "$ref": "#/$defs/_354"
     },
     "typescript.preferences.autoImportSpecifierExcludeRegexes": {
-      "$ref": "#/$defs/_353"
+      "$ref": "#/$defs/_354"
     },
     "js/ts.preferences.preferTypeOnlyAutoImports": {
       "type": "boolean",
@@ -41475,10 +41536,10 @@
       "restricted": false
     },
     "javascript.preferences.useAliasesForRenames": {
-      "$ref": "#/$defs/_354"
+      "$ref": "#/$defs/_355"
     },
     "typescript.preferences.useAliasesForRenames": {
-      "$ref": "#/$defs/_354"
+      "$ref": "#/$defs/_355"
     },
     "js/ts.preferences.renameMatchingJsxTags": {
       "type": "boolean",
@@ -41505,35 +41566,35 @@
       "restricted": false
     },
     "javascript.preferences.renameMatchingJsxTags": {
-      "$ref": "#/$defs/_355"
+      "$ref": "#/$defs/_356"
     },
     "typescript.preferences.renameMatchingJsxTags": {
-      "$ref": "#/$defs/_355"
+      "$ref": "#/$defs/_356"
     },
     "js/ts.preferences.organizeImports": {
       "type": "object",
       "markdownDescription": "Advanced preferences that control how imports are ordered.",
       "properties": {
         "caseSensitivity": {
-          "$ref": "#/$defs/_356"
-        },
-        "typeOrder": {
           "$ref": "#/$defs/_357"
         },
-        "unicodeCollation": {
+        "typeOrder": {
           "$ref": "#/$defs/_358"
         },
-        "locale": {
+        "unicodeCollation": {
           "$ref": "#/$defs/_359"
         },
-        "numericCollation": {
+        "locale": {
           "$ref": "#/$defs/_360"
         },
-        "accentCollation": {
+        "numericCollation": {
           "$ref": "#/$defs/_361"
         },
-        "caseFirst": {
+        "accentCollation": {
           "$ref": "#/$defs/_362"
+        },
+        "caseFirst": {
+          "$ref": "#/$defs/_363"
         }
       },
       "keywords": [
@@ -41563,25 +41624,25 @@
       "markdownDeprecationMessage": "This setting is deprecated. Use `#js/ts.preferences.organizeImports#` instead.",
       "properties": {
         "caseSensitivity": {
-          "$ref": "#/$defs/_356"
-        },
-        "typeOrder": {
           "$ref": "#/$defs/_357"
         },
-        "unicodeCollation": {
+        "typeOrder": {
           "$ref": "#/$defs/_358"
         },
-        "locale": {
+        "unicodeCollation": {
           "$ref": "#/$defs/_359"
         },
-        "numericCollation": {
+        "locale": {
           "$ref": "#/$defs/_360"
         },
-        "accentCollation": {
+        "numericCollation": {
           "$ref": "#/$defs/_361"
         },
-        "caseFirst": {
+        "accentCollation": {
           "$ref": "#/$defs/_362"
+        },
+        "caseFirst": {
+          "$ref": "#/$defs/_363"
         }
       },
       "scope": 4,
@@ -41622,22 +41683,22 @@
           "default": "auto"
         },
         "typeOrder": {
-          "$ref": "#/$defs/_357"
-        },
-        "unicodeCollation": {
           "$ref": "#/$defs/_358"
         },
-        "locale": {
+        "unicodeCollation": {
           "$ref": "#/$defs/_359"
         },
-        "numericCollation": {
+        "locale": {
           "$ref": "#/$defs/_360"
         },
-        "accentCollation": {
+        "numericCollation": {
           "$ref": "#/$defs/_361"
         },
-        "caseFirst": {
+        "accentCollation": {
           "$ref": "#/$defs/_362"
+        },
+        "caseFirst": {
+          "$ref": "#/$defs/_363"
         }
       },
       "scope": 4,
@@ -41749,10 +41810,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterCommaDelimiter": {
-      "$ref": "#/$defs/_363"
+      "$ref": "#/$defs/_364"
     },
     "typescript.format.insertSpaceAfterCommaDelimiter": {
-      "$ref": "#/$defs/_363"
+      "$ref": "#/$defs/_364"
     },
     "js/ts.format.insertSpaceAfterConstructor": {
       "type": "boolean",
@@ -41779,10 +41840,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterConstructor": {
-      "$ref": "#/$defs/_364"
+      "$ref": "#/$defs/_365"
     },
     "typescript.format.insertSpaceAfterConstructor": {
-      "$ref": "#/$defs/_364"
+      "$ref": "#/$defs/_365"
     },
     "js/ts.format.insertSpaceAfterSemicolonInForStatements": {
       "type": "boolean",
@@ -41809,10 +41870,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterSemicolonInForStatements": {
-      "$ref": "#/$defs/_365"
+      "$ref": "#/$defs/_366"
     },
     "typescript.format.insertSpaceAfterSemicolonInForStatements": {
-      "$ref": "#/$defs/_365"
+      "$ref": "#/$defs/_366"
     },
     "js/ts.format.insertSpaceBeforeAndAfterBinaryOperators": {
       "type": "boolean",
@@ -41839,10 +41900,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceBeforeAndAfterBinaryOperators": {
-      "$ref": "#/$defs/_366"
+      "$ref": "#/$defs/_367"
     },
     "typescript.format.insertSpaceBeforeAndAfterBinaryOperators": {
-      "$ref": "#/$defs/_366"
+      "$ref": "#/$defs/_367"
     },
     "js/ts.format.insertSpaceAfterKeywordsInControlFlowStatements": {
       "type": "boolean",
@@ -41869,10 +41930,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterKeywordsInControlFlowStatements": {
-      "$ref": "#/$defs/_367"
+      "$ref": "#/$defs/_368"
     },
     "typescript.format.insertSpaceAfterKeywordsInControlFlowStatements": {
-      "$ref": "#/$defs/_367"
+      "$ref": "#/$defs/_368"
     },
     "js/ts.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions": {
       "type": "boolean",
@@ -41899,10 +41960,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions": {
-      "$ref": "#/$defs/_368"
+      "$ref": "#/$defs/_369"
     },
     "typescript.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions": {
-      "$ref": "#/$defs/_368"
+      "$ref": "#/$defs/_369"
     },
     "js/ts.format.insertSpaceBeforeFunctionParenthesis": {
       "type": "boolean",
@@ -41929,10 +41990,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceBeforeFunctionParenthesis": {
-      "$ref": "#/$defs/_369"
+      "$ref": "#/$defs/_370"
     },
     "typescript.format.insertSpaceBeforeFunctionParenthesis": {
-      "$ref": "#/$defs/_369"
+      "$ref": "#/$defs/_370"
     },
     "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis": {
       "type": "boolean",
@@ -41959,10 +42020,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis": {
-      "$ref": "#/$defs/_370"
+      "$ref": "#/$defs/_371"
     },
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis": {
-      "$ref": "#/$defs/_370"
+      "$ref": "#/$defs/_371"
     },
     "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets": {
       "type": "boolean",
@@ -41989,10 +42050,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets": {
-      "$ref": "#/$defs/_371"
+      "$ref": "#/$defs/_372"
     },
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets": {
-      "$ref": "#/$defs/_371"
+      "$ref": "#/$defs/_372"
     },
     "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces": {
       "type": "boolean",
@@ -42019,10 +42080,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces": {
-      "$ref": "#/$defs/_372"
+      "$ref": "#/$defs/_373"
     },
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces": {
-      "$ref": "#/$defs/_372"
+      "$ref": "#/$defs/_373"
     },
     "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": {
       "type": "boolean",
@@ -42049,10 +42110,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": {
-      "$ref": "#/$defs/_373"
+      "$ref": "#/$defs/_374"
     },
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": {
-      "$ref": "#/$defs/_373"
+      "$ref": "#/$defs/_374"
     },
     "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces": {
       "type": "boolean",
@@ -42079,10 +42140,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces": {
-      "$ref": "#/$defs/_374"
+      "$ref": "#/$defs/_375"
     },
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces": {
-      "$ref": "#/$defs/_374"
+      "$ref": "#/$defs/_375"
     },
     "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces": {
       "type": "boolean",
@@ -42109,10 +42170,10 @@
       "restricted": false
     },
     "javascript.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces": {
-      "$ref": "#/$defs/_375"
+      "$ref": "#/$defs/_376"
     },
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces": {
-      "$ref": "#/$defs/_375"
+      "$ref": "#/$defs/_376"
     },
     "js/ts.format.insertSpaceAfterTypeAssertion": {
       "type": "boolean",
@@ -42184,10 +42245,10 @@
       "restricted": false
     },
     "javascript.format.placeOpenBraceOnNewLineForFunctions": {
-      "$ref": "#/$defs/_376"
+      "$ref": "#/$defs/_377"
     },
     "typescript.format.placeOpenBraceOnNewLineForFunctions": {
-      "$ref": "#/$defs/_376"
+      "$ref": "#/$defs/_377"
     },
     "js/ts.format.placeOpenBraceOnNewLineForControlBlocks": {
       "type": "boolean",
@@ -42214,10 +42275,10 @@
       "restricted": false
     },
     "javascript.format.placeOpenBraceOnNewLineForControlBlocks": {
-      "$ref": "#/$defs/_377"
+      "$ref": "#/$defs/_378"
     },
     "typescript.format.placeOpenBraceOnNewLineForControlBlocks": {
-      "$ref": "#/$defs/_377"
+      "$ref": "#/$defs/_378"
     },
     "js/ts.format.semicolons": {
       "type": "string",
@@ -42254,10 +42315,10 @@
       "restricted": false
     },
     "javascript.format.semicolons": {
-      "$ref": "#/$defs/_378"
+      "$ref": "#/$defs/_379"
     },
     "typescript.format.semicolons": {
-      "$ref": "#/$defs/_378"
+      "$ref": "#/$defs/_379"
     },
     "js/ts.format.indentSwitchCase": {
       "type": "boolean",
@@ -42284,10 +42345,10 @@
       "restricted": false
     },
     "javascript.format.indentSwitchCase": {
-      "$ref": "#/$defs/_379"
+      "$ref": "#/$defs/_380"
     },
     "typescript.format.indentSwitchCase": {
-      "$ref": "#/$defs/_379"
+      "$ref": "#/$defs/_380"
     },
     "js/ts.validate.enabled": {
       "type": "boolean",
@@ -42725,10 +42786,10 @@
       "restricted": false
     },
     "typescript.updateImportsOnFileMove.enabled": {
-      "$ref": "#/$defs/_380"
+      "$ref": "#/$defs/_381"
     },
     "javascript.updateImportsOnFileMove.enabled": {
-      "$ref": "#/$defs/_380"
+      "$ref": "#/$defs/_381"
     },
     "js/ts.autoClosingTags.enabled": {
       "type": "boolean",
@@ -42755,10 +42816,10 @@
       "restricted": false
     },
     "typescript.autoClosingTags": {
-      "$ref": "#/$defs/_381"
+      "$ref": "#/$defs/_382"
     },
     "javascript.autoClosingTags": {
-      "$ref": "#/$defs/_381"
+      "$ref": "#/$defs/_382"
     },
     "js/ts.workspaceSymbols.scope": {
       "type": "string",
@@ -42846,10 +42907,10 @@
       "restricted": false
     },
     "typescript.preferGoToSourceDefinition": {
-      "$ref": "#/$defs/_382"
+      "$ref": "#/$defs/_383"
     },
     "javascript.preferGoToSourceDefinition": {
-      "$ref": "#/$defs/_382"
+      "$ref": "#/$defs/_383"
     },
     "js/ts.workspaceSymbols.excludeLibrarySymbols": {
       "type": "boolean",
@@ -42921,10 +42982,10 @@
       "restricted": false
     },
     "javascript.updateImportsOnPaste.enabled": {
-      "$ref": "#/$defs/_383"
+      "$ref": "#/$defs/_384"
     },
     "typescript.updateImportsOnPaste.enabled": {
-      "$ref": "#/$defs/_383"
+      "$ref": "#/$defs/_384"
     },
     "js/ts.hover.maximumLength": {
       "type": "number",
@@ -42971,10 +43032,10 @@
       "restricted": false
     },
     "javascript.suggest.enabled": {
-      "$ref": "#/$defs/_384"
+      "$ref": "#/$defs/_385"
     },
     "typescript.suggest.enabled": {
-      "$ref": "#/$defs/_384"
+      "$ref": "#/$defs/_385"
     },
     "js/ts.suggest.autoImports": {
       "type": "boolean",
@@ -43001,10 +43062,10 @@
       "restricted": false
     },
     "javascript.suggest.autoImports": {
-      "$ref": "#/$defs/_385"
+      "$ref": "#/$defs/_386"
     },
     "typescript.suggest.autoImports": {
-      "$ref": "#/$defs/_385"
+      "$ref": "#/$defs/_386"
     },
     "js/ts.suggest.names": {
       "type": "boolean",
@@ -43076,10 +43137,10 @@
       "restricted": false
     },
     "javascript.suggest.completeFunctionCalls": {
-      "$ref": "#/$defs/_386"
+      "$ref": "#/$defs/_387"
     },
     "typescript.suggest.completeFunctionCalls": {
-      "$ref": "#/$defs/_386"
+      "$ref": "#/$defs/_387"
     },
     "js/ts.suggest.paths": {
       "type": "boolean",
@@ -43106,10 +43167,10 @@
       "restricted": false
     },
     "javascript.suggest.paths": {
-      "$ref": "#/$defs/_387"
+      "$ref": "#/$defs/_388"
     },
     "typescript.suggest.paths": {
-      "$ref": "#/$defs/_387"
+      "$ref": "#/$defs/_388"
     },
     "js/ts.suggest.jsdoc.enabled": {
       "type": "boolean",
@@ -43136,10 +43197,10 @@
       "restricted": false
     },
     "javascript.suggest.completeJSDocs": {
-      "$ref": "#/$defs/_388"
+      "$ref": "#/$defs/_389"
     },
     "typescript.suggest.completeJSDocs": {
-      "$ref": "#/$defs/_388"
+      "$ref": "#/$defs/_389"
     },
     "js/ts.suggest.jsdoc.generateReturns": {
       "type": "boolean",
@@ -43166,10 +43227,10 @@
       "restricted": false
     },
     "javascript.suggest.jsdoc.generateReturns": {
-      "$ref": "#/$defs/_389"
+      "$ref": "#/$defs/_390"
     },
     "typescript.suggest.jsdoc.generateReturns": {
-      "$ref": "#/$defs/_389"
+      "$ref": "#/$defs/_390"
     },
     "js/ts.suggest.includeAutomaticOptionalChainCompletions": {
       "type": "boolean",
@@ -43196,10 +43257,10 @@
       "restricted": false
     },
     "javascript.suggest.includeAutomaticOptionalChainCompletions": {
-      "$ref": "#/$defs/_390"
+      "$ref": "#/$defs/_391"
     },
     "typescript.suggest.includeAutomaticOptionalChainCompletions": {
-      "$ref": "#/$defs/_390"
+      "$ref": "#/$defs/_391"
     },
     "js/ts.suggest.includeCompletionsForImportStatements": {
       "type": "boolean",
@@ -43226,10 +43287,10 @@
       "restricted": false
     },
     "javascript.suggest.includeCompletionsForImportStatements": {
-      "$ref": "#/$defs/_391"
+      "$ref": "#/$defs/_392"
     },
     "typescript.suggest.includeCompletionsForImportStatements": {
-      "$ref": "#/$defs/_391"
+      "$ref": "#/$defs/_392"
     },
     "js/ts.suggest.classMemberSnippets.enabled": {
       "type": "boolean",
@@ -43256,10 +43317,10 @@
       "restricted": false
     },
     "javascript.suggest.classMemberSnippets.enabled": {
-      "$ref": "#/$defs/_392"
+      "$ref": "#/$defs/_393"
     },
     "typescript.suggest.classMemberSnippets.enabled": {
-      "$ref": "#/$defs/_392"
+      "$ref": "#/$defs/_393"
     },
     "js/ts.suggest.objectLiteralMethodSnippets.enabled": {
       "type": "boolean",
@@ -43331,10 +43392,10 @@
       "restricted": false
     },
     "javascript.referencesCodeLens.enabled": {
-      "$ref": "#/$defs/_393"
+      "$ref": "#/$defs/_394"
     },
     "typescript.referencesCodeLens.enabled": {
-      "$ref": "#/$defs/_393"
+      "$ref": "#/$defs/_394"
     },
     "js/ts.referencesCodeLens.showOnAllFunctions": {
       "type": "boolean",
@@ -43361,10 +43422,10 @@
       "restricted": false
     },
     "javascript.referencesCodeLens.showOnAllFunctions": {
-      "$ref": "#/$defs/_394"
+      "$ref": "#/$defs/_395"
     },
     "typescript.referencesCodeLens.showOnAllFunctions": {
-      "$ref": "#/$defs/_394"
+      "$ref": "#/$defs/_395"
     },
     "js/ts.implementationsCodeLens.enabled": {
       "type": "boolean",
@@ -43536,10 +43597,10 @@
       "restricted": false
     },
     "javascript.inlayHints.parameterNames.enabled": {
-      "$ref": "#/$defs/_395"
+      "$ref": "#/$defs/_396"
     },
     "typescript.inlayHints.parameterNames.enabled": {
-      "$ref": "#/$defs/_395"
+      "$ref": "#/$defs/_396"
     },
     "js/ts.inlayHints.parameterNames.suppressWhenArgumentMatchesName": {
       "type": "boolean",
@@ -43566,10 +43627,10 @@
       "restricted": false
     },
     "javascript.inlayHints.parameterNames.suppressWhenArgumentMatchesName": {
-      "$ref": "#/$defs/_396"
+      "$ref": "#/$defs/_397"
     },
     "typescript.inlayHints.parameterNames.suppressWhenArgumentMatchesName": {
-      "$ref": "#/$defs/_396"
+      "$ref": "#/$defs/_397"
     },
     "js/ts.inlayHints.parameterTypes.enabled": {
       "type": "boolean",
@@ -43596,10 +43657,10 @@
       "restricted": false
     },
     "javascript.inlayHints.parameterTypes.enabled": {
-      "$ref": "#/$defs/_397"
+      "$ref": "#/$defs/_398"
     },
     "typescript.inlayHints.parameterTypes.enabled": {
-      "$ref": "#/$defs/_397"
+      "$ref": "#/$defs/_398"
     },
     "js/ts.inlayHints.variableTypes.enabled": {
       "type": "boolean",
@@ -43626,10 +43687,10 @@
       "restricted": false
     },
     "javascript.inlayHints.variableTypes.enabled": {
-      "$ref": "#/$defs/_398"
+      "$ref": "#/$defs/_399"
     },
     "typescript.inlayHints.variableTypes.enabled": {
-      "$ref": "#/$defs/_398"
+      "$ref": "#/$defs/_399"
     },
     "js/ts.inlayHints.variableTypes.suppressWhenTypeMatchesName": {
       "type": "boolean",
@@ -43656,10 +43717,10 @@
       "restricted": false
     },
     "javascript.inlayHints.variableTypes.suppressWhenTypeMatchesName": {
-      "$ref": "#/$defs/_399"
+      "$ref": "#/$defs/_400"
     },
     "typescript.inlayHints.variableTypes.suppressWhenTypeMatchesName": {
-      "$ref": "#/$defs/_399"
+      "$ref": "#/$defs/_400"
     },
     "js/ts.inlayHints.propertyDeclarationTypes.enabled": {
       "type": "boolean",
@@ -43686,10 +43747,10 @@
       "restricted": false
     },
     "javascript.inlayHints.propertyDeclarationTypes.enabled": {
-      "$ref": "#/$defs/_400"
+      "$ref": "#/$defs/_401"
     },
     "typescript.inlayHints.propertyDeclarationTypes.enabled": {
-      "$ref": "#/$defs/_400"
+      "$ref": "#/$defs/_401"
     },
     "js/ts.inlayHints.functionLikeReturnTypes.enabled": {
       "type": "boolean",
@@ -43716,10 +43777,10 @@
       "restricted": false
     },
     "javascript.inlayHints.functionLikeReturnTypes.enabled": {
-      "$ref": "#/$defs/_401"
+      "$ref": "#/$defs/_402"
     },
     "typescript.inlayHints.functionLikeReturnTypes.enabled": {
-      "$ref": "#/$defs/_401"
+      "$ref": "#/$defs/_402"
     },
     "js/ts.inlayHints.enumMemberValues.enabled": {
       "type": "boolean",
@@ -44338,10 +44399,10 @@
       "default": "vscode",
       "oneOf": [
         {
-          "$ref": "#/$defs/_402"
+          "$ref": "#/$defs/_403"
         },
         {
-          "$ref": "#/$defs/_403"
+          "$ref": "#/$defs/_404"
         }
       ],
       "keywords": [
@@ -44370,10 +44431,10 @@
       "markdownDeprecationMessage": "This setting is deprecated. Use `#js/ts.tsserver.watchOptions#` instead.",
       "oneOf": [
         {
-          "$ref": "#/$defs/_402"
+          "$ref": "#/$defs/_403"
         },
         {
-          "$ref": "#/$defs/_403"
+          "$ref": "#/$defs/_404"
         }
       ],
       "section": {
@@ -44498,7 +44559,7 @@
     "js/ts.tsserver.pluginPaths": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/_404"
+        "$ref": "#/$defs/_405"
       },
       "default": [],
       "description": "Additional paths to discover TypeScript Language Service plugins.",
@@ -44525,7 +44586,7 @@
       "deprecationMessage": "This setting is deprecated. Use js/ts.tsserver.pluginPaths instead.",
       "type": "array",
       "items": {
-        "$ref": "#/$defs/_404"
+        "$ref": "#/$defs/_405"
       },
       "default": [],
       "description": "Additional paths to discover TypeScript Language Service plugins.",
@@ -44544,22 +44605,6 @@
         "displayName": "JavaScript and TypeScript Language Features"
       },
       "defaultDefaultValue": [],
-      "restricted": false
-    },
-    "chat.agent.maxRequests": {
-      "type": "number",
-      "markdownDescription": "The maximum number of requests to allow per-turn when using an agent. When the limit is reached, will ask to confirm to continue.",
-      "default": 50,
-      "order": 2,
-      "agentsWindow": {
-        "default": 1000
-      },
-      "section": {
-        "id": "chatSidebar",
-        "title": "Chat"
-      },
-      "defaultDefaultValue": 50,
-      "scope": 4,
       "restricted": false
     },
     "workbench.editor.autoLockGroups": {
@@ -44774,51 +44819,6 @@
       "scope": 4,
       "restricted": false
     },
-    "workbench.editorAssociations": {
-      "type": "object",
-      "markdownDescription": "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `\"*.hex\": \"hexEditor.hexedit\"`). These have precedence over the default behavior.",
-      "patternProperties": {
-        ".*": {
-          "$ref": "#/$defs/_405"
-        }
-      },
-      "agentsWindow": {
-        "default": {
-          "*.html": "workbench.editor.browser",
-          "*.md": "vscode.markdown.editor"
-        }
-      },
-      "section": {
-        "id": "workbench",
-        "title": "Workbench",
-        "order": 7
-      },
-      "default": {},
-      "scope": 4,
-      "restricted": false
-    },
-    "workbench.diffEditorAssociations": {
-      "type": "object",
-      "markdownDescription": "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `\"*.md\": \"vscode.markdown.preview.editor\"`). These override `workbench.editorAssociations` for diffs.",
-      "patternProperties": {
-        ".*": {
-          "$ref": "#/$defs/_405"
-        }
-      },
-      "agentsWindow": {
-        "default": {
-          "*.md": "vscode.markdown.editor"
-        }
-      },
-      "section": {
-        "id": "workbench",
-        "title": "Workbench",
-        "order": 7
-      },
-      "default": {},
-      "scope": 4,
-      "restricted": false
-    },
     "workbench.editorLargeFileConfirmation": {
       "type": "number",
       "default": 1024,
@@ -44832,6 +44832,86 @@
       },
       "defaultDefaultValue": 1024,
       "restricted": false
+    },
+    "terminal.integrated.defaultProfile.linux": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on Linux.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "enum": [
+        null,
+        "sh",
+        "sh (2)",
+        "bash",
+        "bash (2)",
+        "rbash",
+        "rbash (2)",
+        "dash",
+        "screen",
+        "tmux",
+        "pwsh",
+        "pwsh (2)",
+        "JavaScript Debug Terminal",
+        "Agent Host (This Computer)"
+      ],
+      "markdownEnumDescriptions": [
+        "Automatically detect the default",
+        "$(terminal) sh\n- path: /bin/sh",
+        "$(terminal) sh (2)\n- path: /usr/bin/sh",
+        "$(terminal-bash) bash\n- path: /usr/bin/bash",
+        "$(terminal) bash (2)\n- path: /usr/bin/bash",
+        "$(terminal) rbash\n- path: /bin/rbash",
+        "$(terminal) rbash (2)\n- path: /usr/bin/rbash",
+        "$(terminal) dash\n- path: /usr/bin/dash",
+        "$(terminal) screen\n- path: /usr/bin/screen",
+        "$(terminal-tmux) tmux\n- path: /usr/bin/tmux",
+        "$(terminal-powershell) pwsh\n- path: /usr/bin/pwsh",
+        "$(terminal) pwsh (2)\n- path: /opt/microsoft/powershell/7/pwsh",
+        "$($(debug)) JavaScript Debug Terminal\n- extensionIdentifier: ms-vscode.js-debug",
+        "$(remote) Agent Host (This Computer)\n- extensionIdentifier: vscode.agent-host-terminal"
+      ],
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
+    "terminal.integrated.defaultProfile.osx": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on macOS.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
+    "terminal.integrated.defaultProfile.windows": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on Windows.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
     },
     "settingsSync.keybindingsPerPlatform": {
       "type": "boolean",
@@ -45054,86 +45134,6 @@
       },
       "defaultDefaultValue": "x-terminal-emulator",
       "restricted": false
-    },
-    "terminal.integrated.defaultProfile.linux": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on Linux.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "enum": [
-        null,
-        "sh",
-        "sh (2)",
-        "bash",
-        "bash (2)",
-        "rbash",
-        "rbash (2)",
-        "dash",
-        "screen",
-        "tmux",
-        "pwsh",
-        "pwsh (2)",
-        "JavaScript Debug Terminal",
-        "Agent Host (This Computer)"
-      ],
-      "markdownEnumDescriptions": [
-        "Automatically detect the default",
-        "$(terminal) sh\n- path: /bin/sh",
-        "$(terminal) sh (2)\n- path: /usr/bin/sh",
-        "$(terminal-bash) bash\n- path: /usr/bin/bash",
-        "$(terminal) bash (2)\n- path: /usr/bin/bash",
-        "$(terminal) rbash\n- path: /bin/rbash",
-        "$(terminal) rbash (2)\n- path: /usr/bin/rbash",
-        "$(terminal) dash\n- path: /usr/bin/dash",
-        "$(terminal) screen\n- path: /usr/bin/screen",
-        "$(terminal-tmux) tmux\n- path: /usr/bin/tmux",
-        "$(terminal-powershell) pwsh\n- path: /usr/bin/pwsh",
-        "$(terminal) pwsh (2)\n- path: /opt/microsoft/powershell/7/pwsh",
-        "$($(debug)) JavaScript Debug Terminal\n- extensionIdentifier: ms-vscode.js-debug",
-        "$(remote) Agent Host (This Computer)\n- extensionIdentifier: vscode.agent-host-terminal"
-      ],
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
-    },
-    "terminal.integrated.defaultProfile.osx": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on macOS.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
-    },
-    "terminal.integrated.defaultProfile.windows": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on Windows.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
     },
     "window.newWindowProfile": {
       "type": [
@@ -46504,13 +46504,13 @@
     "_68": {
       "anyOf": [
         {
-          "$ref": "#/$defs/_293"
-        },
-        {
           "$ref": "#/$defs/_294"
         },
         {
           "$ref": "#/$defs/_295"
+        },
+        {
+          "$ref": "#/$defs/_296"
         }
       ],
       "default": "normal",
@@ -49410,7 +49410,7 @@
           "type": "string"
         },
         {
-          "$ref": "#/$defs/_279"
+          "$ref": "#/$defs/_280"
         }
       ],
       "description": "Locales to be used for word segmentation when doing word related navigations or operations. Specify the BCP 47 language tag of the word you wish to recognize (e.g., ja, zh-CN, zh-Hant-TW, etc.).",
@@ -49780,106 +49780,128 @@
       "default": false
     },
     "_263": {
+      "type": "string",
+      "enum": [
+        "default",
+        "workbench.editor.chatSession",
+        "workbench.editorinputs.searchEditorInput",
+        "imagePreview.previewEditor",
+        "vscode.videoPreview",
+        "vscode.audioPreview",
+        "workbench.editor.browser",
+        "notebookOutputEditor",
+        "repl",
+        "workbench.editors.gettingStartedInput",
+        "jupyter-notebook",
+        "vscode.markdown.preview.editor",
+        "vscode.markdown.editor",
+        "jsProfileVisualizer.cpuprofile.table",
+        "jsProfileVisualizer.heapprofile.table",
+        "jsProfileVisualizer.heapsnapshot.table",
+        "vscode.pdfPreview"
+      ]
+    },
+    "_264": {
       "$ref": "dependency-ef4203e9a781be275818cd63357e12e73cb547f1b947c7fae866d4b789f62050.schema.json",
       "additionalProperties": false
     },
-    "_264": {
+    "_265": {
       "description": "Sets the colors and styles for comments",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json#/definitions/colorGroup"
     },
-    "_265": {
+    "_266": {
       "description": "Sets the colors and styles for strings literals.",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json#/definitions/colorGroup"
     },
-    "_266": {
+    "_267": {
       "description": "Sets the colors and styles for keywords.",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json#/definitions/colorGroup"
     },
-    "_267": {
+    "_268": {
       "description": "Sets the colors and styles for number literals.",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json#/definitions/colorGroup"
     },
-    "_268": {
+    "_269": {
       "description": "Sets the colors and styles for type declarations and references.",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json#/definitions/colorGroup"
     },
-    "_269": {
+    "_270": {
       "description": "Sets the colors and styles for functions declarations and references.",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json#/definitions/colorGroup"
     },
-    "_270": {
+    "_271": {
       "description": "Sets the colors and styles for variables declarations and references.",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json#/definitions/colorGroup"
     },
-    "_271": {
+    "_272": {
       "description": "Sets colors and styles using textmate theming rules (advanced).",
       "$ref": "dependency-6cddd36ddea279678c81e6d4a5983eee5efb3372dd06e05e0f2d3d1a0999ce0f.schema.json"
     },
-    "_272": {
+    "_273": {
       "description": "Whether semantic highlighting should be enabled for this theme.",
       "deprecationMessage": "Use `enabled` in `editor.semanticTokenColorCustomizations` setting instead.",
       "markdownDeprecationMessage": "Use `enabled` in `#editor.semanticTokenColorCustomizations#` setting instead.",
       "type": "boolean"
     },
-    "_273": {
+    "_274": {
       "properties": {
         "comments": {
-          "$ref": "#/$defs/_264"
-        },
-        "strings": {
           "$ref": "#/$defs/_265"
         },
-        "keywords": {
+        "strings": {
           "$ref": "#/$defs/_266"
         },
-        "numbers": {
+        "keywords": {
           "$ref": "#/$defs/_267"
         },
-        "types": {
+        "numbers": {
           "$ref": "#/$defs/_268"
         },
-        "functions": {
+        "types": {
           "$ref": "#/$defs/_269"
         },
-        "variables": {
+        "functions": {
           "$ref": "#/$defs/_270"
         },
-        "textMateRules": {
+        "variables": {
           "$ref": "#/$defs/_271"
         },
-        "semanticHighlighting": {
+        "textMateRules": {
           "$ref": "#/$defs/_272"
+        },
+        "semanticHighlighting": {
+          "$ref": "#/$defs/_273"
         }
       },
       "additionalProperties": false
     },
-    "_274": {
+    "_275": {
       "type": "boolean",
       "description": "Whether semantic highlighting is enabled or disabled for this theme",
       "suggestSortText": "0_enabled"
     },
-    "_275": {
+    "_276": {
       "$ref": "dependency-01eca06eecfaea7a11c9dfe907d5c9c6a7eb3e82fcf14d006a2d907cba9b4356.schema.json",
       "description": "Semantic token styling rules for this theme.",
       "suggestSortText": "0_rules"
     },
-    "_276": {
+    "_277": {
       "type": "object",
       "properties": {
         "enabled": {
-          "$ref": "#/$defs/_274"
+          "$ref": "#/$defs/_275"
         },
         "rules": {
-          "$ref": "#/$defs/_275"
+          "$ref": "#/$defs/_276"
         }
       },
       "additionalProperties": false
     },
-    "_277": {
+    "_278": {
       "type": "boolean",
       "default": true
     },
-    "_278": {
+    "_279": {
       "type": "object",
       "properties": {
         "groupName": {
@@ -49895,21 +49917,21 @@
         "groupName"
       ]
     },
-    "_279": {
+    "_280": {
       "type": "array",
       "items": {
         "type": "string"
       }
     },
-    "_280": {
+    "_281": {
       "pattern": "^(?![A-Za-z]:[\\\\/])(?!/)(?!~(?!/))(?!.*\\\\)(?!.*[*?\\[\\]{}]).*\\S.*$",
       "patternErrorMessage": "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported. Glob patterns are deprecated and will be removed in future versions."
     },
-    "_281": {
+    "_282": {
       "pattern": "^(?![A-Za-z]:[\\\\/])(?!/)(?!~(?!/))(?!.*\\\\)(?!.*[*?\\[\\]{}]).*\\S.*$",
       "patternErrorMessage": "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."
     },
-    "_282": {
+    "_283": {
       "type": "object",
       "properties": {
         "when": {
@@ -49920,11 +49942,11 @@
         }
       }
     },
-    "_283": {
+    "_284": {
       "type": "boolean",
       "description": "The glob pattern to match file paths against. Set to true or false to enable or disable the pattern."
     },
-    "_284": {
+    "_285": {
       "type": "object",
       "required": [
         "path"
@@ -49940,27 +49962,27 @@
           }
         },
         "args": {
-          "$ref": "#/$defs/_285"
-        },
-        "icon": {
           "$ref": "#/$defs/_286"
         },
-        "color": {
+        "icon": {
           "$ref": "#/$defs/_287"
         },
-        "env": {
+        "color": {
           "$ref": "#/$defs/_288"
+        },
+        "env": {
+          "$ref": "#/$defs/_289"
         }
       }
     },
-    "_285": {
+    "_286": {
       "description": "An optional set of arguments to run the shell executable with.",
       "type": "array",
       "items": {
         "type": "string"
       }
     },
-    "_286": {
+    "_287": {
       "description": "A codicon ID to associate with the terminal icon.",
       "type": "string",
       "enum": [
@@ -51562,7 +51584,7 @@
         "$(debug-breakpoint-pending)"
       ]
     },
-    "_287": {
+    "_288": {
       "description": "A theme color ID to associate with the terminal icon.",
       "type": [
         "string",
@@ -51580,7 +51602,7 @@
       ],
       "default": null
     },
-    "_288": {
+    "_289": {
       "markdownDescription": "An object with environment variables that will be added to the terminal profile process. Set to `null` to delete environment variables from the base environment.",
       "type": "object",
       "additionalProperties": {
@@ -51591,7 +51613,7 @@
       },
       "default": {}
     },
-    "_289": {
+    "_290": {
       "type": "object",
       "required": [
         "extensionIdentifier",
@@ -51612,20 +51634,20 @@
           "type": "string"
         },
         "args": {
-          "$ref": "#/$defs/_285"
-        },
-        "icon": {
           "$ref": "#/$defs/_286"
         },
-        "color": {
+        "icon": {
           "$ref": "#/$defs/_287"
         },
-        "env": {
+        "color": {
           "$ref": "#/$defs/_288"
+        },
+        "env": {
+          "$ref": "#/$defs/_289"
         }
       }
     },
-    "_290": {
+    "_291": {
       "type": "object",
       "required": [
         "path"
@@ -51646,47 +51668,47 @@
           "type": "boolean"
         },
         "args": {
-          "$ref": "#/$defs/_285"
-        },
-        "icon": {
           "$ref": "#/$defs/_286"
         },
-        "color": {
+        "icon": {
           "$ref": "#/$defs/_287"
         },
-        "env": {
+        "color": {
           "$ref": "#/$defs/_288"
+        },
+        "env": {
+          "$ref": "#/$defs/_289"
         }
       }
     },
-    "_291": {
+    "_292": {
       "anyOf": [
         {
-          "$ref": "#/$defs/_289"
+          "$ref": "#/$defs/_290"
         },
         {
           "type": "null"
         },
         {
-          "$ref": "#/$defs/_290"
+          "$ref": "#/$defs/_291"
         }
       ]
     },
-    "_292": {
+    "_293": {
       "type": "string",
       "uniqueItems": true
     },
-    "_293": {
+    "_294": {
       "type": "number",
       "minimum": 1,
       "maximum": 1000,
       "errorMessage": "Only \"normal\" and \"bold\" keywords or numbers between 1 and 1000 are allowed."
     },
-    "_294": {
+    "_295": {
       "type": "string",
       "pattern": "^(normal|bold|1000|[1-9][0-9]{0,2})$"
     },
-    "_295": {
+    "_296": {
       "enum": [
         "normal",
         "bold",
@@ -51701,7 +51723,7 @@
         "900"
       ]
     },
-    "_296": {
+    "_297": {
       "type": "boolean",
       "enum": [
         true,
@@ -51713,7 +51735,7 @@
       ],
       "description": "The start of a command to match against. A regular expression can be provided by wrapping the string in `/` characters."
     },
-    "_297": {
+    "_298": {
       "type": "object",
       "required": [
         "path"
@@ -51724,20 +51746,20 @@
           "type": "string"
         },
         "args": {
-          "$ref": "#/$defs/_285"
-        },
-        "icon": {
           "$ref": "#/$defs/_286"
         },
-        "color": {
+        "icon": {
           "$ref": "#/$defs/_287"
         },
-        "env": {
+        "color": {
           "$ref": "#/$defs/_288"
+        },
+        "env": {
+          "$ref": "#/$defs/_289"
         }
       }
     },
-    "_298": {
+    "_299": {
       "type": "array",
       "description": "Array of paths to deny read access. Leave empty to allow reading all paths.",
       "items": {
@@ -51745,7 +51767,7 @@
       },
       "default": []
     },
-    "_299": {
+    "_300": {
       "type": "array",
       "description": "Array of paths to re-allow read access within denied regions. Takes precedence over denyRead.",
       "items": {
@@ -51753,7 +51775,7 @@
       },
       "default": []
     },
-    "_300": {
+    "_301": {
       "type": "array",
       "description": "Array of additional paths to allow write access. Leave empty to disallow writes outside the workspace folders, workspace storage folder, and sandbox temp directory.",
       "items": {
@@ -51761,7 +51783,7 @@
       },
       "default": []
     },
-    "_301": {
+    "_302": {
       "type": "array",
       "description": "Array of paths to deny write access within allowed paths (takes precedence over allowWrite).",
       "items": {
@@ -51769,7 +51791,7 @@
       },
       "default": []
     },
-    "_302": {
+    "_303": {
       "deprecationMessage": "Use chat.tools.terminal.autoApprove instead",
       "deprecated": true,
       "markdownDeprecationMessage": "Use `#chat.tools.terminal.autoApprove#` instead",
@@ -51782,7 +51804,7 @@
       "scope": 4,
       "restricted": false
     },
-    "_303": {
+    "_304": {
       "type": "string",
       "enum": [
         "ui",
@@ -51793,22 +51815,22 @@
         "Workspace extension kind. In a remote window, such extensions are enabled only when available on the remote."
       ]
     },
-    "_304": {
+    "_305": {
       "type": "boolean",
       "description": "Automatically prompt for elevation (if needed) when this port is forwarded. Elevate is required if the local port is a privileged port.",
       "default": false
     },
-    "_305": {
+    "_306": {
       "type": "string",
       "description": "Label that will be shown in the UI for this port.",
       "default": "Application"
     },
-    "_306": {
+    "_307": {
       "type": "boolean",
       "markdownDescription": "When true, a modal dialog will show if the chosen local port isn't used for forwarding.",
       "default": false
     },
-    "_307": {
+    "_308": {
       "type": "string",
       "enum": [
         "http",
@@ -51816,13 +51838,13 @@
       ],
       "description": "The protocol to use when forwarding this port."
     },
-    "_308": {
+    "_309": {
       "type": "object",
       "additionalProperties": {
         "type": "string"
       }
     },
-    "_309": {
+    "_310": {
       "description": "Plays a sound when the active line has a warning.",
       "type": "string",
       "enum": [
@@ -51840,7 +51862,7 @@
         "accessibility"
       ]
     },
-    "_310": {
+    "_311": {
       "type": "object",
       "tags": [
         "accessibility"
@@ -51853,7 +51875,7 @@
       "description": "Plays a signal - sound (audio cue) and/or announcement (alert) - when the active line has a warning.",
       "properties": {
         "sound": {
-          "$ref": "#/$defs/_309"
+          "$ref": "#/$defs/_310"
         },
         "announcement": {
           "description": "Announces when the active line has a warning.",
@@ -51883,14 +51905,14 @@
       "scope": 5,
       "restricted": false
     },
-    "_311": {
+    "_312": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
       "$ref": "dependency-758d82b1ac5ee7cd4ee79419cf8edbba5ba86c445e4556d46e71edad2337498a.schema.json",
       "default": {}
     },
-    "_312": {
+    "_313": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
@@ -51900,7 +51922,7 @@
       },
       "defaultValueSource": {}
     },
-    "_313": {
+    "_314": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
@@ -51911,7 +51933,7 @@
       },
       "defaultValueSource": {}
     },
-    "_314": {
+    "_315": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
@@ -51924,7 +51946,7 @@
       },
       "defaultValueSource": {}
     },
-    "_315": {
+    "_316": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
@@ -51934,7 +51956,7 @@
       },
       "defaultValueSource": {}
     },
-    "_316": {
+    "_317": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
@@ -51944,7 +51966,7 @@
       },
       "defaultValueSource": {}
     },
-    "_317": {
+    "_318": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
@@ -51954,7 +51976,7 @@
       },
       "defaultValueSource": {}
     },
-    "_318": {
+    "_319": {
       "type": "object",
       "description": "Configure editor settings to be overridden for a language.",
       "errorMessage": "This setting does not support per-language configuration.",
@@ -51976,7 +51998,7 @@
       },
       "defaultValueSource": {}
     },
-    "_319": {
+    "_320": {
       "type": [
         "array",
         "null"
@@ -51990,7 +52012,7 @@
         "type": "string"
       }
     },
-    "_320": {
+    "_321": {
       "type": [
         "array"
       ],
@@ -52006,12 +52028,12 @@
         "setup"
       ]
     },
-    "_321": {
+    "_322": {
       "type": "boolean",
       "markdownDescription": "Whether to wait for source maps to load for each incoming script. This has a performance overhead, and might be safely disabled when running off of disk, so long as `rootPath` is not disabled.",
       "default": false
     },
-    "_322": {
+    "_323": {
       "description": "Show the async calls that led to the current call stack.",
       "default": true,
       "oneOf": [
@@ -52042,29 +52064,29 @@
         }
       ]
     },
-    "_323": {
+    "_324": {
       "type": "array",
       "description": "An array of file or folder names, or path globs, to skip when debugging. Star patterns and negations are allowed, for example, `[\"**/node_modules/**\", \"!**/node_modules/my-module/**\"]`",
       "default": [
         "${/**"
       ]
     },
-    "_324": {
+    "_325": {
       "type": "boolean",
       "description": "Automatically step through generated code that cannot be mapped back to the original source.",
       "default": true
     },
-    "_325": {
+    "_326": {
       "type": "boolean",
       "description": "Use JavaScript source maps (if they exist).",
       "default": true
     },
-    "_326": {
+    "_327": {
       "type": "boolean",
       "default": true,
       "description": "Whether to use the \"names\" mapping in sourcemaps. This requires requesting source content, which can be slow with certain debuggers."
     },
-    "_327": {
+    "_328": {
       "type": "object",
       "description": "A set of mappings for rewriting the locations of source files from what the sourcemap says, to their locations on disk.",
       "default": {
@@ -52073,12 +52095,12 @@
         "meteor://💻app/*": "${workspaceFolder}/*"
       }
     },
-    "_328": {
+    "_329": {
       "type": "number",
       "description": "Retry for this number of milliseconds to connect to Node.js. Default is 10000 ms.",
       "default": 10000
     },
-    "_329": {
+    "_330": {
       "type": "object",
       "description": "Timeouts for several debugger operations.",
       "default": {},
@@ -52102,7 +52124,7 @@
       "additionalProperties": false,
       "markdownDescription": "Timeouts for several debugger operations."
     },
-    "_330": {
+    "_331": {
       "description": "Configures what diagnostic output is produced.",
       "default": true,
       "oneOf": [
@@ -52129,7 +52151,7 @@
         }
       ]
     },
-    "_331": {
+    "_332": {
       "enum": [
         "console",
         "std"
@@ -52137,34 +52159,34 @@
       "markdownDescription": "From where to capture output messages: the default debug API if set to `console`, or stdout/stderr streams if set to `std`.",
       "default": "console"
     },
-    "_332": {
+    "_333": {
       "default": true,
       "type": "boolean",
       "description": "Toggles whether we verify the contents of files on disk match the ones loaded in the runtime. This is useful in a variety of scenarios and required in some, but can cause issues if you have server-side transformation of scripts, for example."
     },
-    "_333": {
+    "_334": {
       "type": "string",
       "description": "Customize the textual description the debugger shows for objects (local variables, etc...). Samples:\n      1. this.toString() // will call toString to print all objects\n      2. this.customDescription ? this.customDescription() : defaultValue // Use customDescription method if available, if not return defaultValue\n      3. function (def) { return this.customDescription ? this.customDescription() : def } // Use customDescription method if available, if not return defaultValue\n      "
     },
-    "_334": {
+    "_335": {
       "type": "string",
       "deprecated": true,
       "description": "Customize the properties shown for an object in the debugger (local variables, etc...). Samples:\n    1. { ...this, extraProperty: '12345' } // Add an extraProperty 12345 to all objects\n    2. this.customProperties ? this.customProperties() : this // Use customProperties method if available, if not use the properties in this (the default properties)\n    3. function () { return this.customProperties ? this.customProperties() : this } // Use customDescription method if available, if not return the default properties\n\n    Deprecated: This is a temporary implementation of this feature until we have time to implement it in the way described here: https://github.com/microsoft/vscode/issues/102181"
     },
-    "_335": {
+    "_336": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/_292"
+        "$ref": "#/$defs/_293"
       },
       "default": [],
       "description": "A list of debug sessions which, when this debug session is terminated, will also be stopped."
     },
-    "_336": {
+    "_337": {
       "type": "boolean",
       "default": true,
       "markdownDescription": "Toggles whether the debugger will try to read DWARF debug symbols from WebAssembly, which can be resource intensive. Requires the `ms-vscode.wasm-dwarf-debugging` extension to function."
     },
-    "_337": {
+    "_338": {
       "type": "string",
       "description": "Absolute path to the working directory of the program being debugged. If you've set localRoot then cwd will match that value otherwise it falls back to your workspaceFolder",
       "default": "${workspaceFolder}",
@@ -52173,7 +52195,7 @@
         "setup"
       ]
     },
-    "_338": {
+    "_339": {
       "type": [
         "string",
         "null"
@@ -52181,7 +52203,7 @@
       "description": "Path to the local directory containing the program.",
       "default": null
     },
-    "_339": {
+    "_340": {
       "type": [
         "string",
         "null"
@@ -52189,12 +52211,12 @@
       "description": "Absolute path to the remote directory containing the program.",
       "default": null
     },
-    "_340": {
+    "_341": {
       "type": "boolean",
       "description": "Attach debugger to new child processes automatically.",
       "default": true
     },
-    "_341": {
+    "_342": {
       "type": "object",
       "additionalProperties": {
         "type": [
@@ -52208,12 +52230,12 @@
         "setup"
       ]
     },
-    "_342": {
+    "_343": {
       "type": "string",
       "description": "Absolute path to a file containing environment variable definitions.",
       "default": "${workspaceFolder}/.env"
     },
-    "_343": {
+    "_344": {
       "type": "array",
       "items": {
         "type": "string"
@@ -52221,13 +52243,13 @@
       "markdownDescription": "A list of patterns at which to manually insert entrypoint breakpoints. This can be useful to give the debugger an opportunity to set breakpoints when using sourcemaps that don't exist or can't be detected before launch, such as [with the Serverless framework](https://github.com/microsoft/vscode-js-debug/issues/492).",
       "default": []
     },
-    "_344": {
+    "_345": {
       "type": "number",
       "minimum": 8,
       "description": "Allows you to explicitly specify the Node version that's running, which can be used to disable or enable certain behaviors in cases where the automatic version detection does not work.",
       "default": 12
     },
-    "_345": {
+    "_346": {
       "type": [
         "string",
         "null"
@@ -52238,7 +52260,7 @@
         "setup"
       ]
     },
-    "_346": {
+    "_347": {
       "type": "string",
       "enum": [
         "on",
@@ -52246,7 +52268,7 @@
         "always"
       ]
     },
-    "_347": {
+    "_348": {
       "description": "Try to reconnect to the program if we lose connection. If set to `true`, we'll try once a second, forever. You can customize the interval and maximum number of attempts by specifying the `delay` and `maxAttempts` in an object instead.",
       "default": true,
       "oneOf": [
@@ -52270,11 +52292,11 @@
         }
       ]
     },
-    "_348": {
+    "_349": {
       "type": "string",
       "pattern": "^\\${.*}$"
     },
-    "_349": {
+    "_350": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferences.quoteStyle instead.",
       "type": "string",
       "enum": [
@@ -52306,7 +52328,7 @@
       "defaultDefaultValue": "auto",
       "restricted": false
     },
-    "_350": {
+    "_351": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferences.importModuleSpecifier instead.",
       "type": "string",
       "enum": [
@@ -52340,7 +52362,7 @@
       "defaultDefaultValue": "shortest",
       "restricted": false
     },
-    "_351": {
+    "_352": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferences.importModuleSpecifierEnding instead.",
       "type": "string",
       "enum": [
@@ -52380,7 +52402,7 @@
       "defaultDefaultValue": "auto",
       "restricted": false
     },
-    "_352": {
+    "_353": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferences.autoImportFileExcludePatterns instead.",
       "type": "array",
       "items": {
@@ -52404,7 +52426,7 @@
       "default": [],
       "restricted": false
     },
-    "_353": {
+    "_354": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferences.autoImportSpecifierExcludeRegexes instead.",
       "type": "array",
       "items": {
@@ -52428,7 +52450,7 @@
       "default": [],
       "restricted": false
     },
-    "_354": {
+    "_355": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferences.useAliasesForRenames instead.",
       "type": "boolean",
       "default": true,
@@ -52450,7 +52472,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_355": {
+    "_356": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferences.renameMatchingJsxTags instead.",
       "type": "boolean",
       "default": true,
@@ -52472,7 +52494,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_356": {
+    "_357": {
       "type": "string",
       "markdownDescription": "Specifies how imports should be sorted with regards to case-sensitivity. If `auto` or unspecified, we will detect the case-sensitivity per file",
       "enum": [
@@ -52487,7 +52509,7 @@
       ],
       "default": "auto"
     },
-    "_357": {
+    "_358": {
       "type": "string",
       "markdownDescription": "Specify how type-only named imports should be sorted.",
       "enum": [
@@ -52504,7 +52526,7 @@
         "Type only named imports are sorted to the beginning of the import list. E.g. `import { type A, type Y, B, Z } from 'module';`"
       ]
     },
-    "_358": {
+    "_359": {
       "type": "string",
       "markdownDescription": "Specify whether to sort imports using Unicode or Ordinal collation.",
       "enum": [
@@ -52517,19 +52539,19 @@
       ],
       "default": "ordinal"
     },
-    "_359": {
+    "_360": {
       "type": "string",
       "markdownDescription": "Requires `organizeImports.unicodeCollation: 'unicode'`. Overrides the locale used for collation. Specify `auto` to use the UI locale."
     },
-    "_360": {
+    "_361": {
       "type": "boolean",
       "markdownDescription": "Requires `organizeImports.unicodeCollation: 'unicode'`. Sort numeric strings by integer value."
     },
-    "_361": {
+    "_362": {
       "type": "boolean",
       "markdownDescription": "Requires `organizeImports.unicodeCollation: 'unicode'`. Compare characters with diacritical marks as unequal to base character."
     },
-    "_362": {
+    "_363": {
       "type": "string",
       "markdownDescription": "Requires `organizeImports.unicodeCollation: 'unicode'`, and `organizeImports.caseSensitivity` is not `caseInsensitive`. Indicates whether upper-case will sort before lower-case.",
       "enum": [
@@ -52544,7 +52566,7 @@
       ],
       "default": "default"
     },
-    "_363": {
+    "_364": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterCommaDelimiter instead.",
       "type": "boolean",
       "default": true,
@@ -52566,7 +52588,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_364": {
+    "_365": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterConstructor instead.",
       "type": "boolean",
       "default": false,
@@ -52588,7 +52610,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_365": {
+    "_366": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterSemicolonInForStatements instead.",
       "type": "boolean",
       "default": true,
@@ -52610,7 +52632,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_366": {
+    "_367": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceBeforeAndAfterBinaryOperators instead.",
       "type": "boolean",
       "default": true,
@@ -52632,7 +52654,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_367": {
+    "_368": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterKeywordsInControlFlowStatements instead.",
       "type": "boolean",
       "default": true,
@@ -52654,7 +52676,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_368": {
+    "_369": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions instead.",
       "type": "boolean",
       "default": true,
@@ -52676,7 +52698,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_369": {
+    "_370": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceBeforeFunctionParenthesis instead.",
       "type": "boolean",
       "default": false,
@@ -52698,7 +52720,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_370": {
+    "_371": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis instead.",
       "type": "boolean",
       "default": false,
@@ -52720,7 +52742,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_371": {
+    "_372": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets instead.",
       "type": "boolean",
       "default": false,
@@ -52742,7 +52764,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_372": {
+    "_373": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces instead.",
       "type": "boolean",
       "default": true,
@@ -52764,7 +52786,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_373": {
+    "_374": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces instead.",
       "type": "boolean",
       "default": true,
@@ -52786,7 +52808,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_374": {
+    "_375": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces instead.",
       "type": "boolean",
       "default": false,
@@ -52808,7 +52830,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_375": {
+    "_376": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces instead.",
       "type": "boolean",
       "default": false,
@@ -52830,7 +52852,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_376": {
+    "_377": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.placeOpenBraceOnNewLineForFunctions instead.",
       "type": "boolean",
       "default": false,
@@ -52852,7 +52874,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_377": {
+    "_378": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.placeOpenBraceOnNewLineForControlBlocks instead.",
       "type": "boolean",
       "default": false,
@@ -52874,7 +52896,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_378": {
+    "_379": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.semicolons instead.",
       "type": "string",
       "default": "ignore",
@@ -52906,7 +52928,7 @@
       "defaultDefaultValue": "ignore",
       "restricted": false
     },
-    "_379": {
+    "_380": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.format.indentSwitchCase instead.",
       "type": "boolean",
       "default": true,
@@ -52928,7 +52950,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_380": {
+    "_381": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.updateImportsOnFileMove.enabled instead.",
       "type": "string",
       "enum": [
@@ -52960,7 +52982,7 @@
       "defaultDefaultValue": "prompt",
       "restricted": false
     },
-    "_381": {
+    "_382": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.autoClosingTags.enabled instead.",
       "type": "boolean",
       "default": true,
@@ -52982,7 +53004,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_382": {
+    "_383": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.preferGoToSourceDefinition instead.",
       "type": "boolean",
       "default": false,
@@ -53004,7 +53026,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_383": {
+    "_384": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.updateImportsOnPaste.enabled instead.",
       "scope": 4,
       "type": "boolean",
@@ -53026,7 +53048,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_384": {
+    "_385": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.enabled instead.",
       "type": "boolean",
       "default": true,
@@ -53048,7 +53070,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_385": {
+    "_386": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.autoImports instead.",
       "type": "boolean",
       "default": true,
@@ -53070,7 +53092,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_386": {
+    "_387": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.completeFunctionCalls instead.",
       "type": "boolean",
       "default": false,
@@ -53092,7 +53114,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_387": {
+    "_388": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.paths instead.",
       "type": "boolean",
       "default": true,
@@ -53114,7 +53136,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_388": {
+    "_389": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.jsdoc.enabled instead.",
       "type": "boolean",
       "default": true,
@@ -53136,7 +53158,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_389": {
+    "_390": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.jsdoc.generateReturns instead.",
       "type": "boolean",
       "default": true,
@@ -53158,7 +53180,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_390": {
+    "_391": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.includeAutomaticOptionalChainCompletions instead.",
       "type": "boolean",
       "default": true,
@@ -53180,7 +53202,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_391": {
+    "_392": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.includeCompletionsForImportStatements instead.",
       "type": "boolean",
       "default": true,
@@ -53202,7 +53224,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_392": {
+    "_393": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.suggest.classMemberSnippets.enabled instead.",
       "type": "boolean",
       "default": true,
@@ -53224,7 +53246,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_393": {
+    "_394": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.referencesCodeLens.enabled instead.",
       "type": "boolean",
       "default": false,
@@ -53246,7 +53268,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_394": {
+    "_395": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.referencesCodeLens.showOnAllFunctions instead.",
       "type": "boolean",
       "default": false,
@@ -53268,7 +53290,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_395": {
+    "_396": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.inlayHints.parameterNames.enabled instead.",
       "type": "string",
       "enum": [
@@ -53300,7 +53322,7 @@
       "defaultDefaultValue": "none",
       "restricted": false
     },
-    "_396": {
+    "_397": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.inlayHints.parameterNames.suppressWhenArgumentMatchesName instead.",
       "type": "boolean",
       "default": true,
@@ -53322,7 +53344,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_397": {
+    "_398": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.inlayHints.parameterTypes.enabled instead.",
       "type": "boolean",
       "default": false,
@@ -53344,7 +53366,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_398": {
+    "_399": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.inlayHints.variableTypes.enabled instead.",
       "type": "boolean",
       "default": false,
@@ -53366,7 +53388,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_399": {
+    "_400": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.inlayHints.variableTypes.suppressWhenTypeMatchesName instead.",
       "type": "boolean",
       "default": true,
@@ -53388,7 +53410,7 @@
       "defaultDefaultValue": true,
       "restricted": false
     },
-    "_400": {
+    "_401": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.inlayHints.propertyDeclarationTypes.enabled instead.",
       "type": "boolean",
       "default": false,
@@ -53410,7 +53432,7 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_401": {
+    "_402": {
       "deprecationMessage": "This setting is deprecated. Use js/ts.inlayHints.functionLikeReturnTypes.enabled instead.",
       "type": "boolean",
       "default": false,
@@ -53432,12 +53454,12 @@
       "defaultDefaultValue": false,
       "restricted": false
     },
-    "_402": {
+    "_403": {
       "type": "string",
       "const": "vscode",
       "description": "Use VS Code's file watchers instead of TypeScript's. Requires using TypeScript 5.4+ in the workspace."
     },
-    "_403": {
+    "_404": {
       "type": "object",
       "properties": {
         "watchFile": {
@@ -53498,31 +53520,9 @@
         }
       }
     },
-    "_404": {
-      "type": "string",
-      "description": "Either an absolute or relative path. Relative path will be resolved against workspace folder(s)."
-    },
     "_405": {
       "type": "string",
-      "enum": [
-        "default",
-        "workbench.editor.chatSession",
-        "workbench.editorinputs.searchEditorInput",
-        "imagePreview.previewEditor",
-        "vscode.videoPreview",
-        "vscode.audioPreview",
-        "workbench.editor.browser",
-        "notebookOutputEditor",
-        "repl",
-        "workbench.editors.gettingStartedInput",
-        "jupyter-notebook",
-        "vscode.markdown.preview.editor",
-        "vscode.markdown.editor",
-        "jsProfileVisualizer.cpuprofile.table",
-        "jsProfileVisualizer.heapprofile.table",
-        "jsProfileVisualizer.heapsnapshot.table",
-        "vscode.pdfPreview"
-      ]
+      "description": "Either an absolute or relative path. Relative path will be resolved against workspace folder(s)."
     },
     "_406": {
       "type": "string",

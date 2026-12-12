@@ -31709,70 +31709,6 @@
       "scope": 4,
       "restricted": false
     },
-    "settingsSync.keybindingsPerPlatform": {
-      "type": "boolean",
-      "description": "Synchronize keybindings for each platform.",
-      "default": true,
-      "scope": 1,
-      "tags": [
-        "sync",
-        "usesOnlineServices"
-      ],
-      "section": {
-        "id": "settingsSync",
-        "title": "Settings Sync",
-        "order": 30
-      },
-      "defaultDefaultValue": true,
-      "restricted": false
-    },
-    "settingsSync.ignoredExtensions": {
-      "type": "array",
-      "markdownDescription": "List of extensions to be ignored while synchronizing. The identifier of an extension is always `${publisher}.${name}`. For example: `vscode.csharp`.",
-      "items": [
-        {
-          "type": "string",
-          "pattern": "^([a-z0-9A-Z][a-z0-9-A-Z]*)\\.([a-z0-9A-Z][a-z0-9-A-Z]*)$",
-          "errorMessage": "Expected format '${publisher}.${name}'. Example: 'vscode.csharp'."
-        }
-      ],
-      "default": [],
-      "scope": 1,
-      "uniqueItems": true,
-      "disallowSyncIgnore": true,
-      "tags": [
-        "sync",
-        "usesOnlineServices"
-      ],
-      "section": {
-        "id": "settingsSync",
-        "title": "Settings Sync",
-        "order": 30
-      },
-      "defaultDefaultValue": [],
-      "restricted": false
-    },
-    "settingsSync.ignoredSettings": {
-      "type": "array",
-      "description": "Configure settings to be ignored while synchronizing.",
-      "default": [],
-      "scope": 1,
-      "$ref": "dependency-9a4ec511465ef3b2d78e50aea61b0b5ba62d394c12d3d8a24793c093780cbc50.schema.json",
-      "additionalProperties": true,
-      "uniqueItems": true,
-      "disallowSyncIgnore": true,
-      "tags": [
-        "sync",
-        "usesOnlineServices"
-      ],
-      "section": {
-        "id": "settingsSync",
-        "title": "Settings Sync",
-        "order": 30
-      },
-      "defaultDefaultValue": [],
-      "restricted": false
-    },
     "[bat]": {
       "$ref": "#/$defs/_313"
     },
@@ -45528,6 +45464,138 @@
       "defaultDefaultValue": 1024,
       "restricted": false
     },
+    "terminal.integrated.defaultProfile.linux": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on Linux.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
+    "terminal.integrated.defaultProfile.osx": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on macOS.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
+    "terminal.integrated.defaultProfile.windows": {
+      "restricted": true,
+      "markdownDescription": "The default terminal profile on Windows.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "enum": [
+        null,
+        "PowerShell",
+        "Windows PowerShell",
+        "Git Bash",
+        "Command Prompt",
+        "bash (MSYS2)",
+        "JavaScript Debug Terminal",
+        "Agent Host (This Computer)"
+      ],
+      "markdownEnumDescriptions": [
+        "Automatically detect the default",
+        "$(terminal-powershell) PowerShell\n- path: C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "$(terminal-powershell) Windows PowerShell\n- path: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "$(terminal-git-bash) Git Bash\n- path: C:\\Program Files\\Git\\usr\\bin\\bash.exe\n- args: ['--login','-i']",
+        "$(terminal-cmd) Command Prompt\n- path: C:\\Windows\\System32\\cmd.exe\n- args: []",
+        "$(terminal-bash) bash (MSYS2)\n- path: C:\\msys64\\usr\\bin\\bash.exe\n- args: ['--login','-i']\n- env: {\"CHERE_INVOKING\":\"1\"}",
+        "$($(debug)) JavaScript Debug Terminal\n- extensionIdentifier: ms-vscode.js-debug",
+        "$(remote) Agent Host (This Computer)\n- extensionIdentifier: vscode.agent-host-terminal"
+      ],
+      "section": {
+        "id": "terminal",
+        "title": "Integrated Terminal",
+        "order": 100
+      },
+      "defaultDefaultValue": null,
+      "scope": 4
+    },
+    "settingsSync.keybindingsPerPlatform": {
+      "type": "boolean",
+      "description": "Synchronize keybindings for each platform.",
+      "default": true,
+      "scope": 1,
+      "tags": [
+        "sync",
+        "usesOnlineServices"
+      ],
+      "section": {
+        "id": "settingsSync",
+        "title": "Settings Sync",
+        "order": 30
+      },
+      "defaultDefaultValue": true,
+      "restricted": false
+    },
+    "settingsSync.ignoredExtensions": {
+      "type": "array",
+      "markdownDescription": "List of extensions to be ignored while synchronizing. The identifier of an extension is always `${publisher}.${name}`. For example: `vscode.csharp`.",
+      "items": [
+        {
+          "type": "string",
+          "pattern": "^([a-z0-9A-Z][a-z0-9-A-Z]*)\\.([a-z0-9A-Z][a-z0-9-A-Z]*)$",
+          "errorMessage": "Expected format '${publisher}.${name}'. Example: 'vscode.csharp'."
+        }
+      ],
+      "default": [],
+      "scope": 1,
+      "uniqueItems": true,
+      "disallowSyncIgnore": true,
+      "tags": [
+        "sync",
+        "usesOnlineServices"
+      ],
+      "section": {
+        "id": "settingsSync",
+        "title": "Settings Sync",
+        "order": 30
+      },
+      "defaultDefaultValue": [],
+      "restricted": false
+    },
+    "settingsSync.ignoredSettings": {
+      "type": "array",
+      "description": "Configure settings to be ignored while synchronizing.",
+      "default": [],
+      "scope": 1,
+      "$ref": "dependency-9a4ec511465ef3b2d78e50aea61b0b5ba62d394c12d3d8a24793c093780cbc50.schema.json",
+      "additionalProperties": true,
+      "uniqueItems": true,
+      "disallowSyncIgnore": true,
+      "tags": [
+        "sync",
+        "usesOnlineServices"
+      ],
+      "section": {
+        "id": "settingsSync",
+        "title": "Settings Sync",
+        "order": 30
+      },
+      "defaultDefaultValue": [],
+      "restricted": false
+    },
     "onboarding.developerMode": {
       "type": "object",
       "default": {
@@ -45685,74 +45753,6 @@
       },
       "defaultDefaultValue": "xterm",
       "restricted": false
-    },
-    "terminal.integrated.defaultProfile.linux": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on Linux.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
-    },
-    "terminal.integrated.defaultProfile.osx": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on macOS.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
-    },
-    "terminal.integrated.defaultProfile.windows": {
-      "restricted": true,
-      "markdownDescription": "The default terminal profile on Windows.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null,
-      "enum": [
-        null,
-        "PowerShell",
-        "Windows PowerShell",
-        "Git Bash",
-        "Command Prompt",
-        "bash (MSYS2)",
-        "JavaScript Debug Terminal",
-        "Agent Host (This Computer)"
-      ],
-      "markdownEnumDescriptions": [
-        "Automatically detect the default",
-        "$(terminal-powershell) PowerShell\n- path: C:\\Program Files\\PowerShell\\7\\pwsh.exe",
-        "$(terminal-powershell) Windows PowerShell\n- path: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-        "$(terminal-git-bash) Git Bash\n- path: C:\\Program Files\\Git\\usr\\bin\\bash.exe\n- args: ['--login','-i']",
-        "$(terminal-cmd) Command Prompt\n- path: C:\\Windows\\System32\\cmd.exe\n- args: []",
-        "$(terminal-bash) bash (MSYS2)\n- path: C:\\msys64\\usr\\bin\\bash.exe\n- args: ['--login','-i']\n- env: {\"CHERE_INVOKING\":\"1\"}",
-        "$($(debug)) JavaScript Debug Terminal\n- extensionIdentifier: ms-vscode.js-debug",
-        "$(remote) Agent Host (This Computer)\n- extensionIdentifier: vscode.agent-host-terminal"
-      ],
-      "section": {
-        "id": "terminal",
-        "title": "Integrated Terminal",
-        "order": 100
-      },
-      "defaultDefaultValue": null,
-      "scope": 4
     },
     "window.newWindowProfile": {
       "type": [
