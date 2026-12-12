@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "v26.11.18.10-stable",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/aabdc93dd939c487fa6834c96a804bf5495606a9d30a2f78bbc816ddcc36f455/"
+    },
+    {
+      "version": "v26.10.29.14-stable",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/0960c9811208ac01cd8c9e0258ad914e02b99768c9e2ae31f69388431dd97bf7/"
+    },
+    {
+      "version": "v26.9.54.4-stable",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/e9be07dab27122c8082dc44359c0c1221184ec1d2af2168ec7a0d82eaedddd90/"
+    },
+    {
+      "version": "v26.8.63.7-lts",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/6eb50252e01da5dc4a9812cd9b27fee62fe4071888d748b20c0382b7cc4ee7d7/"
+    },
+    {
+      "version": "v26.3.77.6-lts",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/f88e75a79d835a43ef4e84868cba05c97da19063d104fa445996c4364f9fda72/"
+    }
+  ]
+}

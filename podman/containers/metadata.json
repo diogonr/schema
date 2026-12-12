@@ -67,5 +67,6 @@
         "**/containers/storage.conf"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/containers/versions.json"
 }

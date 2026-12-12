@@ -108,5 +108,6 @@
       ],
       "view": "{key: value}"
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/sysctl/versions.json"
 }

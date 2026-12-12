@@ -42,5 +42,6 @@
         "**/topgrade.d/*.toml"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/topgrade/versions.json"
 }

@@ -39,5 +39,6 @@
         "**/dynamicconfig/*.yaml"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/temporal/versions.json"
 }

@@ -81,5 +81,6 @@
     "settings.lean.schema.json",
     "settings.nested.schema.json",
     "settings.schema.json"
-  ]
+  ],
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/versions.json"
 }

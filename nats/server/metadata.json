@@ -47,5 +47,6 @@
       ],
       "view": "blocks as objects, variables resolved"
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/server/versions.json"
 }
