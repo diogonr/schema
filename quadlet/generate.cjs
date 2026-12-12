@@ -6,7 +6,9 @@ const { DIALECT, download, github, release, write, metadata } = require('../lib/
 
 const REPOSITORY = 'containers/podman';
 // Unit type to the fewest keys its section may have.
-const TYPES = { container: 70, network: 12, volume: 10, image: 12, build: 18, pod: 20 };
+const TYPES = { container: 70, network: 12, volume: 10, image: 12, build: 18, pod: 20, kube: 8, artifact: 3 };
+// Read as text before it is read as a boolean.
+const MIXED = { 'Container.Notify': ['boolean', 'string'] };
 const title = name => name[0].toUpperCase() + name.slice(1);
 
 // The supported keys and the typed ones, per section.
@@ -75,7 +77,8 @@ function convert(source, docs = {}, options = {}) {
   const section = (name, described) => ({
     type: 'object', additionalProperties: false, patternProperties: extension,
     properties: Object.fromEntries(sections.get(name).map(key => {
-      const type = types.get(`${name}.${key}`) || types.get(`*.${key}`) || 'string';
+      // A key read as text may hold a number or a boolean.
+      const type = MIXED[`${name}.${key}`] || types.get(`${name}.${key}`) || types.get(`*.${key}`) || ['string', 'number', 'boolean'];
       const value = type === 'unsigned' ? { type: 'integer', minimum: 0 } : { type };
       const description = described.get(key);
       return [key, { anyOf: [value, { type: 'array', items: value }], ...(description && { description }), ...(deprecated.has(key) && { deprecated: true }) }];
@@ -127,6 +130,8 @@ async function main(version, out = path.join(__dirname, 'schemas')) {
   const schemas = convert(source, docs, options);
   const counts = [];
   for (const [type, minimum] of Object.entries(TYPES)) {
+    // Older releases lack the newer unit types.
+    if (!schemas[type] && (type === 'kube' || type === 'artifact')) continue;
     const properties = Object.values(schemas[type]?.properties[title(type)].properties || {});
     if (properties.length < minimum) throw new Error(`Incomplete quadlet.go parse: ${properties.length} keys in [${title(type)}]`);
     const described = properties.filter(p => p.description).length;

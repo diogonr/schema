@@ -6,9 +6,9 @@ const { DIALECT, download, github, write, metadata } = require('../lib/schema.cj
 
 const REPOSITORY = 'openssh/openssh-portable';
 // The parser ignores case and some tables are lowercase: the spelling of aliases, which no manual lists.
-const ALIASES = ['ChallengeResponseAuthentication', 'DSAAuthentication', 'HostBasedAcceptedKeyTypes', 'HostDSAKey', 'IdentityFile2',
+const ALIASES = ['ChallengeResponseAuthentication', 'DSAAuthentication', 'HostBasedAcceptedKeyTypes', 'HostbasedKeyTypes', 'HostDSAKey', 'IdentityFile2',
   'KeepAlive', 'PubkeyAcceptedKeyTypes', 'SKeyAuthentication', 'SmartcardDevice', 'TISAuthentication'];
-const DEAD = /^([so](Deprecated|Ignore|Unsupported|BadOption)|SSHCONF_)/;
+const DEAD = /^(?:[so](?:Deprecated|Ignore|Unsupported|BadOption)$|SSHCONF_)/;
 
 // Keyword to opcode. Newer sshd builds its table from the macros in servconf.h.
 function keywords(source, header) {
@@ -124,6 +124,8 @@ function convert(source, page, title, header = '') {
   }
   // A keyword nothing spells would be rejected as unknown.
   if (unnamed.length > 3) throw new Error(`Undocumented keywords: ${unnamed.join(', ')}`);
+  // The manual writes `Hostname`; most configurations write `HostName`.
+  if (properties.Hostname) properties.HostName = properties.Hostname;
   const sorted = Object.fromEntries(Object.entries(properties).sort(([a], [b]) => a < b ? -1 : 1));
   return { $schema: DIALECT, title, type: 'object', additionalProperties: false, properties: sorted };
 }

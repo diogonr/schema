@@ -71,7 +71,12 @@ function convert(text) {
     } else if (entry.type === 'CHOICE') {
       const choices = lists.get(entry.choices);
       if (!choices) throw new Error(`Unknown choices of ${entry.name}: ${entry.choices}`);
-      Object.assign(schema, { type: 'string', enum: choices });
+      // tmux spells flags `on`/`off` and counts as digits, which the JSON view may give as such.
+      const booleans = choices.includes('on') || choices.includes('off') ? [true, false] : [];
+      const counts = choices.filter(choice => /^\d+$/.test(choice)).map(Number);
+      Object.assign(schema, booleans.length || counts.length
+        ? { type: ['string', ...(booleans.length ? ['boolean'] : []), ...(counts.length ? ['integer'] : [])], enum: [...choices, ...booleans, ...counts] }
+        : { type: 'string', enum: choices });
       value = choices[number];
     } else if (['STRING', 'KEY', 'COMMAND', 'COLOUR'].includes(entry.type)) {
       schema.type = 'string';

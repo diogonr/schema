@@ -32,7 +32,9 @@ function prose(lines) {
 function stated(description) {
   const start = description.replace(/\s+/g, ' ').replace(/^(\([^)]*\)|\[[^\]]*\]) /, '');
   const match = start.match(/^(?:(?:A|An|This|If this) )?(?:positive )?(boolean|integer)\b(?!(?: value)?,? or\b)/i);
-  return match && match[1].toLowerCase();
+  const type = match && match[1].toLowerCase();
+  // Some booleans also take words.
+  return type === 'boolean' && /[`"'](auto|always|never|whenAble)[`"']/.test(description) ? ['boolean', 'string'] : type;
 }
 
 // `section.name` entries, sub-lists such as `advice.*` included: [{ key, description }].
