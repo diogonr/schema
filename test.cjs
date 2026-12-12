@@ -989,9 +989,17 @@ test('catalog: describes every published schema and every app publishing runs', 
   for (const { app, name } of published(__dirname)) assert.ok(describe(app, name).format);
   for (const app of fs.readdirSync(__dirname).filter(app => fs.existsSync(path.join(__dirname, app, 'metadata.json'))))
     assert.ok(CATALOG[app], app);
+  const patterns = [];
   for (const entry of catalog(published(__dirname), []).schemas) {
-    if (entry.fileMatch) assert.ok(entry.description.includes(' file.'), entry.name);
+    if (entry.fileMatch) assert.ok(entry.description.endsWith(' file'), entry.name);
+    // SchemaStore's catalog rules.
+    for (const text of [entry.name, entry.description]) assert.ok(!/schema|\n|^[,. \t-]|[,. \t-]$/i.test(text), text);
+    for (const pattern of entry.fileMatch ?? []) {
+      assert.ok(!pattern.includes('/') || pattern.startsWith('**/'), pattern);
+      patterns.push(pattern);
+    }
   }
+  assert.deepEqual(patterns, [...new Set(patterns)]);
   assert.ok(!DIRECT.has(describe('git', 'config').format));
 });
 

@@ -4,7 +4,7 @@
   "schemas": [
     {
       "name": "Apple: declaration",
-      "description": "Unofficial schema of the Apple declaration file.",
+      "description": "Unofficial: Apple declaration file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/declaration.schema.json",
       "versions": {
         "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/declaration.schema.json"
@@ -12,7 +12,7 @@
     },
     {
       "name": "Apple: launchd",
-      "description": "Unofficial schema of the Apple launchd JSON view (plist file).",
+      "description": "Unofficial: Apple launchd as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/launchd.schema.json",
       "versions": {
         "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/launchd.schema.json"
@@ -20,7 +20,7 @@
     },
     {
       "name": "Apple: mobileconfig",
-      "description": "Unofficial schema of the Apple mobileconfig JSON view (plist file).",
+      "description": "Unofficial: Apple mobileconfig as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/mobileconfig.schema.json",
       "versions": {
         "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/mobileconfig.schema.json"
@@ -28,7 +28,7 @@
     },
     {
       "name": "Brave: policies",
-      "description": "Unofficial schema of the Brave policies file.",
+      "description": "Unofficial: Brave policies file",
       "fileMatch": [
         "**/etc/brave/policies/managed/*.json",
         "**/etc/brave/policies/recommended/*.json"
@@ -168,7 +168,7 @@
     },
     {
       "name": "Chromium: policies",
-      "description": "Unofficial schema of the Chromium policies file.",
+      "description": "Unofficial: Chromium policies file",
       "fileMatch": [
         "**/etc/chromium/policies/managed/*.json",
         "**/etc/chromium/policies/recommended/*.json"
@@ -193,7 +193,7 @@
     },
     {
       "name": "ClickHouse: server",
-      "description": "Unofficial schema of the ClickHouse server file.",
+      "description": "Unofficial: ClickHouse server file",
       "fileMatch": [
         "**/clickhouse-server/config.yaml",
         "**/clickhouse-server/config.d/*.yaml"
@@ -209,7 +209,7 @@
     },
     {
       "name": "ClickHouse: users",
-      "description": "Unofficial schema of the ClickHouse users file.",
+      "description": "Unofficial: ClickHouse users file",
       "fileMatch": [
         "**/clickhouse-server/users.yaml",
         "**/clickhouse-server/users.d/*.yaml"
@@ -225,7 +225,7 @@
     },
     {
       "name": "containers: containers",
-      "description": "Unofficial schema of the containers containers file.",
+      "description": "Unofficial: containers containers file",
       "fileMatch": [
         "**/containers/containers.conf"
       ],
@@ -236,7 +236,7 @@
     },
     {
       "name": "containers: storage",
-      "description": "Unofficial schema of the containers storage file.",
+      "description": "Unofficial: containers storage file",
       "fileMatch": [
         "**/containers/storage.conf"
       ],
@@ -247,7 +247,7 @@
     },
     {
       "name": "Firefox: policies",
-      "description": "Unofficial schema of the Firefox policies file.",
+      "description": "Unofficial: Firefox policies file",
       "fileMatch": [
         "**/distribution/policies.json",
         "**/firefox/policies/policies.json"
@@ -277,7 +277,7 @@
     },
     {
       "name": "Firefox: prefs",
-      "description": "Unofficial schema of the Firefox prefs JSON view (js file).",
+      "description": "Unofficial: Firefox prefs as JSON (js file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/firefox/prefs.schema.json",
       "versions": {
         "115.46.0esr": "https://raw.githubusercontent.com/diogonr/schemas/11190fe36a17db79f01f8d06d5362c6f7ab0aa11a8d8a77676e8da8daa5f6ac1/prefs.schema.json",
@@ -303,7 +303,7 @@
     },
     {
       "name": "freedesktop: basedir",
-      "description": "Unofficial schema of the freedesktop basedir JSON view (env file).",
+      "description": "Unofficial: freedesktop basedir as JSON (env file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/basedir.schema.json",
       "versions": {
         "v26.10": "https://raw.githubusercontent.com/diogonr/schemas/e1198b6f6328f88db83c7ff287194dead012bf531fdea8f37f182537800fe100/basedir.schema.json"
@@ -311,7 +311,7 @@
     },
     {
       "name": "freedesktop: desktop",
-      "description": "Unofficial schema of the freedesktop desktop JSON view (ini file).",
+      "description": "Unofficial: freedesktop desktop as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/desktop.schema.json",
       "versions": {
         "v26.10": "https://raw.githubusercontent.com/diogonr/schemas/e1198b6f6328f88db83c7ff287194dead012bf531fdea8f37f182537800fe100/desktop.schema.json"
@@ -319,7 +319,7 @@
     },
     {
       "name": "freedesktop: icon-theme",
-      "description": "Unofficial schema of the freedesktop icon-theme JSON view (ini file).",
+      "description": "Unofficial: freedesktop icon-theme as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/icon-theme.schema.json",
       "versions": {
         "v26.10": "https://raw.githubusercontent.com/diogonr/schemas/e1198b6f6328f88db83c7ff287194dead012bf531fdea8f37f182537800fe100/icon-theme.schema.json"
@@ -327,7 +327,7 @@
     },
     {
       "name": "freedesktop: mimeapps",
-      "description": "Unofficial schema of the freedesktop mimeapps JSON view (ini file).",
+      "description": "Unofficial: freedesktop mimeapps as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/mimeapps.schema.json",
       "versions": {
         "v26.10": "https://raw.githubusercontent.com/diogonr/schemas/e1198b6f6328f88db83c7ff287194dead012bf531fdea8f37f182537800fe100/mimeapps.schema.json"
@@ -335,7 +335,7 @@
     },
     {
       "name": "freedesktop: sound-theme",
-      "description": "Unofficial schema of the freedesktop sound-theme JSON view (ini file).",
+      "description": "Unofficial: freedesktop sound-theme as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/sound-theme.schema.json",
       "versions": {
         "v26.10": "https://raw.githubusercontent.com/diogonr/schemas/e1198b6f6328f88db83c7ff287194dead012bf531fdea8f37f182537800fe100/sound-theme.schema.json"
@@ -343,7 +343,7 @@
     },
     {
       "name": "freedesktop: user-dirs",
-      "description": "Unofficial schema of the freedesktop user-dirs JSON view (env file).",
+      "description": "Unofficial: freedesktop user-dirs as JSON (env file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/user-dirs.schema.json",
       "versions": {
         "v26.10": "https://raw.githubusercontent.com/diogonr/schemas/e1198b6f6328f88db83c7ff287194dead012bf531fdea8f37f182537800fe100/user-dirs.schema.json"
@@ -351,7 +351,7 @@
     },
     {
       "name": "Ghostty: config",
-      "description": "Unofficial schema of the Ghostty config JSON view (conf file).",
+      "description": "Unofficial: Ghostty config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/ghostty/config.schema.json",
       "versions": {
         "v1.4.0": "https://raw.githubusercontent.com/diogonr/schemas/7188ec8a69b3a8a85d03888dcd3747b29216549124da58abf414c015186ad782/config.schema.json"
@@ -359,7 +359,7 @@
     },
     {
       "name": "git: config",
-      "description": "Unofficial schema of the git config JSON view (git-config file).",
+      "description": "Unofficial: git config as JSON (git-config file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/git/config.schema.json",
       "versions": {
         "v2.98.0-rc0": "https://raw.githubusercontent.com/diogonr/schemas/cbcb4b70f8e244b69a77abba2665c444c4a9e39e4f6dda49882b502ef3e17ece/config.schema.json",
@@ -368,7 +368,7 @@
     },
     {
       "name": "GoLand: advanced-settings",
-      "description": "Unofficial schema of the GoLand advanced-settings JSON view (xml file).",
+      "description": "Unofficial: GoLand advanced-settings as JSON (xml file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/goland/advanced-settings.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schemas/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/advanced-settings.schema.json",
@@ -383,7 +383,7 @@
     },
     {
       "name": "GoLand: http-client-env",
-      "description": "Unofficial schema of the GoLand http-client-env file.",
+      "description": "Unofficial: GoLand http-client-env file",
       "fileMatch": [
         "http-client.env.json"
       ],
@@ -401,7 +401,7 @@
     },
     {
       "name": "GoLand: http-client-private-env",
-      "description": "Unofficial schema of the GoLand http-client-private-env file.",
+      "description": "Unofficial: GoLand http-client-private-env file",
       "fileMatch": [
         "http-client.private.env.json"
       ],
@@ -419,21 +419,17 @@
     },
     {
       "name": "GoLand: idea-properties",
-      "description": "Unofficial schema of the GoLand idea-properties JSON view (properties file).",
+      "description": "Unofficial: GoLand idea-properties as JSON (properties file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/goland/idea-properties.schema.json"
     },
     {
       "name": "GoLand: options",
-      "description": "Unofficial schema of the GoLand options JSON view (xml file).",
+      "description": "Unofficial: GoLand options as JSON (xml file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/goland/options.schema.json"
     },
     {
       "name": "GoLand: qodana",
-      "description": "Unofficial schema of the GoLand qodana file.",
-      "fileMatch": [
-        "qodana.yaml",
-        "qodana.yml"
-      ],
+      "description": "Unofficial: GoLand qodana file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/goland/qodana.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schemas/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/qodana.schema.json",
@@ -448,7 +444,7 @@
     },
     {
       "name": "GoLand: registry",
-      "description": "Unofficial schema of the GoLand registry JSON view (xml file).",
+      "description": "Unofficial: GoLand registry as JSON (xml file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/goland/registry.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schemas/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/registry.schema.json",
@@ -463,7 +459,7 @@
     },
     {
       "name": "Grafana: dashboards",
-      "description": "Unofficial schema of the Grafana dashboards file.",
+      "description": "Unofficial: Grafana dashboards file",
       "fileMatch": [
         "**/provisioning/dashboards/*.yaml",
         "**/provisioning/dashboards/*.yml"
@@ -485,7 +481,7 @@
     },
     {
       "name": "Grafana: datasources",
-      "description": "Unofficial schema of the Grafana datasources file.",
+      "description": "Unofficial: Grafana datasources file",
       "fileMatch": [
         "**/provisioning/datasources/*.yaml",
         "**/provisioning/datasources/*.yml"
@@ -507,7 +503,7 @@
     },
     {
       "name": "Grafana: grafana",
-      "description": "Unofficial schema of the Grafana grafana JSON view (ini file).",
+      "description": "Unofficial: Grafana grafana as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/grafana/grafana/grafana.schema.json",
       "versions": {
         "v12.4.16": "https://raw.githubusercontent.com/diogonr/schemas/4eb4b4e44165c7dbd939ba6a4fba065dd5368e4284970cd037b159cbaafdb98a/grafana.schema.json",
@@ -525,7 +521,7 @@
     },
     {
       "name": "IntelliJ IDEA: advanced-settings",
-      "description": "Unofficial schema of the IntelliJ IDEA advanced-settings JSON view (xml file).",
+      "description": "Unofficial: IntelliJ IDEA advanced-settings as JSON (xml file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/advanced-settings.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schemas/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/advanced-settings.schema.json",
@@ -543,10 +539,7 @@
     },
     {
       "name": "IntelliJ IDEA: http-client-env",
-      "description": "Unofficial schema of the IntelliJ IDEA http-client-env file.",
-      "fileMatch": [
-        "http-client.env.json"
-      ],
+      "description": "Unofficial: IntelliJ IDEA http-client-env file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/http-client-env.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schemas/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/http-client-env.schema.json",
@@ -564,10 +557,7 @@
     },
     {
       "name": "IntelliJ IDEA: http-client-private-env",
-      "description": "Unofficial schema of the IntelliJ IDEA http-client-private-env file.",
-      "fileMatch": [
-        "http-client.private.env.json"
-      ],
+      "description": "Unofficial: IntelliJ IDEA http-client-private-env file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/http-client-private-env.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schemas/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/http-client-private-env.schema.json",
@@ -585,7 +575,7 @@
     },
     {
       "name": "IntelliJ IDEA: idea-properties",
-      "description": "Unofficial schema of the IntelliJ IDEA idea-properties JSON view (properties file).",
+      "description": "Unofficial: IntelliJ IDEA idea-properties as JSON (properties file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/idea-properties.schema.json",
       "versions": {
         "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/idea-properties.schema.json"
@@ -593,7 +583,7 @@
     },
     {
       "name": "IntelliJ IDEA: options",
-      "description": "Unofficial schema of the IntelliJ IDEA options JSON view (xml file).",
+      "description": "Unofficial: IntelliJ IDEA options as JSON (xml file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/options.schema.json",
       "versions": {
         "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/options.schema.json"
@@ -601,11 +591,7 @@
     },
     {
       "name": "IntelliJ IDEA: qodana",
-      "description": "Unofficial schema of the IntelliJ IDEA qodana file.",
-      "fileMatch": [
-        "qodana.yaml",
-        "qodana.yml"
-      ],
+      "description": "Unofficial: IntelliJ IDEA qodana file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/qodana.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schemas/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/qodana.schema.json",
@@ -623,7 +609,7 @@
     },
     {
       "name": "IntelliJ IDEA: registry",
-      "description": "Unofficial schema of the IntelliJ IDEA registry JSON view (xml file).",
+      "description": "Unofficial: IntelliJ IDEA registry as JSON (xml file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/registry.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schemas/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/registry.schema.json",
@@ -641,7 +627,7 @@
     },
     {
       "name": "NATS JetStream: consumer",
-      "description": "Unofficial schema of the NATS JetStream consumer file.",
+      "description": "Unofficial: NATS JetStream consumer file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/jetstream/consumer.schema.json",
       "versions": {
         "v0.5.2": "https://raw.githubusercontent.com/diogonr/schemas/461a42b2c966e2347da4ef6c463a3aeff60c53ad6ce6e66df657c3d628498fd6/consumer.schema.json"
@@ -649,7 +635,7 @@
     },
     {
       "name": "NATS JetStream: stream",
-      "description": "Unofficial schema of the NATS JetStream stream file.",
+      "description": "Unofficial: NATS JetStream stream file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/jetstream/stream.schema.json",
       "versions": {
         "v0.5.2": "https://raw.githubusercontent.com/diogonr/schemas/461a42b2c966e2347da4ef6c463a3aeff60c53ad6ce6e66df657c3d628498fd6/stream.schema.json"
@@ -657,7 +643,7 @@
     },
     {
       "name": "KDE: dolphinrc",
-      "description": "Unofficial schema of the KDE dolphinrc JSON view (ini file).",
+      "description": "Unofficial: KDE dolphinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/dolphinrc.schema.json",
       "versions": {
         "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/dolphinrc.schema.json"
@@ -665,7 +651,7 @@
     },
     {
       "name": "KDE: kdeglobals",
-      "description": "Unofficial schema of the KDE kdeglobals JSON view (ini file).",
+      "description": "Unofficial: KDE kdeglobals as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kdeglobals.schema.json",
       "versions": {
         "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/kdeglobals.schema.json"
@@ -673,7 +659,7 @@
     },
     {
       "name": "KDE: kscreenlockerrc",
-      "description": "Unofficial schema of the KDE kscreenlockerrc JSON view (ini file).",
+      "description": "Unofficial: KDE kscreenlockerrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kscreenlockerrc.schema.json",
       "versions": {
         "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/kscreenlockerrc.schema.json"
@@ -681,7 +667,7 @@
     },
     {
       "name": "KDE: kwalletrc",
-      "description": "Unofficial schema of the KDE kwalletrc JSON view (ini file).",
+      "description": "Unofficial: KDE kwalletrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwalletrc.schema.json",
       "versions": {
         "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/kwalletrc.schema.json"
@@ -689,7 +675,7 @@
     },
     {
       "name": "KDE: kwinrc",
-      "description": "Unofficial schema of the KDE kwinrc JSON view (ini file).",
+      "description": "Unofficial: KDE kwinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwinrc.schema.json",
       "versions": {
         "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/kwinrc.schema.json"
@@ -697,7 +683,7 @@
     },
     {
       "name": "kitty: config",
-      "description": "Unofficial schema of the kitty config JSON view (conf file).",
+      "description": "Unofficial: kitty config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kitty/config.schema.json",
       "versions": {
         "v0.51.0": "https://raw.githubusercontent.com/diogonr/schemas/62ce430197cda2a5677f3562f50426dfeea9d42213c9f402db675b42ff0eac13/config.schema.json",
@@ -706,7 +692,7 @@
     },
     {
       "name": "LiteLLM: config",
-      "description": "Unofficial schema of the LiteLLM config file.",
+      "description": "Unofficial: LiteLLM config file",
       "fileMatch": [
         "**/litellm/config.yaml",
         "litellm_config.yaml",
@@ -725,7 +711,7 @@
     },
     {
       "name": "macOS: defaults",
-      "description": "Unofficial schema of the macOS defaults JSON view (plist file).",
+      "description": "Unofficial: macOS defaults as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/macos/defaults.schema.json",
       "versions": {
         "2026-11-21-63c87dba6b": "https://raw.githubusercontent.com/diogonr/schemas/b07b7e04949d27fe055ed7181b2990367babb02b40c3ef98ada1fb2210cc17b0/defaults.schema.json"
@@ -733,7 +719,7 @@
     },
     {
       "name": "Grafana Mimir: mimir",
-      "description": "Unofficial schema of the Grafana Mimir mimir file.",
+      "description": "Unofficial: Grafana Mimir mimir file",
       "fileMatch": [
         "mimir.yaml",
         "mimir.yml"
@@ -751,7 +737,7 @@
     },
     {
       "name": "NATS: server",
-      "description": "Unofficial schema of the NATS server JSON view (nats-conf file).",
+      "description": "Unofficial: NATS server as JSON (nats-conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/server/server.schema.json",
       "versions": {
         "v2.14.11-RC.1": "https://raw.githubusercontent.com/diogonr/schemas/44dc5e6e6207faa3708418682b89b6b61b2c0424a17e7aa77390f0fd2468b54c/server.schema.json",
@@ -762,7 +748,7 @@
     },
     {
       "name": "Neovim: options",
-      "description": "Unofficial schema of the Neovim options JSON view (lua file).",
+      "description": "Unofficial: Neovim options as JSON (lua file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/neovim/options.schema.json",
       "versions": {
         "v0.12.7": "https://raw.githubusercontent.com/diogonr/schemas/80f70af4fb68dc2292ef440d459b65c7eed2c0fef24243f4374af01ce0d2f2b8/options.schema.json",
@@ -771,7 +757,7 @@
     },
     {
       "name": "OpenSSH: ssh_config",
-      "description": "Unofficial schema of the OpenSSH ssh_config JSON view (conf file).",
+      "description": "Unofficial: OpenSSH ssh_config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/openssh/ssh_config.schema.json",
       "versions": {
         "V_10_6_P2": "https://raw.githubusercontent.com/diogonr/schemas/bf2404487f9e9e4d318875838a77f77111f36b589b7a2d6e779bd9d450e5dd9a/ssh_config.schema.json"
@@ -779,7 +765,7 @@
     },
     {
       "name": "OpenSSH: sshd_config",
-      "description": "Unofficial schema of the OpenSSH sshd_config JSON view (conf file).",
+      "description": "Unofficial: OpenSSH sshd_config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/openssh/sshd_config.schema.json",
       "versions": {
         "V_10_6_P2": "https://raw.githubusercontent.com/diogonr/schemas/bf2404487f9e9e4d318875838a77f77111f36b589b7a2d6e779bd9d450e5dd9a/sshd_config.schema.json"
@@ -787,7 +773,7 @@
     },
     {
       "name": "PostgreSQL: postgresql",
-      "description": "Unofficial schema of the PostgreSQL postgresql JSON view (conf file).",
+      "description": "Unofficial: PostgreSQL postgresql as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/postgresql.schema.json",
       "versions": {
         "REL_19_0": "https://raw.githubusercontent.com/diogonr/schemas/f4ab7c6bffe8f8af8fa8f98bd66d39752e759b14165ccd1f36c0485ec19bd4dd/postgresql.schema.json"
@@ -795,12 +781,12 @@
     },
     {
       "name": "Podman Quadlet: artifact",
-      "description": "Unofficial schema of the Podman Quadlet artifact JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet artifact as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/artifact.schema.json"
     },
     {
       "name": "Podman Quadlet: build",
-      "description": "Unofficial schema of the Podman Quadlet build JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet build as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/build.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/build.schema.json",
@@ -809,7 +795,7 @@
     },
     {
       "name": "Podman Quadlet: container",
-      "description": "Unofficial schema of the Podman Quadlet container JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet container as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/container.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/container.schema.json",
@@ -818,7 +804,7 @@
     },
     {
       "name": "Podman Quadlet: image",
-      "description": "Unofficial schema of the Podman Quadlet image JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet image as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/image.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/image.schema.json",
@@ -827,12 +813,12 @@
     },
     {
       "name": "Podman Quadlet: kube",
-      "description": "Unofficial schema of the Podman Quadlet kube JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet kube as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/kube.schema.json"
     },
     {
       "name": "Podman Quadlet: network",
-      "description": "Unofficial schema of the Podman Quadlet network JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet network as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/network.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/network.schema.json",
@@ -841,7 +827,7 @@
     },
     {
       "name": "Podman Quadlet: pod",
-      "description": "Unofficial schema of the Podman Quadlet pod JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet pod as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/pod.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/pod.schema.json",
@@ -850,7 +836,7 @@
     },
     {
       "name": "Podman Quadlet: volume",
-      "description": "Unofficial schema of the Podman Quadlet volume JSON view (ini file).",
+      "description": "Unofficial: Podman Quadlet volume as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/volume.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/volume.schema.json",
@@ -859,7 +845,7 @@
     },
     {
       "name": "RabbitMQ: rabbitmq",
-      "description": "Unofficial schema of the RabbitMQ rabbitmq JSON view (conf file).",
+      "description": "Unofficial: RabbitMQ rabbitmq as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/rabbitmq/rabbitmq.schema.json",
       "versions": {
         "v4.3.8": "https://raw.githubusercontent.com/diogonr/schemas/bd5f07aec6255e9f4977dd138430f5e74a35752396f64f5e24d3b1e616f54f1d/rabbitmq.schema.json",
@@ -868,7 +854,7 @@
     },
     {
       "name": "Readline: inputrc",
-      "description": "Unofficial schema of the Readline inputrc JSON view (conf file).",
+      "description": "Unofficial: Readline inputrc as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/readline/inputrc.schema.json",
       "versions": {
         "8.3": "https://raw.githubusercontent.com/diogonr/schemas/a891e70800f7307cf6cbaf5661691a1f7a11e4ac3a105c0b0a9a818a0c407f2e/inputrc.schema.json"
@@ -876,7 +862,7 @@
     },
     {
       "name": "Sanoid: sanoid",
-      "description": "Unofficial schema of the Sanoid sanoid JSON view (ini file).",
+      "description": "Unofficial: Sanoid sanoid as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/sanoid/sanoid.schema.json",
       "versions": {
         "v2.3.0": "https://raw.githubusercontent.com/diogonr/schemas/ed29cf9b27000c5bfb40de4dfc834feb782ea93292f3eaf7c9e945de33721fb5/sanoid.schema.json"
@@ -884,7 +870,7 @@
     },
     {
       "name": "sysctl: sysctl",
-      "description": "Unofficial schema of the sysctl sysctl JSON view (conf file).",
+      "description": "Unofficial: sysctl sysctl as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/sysctl/sysctl.schema.json",
       "versions": {
         "v7.4-rc3": "https://raw.githubusercontent.com/diogonr/schemas/2125bbb6ee2d8ef3963b7a469aec25c163d07b70dfd9e879f8f300c0fbfd64ee/sysctl.schema.json",
@@ -895,42 +881,42 @@
     },
     {
       "name": "systemd: automount",
-      "description": "Unofficial schema of the systemd automount JSON view (ini file).",
+      "description": "Unofficial: systemd automount as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/automount.schema.json"
     },
     {
       "name": "systemd: coredump",
-      "description": "Unofficial schema of the systemd coredump JSON view (ini file).",
+      "description": "Unofficial: systemd coredump as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/coredump.schema.json"
     },
     {
       "name": "systemd: dns-delegate",
-      "description": "Unofficial schema of the systemd dns-delegate JSON view (ini file).",
+      "description": "Unofficial: systemd dns-delegate as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/dns-delegate.schema.json"
     },
     {
       "name": "systemd: dnssd",
-      "description": "Unofficial schema of the systemd dnssd JSON view (ini file).",
+      "description": "Unofficial: systemd dnssd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/dnssd.schema.json"
     },
     {
       "name": "systemd: homed",
-      "description": "Unofficial schema of the systemd homed JSON view (ini file).",
+      "description": "Unofficial: systemd homed as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/homed.schema.json"
     },
     {
       "name": "systemd: journal-remote",
-      "description": "Unofficial schema of the systemd journal-remote JSON view (ini file).",
+      "description": "Unofficial: systemd journal-remote as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/journal-remote.schema.json"
     },
     {
       "name": "systemd: journal-upload",
-      "description": "Unofficial schema of the systemd journal-upload JSON view (ini file).",
+      "description": "Unofficial: systemd journal-upload as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/journal-upload.schema.json"
     },
     {
       "name": "systemd: journald",
-      "description": "Unofficial schema of the systemd journald JSON view (ini file).",
+      "description": "Unofficial: systemd journald as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/journald.schema.json",
       "versions": {
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/journald.schema.json",
@@ -940,17 +926,17 @@
     },
     {
       "name": "systemd: link",
-      "description": "Unofficial schema of the systemd link JSON view (ini file).",
+      "description": "Unofficial: systemd link as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/link.schema.json"
     },
     {
       "name": "systemd: logind",
-      "description": "Unofficial schema of the systemd logind JSON view (ini file).",
+      "description": "Unofficial: systemd logind as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/logind.schema.json"
     },
     {
       "name": "systemd: mount",
-      "description": "Unofficial schema of the systemd mount JSON view (ini file).",
+      "description": "Unofficial: systemd mount as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/mount.schema.json",
       "versions": {
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/mount.schema.json",
@@ -960,37 +946,37 @@
     },
     {
       "name": "systemd: netdev",
-      "description": "Unofficial schema of the systemd netdev JSON view (ini file).",
+      "description": "Unofficial: systemd netdev as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/netdev.schema.json"
     },
     {
       "name": "systemd: network",
-      "description": "Unofficial schema of the systemd network JSON view (ini file).",
+      "description": "Unofficial: systemd network as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/network.schema.json"
     },
     {
       "name": "systemd: networkd",
-      "description": "Unofficial schema of the systemd networkd JSON view (ini file).",
+      "description": "Unofficial: systemd networkd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/networkd.schema.json"
     },
     {
       "name": "systemd: nspawn",
-      "description": "Unofficial schema of the systemd nspawn JSON view (ini file).",
+      "description": "Unofficial: systemd nspawn as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/nspawn.schema.json"
     },
     {
       "name": "systemd: oomd",
-      "description": "Unofficial schema of the systemd oomd JSON view (ini file).",
+      "description": "Unofficial: systemd oomd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/oomd.schema.json"
     },
     {
       "name": "systemd: oomrule",
-      "description": "Unofficial schema of the systemd oomrule JSON view (ini file).",
+      "description": "Unofficial: systemd oomrule as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/oomrule.schema.json"
     },
     {
       "name": "systemd: path",
-      "description": "Unofficial schema of the systemd path JSON view (ini file).",
+      "description": "Unofficial: systemd path as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/path.schema.json",
       "versions": {
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/path.schema.json",
@@ -1000,12 +986,12 @@
     },
     {
       "name": "systemd: pstore",
-      "description": "Unofficial schema of the systemd pstore JSON view (ini file).",
+      "description": "Unofficial: systemd pstore as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/pstore.schema.json"
     },
     {
       "name": "systemd: resolved",
-      "description": "Unofficial schema of the systemd resolved JSON view (ini file).",
+      "description": "Unofficial: systemd resolved as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/resolved.schema.json",
       "versions": {
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/resolved.schema.json",
@@ -1015,12 +1001,12 @@
     },
     {
       "name": "systemd: scope",
-      "description": "Unofficial schema of the systemd scope JSON view (ini file).",
+      "description": "Unofficial: systemd scope as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/scope.schema.json"
     },
     {
       "name": "systemd: service",
-      "description": "Unofficial schema of the systemd service JSON view (ini file).",
+      "description": "Unofficial: systemd service as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/service.schema.json",
       "versions": {
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/service.schema.json",
@@ -1030,17 +1016,17 @@
     },
     {
       "name": "systemd: sleep",
-      "description": "Unofficial schema of the systemd sleep JSON view (ini file).",
+      "description": "Unofficial: systemd sleep as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/sleep.schema.json"
     },
     {
       "name": "systemd: slice",
-      "description": "Unofficial schema of the systemd slice JSON view (ini file).",
+      "description": "Unofficial: systemd slice as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/slice.schema.json"
     },
     {
       "name": "systemd: socket",
-      "description": "Unofficial schema of the systemd socket JSON view (ini file).",
+      "description": "Unofficial: systemd socket as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/socket.schema.json",
       "versions": {
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/socket.schema.json",
@@ -1050,17 +1036,17 @@
     },
     {
       "name": "systemd: swap",
-      "description": "Unofficial schema of the systemd swap JSON view (ini file).",
+      "description": "Unofficial: systemd swap as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/swap.schema.json"
     },
     {
       "name": "systemd: system",
-      "description": "Unofficial schema of the systemd system JSON view (ini file).",
+      "description": "Unofficial: systemd system as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/system.schema.json"
     },
     {
       "name": "systemd: timer",
-      "description": "Unofficial schema of the systemd timer JSON view (ini file).",
+      "description": "Unofficial: systemd timer as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/timer.schema.json",
       "versions": {
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/timer.schema.json",
@@ -1070,12 +1056,12 @@
     },
     {
       "name": "systemd: timesyncd",
-      "description": "Unofficial schema of the systemd timesyncd JSON view (ini file).",
+      "description": "Unofficial: systemd timesyncd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/timesyncd.schema.json"
     },
     {
       "name": "Temporal: dynamicconfig",
-      "description": "Unofficial schema of the Temporal dynamicconfig file.",
+      "description": "Unofficial: Temporal dynamicconfig file",
       "fileMatch": [
         "**/dynamicconfig/*.yaml"
       ],
@@ -1088,7 +1074,7 @@
     },
     {
       "name": "tmux: options",
-      "description": "Unofficial schema of the tmux options JSON view (conf file).",
+      "description": "Unofficial: tmux options as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/tmux/options.schema.json",
       "versions": {
         "3.8a": "https://raw.githubusercontent.com/diogonr/schemas/1850952186e3a3ede6204273aa8880458064bc166ac6363b9c0144019dfb67c6/options.schema.json"
@@ -1096,7 +1082,7 @@
     },
     {
       "name": "topgrade: topgrade",
-      "description": "Unofficial schema of the topgrade topgrade file.",
+      "description": "Unofficial: topgrade topgrade file",
       "fileMatch": [
         "topgrade.toml",
         "**/topgrade.d/*.toml"
@@ -1109,7 +1095,7 @@
     },
     {
       "name": "Valkey: valkey",
-      "description": "Unofficial schema of the Valkey valkey JSON view (conf file).",
+      "description": "Unofficial: Valkey valkey as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/valkey/valkey.schema.json",
       "versions": {
         "7.2.16": "https://raw.githubusercontent.com/diogonr/schemas/c4e58d0c1c3f9d714eb1d2ce8ca14378e4be2480d8beceed718c969702d85a86/valkey.schema.json",
@@ -1129,7 +1115,7 @@
     },
     {
       "name": "VS Code: machine",
-      "description": "Unofficial schema of the VS Code machine file.",
+      "description": "Unofficial: VS Code machine file",
       "fileMatch": [
         "**/data/Machine/settings.json"
       ],
@@ -1145,7 +1131,7 @@
     },
     {
       "name": "VS Code: profile",
-      "description": "Unofficial schema of the VS Code profile file.",
+      "description": "Unofficial: VS Code profile file",
       "fileMatch": [
         "**/Code/User/profiles/*/settings.json"
       ],
@@ -1161,7 +1147,7 @@
     },
     {
       "name": "VS Code: user",
-      "description": "Unofficial schema of the VS Code user file.",
+      "description": "Unofficial: VS Code user file",
       "fileMatch": [
         "**/Code/User/settings.json"
       ],
@@ -1177,7 +1163,7 @@
     },
     {
       "name": "VS Code: workspace",
-      "description": "Unofficial schema of the VS Code workspace file.",
+      "description": "Unofficial: VS Code workspace file",
       "fileMatch": [
         "**/.vscode/settings.json"
       ],
@@ -1193,7 +1179,7 @@
     },
     {
       "name": "Zed: debug",
-      "description": "Unofficial schema of the Zed debug file.",
+      "description": "Unofficial: Zed debug file",
       "fileMatch": [
         "**/.config/zed/debug.json",
         "**/.zed/debug.json"
@@ -1218,7 +1204,7 @@
     },
     {
       "name": "Zed: keymap",
-      "description": "Unofficial schema of the Zed keymap file.",
+      "description": "Unofficial: Zed keymap file",
       "fileMatch": [
         "**/.config/zed/keymap.json"
       ],
@@ -1242,7 +1228,7 @@
     },
     {
       "name": "Zed: project-settings",
-      "description": "Unofficial schema of the Zed project-settings file.",
+      "description": "Unofficial: Zed project-settings file",
       "fileMatch": [
         "**/.zed/settings.json"
       ],
@@ -1266,7 +1252,7 @@
     },
     {
       "name": "Zed: settings",
-      "description": "Unofficial schema of the Zed settings file.",
+      "description": "Unofficial: Zed settings file",
       "fileMatch": [
         "**/.config/zed/settings.json"
       ],
@@ -1290,7 +1276,7 @@
     },
     {
       "name": "Zed: tasks",
-      "description": "Unofficial schema of the Zed tasks file.",
+      "description": "Unofficial: Zed tasks file",
       "fileMatch": [
         "**/.config/zed/tasks.json",
         "**/.zed/tasks.json"
