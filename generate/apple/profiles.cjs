@@ -149,35 +149,46 @@ function declarations(documents) {
   };
 }
 
+// A macro line of the manual, its dot gone, as text.
+const macroText = line =>
+  line
+    // `Xr ssh 1` is ssh(1).
+    .replace(/\bXr (\S+) (\d)/g, '$1($2)')
+    // A bare `Nm` is the name of the program.
+    .replace(/^Nm\b|\bNm\b/, 'launchd')
+    // A macro name on its own is dropped, its arguments are the text.
+    .replace(/(^| )(It|Sy|Li|Ar|Pa|Ev|Cm|Em|Va|Dv|Fl|Ic|Sx|Nm)(?= |$)/g, '')
+    // Punctuation is its own argument.
+    .replace(/ ([.,;:)])(?= |$)/g, '$1')
+    .trim();
+
+// Lines of mdoc as one line of plain text.
 const roff = text =>
   text
+    // The zero-width `\&`, the minus `\-` and font changes such as `\fB`.
     .replace(/\\&/g, '')
     .replace(/\\-/g, '-')
     .replace(/\\f[BIRP]/g, '')
     .split('\n')
+    // Macros that only lay out the page.
     .filter(line => !/^\.(Pp|sp|Bd|Ed|Bl|El)\b/.test(line))
-    .map(line =>
-      !line.startsWith('.')
-        ? line
-        : line
-            .slice(1)
-            .replace(/\bXr (\S+) (\d)/g, '$1($2)')
-            .replace(/^Nm\b|\bNm\b/, 'launchd')
-            .replace(/(^| )(It|Sy|Li|Ar|Pa|Ev|Cm|Em|Va|Dv|Fl|Ic|Sx|Nm)(?= |$)/g, '')
-            .replace(/ ([.,;:)])(?= |$)/g, '$1')
-            .trim(),
-    )
+    .map(line => (line.startsWith('.') ? macroText(line.slice(1)) : line))
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-// `.It Sy Key <type>` items, a nested list holding the members of the item above it.
-function launchd(manual) {
+// `.It Sy Key <type>`
+const LAUNCHD_ITEM = /^\.It Sy (\S+) <(.+)>\s*$/;
+
+// The keys of the manual as a tree of { key, type, lines, children }.
+function launchdItems(manual) {
   const root = [],
+    // The list each open `.Bl` adds to.
     stack = [root];
+  // The item the following lines describe.
   let last;
   for (const line of manual.split('\n')) {
-    const item = line.match(/^\.It Sy (\S+) <(.+)>\s*$/);
+    const item = line.match(LAUNCHD_ITEM);
     if (item) {
       last = { key: item[1], type: item[2], lines: [], children: [] };
       stack.at(-1).push(last);
@@ -188,37 +199,59 @@ function launchd(manual) {
     } else if (line.startsWith('.Sh ')) last = undefined;
     else last?.lines.push(line);
   }
-  const object = items => Object.fromEntries(items.map(item => [item.key, node(item)]));
-  function node({ type, lines, children }) {
-    const dictionary = children.length ? { type: 'object', properties: object(children) } : { type: 'object' };
-    const many = schema => ({ anyOf: [schema, { type: 'array', items: schema }] });
-    const scalar = name => ({ type: { string: 'string', boolean: 'boolean', integer: 'integer' }[name] });
-    let schema, match;
-    if ((match = type.match(/^(string|boolean|integer)$/))) schema = scalar(match[1]);
-    else if ((match = type.match(/^array of (string|integer)s$/))) schema = { type: 'array', items: scalar(match[1]) };
-    else if ((match = type.match(/^dictionary of (string|boolean|integer)s$/)))
-      schema = { type: 'object', additionalProperties: scalar(match[1]) };
-    else if (/^boolean or /.test(type)) schema = { anyOf: [{ type: 'boolean' }, dictionary] };
-    else if (/^dictionary of integers or array/.test(type)) schema = many(dictionary);
-    else if (/^dictionary of booleans or/.test(type))
-      schema = { type: 'object', additionalProperties: { anyOf: [{ type: 'boolean' }, dictionary] } };
-    else if (/^dictionary of dictionaries/.test(type))
-      schema = { type: 'object', additionalProperties: many(dictionary) };
-    else if (/^dictionary/.test(type)) schema = dictionary;
-    else throw new Error(`Unknown launchd type: ${type}`);
-    const description = roff(lines.join('\n'));
-    return { ...schema, ...(description && { description }) };
-  }
-  // Two keys may share the list that follows the second one.
-  for (const [first, second] of [
-    ['SoftResourceLimits', 'HardResourceLimits'],
-    ['HardResourceLimits', 'SoftResourceLimits'],
-  ]) {
+  return root;
+}
+
+const many = schema => ({ anyOf: [schema, { type: 'array', items: schema }] });
+const scalar = name => ({ type: { string: 'string', boolean: 'boolean', integer: 'integer' }[name] });
+
+// The schema of a type as the manual words it; `dictionary` is that of the item's own dictionary.
+function launchdType(type, dictionary) {
+  const single = type.match(/^(string|boolean|integer)$/);
+  if (single) return scalar(single[1]);
+  const list = type.match(/^array of (string|integer)s$/);
+  if (list) return { type: 'array', items: scalar(list[1]) };
+  const map = type.match(/^dictionary of (string|boolean|integer)s$/);
+  if (map) return { type: 'object', additionalProperties: scalar(map[1]) };
+  if (/^boolean or /.test(type)) return { anyOf: [{ type: 'boolean' }, dictionary] };
+  if (/^dictionary of integers or array/.test(type)) return many(dictionary);
+  if (/^dictionary of booleans or/.test(type))
+    return { type: 'object', additionalProperties: { anyOf: [{ type: 'boolean' }, dictionary] } };
+  if (/^dictionary of dictionaries/.test(type)) return { type: 'object', additionalProperties: many(dictionary) };
+  if (/^dictionary/.test(type)) return dictionary;
+  throw new Error(`Unknown launchd type: ${type}`);
+}
+
+const launchdProperties = items => Object.fromEntries(items.map(item => [item.key, launchdProperty(item)]));
+
+function launchdProperty({ type, lines, children }) {
+  const dictionary = children.length ? { type: 'object', properties: launchdProperties(children) } : { type: 'object' };
+  const schema = launchdType(type, dictionary);
+  const description = roff(lines.join('\n'));
+  return { ...schema, ...(description && { description }) };
+}
+
+// Two keys may share the list that follows the second one.
+const SHARED_LISTS = [
+  ['SoftResourceLimits', 'HardResourceLimits'],
+  ['HardResourceLimits', 'SoftResourceLimits'],
+];
+
+// `.It Sy Key <type>` items, a nested list holding the members of the item above it.
+function launchd(manual) {
+  const root = launchdItems(manual);
+  for (const [first, second] of SHARED_LISTS) {
     const a = root.find(item => item.key === first),
       b = root.find(item => item.key === second);
     if (a && b && !a.children.length) a.children = b.children;
   }
-  return { $schema: DIALECT, title: 'launchd.plist', type: 'object', required: ['Label'], properties: object(root) };
+  return {
+    $schema: DIALECT,
+    title: 'launchd.plist',
+    type: 'object',
+    required: ['Label'],
+    properties: launchdProperties(root),
+  };
 }
 
 // Upstream releases are commits on the `release` branch titled `Release-vX.Y`.

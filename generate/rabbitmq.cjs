@@ -6,15 +6,22 @@ const { DIALECT, github, download, emit, newestStable, releasedSince } = require
 const REPOSITORY = 'rabbitmq/rabbitmq-server';
 const FILES = /^deps\/[^/]+\/priv\/schema\/[^/]+\.(schema|partial)$/;
 
-// Just enough of Erlang's term syntax for mappings. Comments are matched with literals, so neither is read inside the other.
+// Just enough of Erlang's term syntax for mappings. The groups: 1 a `% comment`, 2 a "string", 3 a 'quoted atom',
+// 4 punctuation (`<<`, `>>`, braces, brackets and commas), 5 a bare word or number. Comments are matched with literals,
+// so neither is read inside the other.
 const TOKEN = /\s+|(%[^\n]*)|("(?:\\[\s\S]|[^"\\])*")|('(?:\\[\s\S]|[^'\\])*')|(<<|>>|[{}[\],])|([^\s{}[\],"'%<>]+)/y;
+// `\n`, or a character code in octal.
+const ESCAPE = /\\(\d{1,3}|[\s\S])/g;
+
 const unquote = text =>
-  text
-    .slice(1, -1)
-    .replace(/\\(\d{1,3}|[\s\S])/g, (_, c) =>
-      /^\d/.test(c) ? String.fromCharCode(parseInt(c, 8)) : ({ n: '\n', t: '\t' }[c] ?? c),
-    );
+  text.slice(1, -1).replace(ESCAPE, (_, c) => {
+    if (/^\d/.test(c)) return String.fromCharCode(parseInt(c, 8));
+    return { n: '\n', t: '\t' }[c] ?? c;
+  });
+
+// The term that starts at `at`: a tuple is { tuple }, a list an array and a "string" { string }.
 function read(text, at) {
+  // The next token that is not a space or a comment.
   const next = () => {
     for (;;) {
       TOKEN.lastIndex = at;
@@ -29,6 +36,7 @@ function read(text, at) {
     if (quoted) return unquote(quoted);
     if (word) return /^-?\d+(\.\d+)?$/.test(word) ? Number(word) : word;
     if (punctuation === '<<') {
+      // A binary, `<<"text">>`, reads as its string.
       const inner = term(next());
       next();
       return inner;
@@ -42,18 +50,23 @@ function read(text, at) {
   return term(next());
 }
 
+// The `%` lines that end a text.
+const TRAILING_COMMENT = /(?:^%.*\n)*(?![\s\S])/m;
+// A section banner, an editor's mode line or a licence header.
+const HEADER = /^\s*([=-]{3,}|vim:|-\*-)|Mozilla Public/;
+
 // The comment block right above a mapping: its `@doc` if it has one, without the Erlang examples. A file's header
 // and a section banner say nothing about the one key below them.
 function comment(before) {
-  const block = before.match(/(?:^%.*\n)*(?![\s\S])/m)[0];
+  const block = before.match(TRAILING_COMMENT)[0];
   let lines = block
     .split('\n')
     .filter(Boolean)
     .map(line => line.replace(/^%+ ?/, ''));
   const doc = lines.findIndex(line => line.startsWith('@doc'));
   if (doc >= 0) lines = lines.slice(doc);
-  else if (block.length === before.length || lines.some(line => /^\s*([=-]{3,}|vim:|-\*-)|Mozilla Public/.test(line)))
-    return '';
+  else if (block.length === before.length || lines.some(line => HEADER.test(line))) return '';
+  // An example starts with `{` or `[`.
   const example = lines.findIndex(line => /^\s*[{[]/.test(line));
   if (example >= 0) lines = lines.slice(0, example);
   return lines
@@ -62,34 +75,41 @@ function comment(before) {
     .trim();
 }
 
+// The start of `{mapping, …}` or `{include_partial, …}`.
+const DECLARATION = /^\s*\{\s*(mapping|include_partial)\s*,/gm;
+
+// `{include_partial, Name, {partial, "x"}, [{prefix, "a"}, …]}`: the partial's mappings under the prefix.
+function included(rest, partials) {
+  const [
+    {
+      tuple: [, name],
+    },
+    list,
+  ] = rest;
+  const settings = Object.fromEntries(list.map(({ tuple: [option, value] }) => [option, value.string ?? value]));
+  const partial = partials.get(name.string);
+  if (!partial) throw new Error(`Unknown partial: ${name.string}`);
+  const found = [];
+  // The prefix alone then takes the one word that turns the listener or feature off.
+  if (settings.disable_with) {
+    const datatype = { tuple: ['datatype', { tuple: ['enum', [settings.disable_with]] }] };
+    found.push({ key: settings.prefix, options: [datatype], description: '' });
+  }
+  for (const mapping of mappings(partial, partials))
+    found.push({ ...mapping, key: `${settings.prefix}.${mapping.key}` });
+  return found;
+}
+
 // The mappings of one file, with the partials it includes.
 function mappings(text, partials) {
   const found = [];
-  for (const match of text.matchAll(/^\s*\{\s*(mapping|include_partial)\s*,/gm)) {
+  for (const match of text.matchAll(DECLARATION)) {
     const start = match.index + match[0].indexOf('{');
     const [kind, ...rest] = read(text, start).tuple;
     if (kind === 'mapping') {
       const [key, , options] = rest;
       found.push({ key: key.string, options, description: comment(text.slice(0, start)) });
-      continue;
-    }
-    const [
-      {
-        tuple: [, name],
-      },
-      list,
-    ] = rest;
-    const settings = Object.fromEntries(list.map(({ tuple: [option, value] }) => [option, value.string ?? value]));
-    const partial = partials.get(name.string);
-    if (!partial) throw new Error(`Unknown partial: ${name.string}`);
-    if (settings.disable_with)
-      found.push({
-        key: settings.prefix,
-        options: [{ tuple: ['datatype', { tuple: ['enum', [settings.disable_with]] }] }],
-        description: '',
-      });
-    for (const mapping of mappings(partial, partials))
-      found.push({ ...mapping, key: `${settings.prefix}.${mapping.key}` });
+    } else found.push(...included(rest, partials));
   }
   return found;
 }
@@ -108,30 +128,37 @@ function bounds(constraints) {
     }),
   );
 }
+// Datatypes named by an atom. `true` and `false` are atoms like any other.
+const SIMPLE_TYPES = {
+  integer: { type: 'integer' },
+  byte: { type: 'integer', minimum: 0, maximum: 255 },
+  float: { type: 'number' },
+  boolean: { type: 'boolean' },
+  flag: { type: 'string', enum: ['on', 'off'] },
+  bytesize: { type: ['integer', 'string'] },
+  atom: { type: ['string', 'boolean'] },
+};
+const TEXT_TYPES = ['string', 'binary', 'file', 'ip', 'domain_socket', 'tagged_string', 'tagged_binary'];
+
+function namedType(type) {
+  if (Object.hasOwn(SIMPLE_TYPES, type)) return structuredClone(SIMPLE_TYPES[type]);
+  if (TEXT_TYPES.includes(type)) return { type: 'string' };
+  throw new Error(`Unknown datatype: ${type}`);
+}
+
+// `{enum, [a, b]}`; `true` and `false` among the words may also be booleans.
+function enumType(words) {
+  const values = words.map(String);
+  const booleans = values.filter(value => value === 'true' || value === 'false').map(value => value === 'true');
+  if (!booleans.length) return { type: 'string', enum: values };
+  return { type: ['string', 'boolean'], enum: [...values, ...booleans] };
+}
+
+// A datatype is an atom, such as `integer`, or a tuple such as `{enum, […]}` or `{integer, […constraints]}`.
 function datatype(type) {
-  if (typeof type === 'string') {
-    if (type === 'integer') return { type: 'integer' };
-    if (type === 'byte') return { type: 'integer', minimum: 0, maximum: 255 };
-    if (type === 'float') return { type: 'number' };
-    if (type === 'boolean') return { type: 'boolean' };
-    if (type === 'flag') return { type: 'string', enum: ['on', 'off'] };
-    if (type === 'bytesize') return { type: ['integer', 'string'] };
-    // `true` and `false` are atoms like any other.
-    if (type === 'atom') return { type: ['string', 'boolean'] };
-    if (['string', 'binary', 'file', 'ip', 'domain_socket', 'tagged_string', 'tagged_binary'].includes(type))
-      return { type: 'string' };
-    throw new Error(`Unknown datatype: ${type}`);
-  }
+  if (typeof type === 'string') return namedType(type);
   const [kind, argument] = type.tuple;
-  if (kind === 'enum') {
-    const values = argument.map(String);
-    return values.includes('true') || values.includes('false')
-      ? {
-          type: ['string', 'boolean'],
-          enum: [...values, ...values.filter(v => v === 'true' || v === 'false').map(v => v === 'true')],
-        }
-      : { type: 'string', enum: values };
-  }
+  if (kind === 'enum') return enumType(argument);
   if (kind === 'atom') return { type: 'string', enum: [argument] };
   if (kind === 'integer') return { type: 'integer', ...bounds(argument) };
   if (kind === 'float') return { type: 'number', ...bounds(argument) };
@@ -165,37 +192,54 @@ const VALIDATORS = {
   valid_regex: { minLength: 1 },
 };
 
+// The values of every `{name, Value}` option of a mapping.
+const optionValues = (options, name) => options.filter(o => o.tuple?.[0] === name).map(o => o.tuple[1]);
+
+// The default of a term as the JSON view writes it: a "string", a list of one string, a number or an atom.
+function plainDefault(value) {
+  if (value.string !== undefined) return value.string;
+  if (!Array.isArray(value)) return value;
+  const oneString = value.every(v => v.string !== undefined) && value.length === 1;
+  return oneString ? value[0].string : undefined;
+}
+
+function defaultValue(options, schema) {
+  const [written] = optionValues(options, 'default');
+  if (written === undefined) return;
+  const value = plainDefault(written);
+  const types = [schema, ...(schema.anyOf || [])].flatMap(s => s.type);
+  if ((value === 'true' || value === 'false') && types.includes('boolean')) return value === 'true';
+  return value;
+}
+
 function property({ options, description }) {
-  const option = name => options.filter(o => o.tuple?.[0] === name).map(o => o.tuple[1]);
-  const [type] = option('datatype');
+  const [type] = optionValues(options, 'datatype');
   // Without a datatype cuttlefish takes a string.
   const types = type === undefined ? ['string'] : [type].flat();
-  const limits = Object.assign(
-    {},
-    ...option('validators')
-      .flat()
-      .map(name => VALIDATORS[name.string]),
-  );
-  const apply = schema => ({ ...schema, ...limits });
-  const schema = union(types.map(datatype).map(s => (s.enum ? s : apply(s))));
-  let [value] = option('default');
-  if (value !== undefined) {
-    value =
-      value.string ??
-      (Array.isArray(value)
-        ? value.every(v => v.string !== undefined) && value.length === 1
-          ? value[0].string
-          : undefined
-        : value);
-    const names = [schema, ...(schema.anyOf || [])].flatMap(s => s.type);
-    if ((value === 'true' || value === 'false') && names.includes('boolean')) value = value === 'true';
-  }
+  const validators = optionValues(options, 'validators').flat();
+  const limits = Object.assign({}, ...validators.map(name => VALIDATORS[name.string]));
+  // A list of words needs no limits.
+  const limited = types.map(datatype).map(s => (s.enum ? s : { ...s, ...limits }));
+  const schema = union(limited);
+  const value = defaultValue(options, schema);
   return { ...schema, ...(description && { description }), ...(value !== undefined && { default: value }) };
 }
 
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // One part of a key, where `\.` is a dot inside a name.
 const PART = '(?:[^.\\\\]|\\\\.)+';
+// Whether a key has a part the user names, such as `$name`.
+const variable = key => key.split('.').some(part => part.startsWith('$'));
+
+// A key with `$` parts as a pattern.
+function keyPattern(key, literals) {
+  const parts = key.split('.').map(part => (part.startsWith('$') ? PART : escape(part)));
+  const pattern = `^${parts.join('\\.')}$`;
+  // A key with its own mapping is not also one of the named ones.
+  const own = literals.filter(literal => new RegExp(pattern).test(literal));
+  return own.length ? `^(?!(?:${own.map(escape).join('|')})$)${pattern.slice(1)}` : pattern;
+}
+
 function convert(sources) {
   const partials = new Map(),
     schemas = [];
@@ -205,30 +249,19 @@ function convert(sources) {
   }
   const all = new Map();
   for (const mapping of schemas.flatMap(text => mappings(text, partials))) {
-    const [alias] = mapping.options.filter(o => o.tuple?.[0] === 'alias').map(o => o.tuple[1].string);
+    const [alias] = optionValues(mapping.options, 'alias').map(value => value.string);
     for (const key of [mapping.key, alias].filter(Boolean)) all.set(key, property(mapping));
   }
   const keys = [...all.keys()].sort();
-  const variable = key => key.split('.').some(part => part.startsWith('$'));
   const literals = keys.filter(key => !variable(key));
   const properties = Object.fromEntries(literals.map(key => [key, all.get(key)]));
-  const patternProperties = Object.fromEntries(
-    keys.filter(variable).map(key => {
-      const pattern = `^${key
-        .split('.')
-        .map(part => (part.startsWith('$') ? PART : escape(part)))
-        .join('\\.')}$`;
-      // A key with its own mapping is not also one of the named ones.
-      const own = literals.filter(literal => new RegExp(pattern).test(literal));
-      return [own.length ? `^(?!(?:${own.map(escape).join('|')})$)${pattern.slice(1)}` : pattern, all.get(key)];
-    }),
-  );
+  const patterns = keys.filter(variable).map(key => [keyPattern(key, literals), all.get(key)]);
   return {
     $schema: DIALECT,
     title: 'rabbitmq.conf',
     type: 'object',
     properties,
-    patternProperties,
+    patternProperties: Object.fromEntries(patterns),
     additionalProperties: false,
   };
 }

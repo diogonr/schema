@@ -20,11 +20,26 @@ function compare(a, b) {
   return 0;
 }
 
+// The `{ "name", … }` rows of the array `name` of bind.c, as [name, the rest of the row].
 const array = (source, name) => {
-  const body = source.match(new RegExp(`\\b${name}\\s*\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\n\\};`))?.[1];
+  const declaration = new RegExp(`\\b${name}\\s*\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\n\\};`);
+  const body = source.match(declaration)?.[1];
   if (!body) throw new Error(`No ${name}[] in bind.c`);
   return [...body.matchAll(/\{\s*"([^"]+)"\s*,([^}]*)\}/g)].map(([, key, rest]) => [key, rest]);
 };
+
+// A Texinfo item as plain text.
+const untexi = text =>
+  text
+    // Text only for bash, and the lines of indexes and conditionals.
+    .replace(/^@ifset BashFeatures\n[\s\S]*?^@end ifset\n/gm, '')
+    .replace(/^@(vindex|ifclear|end|ifset)\b.*\n?/gm, '')
+    // `@code{x}` is x: first with `{}` inside, then what that uncovers.
+    .replace(/@\w+\{([^{}]*(?:\{\}[^{}]*)*)\}/g, '$1')
+    .replace(/@\w+\{([^{}]*)\}/g, '$1')
+    // `@@`, `@{` and `@}`.
+    .replace(/@([@{}])/g, '$1')
+    .replace(/``|''/g, '"');
 
 // The text of each `@item` of the manual's variable table.
 function manual(texi) {
@@ -32,32 +47,45 @@ function manual(texi) {
   const items = texi.split(/^@item /m).slice(1);
   for (const item of items) {
     const [name, ...lines] = item.split(/^@end table/m)[0].split('\n');
-    const raw = lines
-      .join('\n')
-      .replace(/^@ifset BashFeatures\n[\s\S]*?^@end ifset\n/gm, '')
-      .replace(/^@(vindex|ifclear|end|ifset)\b.*\n?/gm, '')
-      .replace(/@\w+\{([^{}]*(?:\{\}[^{}]*)*)\}/g, '$1')
-      .replace(/@\w+\{([^{}]*)\}/g, '$1')
-      .replace(/@([@{}])/g, '$1')
-      .replace(/``|''/g, '"');
+    const raw = untexi(lines.join('\n'));
     if (!found.has(name.trim())) found.set(name.trim(), raw.trim());
   }
   return found;
 }
 
+// A value of each type as the text writes it.
+const WRITTEN = { boolean: '([Oo]n|[Oo]ff)', integer: '(-?\\d+)', string: '"?([^\\s"]+?)"?' };
+
 // The default the text names, if it names one of the variable's type.
 function stated(text, type) {
   const flat = text.replace(/\s+/g, ' ');
-  const value = type === 'boolean' ? '([Oo]n|[Oo]ff)' : type === 'integer' ? '(-?\\d+)' : '"?([^\\s"]+?)"?';
+  const value = WRITTEN[type];
   // A string must end its sentence, or "the default value is the string that..." would name `the`.
   const end = type === 'string' ? '(?=[.;](?:\\s|$))' : '(?=[,.;]?(?:\\s|$))';
+  // "The default value is X" or "By default, … is X".
+  const sentence = new RegExp(`(?:[Tt]he default(?: value| limit)? is |[Bb]y default, [\\w ]+? is )${value}${end}`);
+  // "X (the default)".
+  const aside = new RegExp(`(?:^| )${value} \\(the default\\)`);
   const match =
-    flat.match(new RegExp(`(?:[Tt]he default(?: value| limit)? is |[Bb]y default, [\\w ]+? is )${value}${end}`)) ||
-    flat.match(new RegExp(`(?:^| )${value} \\(the default\\)`)) ||
+    flat.match(sentence) ||
+    flat.match(aside) ||
     (type === 'boolean' && flat.match(/(?:[Tt]his variable is (?:set to )?)(on|off)(?: by default)?\./));
   if (!match) return;
   if (type === 'boolean') return match[1].toLowerCase() === 'on';
   return type === 'integer' ? Number(match[1]) : match[1];
+}
+
+// The function that sets `bell-style`, and each word it compares the value with.
+const BELL_SETTER = /^sv_bell_style \([\s\S]*?^\}/m;
+const COMPARED_WORD = /_rl_stricmp \(value, "(\w+)"\)/g;
+
+// The words of the variables that take one of a few.
+function enumerations(bind) {
+  const keymap = array(bind, 'builtin_keymap_names').map(([name]) => name);
+  // Values the setters compare with; the manual does not list all of them as a table.
+  const setter = bind.match(BELL_SETTER)?.[0] || '';
+  const bell = [...setter.matchAll(COMPARED_WORD)].map(m => m[1]);
+  return { 'bell-style': bell, 'editing-mode': ['emacs', 'vi'], keymap };
 }
 
 function convert(bind, texi) {
@@ -67,14 +95,10 @@ function convert(bind, texi) {
     name,
     /V_INT/.test(rest) ? 'integer' : 'string',
   ]);
-  const keymaps = array(bind, 'builtin_keymap_names').map(([name]) => name);
-  // Values the setters compare with; the manual does not list all of them as a table.
-  const bell = [
-    ...(bind.match(/^sv_bell_style \([\s\S]*?^\}/m)?.[0] || '').matchAll(/_rl_stricmp \(value, "(\w+)"\)/g),
-  ].map(m => m[1]);
-  const enums = { 'bell-style': bell, 'editing-mode': ['emacs', 'vi'], keymap: keymaps };
+  const enums = enumerations(bind);
   const properties = {};
   for (const [name, type] of [...booleans, ...strings].sort(([a], [b]) => a.localeCompare(b))) {
+    // The manual documents `meta-flag` as `input-meta`.
     const text = docs.get(name) || (name === 'meta-flag' ? docs.get('input-meta') : undefined);
     const value = text && stated(text, type);
     properties[name] = {

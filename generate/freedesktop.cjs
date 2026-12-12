@@ -11,32 +11,47 @@ const SOUNDS = `${GITLAB}/xdg/sound-theme-spec/-/raw/master/spec/sound-theme-spe
 const DIRS = `${GITLAB}/xdg/xdg-user-dirs/-/raw/master/data/user-dirs.defaults`;
 
 const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", nbsp: ' ', mdash: '-', ndash: '-', hellip: '...' };
+
+// Markup as one line of plain text.
 const plain = text =>
   text
+    // Comments, then tags.
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<[^>]+>/g, '')
+    // `&#8212;`, `&#x2014;` and `&lt;`; unknown names stay.
     .replace(/&#(x?)([0-9a-fA-F]+);/g, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
     .replace(/&(\w+);/g, (all, name) => ENTITIES[name] ?? all)
     .replace(/\s+/g, ' ')
     .trim();
 
+// A table of DocBook (`<tgroup>`) or HTML (`<table>`).
+const TABLE = /<(tgroup|table)\b[\s\S]*?<\/\1>/g;
+// A row and its content.
+const ROW = /<(row|tr)\b[^>]*>([\s\S]*?)<\/\1>/g;
+// A cell and its content.
+const CELL = /<(entry|td|th)\b[^>]*>([\s\S]*?)<\/\1>/g;
+
+const cells = row => [...row.matchAll(CELL)].map(cell => plain(cell[2]));
+const rowsOf = table => [...table.matchAll(ROW)].map(([, , row]) => cells(row));
+
 // DocBook and HTML key tables: [key, description, value type, …]. Tables are told apart by their fifth heading.
 function tables(source) {
-  return [...source.matchAll(/<(tgroup|table)\b[\s\S]*?<\/\1>/g)]
-    .map(([table]) =>
-      [...table.matchAll(/<(row|tr)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, , row]) =>
-        [...row.matchAll(/<(entry|td|th)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(cell => plain(cell[2])),
-      ),
-    )
+  return [...source.matchAll(TABLE)]
+    .map(([table]) => rowsOf(table))
     .filter(rows => rows[0]?.[0] === 'Key' && rows[0][2] === 'Value Type');
 }
 
+// The JSON type of one value of a kind such as `boolean`, `integers` or `localestring(s)`.
+function jsonType(kind) {
+  if (kind === 'boolean') return 'boolean';
+  if (/^integers?$/.test(kind)) return 'integer';
+  return kind === 'numeric' ? 'number' : 'string';
+}
+
+// A plural kind, `strings` or `string(s)`, also takes a list.
 function typed(kind) {
   const many = /\(s\)$|s$/.test(kind) && kind !== 'numeric';
-  const one = {
-    type:
-      kind === 'boolean' ? 'boolean' : /^integers?$/.test(kind) ? 'integer' : kind === 'numeric' ? 'number' : 'string',
-  };
+  const one = { type: jsonType(kind) };
   return many ? { anyOf: [one, { type: 'array', items: one }] } : one;
 }
 
@@ -45,7 +60,7 @@ function group(rows, more = {}) {
   const properties = {},
     localized = [],
     required = [];
-  // The fifth column names the entry types a key is for: one that is not for all cannot be required of all.
+  // The fifth column names the entry types a key is for: one that is not for all (`1-3`) cannot be required of all.
   for (const [keys, description, kind, needed, types] of rows.slice(1)) {
     // One row may describe two keys.
     for (const key of keys.split(/,\s*/)) {

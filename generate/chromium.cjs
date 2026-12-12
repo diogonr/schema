@@ -15,13 +15,13 @@ function read(directory) {
   const files = fs
     .readdirSync(directory, { recursive: true })
     .filter(file => file.endsWith('.yaml') && !path.basename(file).startsWith('.'));
-  const lines = execFileSync(
-    'yq',
-    ['-o=json', '-I=0', '[filename, .]', ...files.map(file => path.join(directory, file))],
-    { encoding: 'utf8', maxBuffer: 1 << 28 },
-  )
-    .split('\n')
-    .filter(Boolean);
+  const paths = files.map(file => path.join(directory, file));
+  // One JSON line per file: [its name, its document].
+  const output = execFileSync('yq', ['-o=json', '-I=0', '[filename, .]', ...paths], {
+    encoding: 'utf8',
+    maxBuffer: 1 << 28,
+  });
+  const lines = output.split('\n').filter(Boolean);
   return Object.fromEntries(lines.map(JSON.parse).map(([file, document]) => [path.basename(file, '.yaml'), document]));
 }
 

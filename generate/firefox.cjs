@@ -15,30 +15,43 @@ const PREFS = [
 const POLICIES = 'browser/components/enterprisepolicies/schemas/policies-schema.json';
 const TEXTS = 'browser/locales/en-US/browser/policies/policies-descriptions.ftl';
 
+// A preprocessor line of a pref file, such as `#ifdef XP_WIN` or `#expand pref("a", __B__);`: word and the rest.
 const DIRECTIVE =
   /^\s*#(ifdef|ifndef|if|elifdef|elifndef|elif|else|endif|define|undef|include|filter|unfilter|expand|literal|error)\b ?(.*)$/;
+// A whole quoted string, "a\"b" or 'a'.
 const STRING = /^(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')$/s;
+// A backslash escape: `\u00e9`, `\x41`, `\n`, `\"`…
+const ESCAPE = /\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/g;
+const ESCAPES = { n: '\n', t: '\t', r: '\r' };
+
 const unquote = text =>
-  text
-    .slice(1, -1)
-    .replace(/\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/g, (_, c) =>
-      c.length > 1 ? String.fromCharCode(parseInt(c.slice(1), 16)) : ({ n: '\n', t: '\t', r: '\r' }[c] ?? c),
-    );
+  text.slice(1, -1).replace(ESCAPE, (_, c) => {
+    if (c.length > 1) return String.fromCharCode(parseInt(c.slice(1), 16));
+    return ESCAPES[c] ?? c;
+  });
+
+// `-1`, `0x1F` or a product such as `5 * 1024`.
+const PRODUCT_OF_INTEGERS = /^-?(0x[\da-f]+|\d+)(\s*\*\s*(0x[\da-f]+|\d+))*$/i;
+
 // `5 * 1024` and the like; anything naming a C++ constant has no value here.
-const integer = text =>
-  /^-?(0x[\da-f]+|\d+)(\s*\*\s*(0x[\da-f]+|\d+))*$/i.test(text)
-    ? (text.startsWith('-') ? -1 : 1) *
-      text
-        .replace(/^-/, '')
-        .split('*')
-        .reduce((product, part) => product * Number(part.trim()), 1)
-    : undefined;
+function integer(text) {
+  if (!PRODUCT_OF_INTEGERS.test(text)) return;
+  const sign = text.startsWith('-') ? -1 : 1;
+  const factors = text.replace(/^-/, '').split('*');
+  return sign * factors.reduce((product, part) => product * Number(part.trim()), 1);
+}
+
+// Wrapped lines joined; blank lines, list items and numbered items stay on their own.
 function prose(lines) {
   return lines
     .join('\n')
     .replace(/([^\n])\n(?![\n\s*•-]|\d+[.:])/g, '$1 ')
     .trim();
 }
+
+// `-----`, `=====` or `*****` rules and section headings.
+const BANNER = /^\s*[-=*]{5,}|^\s*Prefs starting with/;
+const LICENSE_NOTICE = /mozilla public|mozilla\.org\/MPL|obtain one at/i;
 
 // Conditional depth, and the comment block that stands above the next definition.
 function reader() {
@@ -55,11 +68,7 @@ function reader() {
     },
     comment(text) {
       // Section banners describe no single pref.
-      if (
-        /^\s*[-=*]{5,}|^\s*Prefs starting with/.test(text) ||
-        /mozilla public|mozilla\.org\/MPL|obtain one at/i.test(text)
-      )
-        comment = [];
+      if (BANNER.test(text) || LICENSE_NOTICE.test(text)) comment = [];
       else comment.push(text.replace(/^ /, '').trimEnd());
     },
     take() {
@@ -79,10 +88,20 @@ function reader() {
   };
 }
 
-// Definitions of StaticPrefList.yaml: { name, type, value (undefined unless certain), description }.
-function yaml(source) {
+// `- name: browser.startup.page`
+const YAML_NAME = /^- name: *(\S+)/;
+// `  type: RelaxedAtomicBool` or `  value: true`
+const YAML_FIELD = /^ +(type|value): *(.*)$/;
+// A value up to a trailing `# comment`: a quoted string may hold a `#`.
+const YAML_VALUE = /^("(?:\\.|[^"\\])*"|'[^']*'|[^#]*)/;
+// A float, possibly quoted or with the C++ `f` suffix.
+const YAML_FLOAT = /^"?(-?\d+(\.\d+)?)f?"?$/;
+
+// The entries of StaticPrefList.yaml as written: { name, type, raw, description, conditional }.
+function yamlEntries(source) {
   const state = reader(),
     found = [];
+  // The entry being read, and the lines of its folded (`value: >-`) value.
   let entry, block;
   for (const line of source.split('\n')) {
     if (block) {
@@ -94,39 +113,87 @@ function yaml(source) {
       block = undefined;
     }
     if (state.directive(line) !== undefined) continue;
-    let match;
-    if ((match = line.match(/^\s*#(.*)$/))) state.comment(match[1]);
-    else if ((match = line.match(/^- name: *(\S+)/))) {
-      found.push((entry = { name: match[1], description: state.take(), conditional: state.depth > 0 }));
-    } else if (entry && (match = line.match(/^ +(type|value): *(.*)$/))) {
-      const [, key, text] = match;
+    const comment = line.match(/^\s*#(.*)$/);
+    const name = line.match(YAML_NAME);
+    const field = entry && line.match(YAML_FIELD);
+    if (comment) state.comment(comment[1]);
+    else if (name) {
+      entry = { name: name[1], description: state.take(), conditional: state.depth > 0 };
+      found.push(entry);
+    } else if (field) {
+      const [, key, text] = field;
       if (key === 'type') entry.type = text.split(/\s/)[0];
       else {
         if (state.depth > 0) entry.conditional = true;
         if (/^>-?$/.test(text)) block = [];
-        else entry.raw = text.match(/^("(?:\\.|[^"\\])*"|'[^']*'|[^#]*)/)[1].trim();
+        else entry.raw = text.match(YAML_VALUE)[1].trim();
       }
     } else if (!line.trim()) state.drop();
   }
   state.check('StaticPrefList.yaml');
-  return found.map(({ name, type, raw = '', description, conditional }) => {
-    const kind = /bool/i.test(type)
-      ? 'boolean'
-      : /int32|uint32/i.test(type)
-        ? 'integer'
-        : /float/i.test(type)
-          ? 'float'
-          : /String/.test(type)
-            ? 'string'
-            : undefined;
-    if (!kind) throw new Error(`Unknown type of ${name}: ${type}`);
-    let value;
-    if (kind === 'boolean') value = { true: true, false: false }[raw];
-    else if (kind === 'integer') value = integer(raw);
-    else if (kind === 'float') value = raw.match(/^"?(-?\d+(\.\d+)?)f?"?$/)?.[1];
-    else if (STRING.test(raw)) value = unquote(raw);
+  return found;
+}
+
+// The kind of value a C++ type of StaticPrefList.yaml holds.
+function yamlKind(name, type) {
+  if (/bool/i.test(type)) return 'boolean';
+  if (/int32|uint32/i.test(type)) return 'integer';
+  if (/float/i.test(type)) return 'float';
+  if (/String/.test(type)) return 'string';
+  throw new Error(`Unknown type of ${name}: ${type}`);
+}
+
+// The value written, or undefined when it is not certain. A float stays text.
+function yamlValue(kind, raw) {
+  if (kind === 'boolean') return { true: true, false: false }[raw];
+  if (kind === 'integer') return integer(raw);
+  if (kind === 'float') return raw.match(YAML_FLOAT)?.[1];
+  if (STRING.test(raw)) return unquote(raw);
+}
+
+// Definitions of StaticPrefList.yaml: { name, type, value (undefined unless certain), description }.
+function yaml(source) {
+  return yamlEntries(source).map(({ name, type, raw = '', description, conditional }) => {
+    const kind = yamlKind(name, type);
+    const value = yamlValue(kind, raw);
     return { name, kind, unsigned: /uint32/i.test(type), description, value: conditional ? undefined : value };
   });
+}
+
+// The start of a `pref(…)` or `sticky_pref(…)` call.
+const PREF_START = /^\s*(sticky_)?pref\s*\(/;
+// The whole call, `pref("name", value, locked); // trailing`. Groups: the quoted name, the value (strings, or anything
+// up to a comma or `)` that is not a `//` comment) and the trailing comment.
+const PREF_CALL =
+  /^\s*(?:sticky_)?pref\s*\(\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*,\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^"',)]|\/(?!\/))+?)\s*(?:,\s*(?:sticky|locked)\s*)*\)\s*;[ \t]*(?:\/\/(.*))?/;
+const CALL_END = /\)\s*;/;
+// The opening `/*`, a leading `*` or the closing `*/` of a block comment line.
+const BLOCK_COMMENT_MARKS = /^\s*(\/\*+|\*(?!\/))|\*+\/.*$/g;
+// A value filled in by the build, such as `@MOZ_X@` or `__NAME__`.
+const BUILD_PLACEHOLDER = /@\w+@|__[A-Z]\w*__/;
+
+// The kind and value of the second argument of `pref()`.
+function jsValue(raw) {
+  if (raw === 'true' || raw === 'false') return { kind: 'boolean', value: raw === 'true' };
+  if (integer(raw) !== undefined) return { kind: 'integer', value: integer(raw) };
+  if (STRING.test(raw)) return { kind: 'string', value: unquote(raw) };
+  return {};
+}
+
+// The definition of a matched call. `value` is the default when it is certain, `set` what the line sets it to.
+function jsPref(call, comment, conditional) {
+  const [, name, raw, trailing] = call;
+  const { kind, value: written } = jsValue(raw);
+  const value = BUILD_PLACEHOLDER.test(raw) ? undefined : written;
+  const description = [comment, trailing?.trim()].filter(Boolean).join(' ');
+  return {
+    name: unquote(name),
+    kind,
+    description,
+    value: conditional ? undefined : value,
+    conditional,
+    set: value,
+  };
 }
 
 // `pref("name", value);` of the .js files.
@@ -138,71 +205,52 @@ function js(source) {
     let line = lines[i];
     const rest = state.directive(line);
     if (rest !== undefined) line = rest;
-    let match;
     if (!line.trim()) {
+      // A blank line ends a comment block, a directive does not.
       if (rest === undefined) state.drop();
       continue;
     }
-    if ((match = line.match(/^\s*\/\/(.*)$/))) {
-      state.comment(match[1]);
+    const lineComment = line.match(/^\s*\/\/(.*)$/);
+    if (lineComment) {
+      state.comment(lineComment[1]);
       continue;
     }
     if (/^\s*\/\*/.test(line)) {
       const start = i;
       while (i < lines.length - 1 && !lines[i].includes('*/')) i++;
-      for (const text of lines.slice(start, i + 1)) state.comment(text.replace(/^\s*(\/\*+|\*(?!\/))|\*+\/.*$/g, ''));
+      for (const text of lines.slice(start, i + 1)) state.comment(text.replace(BLOCK_COMMENT_MARKS, ''));
       continue;
     }
-    if (!/^\s*(sticky_)?pref\s*\(/.test(line)) {
+    if (!PREF_START.test(line)) {
       state.drop();
       continue;
     }
-    const call =
-      /^\s*(?:sticky_)?pref\s*\(\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*,\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^"',)]|\/(?!\/))+?)\s*(?:,\s*(?:sticky|locked)\s*)*\)\s*;[ \t]*(?:\/\/(.*))?/;
+    // A call may go over several lines.
     let text = line;
-    while (!(match = text.match(call)) && i < lines.length - 1 && !/\)\s*;/.test(text)) text += `\n${lines[++i]}`;
-    if (!match) throw new Error(`Unreadable pref: ${text.slice(0, 200)}`);
-    const [, name, raw, trailing] = match;
-    let kind, value;
-    if (raw === 'true' || raw === 'false') {
-      kind = 'boolean';
-      value = raw === 'true';
-    } else if (integer(raw) !== undefined) {
-      kind = 'integer';
-      value = integer(raw);
-    } else if (STRING.test(raw)) {
-      kind = 'string';
-      value = unquote(raw);
+    let call = text.match(PREF_CALL);
+    while (!call && i < lines.length - 1 && !CALL_END.test(text)) {
+      text += `\n${lines[++i]}`;
+      call = text.match(PREF_CALL);
     }
-    // Substituted at build time.
-    if (/@\w+@|__[A-Z]\w*__/.test(raw)) value = undefined;
-    const description = [state.take(), trailing?.trim()].filter(Boolean).join(' ');
-    found.push({
-      name: unquote(name),
-      kind,
-      description,
-      value: state.depth > 0 ? undefined : value,
-      conditional: state.depth > 0,
-      set: value,
-    });
+    if (!call) throw new Error(`Unreadable pref: ${text.slice(0, 200)}`);
+    found.push(jsPref(call, state.take(), state.depth > 0));
   }
   state.check('a pref file');
   return found;
 }
 
-// `files` as [text, 'yaml' | 'js' | 'branding'], in the order they apply.
-function prefs(files) {
+// Name to what its definitions say: { kinds, unknown, unsigned, description, value }.
+function merged(files) {
   const all = new Map();
   for (const [text, format] of files) {
     for (const entry of format === 'yaml' ? yaml(text) : js(text)) {
-      const conditional = format === 'branding' || entry.conditional;
-      const known = all.get(entry.name);
-      const pref = known || { kinds: new Set(), description: '' };
+      const pref = all.get(entry.name) || { kinds: new Set(), description: '' };
       all.set(entry.name, pref);
       if (entry.kind) pref.kinds.add(entry.kind);
       else pref.unknown = true;
       pref.unsigned ||= entry.unsigned;
       if (entry.description) pref.description = entry.description;
+      const conditional = format === 'branding' || entry.conditional;
       if (format !== 'yaml' && conditional) {
         // It may or may not apply: only a repetition of the value keeps the default certain.
         if (entry.set === undefined || entry.set !== pref.value) pref.value = undefined;
@@ -212,29 +260,39 @@ function prefs(files) {
       }
     }
   }
-  const properties = {};
-  for (const name of [...all.keys()].sort()) {
-    const { kinds, unknown, unsigned, description } = all.get(name);
-    let { value } = all.get(name);
-    let type;
-    // A float pref is a string in user.js; a number is how JSON would write it.
-    if (kinds.has('float') && [...kinds].every(kind => kind === 'float' || kind === 'string')) {
-      type = ['string', 'number'];
-      if (value !== undefined) value = String(value);
-    } else if (kinds.size === 1 && !unknown) type = [...kinds][0];
-    else value = undefined;
-    properties[name] = {
-      ...(type && { type }),
-      ...(type === 'integer' && { minimum: unsigned ? 0 : -2147483648, maximum: unsigned ? 4294967295 : 2147483647 }),
-      ...(description && { description }),
-      ...(value !== undefined && { default: value }),
-    };
-  }
+  return all;
+}
+
+const INTEGER_RANGE = { minimum: -2147483648, maximum: 2147483647 };
+const UNSIGNED_RANGE = { minimum: 0, maximum: 4294967295 };
+
+function prefSchema({ kinds, unknown, unsigned, description, value: known }) {
+  let value = known;
+  let type;
+  // A float pref is a string in user.js; a number is how JSON would write it.
+  if (kinds.has('float') && [...kinds].every(kind => kind === 'float' || kind === 'string')) {
+    type = ['string', 'number'];
+    if (value !== undefined) value = String(value);
+  } else if (kinds.size === 1 && !unknown) type = [...kinds][0];
+  // Definitions of different kinds: neither a type nor a default is certain.
+  else value = undefined;
+  return {
+    ...(type && { type }),
+    ...(type === 'integer' && (unsigned ? UNSIGNED_RANGE : INTEGER_RANGE)),
+    ...(description && { description }),
+    ...(value !== undefined && { default: value }),
+  };
+}
+
+// `files` as [text, 'yaml' | 'js' | 'branding'], in the order they apply.
+function prefs(files) {
+  const all = merged(files);
+  const names = [...all.keys()].sort();
   return {
     $schema: DIALECT,
     title: 'Firefox prefs',
     type: 'object',
-    properties,
+    properties: Object.fromEntries(names.map(name => [name, prefSchema(all.get(name))])),
     additionalProperties: { type: ['boolean', 'number', 'string'] },
   };
 }
@@ -244,23 +302,28 @@ function prefs(files) {
 const TRUTH = '^\\s*([Tt][Rr][Uu][Ee]|[Ff][Aa][Ll][Ss][Ee])\\s*$';
 const OWN_TYPES = { URL: 'string', URLorEmpty: 'string', origin: 'string', JSON: ['object', 'array', 'string'] };
 const types = node => [node.type, ...(node.anyOf || []).map(branch => branch.type)].flat().filter(Boolean);
-function standard(node, inUnion = false) {
-  if (!node || typeof node !== 'object') return node;
-  const out = {};
-  for (const [key, value] of Object.entries(node)) {
-    if (key.startsWith('x-') || ['$comment', 'format', 'contentMediaType', 'strict', '$schema'].includes(key)) continue;
-    if (key === 'properties' || key === 'patternProperties' || key === 'definitions') {
-      out[key] = Object.fromEntries(Object.entries(value).map(([name, child]) => [name, standard(child)]));
-    } else if (key === 'items' || key === 'additionalProperties') out[key] = standard(value);
-    else if (key === 'anyOf' || key === 'oneOf') out[key] = value.map(branch => standard(branch, true));
-    else if (key === 'type') {
-      const list = [...new Set([value].flat().flatMap(type => OWN_TYPES[type] || type))];
-      out[key] = list.length > 1 ? list : list[0];
-    } else out[key] = value;
-  }
-  // A branch that only named a format now allows anything.
-  if (out.anyOf?.some(branch => !Object.keys(branch).length)) delete out.anyOf;
-  if (inUnion) return out;
+
+// Keywords that only Mozilla's validator or editors read.
+const DROPPED = ['$comment', 'format', 'contentMediaType', 'strict', '$schema'];
+
+// `type` with Mozilla's own names replaced by JSON types.
+function standardType(value) {
+  const list = [...new Set([value].flat().flatMap(type => OWN_TYPES[type] || type))];
+  return list.length > 1 ? list : list[0];
+}
+
+// One keyword of a node, its subschemas converted.
+function standardKeyword(key, value) {
+  if (key === 'properties' || key === 'patternProperties' || key === 'definitions')
+    return Object.fromEntries(Object.entries(value).map(([name, child]) => [name, standard(child)]));
+  if (key === 'items' || key === 'additionalProperties') return standard(value);
+  if (key === 'anyOf' || key === 'oneOf') return value.map(branch => standard(branch, true));
+  if (key === 'type') return standardType(value);
+  return value;
+}
+
+// The other shapes Firefox accepts for what a node declares.
+function acceptedShapes(node, out) {
   const found = types(out);
   const extra = [];
   if (found.includes('boolean')) {
@@ -269,31 +332,57 @@ function standard(node, inUnion = false) {
   }
   if (node.contentMediaType === 'application/json' && !found.includes('string'))
     extra.push({ type: 'string', contentMediaType: 'application/json' });
-  if (!extra.length) return out;
+  return extra;
+}
+
+// `out`, or one of the `extra` shapes. The annotations stay outside the `anyOf`.
+function widened(out, extra) {
   const { description, title, examples, deprecated, default: preset, anyOf, ...rest } = out;
+  let branches = anyOf;
+  if (!anyOf || Object.keys(rest).length) branches = [{ ...rest, ...(anyOf && { anyOf }) }];
   return {
     ...(title && { title }),
     ...(description && { description }),
     ...(examples && { examples }),
     ...(deprecated && { deprecated }),
     ...(preset !== undefined && { default: preset }),
-    anyOf: [...(anyOf && !Object.keys(rest).length ? anyOf : [{ ...rest, ...(anyOf && { anyOf }) }]), ...extra],
+    anyOf: [...branches, ...extra],
   };
 }
-// Fluent messages `policy-Name = text`, with indented continuation lines.
-function texts(source = '') {
-  return Object.fromEntries(
-    [...source.matchAll(/^policy-([\w-]+) *= *(.*(?:\n[ \t]+.*)*)/gm)].map(([, name, text]) => [
-      name,
-      text
-        .split('\n')
-        .map(line => line.trim())
-        .join(' ')
-        .replace(/\{ *-brand-short-name *\}/g, 'Firefox')
-        .trim(),
-    ]),
-  );
+
+// A node of the upstream schema as standard JSON Schema.
+function standard(node, inUnion = false) {
+  if (!node || typeof node !== 'object') return node;
+  const out = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key.startsWith('x-') || DROPPED.includes(key)) continue;
+    out[key] = standardKeyword(key, value);
+  }
+  // A branch that only named a format now allows anything.
+  if (out.anyOf?.some(branch => !Object.keys(branch).length)) delete out.anyOf;
+  // A branch is widened by the node that holds the union.
+  if (inUnion) return out;
+  const extra = acceptedShapes(node, out);
+  return extra.length ? widened(out, extra) : out;
 }
+
+// A Fluent message `policy-Name = text`, with its indented continuation lines.
+const POLICY_MESSAGE = /^policy-([\w-]+) *= *(.*(?:\n[ \t]+.*)*)/gm;
+const BRAND = /\{ *-brand-short-name *\}/g;
+
+const oneLine = text =>
+  text
+    .split('\n')
+    .map(line => line.trim())
+    .join(' ')
+    .replace(BRAND, 'Firefox')
+    .trim();
+
+// Policy name to its description.
+function texts(source = '') {
+  return Object.fromEntries([...source.matchAll(POLICY_MESSAGE)].map(([, name, text]) => [name, oneLine(text)]));
+}
+
 function policies(source, ftl) {
   const upstream = JSON.parse(source);
   const described = texts(ftl);
@@ -331,29 +420,30 @@ async function recent(since) {
   return found.length ? found : [{ version: await latest(), prerelease: false }];
 }
 
+// Throws when the schemas are evidently incomplete.
+function checkComplete(names, list) {
+  const counts = [Object.keys(names).length, Object.keys(list).length];
+  const expected = [
+    names['browser.startup.homepage'],
+    names['javascript.enabled'],
+    list.DisableTelemetry,
+    list.ExtensionSettings,
+  ];
+  if (counts[0] < 4000 || counts[1] < 90 || !expected.every(Boolean))
+    throw new Error(`Incomplete parse: ${counts[0]} prefs, ${counts[1]} policies`);
+  return counts;
+}
+
 async function main(version, out = path.join(__dirname, '../firefox')) {
   version ||= await latest();
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${tag(version)}`;
   const files = await Promise.all(PREFS.map(async ([file, format]) => [await download(`${base}/${file}`), format]));
   const schema = await download(`${base}/${POLICIES}`);
   // Only releases whose schema lacks descriptions need the other file.
-  const ftl = Object.values(JSON.parse(schema).properties).every(policy => policy.description)
-    ? undefined
-    : await download(`${base}/${TEXTS}`);
+  const described = Object.values(JSON.parse(schema).properties).every(policy => policy.description);
+  const ftl = described ? undefined : await download(`${base}/${TEXTS}`);
   const result = convert({ files, schema, ftl });
-  const names = result.prefs.properties;
-  const list = result.policies.properties.policies.properties;
-  const counts = [Object.keys(names).length, Object.keys(list).length];
-  if (
-    counts[0] < 4000 ||
-    counts[1] < 90 ||
-    !names['browser.startup.homepage'] ||
-    !names['javascript.enabled'] ||
-    !list.DisableTelemetry ||
-    !list.ExtensionSettings
-  ) {
-    throw new Error(`Incomplete parse: ${counts[0]} prefs, ${counts[1]} policies`);
-  }
+  const counts = checkComplete(result.prefs.properties, result.policies.properties.policies.properties);
   const license = await download('https://www.mozilla.org/media/MPL/2.0/index.txt');
   emit(out, { schemas: result, license, version, source: `https://github.com/${REPOSITORY}/tree/${tag(version)}` });
   console.log(`Firefox ${version}: ${counts[0]} prefs, ${counts[1]} policies`);

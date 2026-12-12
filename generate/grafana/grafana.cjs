@@ -16,48 +16,66 @@ const BOOLEAN = {
 const INTEGER = { type: ['integer', 'string'], pattern: `^(-?[0-9]+)?$|${EXPANSION}` };
 const SCALAR = { type: ['string', 'number', 'boolean'] };
 
+// A whole number without a leading zero, which would be a file mode.
+const WHOLE_NUMBER = /^(0|-?[1-9]\d*)$/;
+// Keys that hold a ratio or a version.
+const NOT_INTEGER_KEY = /rate|ratio|param|sampl|percent|factor|scale|threshold|version/i;
+// A description that speaks of a duration (`30s`), a float or a decimal (`0.5`).
+const NOT_INTEGER_TEXT = /\bduration\b|\b\d+(ms|s|m|h|d|w)\b|\bfloat|\bdecimal|\b0\.\d/i;
+
 // Only `true`, `false` and whole numbers say what a key takes, and a number only where it cannot be a duration,
 // a ratio or a file mode.
 function type(key, value, description) {
   if (value === 'true' || value === 'false') return BOOLEAN;
-  if (
-    /^(0|-?[1-9]\d*)$/.test(value) &&
-    !/rate|ratio|param|sampl|percent|factor|scale|threshold|version/i.test(key) &&
-    !/\bduration\b|\b\d+(ms|s|m|h|d|w)\b|\bfloat|\bdecimal|\b0\.\d/i.test(description)
-  )
-    return INTEGER;
-  return SCALAR;
+  const integer = WHOLE_NUMBER.test(value) && !NOT_INTEGER_KEY.test(key) && !NOT_INTEGER_TEXT.test(description);
+  return integer ? INTEGER : SCALAR;
 }
 
 // Commented-out lines which only show the shape of a user's own keys.
 const EXAMPLE = /^(example|mylabel|feature\d|foo$)/i;
 
+// `[auth.github]`
+const SECTION_HEADER = /^\[(.+)\]$/;
+// `key = value`, possibly commented out (`;key = value`). Groups: the comment mark, the key and the value.
+const SETTING = /^([#;] ?)?([a-z_A-Z][\w.-]*) *=\s*(.*)$/;
+// A value in triple quotes, quotes or backticks: group 2 is what they hold.
+const QUOTED_VALUE = /^("{3}|"|`)([\s\S]*)\1$/;
+const COMMENT_MARK = /^[#;] ?/;
+
+// A commented-out line that looks like a setting but is an example or prose.
+const isExample = (mark, key) => mark && (EXAMPLE.test(key) || /[A-Z]/.test(key));
+
+function settingSchema(key, commented, raw, comment) {
+  const value = raw.replace(QUOTED_VALUE, '$2');
+  const description = comment.join('\n').trim();
+  return {
+    // A commented-out value is not the default, so it says nothing of the type either.
+    ...type(key, commented ? undefined : value, description),
+    ...(description && { description }),
+    ...(!commented && { default: value }),
+  };
+}
+
+// Section to key to schema.
 function settings(text) {
   const sections = new Map([['DEFAULT', new Map()]]);
   let section = 'DEFAULT',
     comment = [];
   for (const line of text.split(/\r?\n/).map(line => line.trim())) {
-    const header = line.match(/^\[(.+)\]$/);
-    const setting = line.match(/^([#;] ?)?([a-z_A-Z][\w.-]*) *=\s*(.*)$/);
+    const header = line.match(SECTION_HEADER);
+    const setting = line.match(SETTING);
     if (header) {
       section = header[1];
       if (!sections.has(section)) sections.set(section, new Map());
       comment = [];
-    } else if (setting && !(setting[1] && (EXAMPLE.test(setting[2]) || /[A-Z]/.test(setting[2])))) {
+    } else if (setting && !isExample(setting[1], setting[2])) {
       const [, commented, key, raw] = setting;
-      const value = raw.replace(/^("""|"|`)([\s\S]*)\1$/, '$2');
-      const description = comment.join('\n').trim();
-      if (!sections.get(section).has(key)) {
-        sections.get(section).set(key, {
-          ...type(key, commented ? undefined : value, description),
-          ...(description && { description }),
-          ...(!commented && { default: value }),
-        });
-      }
+      const keys = sections.get(section);
+      if (!keys.has(key)) keys.set(key, settingSchema(key, commented, raw, comment));
       comment = [];
     } else if (/^[#;]/.test(line)) {
       // Lines of only `#` are banners, and `#### Title ####` names what follows.
-      if (!/^#{4,}/.test(line)) comment.push(line.replace(/^[#;] ?/, ''));
+      if (!/^#{4,}/.test(line)) comment.push(line.replace(COMMENT_MARK, ''));
     } else comment = [];
   }
   return sections;
@@ -78,13 +96,19 @@ function ini(text) {
   };
 }
 
+// A key of the sample, possibly the first of a list item: `- name:`.
+const SAMPLE_KEY = /^(?:- )?(\w+):/;
+// The comment marks and indentation before a line of the sample.
+const SAMPLE_MARGIN = /^[\s#]+/;
+
 // The comments of a provisioning sample, such as `# <string> name of the data source`, by the key below them.
 function comments(sample) {
   const found = new Map();
   let comment = [];
   // The whole file is commented out, so the markers go first.
-  for (const line of sample.split(/\r?\n/).map(line => line.replace(/^[\s#]+/, ''))) {
-    const key = line.match(/^(?:- )?(\w+):/);
+  for (const line of sample.split(/\r?\n/).map(line => line.replace(SAMPLE_MARGIN, ''))) {
+    const key = line.match(SAMPLE_KEY);
+    // `<type>` starts a comment, and the lines that are no key continue it.
     if (line.startsWith('<')) comment = [line];
     else if (!key && line && comment.length) comment.push(line);
     else {
@@ -95,11 +119,15 @@ function comments(sample) {
   return found;
 }
 
+// A field of a struct with a `yaml` tag, such as ``Name values.StringValue `yaml:"name"` ``: the Go type and the key.
+const YAML_FIELD = /^\s+\w+\s+(\S+)\s+`[^`]*yaml:"([^",]+)[^`]*`/gm;
+
 // The keys of a Go struct, by their `yaml` tags.
 function fields(source, struct) {
-  const body = source.match(new RegExp(`^type ${struct} struct \\{\\n([\\s\\S]*?)^\\}`, 'm'))?.[1];
+  const declaration = new RegExp(`^type ${struct} struct \\{\\n([\\s\\S]*?)^\\}`, 'm');
+  const body = source.match(declaration)?.[1];
   if (!body) throw new Error(`No struct ${struct}`);
-  return [...body.matchAll(/^\s+\w+\s+(\S+)\s+`[^`]*yaml:"([^",]+)[^`]*`/gm)].map(([, kind, key]) => [key, kind]);
+  return [...body.matchAll(YAML_FIELD)].map(([, kind, key]) => [key, kind]);
 }
 
 // How values.go reads each kind, environment variables expanded. Its strings also take numbers and booleans.
@@ -186,6 +214,20 @@ async function recent(since) {
   return chosen.map(({ version, prerelease }) => ({ version, prerelease }));
 }
 
+// Throws when the schemas are evidently incomplete; returns the counts.
+function checkComplete(documents) {
+  const { properties } = documents.get('grafana');
+  const sections = Object.keys(properties).length;
+  const keys = Object.values(properties).reduce((sum, section) => sum + Object.keys(section.properties).length, 0);
+  // The fields of one item of a provisioning list.
+  const fieldCount = (name, list) => Object.keys(documents.get(name).properties[list].items.properties).length;
+  const counts = [fieldCount('datasources', 'datasources'), fieldCount('dashboards', 'providers')];
+  const expected = [properties.server?.properties.http_port, properties['auth.generic_oauth']];
+  if (sections < 80 || keys < 600 || !expected.every(Boolean) || counts[0] < 15 || counts[1] < 8)
+    throw new Error(`Incomplete parse: ${sections} sections, ${keys} keys, ${counts} provisioning fields`);
+  return { sections, keys, counts };
+}
+
 async function main(version, out = path.join(__dirname, '../../grafana/grafana')) {
   version ||= newestStable(await releases(), 'Grafana');
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
@@ -194,23 +236,7 @@ async function main(version, out = path.join(__dirname, '../../grafana/grafana')
   );
   const license = await download(`${base}/LICENSE`);
   const documents = convert(input);
-  const { properties } = documents.get('grafana');
-  const sections = Object.keys(properties).length;
-  const keys = Object.values(properties).reduce((sum, section) => sum + Object.keys(section.properties).length, 0);
-  const counts = ['datasources', 'dashboards'].map(
-    name =>
-      Object.keys(documents.get(name).properties[name === 'datasources' ? name : 'providers'].items.properties).length,
-  );
-  if (
-    sections < 80 ||
-    keys < 600 ||
-    !properties.server?.properties.http_port ||
-    !properties['auth.generic_oauth'] ||
-    counts[0] < 15 ||
-    counts[1] < 8
-  ) {
-    throw new Error(`Incomplete parse: ${sections} sections, ${keys} keys, ${counts} provisioning fields`);
-  }
+  const { sections, keys, counts } = checkComplete(documents);
   emit(out, { schemas: Object.fromEntries(documents), license, version, source: `${base}/conf/defaults.ini` });
   console.log(
     `grafana ${version}: ${sections} sections, ${keys} keys, ${counts[0]} data source and ${counts[1]} dashboard provider fields`,

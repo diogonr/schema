@@ -5,16 +5,20 @@ const { DIALECT, download, github, emit } = require('../../lib/schema.cjs');
 // Go's notation of a time.Duration in nanoseconds.
 function duration(ns) {
   if (!ns) return '0s';
+  // Below a second, a single unit.
   for (const [unit, size] of [
     ['ns', 1],
     ['µs', 1e3],
     ['ms', 1e6],
   ])
     if (ns < size * 1e3) return `${ns / size}${unit}`;
+  // From a second on, `1h0m5s`: the leading units that are zero are left out.
   const hours = Math.floor(ns / 3600e9),
     minutes = Math.floor((ns % 3600e9) / 60e9),
     seconds = (ns % 60e9) / 1e9;
-  return `${(hours ? `${hours}h` : '') + (hours || minutes ? `${minutes}m` : '')}${seconds}s`;
+  const hourPart = hours ? `${hours}h` : '';
+  const minutePart = hours || minutes ? `${minutes}m` : '';
+  return `${hourPart}${minutePart}${seconds}s`;
 }
 
 const string = { type: 'string' };

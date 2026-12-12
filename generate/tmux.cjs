@@ -29,49 +29,124 @@ function literal(text) {
 const LIMITS = { INT_MAX: 2147483647, UINT_MAX: 4294967295, SHRT_MAX: 32767, USHRT_MAX: 65535 };
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// `static const char *name[] = { "a", "b", NULL };`
+const STRING_LIST = /(\w+)\[\]\s*=\s*\{([^{}]*?)NULL\s*\}/g;
+// The table, up to its `{ .name = NULL }` entry.
+const OPTIONS_TABLE = /\boptions_table\[\]\s*=\s*\{([\s\S]*?)\{\s*\.name\s*=\s*NULL\s*\}/;
+// One entry of the table: a hook macro, such as `OPTIONS_TABLE_HOOK("name", "")` (groups 1 and 2: which hook and its
+// string arguments), or `{ .name = "status", … }` (group 3: the fields, whose braces are only inside strings).
+const TABLE_ENTRY =
+  /OPTIONS_TABLE_((?:AFTER_|PANE_|WINDOW_)?HOOK)\(((?:\s*"(?:\\.|[^"\\\n])*"\s*,?)+)\)|\{\s*(\.name\s*=(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^"'{}])*)\}/g;
+// An argument made of adjacent strings: splits at the commas outside strings.
+const STRING_ARGUMENT = /(?:\s*"(?:\\.|[^"\\\n])*")+/g;
+// `.field = value`, the commas inside a string not ending the value.
+const FIELD = /\.(\w+)\s*=\s*((?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^,"'])+)/g;
+// Renamed options, `{ "old", "new" }`.
+const OTHER_NAMES = /options_other_names\[\]\s*=\s*\{([\s\S]*?)\{\s*NULL/;
+const NAME_PAIR = /\{\s*"([^"]+)",\s*"([^"]+)"\s*\}/g;
+
+// The fields a hook macro stands for.
+function hookEntry(hook, args) {
+  const [name, value, text] = args.match(STRING_ARGUMENT);
+  if (hook !== 'AFTER_HOOK')
+    return { name: literal(name), type: 'COMMAND', flags: 'IS_ARRAY', default_str: value, text };
+  return {
+    name: `after-${literal(name)}`,
+    type: 'COMMAND',
+    flags: 'IS_ARRAY',
+    default_str: '""',
+    text: `"Run after the ${literal(name)} command completes."`,
+  };
+}
+
+// The fields of an entry written out, each as its source text but for the name and type.
+function fieldsEntry(body) {
+  const fields = Object.fromEntries([...body.matchAll(FIELD)].map(([, key, value]) => [key, value.trim()]));
+  return { ...fields, name: literal(fields.name), type: fields.type?.replace('OPTIONS_TABLE_', '') };
+}
+
 // The entries of options_table[], each as its fields' source text.
 function entries(source) {
   const lists = new Map(
-    [...source.matchAll(/(\w+)\[\]\s*=\s*\{([^{}]*?)NULL\s*\}/g)].map(([, name, body]) => [
+    [...source.matchAll(STRING_LIST)].map(([, name, body]) => [
       name,
       [...body.matchAll(STRING)].map(match => match[1]),
     ]),
   );
-  const table = source.match(/\boptions_table\[\]\s*=\s*\{([\s\S]*?)\{\s*\.name\s*=\s*NULL\s*\}/)?.[1];
+  const table = source.match(OPTIONS_TABLE)?.[1];
   if (!table) throw new Error('No options_table[]');
-  const found = [];
-  const pattern =
-    /OPTIONS_TABLE_((?:AFTER_|PANE_|WINDOW_)?HOOK)\(((?:\s*"(?:\\.|[^"\\\n])*"\s*,?)+)\)|\{\s*(\.name\s*=(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^"'{}])*)\}/g;
-  for (const [, hook, args, body] of table.matchAll(pattern)) {
-    if (hook) {
-      // Arguments are split at the commas outside strings.
-      const [name, value, text] = args.match(/(?:\s*"(?:\\.|[^"\\\n])*")+/g);
-      found.push(
-        hook === 'AFTER_HOOK'
-          ? {
-              name: `after-${literal(name)}`,
-              type: 'COMMAND',
-              flags: 'IS_ARRAY',
-              default_str: '""',
-              text: `"Run after the ${literal(name)} command completes."`,
-            }
-          : { name: literal(name), type: 'COMMAND', flags: 'IS_ARRAY', default_str: value, text },
-      );
-      continue;
-    }
-    const fields = Object.fromEntries(
-      [...body.matchAll(/\.(\w+)\s*=\s*((?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^,"'])+)/g)].map(
-        ([, key, value]) => [key, value.trim()],
-      ),
-    );
-    found.push({ ...fields, name: literal(fields.name), type: fields.type?.replace('OPTIONS_TABLE_', '') });
+  const found = [...table.matchAll(TABLE_ENTRY)].map(([, hook, args, body]) =>
+    hook ? hookEntry(hook, args) : fieldsEntry(body),
+  );
+  const renamed = source.match(OTHER_NAMES)?.[1] || '';
+  const aliases = [...renamed.matchAll(NAME_PAIR)].map(([, from, to]) => [from, to]);
+  return { found, lists, aliases };
+}
+
+// A whole number as written in C.
+const INTEGER = /^-?\d+$/;
+const integer = text => (INTEGER.test(text) ? Number(text) : undefined);
+
+// The words of a choice option.
+function choiceSchema(choices) {
+  // tmux spells flags `on`/`off` and counts as digits, which the JSON view may give as such.
+  const booleans = choices.includes('on') || choices.includes('off') ? [true, false] : [];
+  const counts = choices.filter(choice => /^\d+$/.test(choice)).map(Number);
+  if (!booleans.length && !counts.length) return { type: 'string', enum: choices };
+  const type = ['string'];
+  if (booleans.length) type.push('boolean');
+  if (counts.length) type.push('integer');
+  return { type, enum: [...choices, ...booleans, ...counts] };
+}
+
+// A glob such as `#*[0-9]?` as a regex.
+function globPattern(glob) {
+  const wildcards = { '*': '.*', '?': '.' };
+  // Splitting on a group keeps the wildcards, at the odd places.
+  const parts = glob.split(/(\*|\?|\[[^\]]*\])/);
+  return `^${parts.map((part, i) => (i % 2 ? (wildcards[part] ?? part) : escape(part))).join('')}$`;
+}
+
+// The schema of the value of one entry, and its default.
+function valueOf(entry, lists) {
+  const number = integer(entry.default_num);
+  if (entry.type === 'FLAG') {
+    return { schema: { type: 'boolean' }, value: number === undefined ? undefined : number !== 0 };
   }
-  const aliases = source.match(/options_other_names\[\]\s*=\s*\{([\s\S]*?)\{\s*NULL/)?.[1] || '';
-  return {
-    found,
-    lists,
-    aliases: [...aliases.matchAll(/\{\s*"([^"]+)",\s*"([^"]+)"\s*\}/g)].map(([, from, to]) => [from, to]),
-  };
+  if (entry.type === 'NUMBER') {
+    const schema = { type: 'integer' };
+    for (const key of ['minimum', 'maximum']) {
+      const limit = LIMITS[entry[key]] ?? integer(entry[key]);
+      if (limit !== undefined) schema[key] = limit;
+    }
+    return { schema, value: number };
+  }
+  if (entry.type === 'CHOICE') {
+    const choices = lists.get(entry.choices);
+    if (!choices) throw new Error(`Unknown choices of ${entry.name}: ${entry.choices}`);
+    // The default is the index of a choice.
+    return { schema: choiceSchema(choices), value: choices[number] };
+  }
+  if (['STRING', 'KEY', 'COMMAND', 'COLOUR'].includes(entry.type)) {
+    const schema = { type: 'string' };
+    const glob = literal(entry.pattern);
+    if (glob) schema.pattern = globPattern(glob);
+    return { schema, value: literal(entry.default_str) };
+  }
+  throw new Error(`Unknown type of ${entry.name}: ${entry.type}`);
+}
+
+const isArray = entry => /\bIS_ARRAY\b|OPTIONS_TABLE_IS_ARRAY/.test(entry.flags);
+
+function property(entry, lists) {
+  const { schema, value } = valueOf(entry, lists);
+  const description = [literal(entry.text), literal(entry.unit) && `Unit: ${literal(entry.unit)}.`]
+    .filter(Boolean)
+    .join(' ');
+  const annotations = { ...(description && { description }), ...(value !== undefined && { default: value }) };
+  // An array option also takes one value.
+  if (isArray(entry)) return { anyOf: [schema, { type: 'array', items: schema }], ...annotations };
+  return { ...schema, ...annotations };
 }
 
 function convert(text) {
@@ -79,67 +154,16 @@ function convert(text) {
   const properties = {},
     arrays = [];
   for (const entry of found) {
-    const schema = {};
-    const number = /^-?\d+$/.test(entry.default_num) ? Number(entry.default_num) : undefined;
-    let value;
-    if (entry.type === 'FLAG') {
-      schema.type = 'boolean';
-      if (number !== undefined) value = number !== 0;
-    } else if (entry.type === 'NUMBER') {
-      schema.type = 'integer';
-      for (const key of ['minimum', 'maximum']) {
-        const limit = LIMITS[entry[key]] ?? (/^-?\d+$/.test(entry[key]) ? Number(entry[key]) : undefined);
-        if (limit !== undefined) schema[key] = limit;
-      }
-      value = number;
-    } else if (entry.type === 'CHOICE') {
-      const choices = lists.get(entry.choices);
-      if (!choices) throw new Error(`Unknown choices of ${entry.name}: ${entry.choices}`);
-      // tmux spells flags `on`/`off` and counts as digits, which the JSON view may give as such.
-      const booleans = choices.includes('on') || choices.includes('off') ? [true, false] : [];
-      const counts = choices.filter(choice => /^\d+$/.test(choice)).map(Number);
-      Object.assign(
-        schema,
-        booleans.length || counts.length
-          ? {
-              type: ['string', ...(booleans.length ? ['boolean'] : []), ...(counts.length ? ['integer'] : [])],
-              enum: [...choices, ...booleans, ...counts],
-            }
-          : { type: 'string', enum: choices },
-      );
-      value = choices[number];
-    } else if (['STRING', 'KEY', 'COMMAND', 'COLOUR'].includes(entry.type)) {
-      schema.type = 'string';
-      value = literal(entry.default_str);
-      const glob = literal(entry.pattern);
-      if (glob)
-        schema.pattern = `^${glob
-          .split(/(\*|\?|\[[^\]]*\])/)
-          .map((part, i) => (i % 2 ? (part === '*' ? '.*' : part === '?' ? '.' : part) : escape(part)))
-          .join('')}$`;
-    } else throw new Error(`Unknown type of ${entry.name}: ${entry.type}`);
-    const description = [literal(entry.text), literal(entry.unit) && `Unit: ${literal(entry.unit)}.`]
-      .filter(Boolean)
-      .join(' ');
-    if (/\bIS_ARRAY\b|OPTIONS_TABLE_IS_ARRAY/.test(entry.flags)) {
-      arrays.push(entry.name);
-      properties[entry.name] = {
-        anyOf: [schema, { type: 'array', items: schema }],
-        ...(description && { description }),
-        ...(value !== undefined && { default: value }),
-      };
-    } else
-      properties[entry.name] = {
-        ...schema,
-        ...(description && { description }),
-        ...(value !== undefined && { default: value }),
-      };
+    properties[entry.name] = property(entry, lists);
+    if (isArray(entry)) arrays.push(entry.name);
   }
   for (const [from, to] of aliases) {
     if (!properties[to]) continue;
     properties[from] = properties[to];
     if (arrays.includes(to)) arrays.push(from);
   }
+  // `name[0]` sets one member.
+  const member = `^(${arrays.map(escape).join('|')})\\[[0-9]+\\]$`;
   return {
     $schema: DIALECT,
     title: 'tmux options',
@@ -147,12 +171,7 @@ function convert(text) {
     properties,
     patternProperties: {
       '^@': { description: 'A user option.' },
-      ...(arrays.length && {
-        [`^(${arrays.map(escape).join('|')})\\[[0-9]+\\]$`]: {
-          type: 'string',
-          description: 'One member of an array option.',
-        },
-      }),
+      ...(arrays.length && { [member]: { type: 'string', description: 'One member of an array option.' } }),
     },
     additionalProperties: false,
   };

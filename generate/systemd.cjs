@@ -129,106 +129,160 @@ const BOOLEAN = /^config_parse_(bool|tristate)$/;
 const INTEGER = /^config_parse_(int|long)$/;
 const UNSIGNED = /^config_parse_(unsigned|uint16|uint32|uint64)$/;
 
+// `{%- macro EXEC_CONTEXT(type) -%}…{%- endmacro -%}`: group 1 is the name, group 2 the body.
+const MACRO_DEFINITION = /\{%-? *macro (\w+)\(type\) *-?%\}([\s\S]*?)\{%-? *endmacro *-?%\}/g;
+// `{{ EXEC_CONTEXT('Service') }}`
+const MACRO_USE = /\{\{ *(\w+)\('(\w+)'\) *\}\}/g;
+// A gperf row, `Service.Type, config_parse_service_type, 0, offsetof(Service, type)`: section, key, parser and the
+// parser's first argument.
+const GPERF_ROW = /^([\w-]+)\.(\w+), *(\w+) *, *(\w*)/gm;
+// The same in a ConfigTableItem array, `{ "Sleep", "AllowSuspend", config_parse_tristate, 0, &x },`, which may have a
+// comment before the parser.
+const TABLE_ITEM = /^\s*\{\s*"([\w-]+)",\s*"(\w+)",\s*(?:\/\*.*?\*\/\s*)?(config_parse_\w+),\s*(\w*)/gm;
+
+// The text with each use of a jinja macro replaced by its body, and the definitions removed.
+function expandMacros(gperf) {
+  const macros = new Map();
+  const define = (_, name, body) => {
+    macros.set(name, body);
+    return '';
+  };
+  const expand = (_, name, type) => {
+    if (!macros.has(name)) throw new Error(`Unknown gperf macro: ${name}`);
+    return macros.get(name).replaceAll('{{type}}', type);
+  };
+  return gperf.replace(MACRO_DEFINITION, define).replace(MACRO_USE, expand);
+}
+
 // Section to key to parser, with the jinja macros of the unit table expanded.
 function keys(gperf) {
-  const macros = new Map();
-  const text = gperf
-    .replace(/\{%-? *macro (\w+)\(type\) *-?%\}([\s\S]*?)\{%-? *endmacro *-?%\}/g, (_, name, body) => {
-      macros.set(name, body);
-      return '';
-    })
-    .replace(/\{\{ *(\w+)\('(\w+)'\) *\}\}/g, (_, name, type) => {
-      if (!macros.has(name)) throw new Error(`Unknown gperf macro: ${name}`);
-      return macros.get(name).replaceAll('{{type}}', type);
-    });
+  const text = expandMacros(gperf);
   const sections = {};
-  const rows = [
-    ...text.matchAll(/^([\w-]+)\.(\w+), *(\w+) *, *(\w*)/gm),
-    ...text.matchAll(/^\s*\{\s*"([\w-]+)",\s*"(\w+)",\s*(?:\/\*.*?\*\/\s*)?(config_parse_\w+),\s*(\w*)/gm),
-  ];
+  const rows = [...text.matchAll(GPERF_ROW), ...text.matchAll(TABLE_ITEM)];
   for (const [, section, key, parser, argument] of rows) {
     const found = (sections[section] ||= new Map());
     // Both branches of a build option are listed: the one that says "disabled in this build" loses.
-    if (!found.has(key) || found.get(key).parser === 'config_parse_warn_compat') found.set(key, { parser, argument });
+    const replaceable = !found.has(key) || found.get(key).parser === 'config_parse_warn_compat';
+    if (replaceable) found.set(key, { parser, argument });
   }
   return sections;
 }
 
 const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", nbsp: ' ', mdash: '-', ndash: '-', hellip: '...' };
+// `&#8212;` or `&#x2014;`
+const NUMERIC_ENTITY = /&#(x?)([0-9a-fA-F]+);/g;
+// `&lt;`; a name that is not in ENTITIES, such as `&MOUNT_PATH;`, stands for itself.
+const NAMED_ENTITY = /&([\w.-]+);/g;
+
+// XML text with its entities decoded, on one line.
 const plain = text =>
   text
-    .replace(/&#(x?)([0-9a-fA-F]+);/g, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
-    .replace(/&([\w.-]+);/g, (_, name) => ENTITIES[name] ?? name)
+    .replace(NUMERIC_ENTITY, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
+    .replace(NAMED_ENTITY, (_, name) => ENTITIES[name] ?? name)
     .replace(/\s+/g, ' ')
     .trim();
+
+const XML_COMMENT = /<!--[\s\S]*?-->/g;
+// One token of XML: a tag (`<para>`, `</para>`, `<xi:include href="x"/>`: groups are the closing slash, the name and the
+// self-closing slash), a declaration (`<!DOCTYPE …>`, `<?xml …?>`) or a run of text.
+const XML_TOKEN = /<(\/?)([\w:.-]+)(?:\s[^<>]*?)?(\/?)>|<[!?][^>]*>|[^<]+/g;
+// A title such as `[Route] Section Options`.
+const SECTION_TITLE = /^\s*\[([\w-]+)\]/;
+// A term such as `Metric=`.
+const KEY_TERM = /^(\w+)=/;
+
+// Collects the descriptions of a man page, one token at a time.
+function manReader() {
+  const found = new Map();
+  // The <varlistentry> elements that are open, innermost last.
+  const entries = [];
+  let inTerm = false;
+  // The text of the open <varname>, <title> and <para>; undefined outside one.
+  let varname, title, paragraph;
+  // How many entries were open where the paragraph started.
+  let paragraphDepth = 0;
+  // The section the last title named.
+  let section;
+
+  function closeEntry() {
+    const { keys, paragraphs, section: under } = entries.pop();
+    const text = paragraphs.slice(0, 3).join('\n\n');
+    for (const key of keys) {
+      const id = under ? `${under}.${key}` : key;
+      if (text && !found.has(id)) found.set(id, text);
+    }
+  }
+
+  function closeTitle() {
+    section = title.match(SECTION_TITLE)?.[1] ?? section;
+    title = undefined;
+  }
+
+  function closeVarname() {
+    const key = varname.match(KEY_TERM)?.[1];
+    if (key) entries.at(-1)?.keys.push(key);
+    varname = undefined;
+  }
+
+  // Only an entry's own paragraphs: those of a nested list belong to its values.
+  function para(closing) {
+    const entry = entries.at(-1);
+    if (!closing && paragraph === undefined && entry) {
+      paragraph = '';
+      paragraphDepth = entries.length;
+    } else if (closing && paragraph !== undefined && entries.length === paragraphDepth) {
+      if (plain(paragraph)) entry.paragraphs.push(plain(paragraph));
+      paragraph = undefined;
+    }
+  }
+
+  function tag(name, closing, selfClosing) {
+    if (name === 'varlistentry') {
+      if (closing) closeEntry();
+      else entries.push({ keys: [], paragraphs: [], section });
+    } else if (name === 'refsect1' && !closing) section = undefined;
+    else if (name === 'title') {
+      if (closing) closeTitle();
+      else title = '';
+    } else if (name === 'term') inTerm = !closing;
+    else if (name === 'varname' && inTerm && !selfClosing) {
+      if (closing) closeVarname();
+      else varname = '';
+    } else if (name === 'para' && !selfClosing) para(closing);
+  }
+
+  function text(token) {
+    if (title !== undefined) title += token;
+    if (varname !== undefined) varname += token;
+    if (paragraph !== undefined && entries.length === paragraphDepth) paragraph += token;
+  }
+
+  return { found, tag, text };
+}
 
 // Key to the first paragraphs of the <varlistentry> whose <term> names it. Under a title like "[Route] Section Options"
 // the key is `Route.Key`: many sections share key names.
 function describe(xml) {
-  const found = new Map(),
-    entries = [];
-  let term = false,
-    name,
-    paragraph,
-    depth = 0,
-    title,
-    section;
-  for (const [token, close, tag, empty] of xml
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .matchAll(/<(\/?)([\w:.-]+)(?:\s[^<>]*?)?(\/?)>|<[!?][^>]*>|[^<]+/g)) {
-    const entry = entries.at(-1);
-    if (tag === 'varlistentry') {
-      if (!close) entries.push({ keys: [], paragraphs: [], section });
-      else {
-        const { keys, paragraphs, section: under } = entries.pop();
-        const text = paragraphs.slice(0, 3).join('\n\n');
-        for (let key of keys) {
-          if (under) key = `${under}.${key}`;
-          if (text && !found.has(key)) found.set(key, text);
-        }
-      }
-    } else if (tag === 'refsect1' && !close) section = undefined;
-    else if (tag === 'title') {
-      if (!close) title = '';
-      else {
-        section = title.match(/^\s*\[([\w-]+)\]/)?.[1] ?? section;
-        title = undefined;
-      }
-    } else if (tag === 'term') term = !close;
-    else if (tag === 'varname' && term && !empty) {
-      if (!close) name = '';
-      else {
-        const key = name.match(/^(\w+)=/)?.[1];
-        if (key) entry?.keys.push(key);
-        name = undefined;
-      }
-    } else if (tag === 'para' && !empty) {
-      // Only an entry's own paragraphs: those of a nested list belong to its values.
-      if (!close && paragraph === undefined && entry) {
-        paragraph = '';
-        depth = entries.length;
-      } else if (close && paragraph !== undefined && entries.length === depth) {
-        if (plain(paragraph)) entry.paragraphs.push(plain(paragraph));
-        paragraph = undefined;
-      }
-    } else if (!tag && !token.startsWith('<')) {
-      if (title !== undefined) title += token;
-      if (name !== undefined) name += token;
-      if (paragraph !== undefined && entries.length === depth) paragraph += token;
-    }
+  const reader = manReader();
+  for (const [token, closing, name, selfClosing] of xml.replace(XML_COMMENT, '').matchAll(XML_TOKEN)) {
+    if (name) reader.tag(name, closing, selfClosing);
+    else if (!token.startsWith('<')) reader.text(token);
   }
-  return found;
+  return reader.found;
 }
 
+// What the parser of a key accepts.
+function valueSchema(parser) {
+  if (BOOLEAN.test(parser)) return { type: 'boolean' };
+  if (INTEGER.test(parser)) return { type: 'integer' };
+  if (UNSIGNED.test(parser)) return { type: 'integer', minimum: 0 };
+  // Any other parser may read a boolean, a number or text.
+  return { type: ['string', 'number', 'boolean'] };
+}
+
+// A key may be repeated, which the JSON view writes as an array.
 function property({ parser, argument }, description) {
-  const value = BOOLEAN.test(parser)
-    ? { type: 'boolean' }
-    : INTEGER.test(parser)
-      ? { type: 'integer' }
-      : UNSIGNED.test(parser)
-        ? { type: 'integer', minimum: 0 }
-        : // Any other parser may read a boolean, a number or text.
-          { type: ['string', 'number', 'boolean'] };
+  const value = valueSchema(parser);
   const obsolete = argument === 'DISABLED_LEGACY' || parser.startsWith('config_parse_obsolete_');
   return {
     anyOf: [value, { type: 'array', items: value }],
@@ -237,48 +291,55 @@ function property({ parser, argument }, description) {
   };
 }
 
+// Keys and sections starting with `X-` are ignored by systemd.
+const EXTENSION = { '^X-': {} };
+
+// The man pages that document one section of a file, the most specific first.
+function manPages(spec, section) {
+  if (spec.pages?.[section]) return spec.pages[section];
+  return spec.page ? [spec.page, ...(spec.also?.[section] || [])] : [];
+}
+
+// `found` is Key to parser for the section, `pages` page name to its descriptions.
+function sectionSchema(spec, name, found, pages) {
+  const names = manPages(spec, name);
+  // The entry under the section's own title, or else one under no section's title.
+  const description = key => {
+    const ids = [`${name}.${key}`, key];
+    return ids.flatMap(id => names.map(page => pages.get(page)?.get(id))).find(Boolean);
+  };
+  const object = {
+    type: 'object',
+    additionalProperties: false,
+    patternProperties: EXTENSION,
+    properties: Object.fromEntries([...found].map(([key, entry]) => [key, property(entry, description(key))])),
+  };
+  return REPEATABLE.has(name) ? { anyOf: [object, { type: 'array', items: object }] } : object;
+}
+
+// `found` is Section to Key to parser, for the group of the file.
+function fileSchema(spec, found, pages) {
+  const names = (spec.sections || Object.keys(found)).filter(name => found[name]);
+  return {
+    $schema: DIALECT,
+    title: spec.title,
+    type: 'object',
+    additionalProperties: false,
+    patternProperties: EXTENSION,
+    properties: Object.fromEntries(names.map(name => [name, sectionSchema(spec, name, found[name], pages)])),
+  };
+}
+
+const groupOf = spec => spec.group || 'core';
+
 // `gperf` is the text of the tables by group, or of the core group alone; `man` maps a page name to its XML.
 function convert(gperf, man = {}) {
   const groups = typeof gperf === 'string' ? { core: gperf } : gperf;
   const tables = Object.fromEntries(Object.entries(groups).map(([group, text]) => [group, keys(text)]));
   const pages = new Map(Object.entries(man).map(([name, xml]) => [name, describe(xml)]));
-  const extension = { '^X-': {} };
-  return Object.fromEntries(
-    Object.entries(FILES).flatMap(([file, spec]) => {
-      const found = tables[spec.group || 'core'];
-      if (!found?.[spec.main]) return [];
-      const section = name => {
-        const names = spec.pages?.[name] || (spec.page ? [spec.page, ...(spec.also?.[name] || [])] : []);
-        // The entry under the section's own title, or else one under no section's title.
-        const description = key =>
-          [`${name}.${key}`, key].flatMap(id => names.map(page => pages.get(page)?.get(id))).find(Boolean);
-        const object = {
-          type: 'object',
-          additionalProperties: false,
-          patternProperties: extension,
-          properties: Object.fromEntries(
-            [...found[name]].map(([key, entry]) => [key, property(entry, description(key))]),
-          ),
-        };
-        return REPEATABLE.has(name) ? { anyOf: [object, { type: 'array', items: object }] } : object;
-      };
-      return [
-        [
-          file,
-          {
-            $schema: DIALECT,
-            title: spec.title,
-            type: 'object',
-            additionalProperties: false,
-            patternProperties: extension,
-            properties: Object.fromEntries(
-              (spec.sections || Object.keys(found)).filter(name => found[name]).map(name => [name, section(name)]),
-            ),
-          },
-        ],
-      ];
-    }),
-  );
+  // A file is left out when the release has no table with its main section.
+  const present = Object.entries(FILES).filter(([, spec]) => tables[groupOf(spec)]?.[spec.main]);
+  return Object.fromEntries(present.map(([file, spec]) => [file, fileSchema(spec, tables[groupOf(spec)], pages)]));
 }
 
 // Tags are `v262` or `v262.2`, which is not semver.
@@ -315,48 +376,72 @@ const optional = url =>
     throw error;
   });
 
+// The text of the tables of each group, at the release whose files are under `base`.
+async function downloadTables(base) {
+  const groups = await Promise.all(
+    Object.entries(TABLES).map(async ([group, files]) => {
+      const get = group === 'core' ? download : optional;
+      const texts = await Promise.all(files.map(file => get(`${base}/${file}`)));
+      return [group, texts.join('\n')];
+    }),
+  );
+  return Object.fromEntries(groups);
+}
+
+// Page name to XML, for the pages that document the files in `present`.
+async function downloadPages(base, present) {
+  const unitPages = Object.values(UNIT).flat();
+  const configPages = present.flatMap(([, spec]) => spec.page || []);
+  const names = [...new Set([...unitPages, ...configPages])];
+  const pages = await Promise.all(names.map(async name => [name, await optional(`${base}/man/${name}.xml`)]));
+  return Object.fromEntries(pages);
+}
+
+// Section name to the schemas of its keys.
+function sectionProperties(schema) {
+  const sections = Object.entries(schema?.properties || {}).map(([name, section]) => {
+    // A repeatable section is the object, or an array of it.
+    const object = section.anyOf?.[0] || section;
+    return [name, Object.values(object.properties)];
+  });
+  return Object.fromEntries(sections);
+}
+
+// Throws when the tables of one file, or its man pages, were evidently misread. `sections` is from sectionProperties.
+function checkComplete(file, spec, sections) {
+  const others = spec.pages ? spec.sections.filter(name => name !== spec.main) : [];
+  const minimums = [[spec.main, spec.minimum], ...others.map(name => [name, MINIMUM[name]])];
+  for (const [name, expected] of minimums) {
+    const length = sections[name]?.length || 0;
+    if (length < expected) throw new Error(`Incomplete table parse for ${file}: ${length} keys in [${name}]`);
+  }
+  // Most keys are documented; few descriptions means the man pages were misread. A unit is checked section by section,
+  // any other file as a whole.
+  const checked = spec.pages
+    ? Object.entries(sections).filter(([name]) => name !== 'Install')
+    : [[spec.main, Object.values(sections).flat()]];
+  for (const [name, properties] of checked) {
+    const described = properties.filter(p => p.description).length;
+    if (described < properties.length / 2) throw new Error(`Incomplete man parse for ${file} [${name}]`);
+  }
+}
+
 async function main(version, out = path.join(__dirname, '../systemd')) {
   version ||= await latest();
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
-  const groups = Object.fromEntries(
-    await Promise.all(
-      Object.entries(TABLES).map(async ([group, files]) => {
-        const texts = await Promise.all(files.map(file => (group === 'core' ? download : optional)(`${base}/${file}`)));
-        return [group, texts.join('\n')];
-      }),
-    ),
-  );
-  const present = Object.entries(FILES).filter(([, spec]) => groups[spec.group || 'core']);
-  const names = [...new Set([...Object.values(UNIT).flat(), ...present.flatMap(([, spec]) => spec.page || [])])];
-  const man = Object.fromEntries(
-    await Promise.all(names.map(async name => [name, await optional(`${base}/man/${name}.xml`)])),
-  );
+  const groups = await downloadTables(base);
+  const present = Object.entries(FILES).filter(([, spec]) => groups[groupOf(spec)]);
+  const man = await downloadPages(base, present);
   const schemas = convert(groups, man);
   const counts = [];
   for (const [file, spec] of present) {
     // A table may gain its file before its section does, as .oomrule did after oomd.conf.
     if (spec.group === 'oomd' && spec.main === 'Rule' && !schemas[file]) continue;
-    const sections = Object.fromEntries(
-      Object.entries(schemas[file]?.properties || {}).map(([name, section]) => [
-        name,
-        Object.values((section.anyOf?.[0] || section).properties),
-      ]),
-    );
-    for (const [name, expected] of [
-      [spec.main, spec.minimum],
-      ...(spec.pages ? spec.sections.filter(n => n !== spec.main).map(n => [n, MINIMUM[n]]) : []),
-    ]) {
-      const length = sections[name]?.length || 0;
-      if (length < expected) throw new Error(`Incomplete table parse for ${file}: ${length} keys in [${name}]`);
-    }
-    // Most keys are documented; few descriptions means the man pages were misread.
-    for (const [name, properties] of spec.pages
-      ? Object.entries(sections).filter(([name]) => name !== 'Install')
-      : [[spec.main, Object.values(sections).flat()]]) {
-      if (properties.filter(p => p.description).length < properties.length / 2)
-        throw new Error(`Incomplete man parse for ${file} [${name}]`);
-    }
-    counts.push(`${file} ${spec.pages ? sections[spec.main].length : Object.values(sections).flat().length}`);
+    const sections = sectionProperties(schemas[file]);
+    checkComplete(file, spec, sections);
+    // Of a unit, the keys of its own section; of another file, all of them.
+    const counted = spec.pages ? sections[spec.main] : Object.values(sections).flat();
+    counts.push(`${file} ${counted.length}`);
   }
   emit(out, { schemas, version, source: `https://github.com/${REPOSITORY}/tree/${version}` });
   console.log(`systemd ${version}: ${counts.join(', ')} keys`);
