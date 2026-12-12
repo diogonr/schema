@@ -1,11 +1,57 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "freedesktop",
   "version": "v26.10",
+  "prerelease": false,
   "source": "https://gitlab.freedesktop.org/xdg/xdg-specs/-/tree/v26.10",
-  "unversioned": [
-    "https://specifications.freedesktop.org/icon-theme/latest/",
-    "https://gitlab.freedesktop.org/xdg/sound-theme-spec/-/raw/master/spec/sound-theme-spec.xml",
-    "https://gitlab.freedesktop.org/xdg/xdg-user-dirs/-/raw/master/data/user-dirs.defaults"
-  ],
+  "details": {
+    "unversioned": [
+      "https://specifications.freedesktop.org/icon-theme/latest/",
+      "https://gitlab.freedesktop.org/xdg/sound-theme-spec/-/raw/master/spec/sound-theme-spec.xml",
+      "https://gitlab.freedesktop.org/xdg/xdg-user-dirs/-/raw/master/data/user-dirs.defaults"
+    ]
+  },
+  "generator": {
+    "method": "specifications"
+  },
+  "coverage": {
+    "basedir": {
+      "properties": 7,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 1
+    },
+    "desktop": {
+      "properties": 51,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "icon-theme": {
+      "properties": 15,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 1
+    },
+    "mimeapps": {
+      "properties": 3,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    },
+    "sound-theme": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 1
+    },
+    "user-dirs": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 9,
+      "open": 1
+    }
+  },
   "files": [
     "basedir.lean.schema.json",
     "basedir.schema.json",
@@ -20,5 +66,46 @@
     "user-dirs.lean.schema.json",
     "user-dirs.schema.json"
   ],
-  "prerelease": false
+  "schemas": {
+    "basedir": {
+      "format": "env",
+      "filenames": [],
+      "view": "environment variables"
+    },
+    "desktop": {
+      "format": "ini",
+      "filenames": [
+        "*.desktop"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "icon-theme": {
+      "format": "ini",
+      "filenames": [
+        "**/icons/*/index.theme"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "mimeapps": {
+      "format": "ini",
+      "filenames": [
+        "**/mimeapps.list"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "sound-theme": {
+      "format": "ini",
+      "filenames": [
+        "**/sounds/*/index.theme"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "user-dirs": {
+      "format": "env",
+      "filenames": [
+        "**/user-dirs.dirs"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }

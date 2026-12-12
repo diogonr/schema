@@ -1,11 +1,32 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "temporal",
   "version": "v1.32.3",
+  "prerelease": false,
   "source": "https://raw.githubusercontent.com/temporalio/temporal/v1.32.3/common/dynamicconfig/constants.go",
+  "generator": {
+    "method": "constants.go"
+  },
+  "coverage": {
+    "dynamicconfig": {
+      "properties": 656,
+      "untyped": 1,
+      "undescribed": 17,
+      "open": 11
+    }
+  },
   "files": [
     "dynamicconfig.schema.json",
     "dynamicconfig.lean.schema.json",
     "dynamicconfig.nested.schema.json",
     "UPSTREAM-LICENSE.txt"
   ],
-  "prerelease": false
+  "schemas": {
+    "dynamicconfig": {
+      "format": "yaml",
+      "filenames": [
+        "**/dynamicconfig/*.yaml"
+      ]
+    }
+  }
 }

@@ -1,10 +1,32 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "valkey",
   "version": "9.2.2",
+  "prerelease": false,
   "source": "https://raw.githubusercontent.com/valkey-io/valkey/9.2.2/src/config.c",
+  "generator": {
+    "method": "config.c and valkey.conf"
+  },
+  "coverage": {
+    "valkey": {
+      "properties": 281,
+      "untyped": 0,
+      "undescribed": 10,
+      "open": 1
+    }
+  },
   "files": [
     "valkey.schema.json",
     "valkey.lean.schema.json",
     "UPSTREAM-LICENSE.txt"
   ],
-  "prerelease": false
+  "schemas": {
+    "valkey": {
+      "format": "conf",
+      "filenames": [
+        "valkey.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }

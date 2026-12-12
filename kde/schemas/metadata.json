@@ -1,13 +1,52 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "kde",
   "version": "v6.8.4",
   "source": "https://github.com/KDE/kwin/tree/v6.8.4",
-  "releases": {
-    "kwin": "v6.8.4",
-    "plasma-workspace": "v6.8.4",
-    "plasma-desktop": "v6.8.4",
-    "kscreenlocker": "v6.8.4",
-    "dolphin": "v26.08.3",
-    "kwallet": "v6.32.0"
+  "details": {
+    "releases": {
+      "kwin": "v6.8.4",
+      "plasma-workspace": "v6.8.4",
+      "plasma-desktop": "v6.8.4",
+      "kscreenlocker": "v6.8.4",
+      "dolphin": "v26.08.3",
+      "kwallet": "v6.32.0"
+    }
+  },
+  "generator": {
+    "method": "KConfigXT files"
+  },
+  "coverage": {
+    "dolphinrc": {
+      "properties": 99,
+      "untyped": 0,
+      "undescribed": 15,
+      "open": 13
+    },
+    "kdeglobals": {
+      "properties": 40,
+      "untyped": 0,
+      "undescribed": 11,
+      "open": 7
+    },
+    "kscreenlockerrc": {
+      "properties": 10,
+      "untyped": 0,
+      "undescribed": 6,
+      "open": 3
+    },
+    "kwalletrc": {
+      "properties": 17,
+      "untyped": 0,
+      "undescribed": 8,
+      "open": 5
+    },
+    "kwinrc": {
+      "properties": 278,
+      "untyped": 20,
+      "undescribed": 141,
+      "open": 39
+    }
   },
   "files": [
     "dolphinrc.lean.schema.json",
@@ -20,5 +59,42 @@
     "kwalletrc.schema.json",
     "kwinrc.lean.schema.json",
     "kwinrc.schema.json"
-  ]
+  ],
+  "schemas": {
+    "dolphinrc": {
+      "format": "ini",
+      "filenames": [
+        "**/dolphinrc"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kdeglobals": {
+      "format": "ini",
+      "filenames": [
+        "**/kdeglobals"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kscreenlockerrc": {
+      "format": "ini",
+      "filenames": [
+        "**/kscreenlockerrc"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kwalletrc": {
+      "format": "ini",
+      "filenames": [
+        "**/kwalletrc"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kwinrc": {
+      "format": "ini",
+      "filenames": [
+        "**/kwinrc"
+      ],
+      "view": "{section: {key: value}}"
+    }
+  }
 }

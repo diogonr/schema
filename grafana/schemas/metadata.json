@@ -1,6 +1,33 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "grafana",
   "version": "v13.4.0",
+  "prerelease": false,
   "source": "https://raw.githubusercontent.com/grafana/grafana/v13.4.0/conf/defaults.ini",
+  "details": {},
+  "generator": {
+    "method": "defaults.ini and provisioning structs"
+  },
+  "coverage": {
+    "dashboards": {
+      "properties": 12,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 2
+    },
+    "datasources": {
+      "properties": 23,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 3
+    },
+    "grafana": {
+      "properties": 1079,
+      "untyped": 0,
+      "undescribed": 179,
+      "open": 113
+    }
+  },
   "files": [
     "grafana.schema.json",
     "grafana.lean.schema.json",
@@ -9,5 +36,28 @@
     "dashboards.schema.json",
     "dashboards.lean.schema.json"
   ],
-  "prerelease": false
+  "schemas": {
+    "dashboards": {
+      "format": "yaml",
+      "filenames": [
+        "**/provisioning/dashboards/*.yaml",
+        "**/provisioning/dashboards/*.yml"
+      ]
+    },
+    "datasources": {
+      "format": "yaml",
+      "filenames": [
+        "**/provisioning/datasources/*.yaml",
+        "**/provisioning/datasources/*.yml"
+      ]
+    },
+    "grafana": {
+      "format": "ini",
+      "filenames": [
+        "**/grafana/grafana.ini",
+        "grafana.ini"
+      ],
+      "view": "{section: {key: value}}"
+    }
+  }
 }

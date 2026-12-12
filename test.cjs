@@ -628,7 +628,11 @@ test('published schemas: valid offline, and each lean variant accepts what its f
             assert.deepEqual(rest, value.$ref ? { allOf: [value] } : value, key);
           } else for (const child of Object.values(node.properties || {})) walk(child);
         };
+        const paths = [];
+        const collect = node => node['x-path'] !== undefined ? paths.push(node['x-path']) : Object.values(node.properties || {}).forEach(collect);
         walk(load('nested'));
+        collect(load('nested'));
+        assert.deepEqual(paths.sort(), Object.keys(full.properties).sort());
       }
     } catch (error) {
       error.message = `${app}/${name}: ${error.message}`;
@@ -698,4 +702,46 @@ test('diff: reports changes and flags those that reject what was valid', () => {
   assert.deepEqual(out.breaking.map(b => `${b.path} ${b.reason}`).sort(),
     ['/ new required property', '/a narrowed type', '/b removed enum value', '/d stricter maximum']);
   assert.ok(!out.modified.includes('/f'), 'a moved definition is not a change');
+});
+
+test('nest: every key is reachable by its x-path, prefixes, `_` segments, slashes and empty segments included', () => {
+  const keys = ['a', 'a._', 'a.__', 'a.b', 'c/d.e~f', 'g..h', 'i.j'];
+  const nested = require('./lib/schema.cjs').nest({ type: 'object', additionalProperties: false,
+    properties: Object.fromEntries(keys.map(key => [key, { const: key }])) });
+  const found = {};
+  const walk = node => node['x-path'] !== undefined ? (found[node['x-path']] = node.const) : Object.values(node.properties).forEach(walk);
+  walk(nested);
+  assert.deepEqual(found, Object.fromEntries(keys.map(key => [key, key])));
+  assert.equal(nested.properties.a.properties.___['x-path'], 'a');
+});
+
+test('write: the same input in another order gives the same bytes, and annotations survive', () => {
+  const { write, metadata } = require('./lib/schema.cjs');
+  const property = { type: 'integer', description: 'd', default: 1, examples: [2], deprecated: true, minimum: 0, maximum: 9 };
+  const make = keys => new Map([['r', { $schema: 'http://json-schema.org/draft-07/schema#', type: 'object',
+    properties: Object.fromEntries(keys.map(key => [key, { ...property, title: key }])) }]]);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'write-'));
+  write(path.join(root, 'x'), 'r', make(['a.b', 'a.c']));
+  write(path.join(root, 'y'), 'r', make(['a.c', 'a.b']));
+  for (const file of fs.readdirSync(path.join(root, 'x'))) {
+    assert.equal(fs.readFileSync(path.join(root, 'x', file), 'utf8'), fs.readFileSync(path.join(root, 'y', file), 'utf8'), file);
+  }
+  const load = file => JSON.parse(fs.readFileSync(path.join(root, 'x', file)));
+  assert.deepEqual(load('r.schema.json').properties['a.b'], { ...property, title: 'a.b' });
+  assert.deepEqual(resolve(load('r.lean.schema.json'), load('r.lean.schema.json').properties['a.b'].$ref), { deprecated: true, maximum: 9, minimum: 0, type: 'integer' });
+  metadata(path.join(root, 'x'), { version: '1', source: 's', release: 'r', files: [] });
+  const written = load('metadata.json');
+  validate(JSON.parse(fs.readFileSync(path.join(__dirname, 'metadata.schema.json'))));
+  assert.ok(new Ajv({ strict: false }).validate(JSON.parse(fs.readFileSync(path.join(__dirname, 'metadata.schema.json'))), written));
+  assert.deepEqual(written.details, { release: 'r' });
+  assert.equal(written.coverage.r.properties, 2);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('metadata: every committed metadata.json follows metadata.schema.json', () => {
+  const ajv = new Ajv({ strict: false });
+  const check = ajv.compile(JSON.parse(fs.readFileSync(path.join(__dirname, 'metadata.schema.json'))));
+  for (const file of fs.globSync('*/schemas/metadata.json', { cwd: __dirname })) {
+    assert.ok(check(JSON.parse(fs.readFileSync(path.join(__dirname, file)))), `${file}: ${ajv.errorsText(check.errors)}`);
+  }
 });
