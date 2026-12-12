@@ -236,6 +236,16 @@ async function defaultCompile(schema, target) {
   const module = target === "draft-2019-09" ? await import("ajv/dist/2019.js") :
     target === "draft-2020-12" ? await import("ajv/dist/2020.js") : await import("ajv");
   const Ajv = module.default;
+  // Dynamic editor registries occasionally emit enum: []. It represents an
+  // impossible choice; express that as a false constraint for Ajv, which
+  // otherwise rejects the empty array at compile time. Only the validation
+  // copy changes; the converter retains the original JSON Schema bytes.
+  for (const node of [...nodes(schema)]) {
+    if (Array.isArray(node.enum) && node.enum.length === 0) {
+      delete node.enum;
+      node.allOf = [...(node.allOf ?? []), false];
+    }
+  }
   // Upstream editor schemas contain nonstandard annotations and, in some
   // releases, duplicate required names. Do not mutate input data or fetch
   // arbitrary external references. Compiler errors still propagate.
