@@ -239,7 +239,10 @@ async function defaultCompile(schema, target) {
   // Upstream editor schemas contain nonstandard annotations and, in some
   // releases, duplicate required names. Do not mutate input data or fetch
   // arbitrary external references. Compiler errors still propagate.
-  return new Ajv({ strict: false, validateSchema: false, allErrors: true }).compile(schema);
+  // VS Code emits legacy ECMAScript regexes (for example literal unescaped
+  // braces); its JSON language service accepts them without Unicode mode.
+  return new Ajv({ strict: false, validateSchema: false, allErrors: true,
+    validateFormats: false, unicodeRegExp: target !== "draft-07" }).compile(schema);
 }
 
 function issue(error) {
