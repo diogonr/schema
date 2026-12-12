@@ -473,3 +473,64 @@ test('nest: a closed schema with patterns is opened when they are dropped', () =
     properties: { 'a.b': { type: 'boolean' }, 'a.c': { type: 'boolean' } } });
   assert.equal(nested.additionalProperties, true);
 });
+
+test('freedesktop: reads desktop entry tables and environment defaults', () => {
+  const freedesktop = require('./freedesktop/generate.cjs');
+  const table = rows => `<tgroup><row><entry>Key</entry><entry>Description</entry><entry>Value Type</entry></row>${rows.map(([key, type]) =>
+    `<row><entry><varname>${key}</varname></entry><entry>Text.</entry><entry>${type}</entry><entry>NO</entry></row>`).join('')}</tgroup>`;
+  const schema = freedesktop.convert(table([['Exec', 'string'], ['Name', 'localestring'], ['OnlyShowIn, NotShowIn', 'string(s)']]) + table([['Exec', 'string']]));
+  const entry = schema.properties['Desktop Entry'];
+  assert.ok(entry.properties.NotShowIn.anyOf && entry.properties.OnlyShowIn.anyOf);
+  assert.ok(Object.keys(entry.patternProperties).some(pattern => new RegExp(pattern).test('Name[pt_PT]')));
+  const environment = freedesktop.environment(['DATA', 'CONFIG', 'STATE', 'CACHE', 'DATA_X', 'CONFIG_X'].map(name =>
+    `<para>If <literal>$XDG_${name}_HOME</literal> is unset, a default equal to <literal>$HOME</literal>/x should be used.</para>`).join(''));
+  assert.equal(environment.properties.XDG_DATA_HOME.default, '$HOME/x');
+});
+
+test('nats: reads types and strictness from the parser', () => {
+  const source = `
+func parseServiceLatency(v any) {
+	v, ok := latency["subject"]
+}
+func (o *Options) processConfigFileLine(k string, v any) {
+	switch strings.ToLower(k) {
+	case "port":
+		o.Port = int(v.(int64))
+	default:
+		err := &unknownConfigFieldErr{}
+	}
+}
+`;
+  const schema = require('./nats/generate.cjs').convert([source]).get('server');
+  assert.deepEqual(schema.properties.port, { type: 'integer' });
+  assert.equal(schema.additionalProperties, false);
+});
+
+test('temporal: types a setting and keeps unknown keys', () => {
+  const validate = new Ajv({ strict: false }).compile(require('./temporal/generate.cjs').convert('A = NewNamespaceDurationSetting("a.b", time.Minute, `A`)'));
+  assert.ok(validate({ 'a.b': [{ value: '1d', constraints: { Namespace: 'x' } }], other: [{ value: 1 }] }));
+  assert.ok(!validate({ 'a.b': [{ value: true }] }));
+});
+
+test('valkey: booleans are yes/no or JSON booleans', () => {
+  const validate = new Ajv({ strict: false }).compile(require('./valkey/generate.cjs').convert('standardConfig static_configs[] = { createBoolConfig("appendonly", NULL, M, s.a, 0, NULL, NULL), {NULL}};'));
+  assert.ok(validate({ appendonly: false, 'module.x': 'y' }) && validate({ appendonly: 'YES' }));
+  assert.ok(!validate({ appendonly: 'maybe' }));
+});
+
+test('postgres: units and names in any case', () => {
+  const schema = require('./postgres/generate.cjs').convert(new Map([['src/backend/utils/misc/guc.c', '{"kB", GUC_UNIT_KB, 1.0},'],
+    ['src/backend/utils/misc/guc_parameters.dat', "{ name => 'work_mem', type => 'int', context => 'PGC_USERSET', flags => 'GUC_UNIT_KB', boot_val => '4096', min => '64', max => '99999' }, # x"]]));
+  const validate = new Ajv({ strict: false }).compile(schema);
+  assert.ok(validate({ Work_Mem: '64 kB', 'auto_explain.log_timing': 'off' }));
+  assert.ok(!validate({ work_mem: '64kb' }));
+});
+
+test('systemd: reads C tables, section descriptions and repeatable sections', () => {
+  const out = require('./systemd/generate.cjs').convert({ network: 'Network.DNS, config_parse_dns, 0, 0\nRoute.Metric, config_parse_uint32, 0, 0\n', sleep: '{ "Sleep", "AllowSuspend", config_parse_tristate, 0, &x },\n' },
+    { 'systemd.network': '<refsect1><title>[Route] Section Options</title><varlistentry><term><varname>Metric=</varname></term><listitem><para>Cost.</para></listitem></varlistentry></refsect1>' });
+  const [one, many] = out.network.properties.Route.anyOf;
+  assert.equal(one.properties.Metric.description, 'Cost.');
+  assert.equal(many.type, 'array');
+  assert.deepEqual(out.sleep.properties.Sleep.properties.AllowSuspend.anyOf[0], { type: 'boolean' });
+});
