@@ -1,8 +1,7 @@
 // OpenSSH has no schema for sshd_config and ssh_config. The keywords come from the parser's tables, their types from
 // what its switch does with the argument, and their descriptions from the manual pages.
 const path = require('node:path');
-const fs = require('node:fs');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'openssh/openssh-portable';
 // The parser ignores case and some tables are lowercase: the spelling of aliases, which no manual lists.
@@ -230,9 +229,11 @@ async function main(version, out = path.join(__dirname, '../openssh')) {
     }
     schemas.push([name, schema, `${all.length} keywords (${count(p => p.enum)} enums)`]);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = schemas.flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  metadata(out, { version, source: `https://github.com/${REPOSITORY}/tree/${version}`, files: files.sort() });
+  emit(out, {
+    schemas: Object.fromEntries(schemas.map(([name, schema]) => [name, schema])),
+    version,
+    source: `https://github.com/${REPOSITORY}/tree/${version}`,
+  });
   console.log(`openssh ${version}: ${schemas.map(([name, , summary]) => `${name} ${summary}`).join(', ')}`);
 }
 module.exports = { convert, main, recent };

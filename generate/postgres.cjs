@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, save, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, save, emit, github } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'postgres/postgres';
 
@@ -372,10 +372,13 @@ async function main(version, out = path.join(__dirname, '../postgres')) {
   ) {
     throw new Error(`Incomplete GUC parse: ${count} parameters`);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const written = write(out, 'postgresql', new Map([['postgresql', schema]]));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
-  metadata(out, { version, ...(!stable(version) && { prerelease: true }), source, files: written });
+  emit(out, {
+    schemas: { postgresql: schema },
+    license,
+    version,
+    ...(!stable(version) && { prerelease: true }),
+    source,
+  });
   console.log(`PostgreSQL ${version}: ${count} parameters`);
 }
 module.exports = { convert, main, recent };

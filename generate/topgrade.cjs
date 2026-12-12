@@ -1,6 +1,6 @@
 // topgrade publishes no schema. topgrade.toml is read into the serde structs of config.rs.
 const path = require('node:path');
-const { DIALECT, download, release, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, release, emit } = require('../lib/schema.cjs');
 
 // serde's renaming of an enum variant.
 const rename = (variant, rule) =>
@@ -128,7 +128,7 @@ async function main(version, out = path.join(__dirname, '../topgrade')) {
     throw new Error('Incomplete config.rs parse');
   // The root itself describes the file, so tools see its tables without following a reference.
   const root = { $schema: DIALECT, title: schema.title, ...ConfigFile, definitions: schema.definitions };
-  metadata(out, { version, source: `${base}/config.rs`, files: write(out, 'topgrade', new Map([['topgrade', root]])) });
+  emit(out, { schemas: { topgrade: root }, version, source: `${base}/config.rs` });
   console.log(`topgrade ${version}: ${Object.keys(ConfigFile.properties).length} tables, ${Step.enum.length} steps`);
 }
 module.exports = { convert, describe, main };

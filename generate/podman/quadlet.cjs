@@ -1,8 +1,7 @@
 // Podman Quadlet publishes no schema. quadlet.go lists the keys each unit type supports and reads some of them as booleans
 // or integers; the man pages describe them. A schema describes the JSON view of the file: { Section: { Key: value(s) } }.
-const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, github, release, write, metadata } = require('../../lib/schema.cjs');
+const { DIALECT, download, emit, github, release } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'containers/podman';
 // Unit type to the fewest keys its section may have.
@@ -193,9 +192,7 @@ async function main(version, out = path.join(__dirname, '../../podman/quadlet'))
       throw new Error(`Incomplete documentation parse: ${described} of ${properties.length} in [${title(type)}]`);
     counts.push(`${type} ${properties.length} (${described} described)`);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = Object.entries(schemas).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  metadata(out, { version, source: `${base}/pkg/systemd/quadlet/quadlet.go`, files: files.sort() });
+  emit(out, { schemas, version, source: `${base}/pkg/systemd/quadlet/quadlet.go` });
   console.log(`quadlet ${version}: ${counts.join(', ')} keys`);
 }
 module.exports = { convert, main, recent };

@@ -1,9 +1,8 @@
 // Valkey publishes no schema. src/config.c is the table it loads valkey.conf against; the annotated valkey.conf
 // describes the directives.
 const path = require('node:path');
-const fs = require('node:fs');
 const semver = require('semver');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'valkey-io/valkey';
 
@@ -257,17 +256,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(release => release.published >= since);
-  const list = found.length ? found : all.filter(release => !release.prerelease).slice(0, 1);
-  if (!list.length) throw new Error('No Valkey release');
-  return list.map(({ version, prerelease }) => ({ version, prerelease }));
-}
+const recent = async since => releasedSince(await releases(), since, 'Valkey');
 
 async function main(version, out = path.join(__dirname, '../valkey')) {
-  version ||= (await releases()).find(release => !release.prerelease)?.version;
-  if (!version) throw new Error('No Valkey release');
+  version ||= newestStable(await releases(), 'Valkey');
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const source = `${raw}/src/config.c`;
   const schema = convert(
@@ -279,10 +271,7 @@ async function main(version, out = path.join(__dirname, '../valkey')) {
   if (count < 180 || !schema.properties.maxmemory || !schema.properties['maxmemory-policy'])
     throw new Error(`Incomplete config.c parse: ${count} directives`);
   const license = await download(`${raw}/COPYING`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'valkey', new Map([['valkey', schema]]));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
-  metadata(out, { version, source, files: [...files, 'UPSTREAM-LICENSE.txt'] });
+  emit(out, { schemas: { valkey: schema }, license, version, source });
   console.log(`valkey ${version}: ${count} directives`);
 }
 module.exports = { convert, main, recent };

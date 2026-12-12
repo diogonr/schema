@@ -1,8 +1,7 @@
 // systemd publishes no schema. The gperf tables name every key of a section and the function that parses it; the man pages
 // describe them. A schema describes the JSON view of an ini file: { Section: { Key: value or array of values } }.
-const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'systemd/systemd';
 // Tables by the group of files that share them: section names repeat between groups. `core` is required at every release,
@@ -359,9 +358,7 @@ async function main(version, out = path.join(__dirname, '../systemd')) {
     }
     counts.push(`${file} ${spec.pages ? sections[spec.main].length : Object.values(sections).flat().length}`);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = Object.entries(schemas).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  metadata(out, { version, source: `https://github.com/${REPOSITORY}/tree/${version}`, files: files.sort() });
+  emit(out, { schemas, version, source: `https://github.com/${REPOSITORY}/tree/${version}` });
   console.log(`systemd ${version}: ${counts.join(', ')} keys`);
 }
 module.exports = { convert, main, recent };

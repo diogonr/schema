@@ -1,8 +1,7 @@
 // RabbitMQ publishes no schema. Its cuttlefish schemas are what it checks rabbitmq.conf against.
 const path = require('node:path');
-const fs = require('node:fs');
 const semver = require('semver');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'rabbitmq/rabbitmq-server';
 const FILES = /^deps\/[^/]+\/priv\/schema\/[^/]+\.(schema|partial)$/;
@@ -245,17 +244,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(release => release.published >= since);
-  const list = found.length ? found : all.filter(release => !release.prerelease).slice(0, 1);
-  if (!list.length) throw new Error('No RabbitMQ release');
-  return list.map(({ version, prerelease }) => ({ version, prerelease }));
-}
+const recent = async since => releasedSince(await releases(), since, 'RabbitMQ');
 
 async function main(version, out = path.join(__dirname, '../rabbitmq')) {
-  version ||= (await releases()).find(release => !release.prerelease)?.version;
-  if (!version) throw new Error('No RabbitMQ release');
+  version ||= newestStable(await releases(), 'RabbitMQ');
   const tree = await github(`${REPOSITORY}/git/trees/${version}?recursive=1`);
   if (tree.truncated) throw new Error('Truncated file list');
   const sources = new Map();
@@ -270,9 +262,11 @@ async function main(version, out = path.join(__dirname, '../rabbitmq')) {
     key in schema.properties || Object.keys(schema.patternProperties).some(pattern => new RegExp(pattern).test(key));
   if (count < 400 || patterns < 60 || !expected.every(accepts))
     throw new Error(`Incomplete cuttlefish parse: ${count} keys, ${patterns} patterns`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'rabbitmq', new Map([['rabbitmq', schema]]));
-  metadata(out, { version, source: `https://github.com/${REPOSITORY}/tree/${version}/deps`, files });
+  emit(out, {
+    schemas: { rabbitmq: schema },
+    version,
+    source: `https://github.com/${REPOSITORY}/tree/${version}/deps`,
+  });
   console.log(`RabbitMQ ${version}: ${count} keys, ${patterns} patterns`);
 }
 module.exports = { convert, main, recent };

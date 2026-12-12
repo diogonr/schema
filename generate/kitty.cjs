@@ -1,7 +1,6 @@
 // kitty publishes no schema. definition.py declares its options, read here as text: nothing of kitty's is run.
 const path = require('node:path');
-const fs = require('node:fs');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, github, newestStable, releasedSince, download, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'kovidgoyal/kitty';
 const SCALAR = ['string', 'number', 'boolean'];
@@ -235,17 +234,10 @@ async function releases() {
     }))
     .sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(release => release.published >= since);
-  const list = found.length ? found : all.filter(release => !release.prerelease).slice(0, 1);
-  if (!list.length) throw new Error('No kitty release');
-  return list.map(({ version, prerelease }) => ({ version, prerelease }));
-}
+const recent = async since => releasedSince(await releases(), since, 'kitty');
 
 async function main(version, out = path.join(__dirname, '../kitty')) {
-  version ||= (await releases()).find(release => !release.prerelease)?.version;
-  if (!version) throw new Error('No kitty release');
+  version ||= newestStable(await releases(), 'kitty');
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/kitty/`;
   const source = `${raw}options/definition.py`;
   const [definition, utils, loader] = await Promise.all(
@@ -256,14 +248,12 @@ async function main(version, out = path.join(__dirname, '../kitty')) {
   if (count < 200 || !['font_size', 'foreground', 'map', 'env', 'include'].every(key => schema.properties[key])) {
     throw new Error(`Incomplete definition.py parse: ${count} options`);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'config', new Map([['config', schema]]));
-  fs.writeFileSync(
-    path.join(out, 'UPSTREAM-LICENSE.txt'),
-    await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/LICENSE`),
-  );
-  files.push('UPSTREAM-LICENSE.txt');
-  metadata(out, { version, source, files: files.sort() });
+  emit(out, {
+    schemas: { config: schema },
+    license: await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/LICENSE`),
+    version,
+    source,
+  });
   console.log(`kitty ${version}: ${count} options`);
 }
 module.exports = { convert, main, recent };

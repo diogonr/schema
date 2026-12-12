@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, download, save, github, write, metadata } = require('../../lib/schema.cjs');
+const { DIALECT, download, github, emit, save } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'apple/device-management';
 // The newest open-source launchd; later macOS releases add keys it does not list, so unknown keys are allowed.
@@ -275,19 +275,12 @@ async function main(version, out = path.join(__dirname, '../../apple/profiles'))
     const jobs = Object.keys(schemas.launchd.properties).length;
     if (payloads < 80 || declared < 30 || jobs < 40)
       throw new Error(`Incomplete parse: ${payloads} payloads, ${declared} declarations, ${jobs} launchd keys`);
-    fs.rmSync(out, { recursive: true, force: true });
-    const files = Object.entries(schemas).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-    for (const [name, url] of [
-      ['UPSTREAM-LICENSE.txt', `https://raw.githubusercontent.com/${REPOSITORY}/${release.sha}/LICENSE.txt`],
-    ]) {
-      fs.writeFileSync(path.join(out, name), await download(url));
-      files.push(name);
-    }
-    metadata(out, {
+    emit(out, {
+      schemas,
+      license: await download(`https://raw.githubusercontent.com/${REPOSITORY}/${release.sha}/LICENSE.txt`),
       version: release.version,
       source: `https://github.com/${REPOSITORY}/tree/${release.sha}`,
       launchd: LAUNCHD,
-      files: files.sort(),
     });
     console.log(
       `apple ${release.version}: ${payloads} payload types, ${declared} declaration types, ${jobs} launchd keys`,

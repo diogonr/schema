@@ -1,7 +1,6 @@
 // Mimir publishes no JSON Schema, but its repository holds a descriptor of the whole YAML configuration.
-const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, github, write, metadata } = require('../../lib/schema.cjs');
+const { DIALECT, download, github, emit } = require('../../lib/schema.cjs');
 
 // Go's notation of a time.Duration in nanoseconds.
 function duration(ns) {
@@ -109,8 +108,7 @@ async function main(version, out = path.join(__dirname, '../../grafana/mimir')) 
   const keys = count(schema);
   if (keys < 1000 || !schema.properties.limits || !schema.properties.blocks_storage)
     throw new Error(`Incomplete descriptor: ${keys} keys`);
-  fs.rmSync(out, { recursive: true, force: true });
-  metadata(out, { version, source, files: write(out, 'mimir', new Map([['mimir', schema]])) });
+  emit(out, { schemas: { mimir: schema }, version, source });
   console.log(`mimir ${version}: ${Object.keys(schema.properties).length} top-level keys, ${keys} settings`);
 }
 module.exports = { convert, main, recent };

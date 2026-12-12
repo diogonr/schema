@@ -1,8 +1,7 @@
 // Firefox publishes no schema of its prefs; policies.json has one that needs Firefox's own normalization. `prefs` is
 // read from the files that hold the built-in defaults, `policies` from the schema Firefox validates against.
 const path = require('node:path');
-const fs = require('node:fs');
-const { DIALECT, download, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'mozilla-firefox/firefox';
 const PRODUCT = 'https://product-details.mozilla.org/1.0';
@@ -356,10 +355,7 @@ async function main(version, out = path.join(__dirname, '../firefox')) {
     throw new Error(`Incomplete parse: ${counts[0]} prefs, ${counts[1]} policies`);
   }
   const license = await download('https://www.mozilla.org/media/MPL/2.0/index.txt');
-  fs.rmSync(out, { recursive: true, force: true });
-  const written = Object.entries(result).flatMap(([name, document]) => write(out, name, new Map([[name, document]])));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
-  metadata(out, { version, source: `https://github.com/${REPOSITORY}/tree/${tag(version)}`, files: written });
+  emit(out, { schemas: result, license, version, source: `https://github.com/${REPOSITORY}/tree/${tag(version)}` });
   console.log(`Firefox ${version}: ${counts[0]} prefs, ${counts[1]} policies`);
 }
 module.exports = { convert, main, recent };

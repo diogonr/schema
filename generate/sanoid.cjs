@@ -1,7 +1,6 @@
 // sanoid publishes no schema. It refuses any setting that sanoid.defaults.conf does not list.
-const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, github, release, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, github, emit, release } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'jimsalterjrs/sanoid';
 
@@ -94,9 +93,7 @@ async function main(version, out = path.join(__dirname, '../sanoid')) {
   const count = Object.keys(schema.definitions.section.properties).length;
   if (count < 35 || !schema.definitions.section.properties.use_template)
     throw new Error(`Incomplete sanoid.defaults.conf parse: ${count} keys`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'sanoid', new Map([['sanoid', schema]]));
-  metadata(out, { version, source: `${base}/sanoid.defaults.conf`, files });
+  emit(out, { schemas: { sanoid: schema }, version, source: `${base}/sanoid.defaults.conf` });
   console.log(`sanoid ${version}: ${count} keys`);
 }
 module.exports = { convert, main, recent };

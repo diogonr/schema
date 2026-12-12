@@ -1,9 +1,8 @@
 // NATS publishes no schema of nats-server.conf: its keys are read from the parser, the `switch` statements of
 // server/opts.go. The JetStream configurations are ./jetstream.cjs.
 const path = require('node:path');
-const fs = require('node:fs');
 const semver = require('semver');
-const { DIALECT, download, github, write, metadata } = require('../../lib/schema.cjs');
+const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'nats-io/nats-server';
 const SOURCES = ['server/opts.go', 'server/ocsp_peer.go', 'server/ocsp_responsecache.go'];
@@ -318,17 +317,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(item => item.published >= since);
-  const list = found.length ? found : all.filter(item => !item.prerelease).slice(0, 1);
-  if (!list.length) throw new Error('No nats-server release');
-  return list.map(({ version, prerelease }) => ({ version, prerelease }));
-}
+const recent = async since => releasedSince(await releases(), since, 'nats-server');
 
 async function main(version, out = path.join(__dirname, '../../nats/server')) {
-  version ||= (await releases()).find(item => !item.prerelease)?.version;
-  if (!version) throw new Error('No nats-server release');
+  version ||= newestStable(await releases(), 'nats-server');
   const raw = (repository, tag, file) => `https://raw.githubusercontent.com/${repository}/${tag}/${file}`;
   const documents = convert(await Promise.all(SOURCES.map(file => download(raw(REPOSITORY, version, file)))));
   const root = documents.get('server').properties;
@@ -336,10 +328,7 @@ async function main(version, out = path.join(__dirname, '../../nats/server')) {
   if (count < 90 || !['port', 'jetstream', 'accounts', 'authorization', 'tls'].every(key => root[key]))
     throw new Error(`Incomplete parse: ${count} keys`);
   const license = `${REPOSITORY} ${version}\n\n${await download(raw(REPOSITORY, version, 'LICENSE'))}`;
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = [...documents].flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
-  metadata(out, { version, source: raw(REPOSITORY, version, SOURCES[0]), files });
+  emit(out, { schemas: Object.fromEntries(documents), license, version, source: raw(REPOSITORY, version, SOURCES[0]) });
   console.log(`nats-server ${version}: ${count} keys`);
 }
 module.exports = { convert, main, recent };

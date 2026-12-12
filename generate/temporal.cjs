@@ -1,8 +1,7 @@
 // Temporal publishes no schema. common/dynamicconfig/constants.go declares the server's dynamic config settings.
 const path = require('node:path');
-const fs = require('node:fs');
 const semver = require('semver');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'temporalio/temporal';
 
@@ -187,17 +186,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(release => release.published >= since);
-  const list = found.length ? found : all.filter(release => !release.prerelease).slice(0, 1);
-  if (!list.length) throw new Error('No Temporal release');
-  return list.map(({ version, prerelease }) => ({ version, prerelease }));
-}
+const recent = async since => releasedSince(await releases(), since, 'Temporal');
 
 async function main(version, out = path.join(__dirname, '../temporal')) {
-  version ||= (await releases()).find(release => !release.prerelease)?.version;
-  if (!version) throw new Error('No Temporal release');
+  version ||= newestStable(await releases(), 'Temporal');
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const source = `${raw}/common/dynamicconfig/constants.go`;
   const schema = convert(await download(source));
@@ -205,10 +197,7 @@ async function main(version, out = path.join(__dirname, '../temporal')) {
   if (count < 400 || !schema.properties['frontend.rps'] || !schema.properties['history.persistenceMaxQPS'])
     throw new Error(`Incomplete constants.go parse: ${count} settings`);
   const license = await download(`${raw}/LICENSE`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'dynamicconfig', new Map([['dynamicconfig', schema]]));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
-  metadata(out, { version, source, files: [...files, 'UPSTREAM-LICENSE.txt'] });
+  emit(out, { schemas: { dynamicconfig: schema }, license, version, source });
   console.log(`temporal ${version}: ${count} settings`);
 }
 module.exports = { convert, main, recent };
