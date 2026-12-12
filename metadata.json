@@ -1,0 +1,9 @@
+{
+  "version": "v2.98.0-rc0",
+  "source": "https://github.com/git/git/tree/v2.98.0-rc0/Documentation/config",
+  "files": [
+    "config.schema.json",
+    "config.lean.schema.json"
+  ],
+  "prerelease": true
+}
