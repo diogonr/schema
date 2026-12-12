@@ -1,0 +1,11 @@
+{
+  "version": "v26.11.18.10-stable",
+  "source": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.11.18.10-stable/src",
+  "files": [
+    "server.schema.json",
+    "server.lean.schema.json",
+    "users.schema.json",
+    "users.lean.schema.json"
+  ],
+  "prerelease": false
+}
