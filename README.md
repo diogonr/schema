@@ -174,19 +174,6 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 [Docker daemon](https://www.schemastore.org/dockerd.json), [BlueBuild](https://schema.blue-build.org/recipe-v1.json),
 [Authelia](https://www.authelia.com/latest/json-schema/configuration.json).
 
-## Standard Schema (JavaScript and TypeScript)
-
-[`standard/index.mjs`](standard/index.mjs), with [declarations](standard/index.d.mts), loads any schema here through the
-[Standard Schema](https://standardschema.dev/) interfaces. It has no dependencies; validation needs `ajv`. It is not on
-npm, so copy the two files into your project.
-
-```js
-import { loadStandardSchema } from "./index.mjs";
-
-const zed = await loadStandardSchema({ editor: "zed", scope: "keymap" }); // also version: "1.32.0", lean: true
-const result = zed["~standard"].validate([]);
-```
-
 ## Attribution and license
 
 Not affiliated with any of these projects. The code here is MIT (see [LICENSE](LICENSE)). The generated schemas derive
