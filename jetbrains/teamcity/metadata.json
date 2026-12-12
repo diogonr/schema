@@ -3,7 +3,8 @@
   "version": "v1.9.1",
   "source": "https://github.com/JetBrains/teamcity-cli/tree/v1.9.1/schemas",
   "generator": {
-    "revision": "51678651f81a76e440028223bfcffe596b7277aa5836902060c23af4b1595405"
+    "revision": "085b8bc4758946bd0f039109ead56295203b43757405bcf5a6e480e2c8f16e65",
+    "method": "teamcity-cli schemas"
   },
   "sources": [
     {
@@ -40,5 +41,21 @@
     "teamcity.lean.schema.json",
     "teamcity.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/versions.json"
+  "prerelease": false,
+  "app": "teamcity",
+  "schemas": {
+    "pipeline": {
+      "format": "yaml",
+      "filenames": [
+        ".teamcity.yml",
+        ".teamcity.yaml"
+      ]
+    },
+    "teamcity": {
+      "format": "toml",
+      "filenames": [
+        "teamcity.toml"
+      ]
+    }
+  }
 }
