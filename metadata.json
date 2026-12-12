@@ -1,0 +1,11 @@
+{
+  "version": "common/v0.70.0",
+  "source": "https://github.com/containers/container-libs/tree/common/v0.70.0",
+  "files": [
+    "containers.lean.schema.json",
+    "containers.schema.json",
+    "storage.lean.schema.json",
+    "storage.schema.json"
+  ],
+  "prerelease": false
+}
