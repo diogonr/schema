@@ -36,5 +36,6 @@
     "caddyfile.schema.json",
     "config.lean.schema.json",
     "config.schema.json"
-  ]
+  ],
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/caddy/versions.json"
 }

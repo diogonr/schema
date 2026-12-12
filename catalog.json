@@ -167,6 +167,20 @@
       }
     },
     {
+      "name": "Caddy: caddyfile",
+      "description": "Unofficial: Caddy caddyfile as JSON (caddyfile file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/caddy/caddyfile.schema.json"
+    },
+    {
+      "name": "Caddy: config",
+      "description": "Unofficial: Caddy config file",
+      "fileMatch": [
+        "caddy.json",
+        "**/caddy/config.json"
+      ],
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/caddy/config.schema.json"
+    },
+    {
       "name": "Chromium: policies",
       "description": "Unofficial: Chromium policies file",
       "fileMatch": [
