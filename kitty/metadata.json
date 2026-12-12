@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "app": "kitty",
+  "version": "v0.51.1",
+  "prerelease": false,
+  "source": "https://raw.githubusercontent.com/kovidgoyal/kitty/v0.51.1/kitty/options/definition.py",
+  "generator": {
+    "method": "definition.py"
+  },
+  "coverage": {
+    "config": {
+      "properties": 256,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "config.lean.schema.json",
+    "config.schema.json"
+  ],
+  "schemas": {
+    "config": {
+      "format": "conf",
+      "filenames": [
+        "**/kitty/kitty.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v0.5.2",
+  "source": "https://github.com/nats-io/jsm.go/tree/v0.5.2/schemas/jetstream/api/v1",
+  "generator": {
+    "revision": "f3c0c042f9e6ec92a8ac22947686d11e1fe39691ee8ad5a73bc8d7d598c59759"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/nats-io/jsm.go/v0.5.2/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/nats-io/jsm.go/v0.5.2/schemas/jetstream/api/v1/consumer_configuration.json",
+      "sha256": "003da6ba87ce191a1c4b879e7a4e91aacfa28d2fadbaa34500e59e58f866869b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/nats-io/jsm.go/v0.5.2/schemas/jetstream/api/v1/stream_configuration.json",
+      "sha256": "ece4b40341ef0281f7eadced14de594ccee49ddb842a4654ab697b6439d79412"
+    }
+  ],
+  "coverage": {
+    "consumer": {
+      "properties": 43,
+      "untyped": 0,
+      "undescribed": 8,
+      "open": 7
+    },
+    "stream": {
+      "properties": 68,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 9
+    }
+  },
+  "files": [
+    "stream.schema.json",
+    "stream.lean.schema.json",
+    "consumer.schema.json",
+    "consumer.lean.schema.json"
+  ]
+}

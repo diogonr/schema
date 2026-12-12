@@ -51,9 +51,9 @@ test("runtime validator returns Standard Schema issues without transforming data
 });
 
 test("URL selectors name branch and tag files, and reject invalid input", () => {
-  assert.match(editorSchemaURL({ editor: "zed", scope: "keymap" }).href, /\/main\/zed\/schemas\/keymap\.schema\.json$/);
+  assert.match(editorSchemaURL({ editor: "zed", scope: "keymap" }).href, /\/main\/zed\/keymap\.schema\.json$/);
   assert.match(editorSchemaURL({ editor: "brave", version: "v1.101.65", lean: true }).href,
-    /schema\/refs\/tags\/brave\/v1\.101\.65\/policies\.lean\.schema\.json$/);
+    /schemas\/refs\/tags\/brave\/v1\.101\.65\/policies\.lean\.schema\.json$/);
   assert.throws(() => editorSchemaURL({ version: "../latest" }));
   assert.throws(() => editorSchemaURL({ scope: "../x" }));
   assert.throws(() => editorSchemaURL({ editor: "emacs" }));

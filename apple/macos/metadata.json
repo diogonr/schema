@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "app": "macos",
+  "version": "2026-11-21-63c87dba6b",
+  "source": "https://github.com/nix-darwin/nix-darwin/tree/63c87dba6b/modules/system/defaults",
+  "details": {
+    "also": [
+      "https://github.com/nix-community/home-manager/tree/38b2bf3ede19e787e16709f3e770e3b06d87ffca/modules/targets/darwin",
+      "https://github.com/apple/device-management/tree/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles",
+      "https://github.com/ProfileManifests/ProfileManifests/tree/0d01e64347b3b9d2b9931b46b593f425499ff7c0/Manifests"
+    ]
+  },
+  "generator": {
+    "method": "nix-darwin options"
+  },
+  "coverage": {
+    "defaults": {
+      "properties": 6917,
+      "untyped": 12,
+      "undescribed": 5079,
+      "open": 410
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "defaults.lean.schema.json",
+    "defaults.schema.json"
+  ],
+  "schemas": {
+    "defaults": {
+      "format": "plist",
+      "filenames": [
+        "**/Library/Preferences/*.plist"
+      ],
+      "view": "{domain: {key: value}}"
+    }
+  }
+}

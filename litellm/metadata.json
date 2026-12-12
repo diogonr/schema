@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "app": "litellm",
+  "version": "v1.113.3",
+  "prerelease": false,
+  "source": "https://codeload.github.com/BerriAI/litellm/tar.gz/refs/tags/v1.113.3",
+  "details": {},
+  "generator": {
+    "method": "Python classes and signatures"
+  },
+  "coverage": {
+    "config": {
+      "properties": 1942,
+      "untyped": 143,
+      "undescribed": 317,
+      "open": 76
+    }
+  },
+  "files": [
+    "config.schema.json",
+    "config.lean.schema.json"
+  ],
+  "schemas": {
+    "config": {
+      "format": "yaml",
+      "filenames": [
+        "**/litellm/config.yaml",
+        "litellm_config.yaml",
+        "litellm-config.yaml"
+      ]
+    }
+  }
+}

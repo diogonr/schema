@@ -1,0 +1,463 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "app": "systemd",
+  "version": "v262.2",
+  "source": "https://github.com/systemd/systemd/tree/v262.2",
+  "generator": {
+    "method": "parser tables and manuals"
+  },
+  "coverage": {
+    "automount": {
+      "properties": 139,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "coredump": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "dns-delegate": {
+      "properties": 5,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "dnssd": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "homed": {
+      "properties": 3,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "journal-remote": {
+      "properties": 11,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "journal-upload": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "journald": {
+      "properties": 34,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 0
+    },
+    "link": {
+      "properties": 119,
+      "untyped": 0,
+      "undescribed": 5,
+      "open": 0
+    },
+    "logind": {
+      "properties": 38,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 0
+    },
+    "mount": {
+      "properties": 395,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "netdev": {
+      "properties": 278,
+      "untyped": 0,
+      "undescribed": 32,
+      "open": 0
+    },
+    "network": {
+      "properties": 682,
+      "untyped": 0,
+      "undescribed": 53,
+      "open": 0
+    },
+    "networkd": {
+      "properties": 35,
+      "untyped": 0,
+      "undescribed": 8,
+      "open": 0
+    },
+    "nspawn": {
+      "properties": 68,
+      "untyped": 0,
+      "undescribed": 4,
+      "open": 0
+    },
+    "oomd": {
+      "properties": 5,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "oomrule": {
+      "properties": 5,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "path": {
+      "properties": 145,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "pstore": {
+      "properties": 3,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "resolved": {
+      "properties": 20,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "scope": {
+      "properties": 216,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 0
+    },
+    "service": {
+      "properties": 438,
+      "untyped": 0,
+      "undescribed": 5,
+      "open": 0
+    },
+    "sleep": {
+      "properties": 15,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "slice": {
+      "properties": 215,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "socket": {
+      "properties": 455,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "swap": {
+      "properties": 389,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "system": {
+      "properties": 84,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    },
+    "timer": {
+      "properties": 152,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "timesyncd": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 0
+    }
+  },
+  "files": [
+    "automount.lean.schema.json",
+    "automount.schema.json",
+    "coredump.lean.schema.json",
+    "coredump.schema.json",
+    "dns-delegate.lean.schema.json",
+    "dns-delegate.schema.json",
+    "dnssd.lean.schema.json",
+    "dnssd.schema.json",
+    "homed.lean.schema.json",
+    "homed.schema.json",
+    "journal-remote.lean.schema.json",
+    "journal-remote.schema.json",
+    "journal-upload.lean.schema.json",
+    "journal-upload.schema.json",
+    "journald.lean.schema.json",
+    "journald.schema.json",
+    "link.lean.schema.json",
+    "link.schema.json",
+    "logind.lean.schema.json",
+    "logind.schema.json",
+    "mount.lean.schema.json",
+    "mount.schema.json",
+    "netdev.lean.schema.json",
+    "netdev.schema.json",
+    "network.lean.schema.json",
+    "network.schema.json",
+    "networkd.lean.schema.json",
+    "networkd.schema.json",
+    "nspawn.lean.schema.json",
+    "nspawn.schema.json",
+    "oomd.lean.schema.json",
+    "oomd.schema.json",
+    "oomrule.lean.schema.json",
+    "oomrule.schema.json",
+    "path.lean.schema.json",
+    "path.schema.json",
+    "pstore.lean.schema.json",
+    "pstore.schema.json",
+    "resolved.lean.schema.json",
+    "resolved.schema.json",
+    "scope.lean.schema.json",
+    "scope.schema.json",
+    "service.lean.schema.json",
+    "service.schema.json",
+    "sleep.lean.schema.json",
+    "sleep.schema.json",
+    "slice.lean.schema.json",
+    "slice.schema.json",
+    "socket.lean.schema.json",
+    "socket.schema.json",
+    "swap.lean.schema.json",
+    "swap.schema.json",
+    "system.lean.schema.json",
+    "system.schema.json",
+    "timer.lean.schema.json",
+    "timer.schema.json",
+    "timesyncd.lean.schema.json",
+    "timesyncd.schema.json"
+  ],
+  "schemas": {
+    "automount": {
+      "format": "ini",
+      "filenames": [
+        "*.automount"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "coredump": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/coredump.conf",
+        "**/systemd/coredump.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "dns-delegate": {
+      "format": "ini",
+      "filenames": [
+        "*.dns-delegate"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "dnssd": {
+      "format": "ini",
+      "filenames": [
+        "*.dnssd"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "homed": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/homed.conf",
+        "**/systemd/homed.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "journal-remote": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/journal-remote.conf",
+        "**/systemd/journal-remote.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "journal-upload": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/journal-upload.conf",
+        "**/systemd/journal-upload.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "journald": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/journald.conf",
+        "**/systemd/journald.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "link": {
+      "format": "ini",
+      "filenames": [
+        "*.link"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "logind": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/logind.conf",
+        "**/systemd/logind.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "mount": {
+      "format": "ini",
+      "filenames": [
+        "*.mount"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "netdev": {
+      "format": "ini",
+      "filenames": [
+        "*.netdev"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "network": {
+      "format": "ini",
+      "filenames": [
+        "*.network"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "networkd": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/networkd.conf",
+        "**/systemd/networkd.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "nspawn": {
+      "format": "ini",
+      "filenames": [
+        "*.nspawn"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "oomd": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/oomd.conf",
+        "**/systemd/oomd.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "oomrule": {
+      "format": "ini",
+      "filenames": [
+        "*.oomrule"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "path": {
+      "format": "ini",
+      "filenames": [
+        "*.path"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "pstore": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/pstore.conf",
+        "**/systemd/pstore.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "resolved": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/resolved.conf",
+        "**/systemd/resolved.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "scope": {
+      "format": "ini",
+      "filenames": [
+        "*.scope"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "service": {
+      "format": "ini",
+      "filenames": [
+        "*.service"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "sleep": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/sleep.conf",
+        "**/systemd/sleep.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "slice": {
+      "format": "ini",
+      "filenames": [
+        "*.slice"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "socket": {
+      "format": "ini",
+      "filenames": [
+        "*.socket"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "swap": {
+      "format": "ini",
+      "filenames": [
+        "*.swap"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "system": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/system.conf",
+        "**/systemd/system.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "timer": {
+      "format": "ini",
+      "filenames": [
+        "*.timer"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "timesyncd": {
+      "format": "ini",
+      "filenames": [
+        "**/systemd/timesyncd.conf",
+        "**/systemd/timesyncd.conf.d/*.conf"
+      ],
+      "view": "{section: {key: value}}"
+    }
+  }
+}
