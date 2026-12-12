@@ -1,10 +1,10 @@
-# VS Code Settings Schema
+# Editor Settings Schemas
 
 ### AI GENERATED CODE
 
-Unofficial, versioned JSON Schema exports of Visual Studio Code's settings registry. Consumers need no VS Code installation. The exporter temporarily runs the official stable desktop builds in CI, with a clean profile and no separately installed extensions.
+Unofficial, versioned JSON Schema exports of Visual Studio Code and Zed. Consumers need neither editor installed. The exporters temporarily run pinned official stable builds in CI with isolated profiles and no separately installed extensions. The repository name and existing VS Code URLs are unchanged.
 
-## Schema URLs
+## VS Code schema URLs
 
 Every successful export publishes six settings scopes for each native desktop platform.
 
@@ -37,7 +37,36 @@ To pin a release, replace `latest` with `versions/VERSION`, e.g. `versions/1.150
 
 For external validation use the schema URL directly rather than adding `$schema` to actual settings if your validator rejects it as an unknown setting. Choose a JSONC-aware parser or strip comments and trailing commas before standard JSON validation.
 
-## Publishing
+## Strict VS Code variants
+
+Replace `folder.schema.json` (or any of the six scope filenames) with `folder.strict.schema.json` for a derived strict variant. These require an object at the root and reject unknown top-level settings, while allowing a string-valued `$schema` and preserving language override patterns. They are not recursively strict: extension maps and nested free-form settings retain their upstream behavior. Dynamic enums (such as available terminal profiles) remain runner-specific in both forms. Original native schemas remain unchanged. Versioned strict variants derive from the first-published native schemas.
+
+## Zed schema URLs
+
+Zed has separate user and project settings schemas. The first export runs on Linux x64 and uses Zed's built-in `zed://schemas/settings` and `zed://schemas/project_settings` views. It is not a reconstruction from defaults.
+
+| Scope | Rolling path |
+| --- | --- |
+| User settings | `zed/latest/settings.schema.json` |
+| Project settings | `zed/latest/project.schema.json` |
+| Metadata | `zed/latest/metadata.json` |
+| Version catalog | `zed/index.json` |
+
+Use the same base URL above. For a pinned release, replace `zed/latest` with `zed/versions/VERSION`, e.g. `zed/versions/1.32.0/project.schema.json`. These URLs become available only after successful publication.
+
+Zed's runtime LSP-specific initialization and settings payloads can reference schemas provided dynamically by language servers. The portable export removes only those specific internal references, leaving their payloads unvalidated and recording the exact omitted references in metadata and schema comments. Other unexpected internal references cause the export to fail. Fonts, themes, languages and other dynamic enumerations reflect the clean Linux runner and bundled resources. Separate macOS and Windows Zed variants, keymaps and tasks are not published yet.
+
+```sh
+gh workflow run publish-zed.yml -f version=1.32.0
+```
+
+Omit the version to export the current stable release. Zed releases are checked independently every day; versioned snapshots are preserved and backfills do not replace latest. The release archive is verified against the SHA-256 digest published by GitHub before execution.
+
+## Validation
+
+Before publication, both exporters parse every declared schema and check local and cross-file JSON references. The Python `jsonschema` validator tests representative valid and invalid settings, and reports upstream metaschema compatibility warnings. VS Code additionally tests the strict root behavior. HTTP references are reported, not fetched as part of graph validation. After publication the workflows smoke-test public raw HTTPS URLs. This is not exhaustive validation of every possible setting or external dependency.
+
+## Publishing VS Code
 
 The daily GitHub Actions workflow queries Microsoft's released stable versions endpoint. If the latest release is already available for all three platforms, scheduled runs skip generation. The generation jobs run native VS Code instances with isolated profiles and no separately installed extensions. They extract the six internal settings schemas using `vscode.workspace.fs.readFile`, wait for the full schema set to stabilize, and recursively rewrite internal references into relative file references. The publishing job runs only after every platform succeeds.
 
@@ -54,7 +83,10 @@ Omit the version to export the current stable release. Older versions must still
 
 ```sh
 node --test test/*.test.cjs
+python -m unittest discover -s test -p 'test_*.py'
 python scripts/export.py VERSION
+python -m pip install jsonschema==4.25.1
+python scripts/validate_schemas.py dist --editor vscode --strict --smoke
 ```
 
 Use a real stable version in place of VERSION. Requires Python 3, curl, native desktop runtime libraries, and on Linux tar, Xvfb and a correctly configured Chromium sandbox helper. macOS uses ditto to unpack the official archive. Remove dist/ before exporting again. The exporter writes dist/ and verifies the native platform and version.
@@ -63,14 +95,17 @@ The extraction API is internal to VS Code, even though it is accessed using the 
 
 ## Scope and compatibility
 
-The published schemas cover native desktop stable releases and bundled extensions. They do not include arbitrary marketplace extensions, Insiders, VSCodium or remote/web-specific settings registries. Unknown-setting behavior follows VS Code; it is not automatically made strict. VS Code adds nonstandard JSON Schema keywords and may have validation semantics that general-purpose validators do not reproduce. The exporter defaults to draft-07 if upstream does not specify a dialect; HTTP dependencies remain external.
+The published schemas cover native desktop stable releases and bundled extensions. They do not include arbitrary marketplace extensions, Insiders, VSCodium or remote/web-specific settings registries. Native unknown-setting behavior follows VS Code; use the optional strict roots for top-level validation. VS Code adds nonstandard JSON Schema keywords and may have validation semantics that general-purpose validators do not reproduce. The exporter defaults to draft-07 if upstream does not specify a dialect; HTTP dependencies remain external.
 
-Potential future improvements: Insiders, VSCodium, optional extension-specific bundles, actual validator integration tests and SchemaStore catalog submission.
+Potential future improvements: Insiders, VSCodium, Zed platform variants, optional extension-specific bundles and SchemaStore catalog submission.
 
 ## Upstream attribution and license
 
-Not affiliated with Microsoft or Visual Studio Code. The original exporter code is offered under MIT (see LICENSE). The generated schemas derive from Visual Studio Code and its bundled extensions; the workflow copies the source repository license for the selected release into each snapshot. Microsoft and other upstream contributors retain their respective copyrights. Review bundled extension license notices and any additional applicable redistribution terms before publishing derived files; this project's license does not relicense third-party material.
+Not affiliated with Microsoft, Visual Studio Code, or Zed Industries. The original exporter code is offered under MIT (see LICENSE). The generated schemas derive from Visual Studio Code and its bundled extensions; the workflow copies the source repository license for the selected release into each snapshot. Microsoft and other upstream contributors retain their respective copyrights. Review bundled extension license notices and any additional applicable redistribution terms before publishing derived files; this project's license does not relicense third-party material.
 
+Zed schema descriptions and structures are derived from Zed's upstream GPL-licensed settings code. The Zed output carries the upstream GPL license and exact source version in metadata; this project's MIT license applies only to original exporter code, not upstream material.
+
+- [Zed source](https://github.com/zed-industries/zed)
 - [VS Code source](https://github.com/microsoft/vscode)
 - [VS Code JSON client](https://github.com/microsoft/vscode/blob/main/extensions/json-language-features/client/src/jsonClient.ts)
 - [VS Code configuration registry](https://github.com/microsoft/vscode/blob/main/src/vs/platform/configuration/common/configurationRegistry.ts)
