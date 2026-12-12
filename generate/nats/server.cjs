@@ -1,5 +1,5 @@
 // NATS publishes no schema of nats-server.conf: its keys are read from the parser, the `switch` statements of
-// server/opts.go. The JetStream configurations are ./jetstream.cjs.
+// server/opts.go.
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../../lib/schema.cjs');

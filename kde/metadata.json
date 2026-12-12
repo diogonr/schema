@@ -16,7 +16,7 @@
     }
   },
   "generator": {
-    "revision": "51678651f81a76e440028223bfcffe596b7277aa5836902060c23af4b1595405",
+    "revision": "a375aaa82083cdf7ecca740cf662800ec2f68beabdb3e578284b74e6e3a900b9",
     "method": "KConfigXT files and the C++ that reads them"
   },
   "sources": [

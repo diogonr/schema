@@ -263,7 +263,11 @@ function defaultValue(type, fallback, literal, enums, all) {
   const member = fallback.match(/^[\w:]+::(\w+)$/)?.[1];
   // A string literal; an empty `fallback` is what is left of one.
   if (literal !== undefined && /^R?"/.test(fallback || '"')) return literal;
-  if (fallback === 'true' || fallback === 'false') return fallback === 'true';
+  if (fallback === 'true' || fallback === 'false') {
+    const flag = fallback === 'true';
+    // C++ converts a default to the setting's type, so an integer may be declared with `true`.
+    return /^(NonZero)?U?Int/.test(type) ? Number(flag) : flag;
+  }
   // A character: 'x' or '\n'.
   if (/^'\\?.'$/.test(fallback)) return unescape(fallback.slice(1, -1));
   if (type === 'String') return all.get(fallback)?.match(/^"([^"\\]*)"$/)?.[1];

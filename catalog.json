@@ -7,7 +7,7 @@
       "description": "Unofficial: Apple declaration file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/declaration.schema.json",
       "versions": {
-        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/declaration.schema.json"
+        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/declaration.schema.json"
       }
     },
     {
@@ -15,7 +15,7 @@
       "description": "Unofficial: Apple launchd as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/launchd.schema.json",
       "versions": {
-        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/launchd.schema.json"
+        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/launchd.schema.json"
       }
     },
     {
@@ -23,7 +23,7 @@
       "description": "Unofficial: Apple mobileconfig as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/mobileconfig.schema.json",
       "versions": {
-        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/mobileconfig.schema.json"
+        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/mobileconfig.schema.json"
       }
     },
     {
@@ -204,7 +204,7 @@
         "v26.8.63.7-lts": "https://raw.githubusercontent.com/diogonr/schemas/6eb50252e01da5dc4a9812cd9b27fee62fe4071888d748b20c0382b7cc4ee7d7/server.schema.json",
         "v26.9.54.4-stable": "https://raw.githubusercontent.com/diogonr/schemas/e9be07dab27122c8082dc44359c0c1221184ec1d2af2168ec7a0d82eaedddd90/server.schema.json",
         "v26.10.29.14-stable": "https://raw.githubusercontent.com/diogonr/schemas/0960c9811208ac01cd8c9e0258ad914e02b99768c9e2ae31f69388431dd97bf7/server.schema.json",
-        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/347d55b3983affe6a22ff99aa0ccffe6b1452589d9e904cedf8afc5aa97acf42/server.schema.json"
+        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/628b0e8ca147dfb292cd2adb10e38df68f6be8565fd22fcfcd043d37e641d18c/server.schema.json"
       }
     },
     {
@@ -220,7 +220,7 @@
         "v26.8.63.7-lts": "https://raw.githubusercontent.com/diogonr/schemas/6eb50252e01da5dc4a9812cd9b27fee62fe4071888d748b20c0382b7cc4ee7d7/users.schema.json",
         "v26.9.54.4-stable": "https://raw.githubusercontent.com/diogonr/schemas/e9be07dab27122c8082dc44359c0c1221184ec1d2af2168ec7a0d82eaedddd90/users.schema.json",
         "v26.10.29.14-stable": "https://raw.githubusercontent.com/diogonr/schemas/0960c9811208ac01cd8c9e0258ad914e02b99768c9e2ae31f69388431dd97bf7/users.schema.json",
-        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/347d55b3983affe6a22ff99aa0ccffe6b1452589d9e904cedf8afc5aa97acf42/users.schema.json"
+        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/628b0e8ca147dfb292cd2adb10e38df68f6be8565fd22fcfcd043d37e641d18c/users.schema.json"
       }
     },
     {
@@ -354,7 +354,7 @@
       "description": "Unofficial: Ghostty config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/ghostty/config.schema.json",
       "versions": {
-        "v1.4.0": "https://raw.githubusercontent.com/diogonr/schemas/7188ec8a69b3a8a85d03888dcd3747b29216549124da58abf414c015186ad782/config.schema.json"
+        "v1.4.0": "https://raw.githubusercontent.com/diogonr/schemas/8ce11c5ef17ce76a5d9cdb0e1781c450fbbe1319d2a122aa656ea034399b7e9d/config.schema.json"
       }
     },
     {
@@ -626,27 +626,11 @@
       }
     },
     {
-      "name": "NATS JetStream: consumer",
-      "description": "Unofficial: NATS JetStream consumer file",
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/jetstream/consumer.schema.json",
-      "versions": {
-        "v0.5.2": "https://raw.githubusercontent.com/diogonr/schemas/461a42b2c966e2347da4ef6c463a3aeff60c53ad6ce6e66df657c3d628498fd6/consumer.schema.json"
-      }
-    },
-    {
-      "name": "NATS JetStream: stream",
-      "description": "Unofficial: NATS JetStream stream file",
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/jetstream/stream.schema.json",
-      "versions": {
-        "v0.5.2": "https://raw.githubusercontent.com/diogonr/schemas/461a42b2c966e2347da4ef6c463a3aeff60c53ad6ce6e66df657c3d628498fd6/stream.schema.json"
-      }
-    },
-    {
       "name": "KDE: dolphinrc",
       "description": "Unofficial: KDE dolphinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/dolphinrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/dolphinrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/dolphinrc.schema.json"
       }
     },
     {
@@ -654,7 +638,7 @@
       "description": "Unofficial: KDE kcminputrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kcminputrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kcminputrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kcminputrc.schema.json"
       }
     },
     {
@@ -662,7 +646,7 @@
       "description": "Unofficial: KDE kded5rc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kded5rc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kded5rc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kded5rc.schema.json"
       }
     },
     {
@@ -670,7 +654,7 @@
       "description": "Unofficial: KDE kdeglobals as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kdeglobals.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kdeglobals.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kdeglobals.schema.json"
       }
     },
     {
@@ -678,7 +662,7 @@
       "description": "Unofficial: KDE kglobalshortcutsrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kglobalshortcutsrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kglobalshortcutsrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kglobalshortcutsrc.schema.json"
       }
     },
     {
@@ -686,7 +670,7 @@
       "description": "Unofficial: KDE kicker-extra-favoritesrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kicker-extra-favoritesrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kicker-extra-favoritesrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kicker-extra-favoritesrc.schema.json"
       }
     },
     {
@@ -694,7 +678,7 @@
       "description": "Unofficial: KDE kscreenlockerrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kscreenlockerrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kscreenlockerrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kscreenlockerrc.schema.json"
       }
     },
     {
@@ -702,7 +686,7 @@
       "description": "Unofficial: KDE kwalletrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwalletrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kwalletrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwalletrc.schema.json"
       }
     },
     {
@@ -710,7 +694,7 @@
       "description": "Unofficial: KDE kwinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwinrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kwinrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwinrc.schema.json"
       }
     },
     {
@@ -718,7 +702,7 @@
       "description": "Unofficial: KDE plasma-localerc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/plasma-localerc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/plasma-localerc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/plasma-localerc.schema.json"
       }
     },
     {
@@ -1100,33 +1084,6 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/timesyncd.schema.json"
     },
     {
-      "name": "TeamCity: pipeline",
-      "description": "Unofficial: TeamCity pipeline file",
-      "fileMatch": [
-        ".teamcity.yml",
-        ".teamcity.yaml"
-      ],
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/pipeline.schema.json",
-      "versions": {
-        "v1.8.0": "https://raw.githubusercontent.com/diogonr/schemas/d5760837fc2a017f1ba99fee9efb1a567e5bbdbae3f005807987becf88666d96/pipeline.schema.json",
-        "v1.9.0": "https://raw.githubusercontent.com/diogonr/schemas/5f9e0c1e6af87c8fbd822274ac98cad3fbce253afce653f59035664467b259d4/pipeline.schema.json",
-        "v1.9.1": "https://raw.githubusercontent.com/diogonr/schemas/421196851782742b7bb2ff6238faf691f81210e03e90ff69e89fac92c175b421/pipeline.schema.json"
-      }
-    },
-    {
-      "name": "TeamCity: teamcity",
-      "description": "Unofficial: TeamCity teamcity file",
-      "fileMatch": [
-        "teamcity.toml"
-      ],
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/teamcity.schema.json",
-      "versions": {
-        "v1.8.0": "https://raw.githubusercontent.com/diogonr/schemas/d5760837fc2a017f1ba99fee9efb1a567e5bbdbae3f005807987becf88666d96/teamcity.schema.json",
-        "v1.9.0": "https://raw.githubusercontent.com/diogonr/schemas/5f9e0c1e6af87c8fbd822274ac98cad3fbce253afce653f59035664467b259d4/teamcity.schema.json",
-        "v1.9.1": "https://raw.githubusercontent.com/diogonr/schemas/421196851782742b7bb2ff6238faf691f81210e03e90ff69e89fac92c175b421/teamcity.schema.json"
-      }
-    },
-    {
       "name": "Temporal: dynamicconfig",
       "description": "Unofficial: Temporal dynamicconfig file",
       "fileMatch": [
@@ -1192,7 +1149,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/machine.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/machine.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/machine.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/f6c4a44cdc0864131c1b6c71c79a4bd1bf782c717052b6a55240425760cfe5e6/machine.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/machine.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/machine.schema.json"
       }
     },
@@ -1208,7 +1165,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/profile.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/profile.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/profile.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/f6c4a44cdc0864131c1b6c71c79a4bd1bf782c717052b6a55240425760cfe5e6/profile.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/profile.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/profile.schema.json"
       }
     },
@@ -1224,7 +1181,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/user.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/user.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/user.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/f6c4a44cdc0864131c1b6c71c79a4bd1bf782c717052b6a55240425760cfe5e6/user.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/user.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/user.schema.json"
       }
     },
@@ -1240,7 +1197,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/workspace.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/workspace.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/workspace.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/f6c4a44cdc0864131c1b6c71c79a4bd1bf782c717052b6a55240425760cfe5e6/workspace.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/workspace.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/workspace.schema.json"
       }
     },
