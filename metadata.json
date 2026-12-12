@@ -1,10 +1,165 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "v1.101.63",
-  "chromium": "159.0.8154.59",
   "source": "https://github.com/brave/brave-core/tree/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware",
+  "details": {
+    "chromium": "159.0.8154.59"
+  },
+  "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "policy definition files"
+  },
+  "sources": [
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/refs/tags/159.0.8154.59/components/policy/resources/templates.tar.gz",
+      "sha256": "d2c016dc164d2103d3e3b9c2c964b3aeece2f788aaaeabc78e4e3e369f138a26"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveAIChatEnabled.yaml",
+      "sha256": "f3b114beb2ead66c9aec7ce63f7f1ab778039382ec1cd0ba7e5d84252502cfe3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveDeAmpEnabled.yaml",
+      "sha256": "714d14e9a3e8dae4d88d26b7008a21e2045104ee1440da27e0babe5732f42cbe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveDebouncingEnabled.yaml",
+      "sha256": "3c68522d09a8778cd050b23e7401d2676280dfdade33c3db09b001e3ddb35889"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveGlobalPrivacyControlEnabled.yaml",
+      "sha256": "dceeceb6b7fa3767e397e789be7710f0d6f7839363ee3670bad421b8f7d14ee7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveLocalAIEnabled.yaml",
+      "sha256": "247bf1f03575e6602cb8e8cc1e9665b28043dcedf984bc958ad601c9d3ea9bda"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveNewsDisabled.yaml",
+      "sha256": "5edf97769d38cb1fc99e4ff21b1ab5872a1afeeaa3419edbb21d471b7f126c45"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveP3AEnabled.yaml",
+      "sha256": "1c58c7fa853d9a47c980e4a8a76ddd98fb5512f7fc2547876aeffa9f988b86ca"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BravePlaylistEnabled.yaml",
+      "sha256": "2439d31119bc10dc455fb36b902ebdd2577d91dd56239c44a0a994695b210b99"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveReduceLanguageEnabled.yaml",
+      "sha256": "381c76d2f7266bb21ccbf88dcc280ab8ce7a6d3e76412d18b9b5d55011bd29f2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveRewardsDisabled.yaml",
+      "sha256": "d92aca94f9a9c0ee2c6bb30124f8fbc031645bccf04f9b7c7633b000961702a1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveShieldsDisabledForUrls.yaml",
+      "sha256": "3148bea6c2f0637c48c3edad9a38f3b34a0b8972c3a5dfcd3c7fb4702d3ebc79"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveShieldsEnabledForUrls.yaml",
+      "sha256": "1ec4cb91c86224db1590ef3e9963adbdc68738dcdb8a849e4d33f9eaa6e921be"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveSpeedreaderEnabled.yaml",
+      "sha256": "a44dc90b20cde3b6166036e7e3e8d5058554987771aeaa0c21fe09b4f3966369"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveStatsPingEnabled.yaml",
+      "sha256": "321188213da33be3d328b5b728e8fbdde8a020e867270b76d45406e83597d58a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveSyncUrl.yaml",
+      "sha256": "15f5409b8ebb8c6cd0ed51951c4fc8095c7036d4b8c38048166bbf3985b78677"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveTalkDisabled.yaml",
+      "sha256": "dfadaf478840f3ddcc531d6f82cc304c6e42ff1fbd6619af8688dd2683f19167"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveTrackingQueryParametersFilteringEnabled.yaml",
+      "sha256": "d6b648eb78c706ad65d42bb8cc15103959b0138d1933792a400af0e709169584"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveVPNDisabled.yaml",
+      "sha256": "b4efe5f2b69c61e672c5faeb444b98a48fe92071475a577aeafc5ca82412288a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveWalletDisabled.yaml",
+      "sha256": "890313d7fcdee9a2d39cb6bf45b821069ee3b51082952033235a9895401386a8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveWaybackMachineEnabled.yaml",
+      "sha256": "2151829db2d77651b2beb111bcfaa5737a653e5536d6733fd63738ca231ce78e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveWebDiscoveryEnabled.yaml",
+      "sha256": "25b906da2c3c89b9ada1a112af303667e3ca542f2274294288e0af092cc504a1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/DefaultBraveAdblockSetting.yaml",
+      "sha256": "7bb7b011ab058a2de17bc2fadecc1641cf15ab911276d9c5a5d51f5512da9b94"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/DefaultBraveFingerprintingV2Setting.yaml",
+      "sha256": "ed48b7e8585120531a7e94f3448ab4476482a43a98ed7329dc709575372723d8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/DefaultBraveHttpsUpgradeSetting.yaml",
+      "sha256": "7263a8a0b5b7ebc74ce34ecc082a2fde4687367fb3c41c100bfa9a2296819cc4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/DefaultBraveReferrersSetting.yaml",
+      "sha256": "c6455886fa8143f91ced9a27198ec62dc5ce6b0ccef042c4bfe7ffe3f48a23a3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/DefaultBraveRemember1PStorageSetting.yaml",
+      "sha256": "be2c809c87336e79e1d0e6148cb88f0d4c0fe02171ac1118e0db5babd4570f16"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/EmailAliasesEnabled.yaml",
+      "sha256": "b4e9dde44f28359dd942360f03ebeb7c177ce4fb381c76a48ff6c19cfc3b1a80"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/IPFSEnabled.yaml",
+      "sha256": "d0a8743bc5d71c80bcb7731a605a96fe85003462409e9302c5dea0a2d75919fe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/PsstEnabled.yaml",
+      "sha256": "1505a716f79ae343a4de7a734c8e0e589518e5100f95135f703c949f0e887680"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/TorDisabled.yaml",
+      "sha256": "08aed1854745e0c8bfdf414b8d87e3f951c448da76182fc8d9aa8a7f998dbd2a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/package.json",
+      "sha256": "97baab5214623a07a233e8617b301807f6ce08405e7134bfdf45d7a1649de84b"
+    }
+  ],
+  "coverage": {
+    "policies": {
+      "properties": 816,
+      "untyped": 0,
+      "undescribed": 115,
+      "open": 56
+    }
+  },
   "files": [
     "policies.schema.json",
     "policies.lean.schema.json"
   ],
-  "prerelease": false
+  "prerelease": false,
+  "app": "brave",
+  "schemas": {
+    "policies": {
+      "format": "json",
+      "filenames": [
+        "**/etc/brave/policies/managed/*.json",
+        "**/etc/brave/policies/recommended/*.json"
+      ]
+    }
+  }
 }
