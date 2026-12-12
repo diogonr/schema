@@ -1,0 +1,12 @@
+{
+  "version": "162.0b4",
+  "source": "https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0b4_RELEASE",
+  "files": [
+    "prefs.schema.json",
+    "prefs.lean.schema.json",
+    "prefs.nested.schema.json",
+    "policies.schema.json",
+    "policies.lean.schema.json"
+  ],
+  "prerelease": true
+}
