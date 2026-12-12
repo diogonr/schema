@@ -14,5 +14,6 @@
     "pod.schema.json",
     "volume.lean.schema.json",
     "volume.schema.json"
-  ]
+  ],
+  "prerelease": false
 }

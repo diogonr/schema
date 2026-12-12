@@ -121,7 +121,7 @@ function tag({ push = false, dist = DIST, root = __dirname, run = git } = {}) {
       run(['read-tree', '--empty'], env);
       run([`--work-tree=${directory}`, 'add', '--all', '--force'], env);
       const commit = run(['commit-tree', run(['write-tree'], env), '-m', `${app} ${metadata.version}`]);
-      run(['tag', name, commit]);
+      run(['tag', '--no-sign', name, commit]); // generated tags match CI's, whatever tag.gpgSign says
       made.push(name);
     }
     if (!latest) continue;
