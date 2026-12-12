@@ -1,11 +1,71 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "common/v0.70.0",
   "source": "https://github.com/containers/container-libs/tree/common/v0.70.0",
+  "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "annotated default files"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/common/pkg/config/config.go",
+      "sha256": "67f24352fba1c3a6553f347e514341cda930371c273cc31dea4a975783decd54"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/common/pkg/config/containers.conf",
+      "sha256": "4ed5e169e9bb20089bceede07dca6e0dc91176f7df01699b31f68c3f78e305d3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/common/pkg/config/pod_exit_policy.go",
+      "sha256": "7b42f84e8e1d6b960b4df28138edf8d1bc50c81e8e0b14f6979dbf5c54694afc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/storage/pkg/config/config.go",
+      "sha256": "a6699fbc11f3573c46df53410cec0b1f1b35a83dc72a9e2a6d64a7775e83074a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/storage/storage.conf",
+      "sha256": "322dffd5a543bb9e1ca9c67cc56999c62b746118674d004180fe60dddfc21979"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/storage/types/options.go",
+      "sha256": "0ae120c26ea6c3e06b5f8547540598500f44c083133975a3795e929d8076fcf8"
+    }
+  ],
+  "coverage": {
+    "containers": {
+      "properties": 176,
+      "untyped": 0,
+      "undescribed": 20,
+      "open": 18
+    },
+    "storage": {
+      "properties": 49,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 8
+    }
+  },
   "files": [
     "containers.lean.schema.json",
     "containers.schema.json",
     "storage.lean.schema.json",
     "storage.schema.json"
   ],
-  "prerelease": false
+  "prerelease": false,
+  "app": "containers",
+  "schemas": {
+    "containers": {
+      "format": "toml",
+      "filenames": [
+        "**/containers/containers.conf"
+      ]
+    },
+    "storage": {
+      "format": "toml",
+      "filenames": [
+        "**/containers/storage.conf"
+      ]
+    }
+  }
 }
