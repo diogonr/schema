@@ -1012,3 +1012,63 @@ test('1password: agent.toml entries take only the documented keys', () => {
   assert.ok(new Ajv({ strict: false }).validate(environments, { mount_paths: ['.env'] }));
   assert.ok(!new Ajv({ strict: false }).validate(environments, { mount_paths: '.env' }));
 });
+
+test('1password: chart values from comments and defaults, CRDs as manifests', () => {
+  const helm = require('../generate/1password/helm.cjs');
+  const source = `# -- The port
+port: 443
+image:
+  # -- (string) Tag to pull
+  tag:
+  # storageClass for the volume
+  # storageClass: fast
+  pullPolicy: IfNotPresent
+# -- Requests and limits
+resources:
+  requests:
+    cpu: 125m
+hosts:
+  - host: a
+    # not a path
+    path: /
+`;
+  const schema = helm.values(source, 'x');
+  const { port, image, resources, hosts } = schema.properties;
+  assert.deepEqual(port, { type: 'integer', description: 'The port', default: 443 });
+  assert.deepEqual(image.properties.tag, { type: 'string', description: 'Tag to pull' });
+  assert.equal(image.properties.pullPolicy.description, undefined);
+  assert.equal(resources.properties, undefined);
+  assert.equal(hosts.type, 'array');
+  const accepts = new Ajv({ strict: false }).compile(schema);
+  assert.ok(accepts({ port: 8443, resources: { requests: { cpu: 1 } }, extra: true }));
+  assert.ok(!accepts({ port: '443' }));
+  const crd = {
+    kind: 'CustomResourceDefinition',
+    spec: {
+      group: 'onepassword.com',
+      names: { kind: 'OnePasswordItem' },
+      versions: [
+        {
+          name: 'v1',
+          served: true,
+          schema: {
+            openAPIV3Schema: {
+              type: 'object',
+              properties: {
+                apiVersion: { type: 'string' },
+                kind: { type: 'string' },
+                metadata: { type: 'object' },
+                spec: { type: 'object', properties: { itemPath: { type: 'string' } } },
+                status: { type: 'object', required: ['conditions'] },
+              },
+            },
+          },
+        },
+      ],
+    },
+  };
+  const manifest = new Ajv({ strict: false }).compile(helm.manifest(crd));
+  assert.ok(manifest({ apiVersion: 'onepassword.com/v1', kind: 'OnePasswordItem', spec: { itemPath: 'vaults/a' } }));
+  assert.ok(!manifest({ apiVersion: 'onepassword.com/v2', kind: 'OnePasswordItem' }));
+  assert.ok(!manifest({ kind: 'OnePasswordItem' }));
+});

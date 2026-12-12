@@ -48,6 +48,8 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `caddy/` `caddyfile`, `config`                                                                                                                                           | A Caddyfile as nested objects (below); Caddy's JSON config                                                            | Caddy's Go source: Caddyfile parsers, module IDs, `json:` and `caddy:` struct tags, doc comments                                                                                                                 |
 | `systemd/` `network`, `netdev`, `link`, `nspawn`, `system`, `logind` and other daemon files                                                                              | networkd, nspawn and daemon ini files                                                                                 | systemd's parser tables and manuals                                                                                                                                                                              |
 | `1password/app/` `policies`, `settings`, `agent`, `environments`                                                                                                         | 1Password managed settings (MDM, ADMX), `settings.json`, the SSH agent's `agent.toml`, `.1password/environments.toml` | The ADMX template of each Windows release, the MDM article, the SSH agent page and [agent-hooks](https://github.com/1Password/agent-hooks)                                                                       |
+| `1password/secrets-injector/`, `1password/scim-bridge/` `values`                                                                                                         | Helm values of the Secrets Injector and SCIM bridge charts                                                            | Each chart's `values.yaml`: comments and defaults                                                                                                                                                                |
+| `1password/operator/` `onepassworditem`                                                                                                                                  | `OnePasswordItem` manifests                                                                                           | The operator's CRDs                                                                                                                                                                                              |
 
 Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
 validates. `metadata.json` records the version and source, and gives the URL of `versions.json`, which lists every published version
@@ -164,6 +166,7 @@ node publish.cjs verify                 # download what the index and catalog na
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `chromium`, `brave`                  | `tar` and [mikefarah's `yq`](https://github.com/mikefarah/yq)                                                             |
 | `apple/profiles`                     | `tar` and `yq`                                                                                                            |
+| `1password/*` charts and operator    | `yq`                                                                                                                      |
 | `vscode`                             | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable                                   |
 | `jetbrains/goland`, `jetbrains/idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`)                            |
 | `zed`                                | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
@@ -206,6 +209,9 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
   the same there, types only their switches and numbers, and leaves every other key and value open. `browsers.extension.enabled`
   and `developers.experience.enabled` are listed untyped, as undocumented. The CLI's `op/config` and shell plugin files
   are undocumented and not covered.
+- **1Password Helm charts**: values are typed from their defaults, objects stay open, and Kubernetes pass-through values
+  (resources, security contexts, labels, …) are typed only as objects or lists. The Connect chart publishes its own
+  `values.schema.json` and is left out.
 - **containers**: keys come from upstream's example files and the Go structs that decode them; unknown keys are allowed.
 
 ## Schemas published elsewhere
@@ -233,4 +239,4 @@ Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 
 `nats/server/` comes from nats-server (Apache-2.0), `postgres/` from PostgreSQL, `pgbouncer/` from PgBouncer (ISC), `temporal/` from Temporal (MIT), `valkey/` from Valkey (BSD-3-Clause), `freedesktop/` from the freedesktop.org specifications.
 
-`caddy/` comes from Caddy (Apache-2.0, with the license beside it). `1password/` comes from 1Password's documentation and ADMX template, which state no license, and agent-hooks (MIT). `litellm/` comes from LiteLLM (MIT), `clickhouse/` from ClickHouse (Apache-2.0), `grafana/grafana/` from Grafana (AGPL-3.0, with the license beside it).
+`caddy/` comes from Caddy (Apache-2.0, with the license beside it). `1password/` comes from 1Password's documentation and ADMX template, which state no license, and agent-hooks (MIT); its charts and operator are MIT, with the license beside them. `litellm/` comes from LiteLLM (MIT), `clickhouse/` from ClickHouse (Apache-2.0), `grafana/grafana/` from Grafana (AGPL-3.0, with the license beside it).

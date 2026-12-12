@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "1.2.1",
+  "source": "https://github.com/1Password/connect-helm-charts/tree/secrets-injector-1.2.1/charts/secrets-injector",
+  "generator": {
+    "revision": "ee90550b278158d08f825e76a72df54af1f0a3beec250acc978dad2674c44276"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/1Password/connect-helm-charts/secrets-injector-1.2.1/LICENSE",
+      "sha256": "5cc390ab5e5e6507f467368cbab1297552d64bfd863f4b496c7928508bcfefd8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/1Password/connect-helm-charts/secrets-injector-1.2.1/charts/secrets-injector/values.yaml",
+      "sha256": "bfe3f9d068ff3fe0230d11f4b3101ca08827a11770ae4294a145b3edc78ef7b0"
+    }
+  ],
+  "coverage": {
+    "values": {
+      "properties": 17,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 2
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "values.lean.schema.json",
+    "values.schema.json"
+  ]
+}

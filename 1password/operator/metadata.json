@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "1.12.1",
+  "source": "https://github.com/1Password/onepassword-operator/tree/v1.12.1/config/crd/bases",
+  "generator": {
+    "revision": "ee90550b278158d08f825e76a72df54af1f0a3beec250acc978dad2674c44276"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/1Password/onepassword-operator/v1.12.1/LICENSE",
+      "sha256": "019195ba155e96b90ad6b1b60aaced09bf43bca9f041f7cbbee7fd6f4be8a9ac"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/1Password/onepassword-operator/v1.12.1/config/crd/bases/onepassword.com_onepassworditems.yaml",
+      "sha256": "18d40e18088ad58eed1fc6a4dd5eb1de8e7cec71e53abc39d8ef09b61bc0de0b"
+    }
+  ],
+  "coverage": {
+    "onepassworditem": {
+      "properties": 16,
+      "untyped": 0,
+      "undescribed": 4,
+      "open": 5
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "onepassworditem.lean.schema.json",
+    "onepassworditem.schema.json"
+  ]
+}
