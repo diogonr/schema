@@ -534,3 +534,20 @@ test('systemd: reads C tables, section descriptions and repeatable sections', ()
   assert.equal(many.type, 'array');
   assert.deepEqual(out.sleep.properties.Sleep.properties.AllowSuspend.anyOf[0], { type: 'boolean' });
 });
+
+test('macos: later sources add domains and keys without replacing any', () => {
+  const macos = require('./macos/generate.cjs');
+  const options = macos.home([`    "com.apple.Safari" = {\n      AutoFill = mkNullableEnableOption "autofill";\n    };\n`]);
+  assert.deepEqual(options['com.apple.Safari'].AutoFill, { type: 'boolean', description: 'Whether to enable autofill.' });
+  const schema = macos.extend({ properties: { d: { properties: { k: { type: 'integer' } } } } }, { d: { k: { type: 'string' }, n: {} }, e: {} });
+  assert.deepEqual(schema.properties.d.properties, { k: { type: 'integer' }, n: {} });
+  assert.equal('e' in schema.properties, false);
+});
+
+test('macos: takes only keys and types from a preference manifest', () => {
+  const macos = require('./macos/generate.cjs');
+  const parsed = macos.plist('<plist><dict><key>pfm_domain</key><string>d</string><key>pfm_subkeys</key><array>'
+    + '<dict><key>pfm_name</key><string>A &amp; B</string><key>pfm_type</key><string>real</string><key>pfm_title</key><string>T</string></dict>'
+    + '<dict><key>pfm_name</key><string>PayloadUUID</string></dict></array><key>x</key><false/></dict></plist>');
+  assert.deepEqual(macos.manifest(parsed), { d: { 'A & B': { type: 'number' } } });
+});
