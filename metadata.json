@@ -1,0 +1,9 @@
+{
+  "version": "mimir-3.1.11",
+  "source": "https://raw.githubusercontent.com/grafana/mimir/mimir-3.1.11/cmd/mimir/config-descriptor.json",
+  "files": [
+    "mimir.schema.json",
+    "mimir.lean.schema.json"
+  ],
+  "prerelease": false
+}
