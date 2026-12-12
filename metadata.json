@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v2.11.9",
+  "source": "https://codeload.github.com/caddyserver/caddy/zip/refs/tags/v2.11.9",
+  "details": {
+    "open": [
+      "github.com/mholt/acmez/v3/acme.EAB"
+    ]
+  },
+  "generator": {
+    "revision": "6055b07bff8870c49f311593f527a81eac8716f8fa3203bccac431b9b759eb3c",
+    "method": "Go source: modules, struct tags and Caddyfile parsers"
+  },
+  "sources": [
+    {
+      "url": "https://codeload.github.com/caddyserver/caddy/zip/refs/tags/v2.11.9",
+      "sha256": "b0207798078c03a25936469c1645eb393a0ed32d2879e34f1cb22f7658513248"
+    }
+  ],
+  "coverage": {
+    "caddyfile": {
+      "properties": 520,
+      "untyped": 0,
+      "undescribed": 12,
+      "open": 59
+    },
+    "config": {
+      "properties": 1055,
+      "untyped": 1,
+      "undescribed": 209,
+      "open": 126
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "caddyfile.lean.schema.json",
+    "caddyfile.schema.json",
+    "config.lean.schema.json",
+    "config.schema.json"
+  ],
+  "prerelease": false,
+  "app": "caddy",
+  "schemas": {
+    "caddyfile": {
+      "format": "caddyfile",
+      "filenames": [
+        "Caddyfile",
+        "*.caddyfile"
+      ],
+      "view": "{global: {option: value}, site: {directive: value}}"
+    },
+    "config": {
+      "format": "json",
+      "filenames": [
+        "caddy.json",
+        "**/caddy/config.json"
+      ]
+    }
+  }
+}
