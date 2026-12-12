@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '23 7 * * *'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Stable VS Code version to export (blank = latest)'
+        required: false
+        type: string
   push:
     branches: [main]
     paths:
@@ -15,47 +20,86 @@ permissions:
 concurrency:
   group: publish-settings-schemas
   cancel-in-progress: false
+
 jobs:
-  generate:
+  plan:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     outputs:
       version: ${{ steps.check.outputs.version }}
       needed: ${{ steps.check.outputs.needed }}
+      update_latest: ${{ steps.check.outputs.update_latest }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Test bundle transformation
-        run: node --test test/*.test.cjs
-      - name: Check latest stable version
+      - run: node --test test/*.test.cjs
+      - name: Resolve stable version
         id: check
         env:
+          REQUESTED: ${{ inputs.version }}
           EVENT: ${{ github.event_name }}
         run: |
-          version=$(curl -fsSL --retry 3 'https://update.code.visualstudio.com/api/releases/stable?released=true' | jq -er '.[0] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))')
+          set -euo pipefail
+          releases=$(curl -fsSL --retry 3 'https://update.code.visualstudio.com/api/releases/stable?released=true')
+          latest=$(jq -er '.[0] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<< "$releases")
+          version="${REQUESTED:-$latest}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          jq -e --arg v "$version" 'index($v) != null' <<< "$releases" >/dev/null
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$EVENT" == schedule && -f schemas/latest/metadata.json ]] && [[ "$(jq -r .version schemas/latest/metadata.json)" == "$version" ]]; then
-            echo 'needed=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          update_latest=false
+          [[ "$version" != "$latest" ]] || update_latest=true
+          echo "update_latest=$update_latest" >> "$GITHUB_OUTPUT"
+          needed=true
+          if [[ "$EVENT" == schedule ]]; then
+            needed=false
+            for variant in linux macos windows; do
+              for base in schemas/latest "schemas/versions/$version"; do
+                file="$base/$variant/metadata.json"
+                if [[ ! -f "$file" ]] || [[ "$(jq -r .version "$file")" != "$version" ]]; then
+                  needed=true
+                fi
+              done
+            done
           fi
-      - name: Export schemas
-        if: steps.check.outputs.needed == 'true'
-        env:
-          VERSION: ${{ steps.check.outputs.version }}
-        run: bash scripts/export.sh "$VERSION"
-      - uses: actions/upload-artifact@v4
-        if: steps.check.outputs.needed == 'true'
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+
+  generate:
+    needs: plan
+    if: needs.plan.outputs.needed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: linux
+            runner: ubuntu-24.04
+          - variant: macos
+            runner: macos-15
+          - variant: windows
+            runner: windows-2025
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: schemas
+          persist-credentials: false
+      - name: Export native schemas
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python scripts/export.py "$VERSION"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schemas-${{ matrix.variant }}
           path: dist/
           if-no-files-found: error
+
   publish:
-    needs: generate
-    if: needs.generate.outputs.needed == 'true'
+    needs: [plan, generate]
+    if: needs.plan.outputs.needed == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -64,26 +108,66 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
       - uses: actions/download-artifact@v4
         with:
-          name: schemas
+          pattern: schemas-*
           path: dist
       - name: Publish latest and archive version
         env:
-          VERSION: ${{ needs.generate.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          UPDATE_LATEST: ${{ needs.plan.outputs.update_latest }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$(jq -r .version dist/metadata.json)" = "$VERSION"
-          mkdir -p schemas/versions
-          rm -rf schemas/latest
-          cp -a dist schemas/latest
-          # Preserve the first successful version snapshot; latest may be regenerated.
-          if [[ ! -d "schemas/versions/$VERSION" ]]; then
-            cp -a dist "schemas/versions/$VERSION"
+          for variant in linux macos windows; do
+            metadata="dist/schemas-$variant/metadata.json"
+            jq -e --arg v "$VERSION" --arg os "$variant" \
+              '.version == $v and .variant == $os and .channel == "stable"' "$metadata" >/dev/null
+            for scope in user workspace folder default profile machine; do
+              test -s "dist/schemas-$variant/$scope.schema.json"
+            done
+          done
+
+          snapshot="schemas/versions/$VERSION"
+          mkdir -p "$snapshot"
+          # Preserve any existing first-published variant. Unqualified paths
+          # remain copies of Linux for backward compatibility.
+          for variant in linux macos windows; do
+            if [[ ! -d "$snapshot/$variant" ]]; then
+              cp -a "dist/schemas-$variant" "$snapshot/$variant"
+            fi
+          done
+          if [[ ! -f "$snapshot/metadata.json" ]]; then
+            cp -a "$snapshot/linux/." "$snapshot/"
           fi
+          if [[ "$UPDATE_LATEST" == true ]]; then
+            rm -rf schemas/latest
+            mkdir -p schemas/latest
+            for variant in linux macos windows; do
+              cp -a "dist/schemas-$variant" "schemas/latest/$variant"
+            done
+            cp -a schemas/latest/linux/. schemas/latest/
+          fi
+
+          # Machine-readable catalog, listing only complete version sets.
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("schemas")
+          variants = ["linux", "macos", "windows"]
+          scopes = ["user", "workspace", "folder", "default", "profile", "machine"]
+          versions = [
+              p.name for p in (root / "versions").iterdir()
+              if p.is_dir() and all((p / v / "metadata.json").is_file() for v in variants)
+          ]
+          versions.sort(key=lambda s: tuple(map(int, s.split("."))), reverse=True)
+          latest = root / "latest" / "metadata.json"
+          catalog = {"channel": "stable", "latest": json.loads(latest.read_text())["version"] if latest.is_file() else None,
+                     "versions": versions, "variants": variants, "scopes": scopes}
+          (root / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
+          PY
           git add schemas/
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish VS Code $VERSION settings schemas"
+          git commit -m "Publish VS Code $VERSION settings schemas (all platforms)"
           git push origin "HEAD:$BRANCH"
