@@ -22,11 +22,14 @@ const { tag, tagName } = require('./publish.cjs');
 const jetbrains = require('./jetbrains/generate.cjs');
 const { validate, equivalent, resolve } = require('./lib/verify.cjs');
 const { published } = require('./lib/corpus.cjs');
+const { APPS: CATALOG, DIRECT, catalog, describe } = require('./lib/catalog.cjs');
+const releases = require('./lib/index.cjs');
+const { diff } = require('./lib/diff.cjs');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const Ajv = require('ajv');
-const Ajv2019 = require('ajv/dist/2019');
 
 const long = { type: 'object', properties: { alpha: { type: 'string', description: 'a fairly long description of alpha' } } };
 const documents = new Map([
@@ -179,15 +182,6 @@ test('publish: tags each new version on its own and keeps the newest stable one 
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'brave/schemas/metadata.json'))).version, 'v1.10.0');
   assert.equal(tagName('containers', 'common/v0.70.0'), 'containers/v0.70.0');
   fs.rmSync(root, { recursive: true, force: true });
-});
-test('every published schema is valid against its metaschema', () => {
-  const files = fs.globSync('*/schemas/*.schema.json', { cwd: __dirname });
-  assert.ok(files.length >= 20);
-  for (const file of files) {
-    const schema = JSON.parse(fs.readFileSync(path.join(__dirname, file), 'utf8'));
-    const ajv = new (schema.$schema.includes('2019-09') ? Ajv2019 : Ajv)({ strict: false });
-    assert.ok(ajv.validateSchema(schema), `${file}: ${ajv.errorsText()}`);
-  }
 });
 test('jetbrains: types registry keys and settings from their defaults', () => {
   const out = jetbrains.convert({
@@ -641,4 +635,67 @@ test('published schemas: valid offline, and each lean variant accepts what its f
       throw error;
     }
   }
+});
+
+test('releases: a tag is never moved, other output gets a revision, and the index follows the tags', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'releases-'));
+  const run = (args, env) => execFileSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } }).trim();
+  run(['init', '-q']);
+  run(['config', 'user.name', 'test']);
+  run(['config', 'user.email', 'test@example.com']);
+  run(['config', 'commit.gpgSign', 'false']);
+  const dist = path.join(root, 'dist');
+  const release = (version, properties) => {
+    const directory = path.join(dist, 'brave', version);
+    fs.rmSync(dist, { recursive: true, force: true });
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, 'policies.schema.json'), JSON.stringify({ $schema: 'http://json-schema.org/draft-07/schema#', type: 'object', properties }) + '\n');
+    fs.writeFileSync(path.join(directory, 'metadata.json'), JSON.stringify({ version }));
+    return tag({ dist, root, run });
+  };
+  assert.deepEqual(release('v1', { a: { type: 'string' }, b: {} }), ['brave/v1']);
+  const first = releases.index(root);
+  assert.deepEqual(release('v1', { a: { type: 'string' }, b: {} }), []);
+  assert.deepEqual(release('v1', { a: { type: 'integer' } }), ['brave/v1-r2']);
+  assert.deepEqual(release('v2', { a: { type: 'integer' } }), ['brave/v2']);
+
+  const current = JSON.parse(fs.readFileSync(path.join(root, 'brave/schemas/policies.schema.json')));
+  assert.equal(current.$id, 'https://raw.githubusercontent.com/diogonr/schema/refs/tags/brave/v2/policies.schema.json');
+  assert.equal(JSON.parse(run(['show', 'brave/v2:changes.json'])).previous, 'brave/v1-r2');
+
+  const entries = releases.index(root);
+  releases.preserved(first, entries);
+  assert.throws(() => releases.preserved(entries, first), /changed or vanished/);
+  assert.deepEqual(entries.map(e => [e.version, e.revision]), [['v1', 1], ['v1', 2], ['v2', 1]]);
+  assert.ok(entries.every(e => /\/[0-9a-f]{40,64}\/policies\.schema\.json$/.test(e.url)));
+  const served = url => {
+    const entry = entries.find(e => e.url === url);
+    const content = run(['show', `${url.split('/').at(-2)}:policies.schema.json`]) + '\n';
+    return Promise.resolve(new Response(content, { status: entry ? 200 : 404 }));
+  };
+  await releases.verify(entries, served);
+  const listed = catalog([{ app: 'brave', name: 'policies' }], entries).schemas[0];
+  assert.equal(listed.versions.v1, entries[1].url);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('catalog: describes every published schema and every app publishing runs', () => {
+  for (const { app, name } of published(__dirname)) assert.ok(describe(app, name).format);
+  for (const app of fs.readdirSync(__dirname).filter(app => fs.existsSync(path.join(__dirname, app, 'schemas')))) assert.ok(CATALOG[app], app);
+  for (const entry of catalog(published(__dirname), []).schemas) {
+    if (entry.fileMatch) assert.ok(entry.description.includes(' file.'), entry.name);
+  }
+  assert.ok(!DIRECT.has(describe('git', 'config').format));
+});
+
+test('diff: reports changes and flags those that reject what was valid', () => {
+  const schema = (properties, extra) => ({ type: 'object', properties, ...extra, definitions: { x: { type: 'string' } } });
+  const out = diff(
+    schema({ a: { type: ['string', 'number'] }, b: { enum: ['x', 'y'] }, c: {}, d: { maximum: 9 }, e: { type: 'integer' }, f: { $ref: '#/definitions/x' } }),
+    schema({ a: { type: 'string' }, b: { enum: ['x'] }, d: { maximum: 5 }, e: { type: 'number' }, f: { type: 'string' }, g: { deprecated: true } }, { required: ['b'] }));
+  assert.deepEqual(out.added, ['/g']);
+  assert.deepEqual(out.removed, ['/c']);
+  assert.deepEqual(out.breaking.map(b => `${b.path} ${b.reason}`).sort(),
+    ['/ new required property', '/a narrowed type', '/b removed enum value', '/d stricter maximum']);
+  assert.ok(!out.modified.includes('/f'), 'a moved definition is not a change');
 });

@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '23 7 * * *'
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Generate the current versions again (new output becomes a -rN tag)
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['**.cjs', 'package-lock.json', '.github/workflows/publish.yml']
@@ -31,8 +36,9 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y xvfb xauth dbus-x11 mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libxcb-xkb1 libasound2t64 libsecret-1-0
-      - run: xvfb-run -a dbus-run-session -- node publish.cjs build
+      - run: xvfb-run -a dbus-run-session -- node publish.cjs build ${REBUILD:+--rebuild}
         env:
+          REBUILD: ${{ inputs.rebuild == true && '1' || '' }}
           GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
@@ -66,9 +72,13 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          before=$(git rev-parse HEAD)
           node publish.cjs tag --push
           git add -- */schemas
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Update schemas'
+          git diff --cached --quiet || git commit -m 'Update schemas'
           git pull --rebase origin "$BRANCH" # a push may have landed meanwhile
+          node publish.cjs index # refuses to drop or change a published file
+          git add -- index.json catalog.json
+          git diff --cached --quiet || git commit -m 'Update index'
           git push origin "HEAD:$BRANCH"
+          node publish.cjs verify "$before"

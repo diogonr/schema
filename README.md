@@ -63,6 +63,18 @@ stable one of each app. Tags cover the last 31 days of releases, pre-releases in
 https://raw.githubusercontent.com/diogonr/schema/brave/v1.101.65/policies.schema.json
 ```
 
+A tag is never moved. When the same upstream version is generated differently, the new output is tagged
+`APP/VERSION-r2`, then `-r3`, and the earlier tags stay. Every schema names its own release in `$id`, and
+`changes.json` in a tag lists what was added, removed, deprecated or modified since the previous version, which changes
+can reject a file that was valid before, and which files grew by more than a quarter. The comparison is approximate:
+unions are read as the union of their branches.
+
+[`index.json`](index.json) lists every file of every tag: application, version, revision, platform, file scope,
+variant, format, URL pinned to the tag's commit, size and SHA-256. [`catalog.json`](catalog.json) follows the
+[SchemaStore catalog](https://json.schemastore.org/schema-catalog.json) format, with file matches where an editor can
+validate the file itself (JSON, JSONC, YAML, TOML). For other formats the schema describes a JSON view, set out in
+[`lib/catalog.cjs`](lib/catalog.cjs) with the file names of each format.
+
 ## Generate
 
 Every app is one command, `node APP/generate.cjs [VERSION]`, taking the latest stable version by default. Needs Node 26.
@@ -73,6 +85,8 @@ node brave/generate.cjs
 npm test
 node publish.cjs build brave topgrade   # missing versions into dist/
 node publish.cjs tag                    # tag them; --push sends the tags
+node publish.cjs index                  # index.json and catalog.json from the tags
+node publish.cjs verify                 # download what the index and catalog name, and compare
 ```
 
 | App | Also needs |
