@@ -27,10 +27,6 @@
           "version": {
             "type": "string"
           },
-          "revision": {
-            "type": "integer",
-            "description": "Of the tag; absent for a current version without one."
-          },
           "prerelease": {
             "type": "boolean"
           },

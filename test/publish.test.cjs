@@ -32,13 +32,13 @@ test('publish: tags each new version on its own and keeps the newest stable one 
   };
   const made = tag({ dist, root, run, push: true });
   assert.deepEqual(made.sort(), ['brave/v1.10.0', 'brave/v1.11.0', 'brave/v1.9.0']);
-  assert.match(commands.at(-1), /^push origin refs\/tags\/brave\//);
+  assert.match(commands.at(-1), /^push origin \+refs\/tags\/brave\//);
   assert.ok(!commands.some(command => /^(commit|checkout|add) /.test(command)), 'the branch is not touched');
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'brave/metadata.json'))).version, 'v1.10.0');
   assert.equal(tagName('containers', 'common/v0.70.0'), 'containers/v0.70.0');
   fs.rmSync(root, { recursive: true, force: true });
 });
-test('releases: a tag is never moved, other output gets a revision, and the index follows the tags', async () => {
+test('releases: other output moves the tag and keeps the old commit, and the index follows the tags', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'releases-'));
   const run = (args, env) =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } }).trim();
@@ -61,7 +61,7 @@ test('releases: a tag is never moved, other output gets a revision, and the inde
   assert.deepEqual(release('v1', { a: { type: 'string' }, b: {} }), ['brave/v1']);
   const first = releases.index(root);
   assert.deepEqual(release('v1', { a: { type: 'string' }, b: {} }), []);
-  assert.deepEqual(release('v1', { a: { type: 'integer' } }), ['brave/v1-r2']);
+  assert.deepEqual(release('v1', { a: { type: 'integer' } }), ['brave/v1']);
   assert.deepEqual(release('v2', { a: { type: 'integer' } }), ['brave/v2']);
 
   const current = JSON.parse(fs.readFileSync(path.join(root, 'brave/policies.schema.json')));
@@ -69,19 +69,19 @@ test('releases: a tag is never moved, other output gets a revision, and the inde
     current.$id,
     'https://raw.githubusercontent.com/diogonr/schemas/refs/tags/brave/v2/policies.schema.json',
   );
-  assert.equal(JSON.parse(run(['show', 'brave/v2:changes.json'])).previous, 'brave/v1-r2');
+  assert.equal(JSON.parse(run(['show', 'brave/v2:changes.json'])).previous, 'brave/v1');
 
   const entries = releases.index(root);
   releases.preserved(first, entries);
-  assert.throws(() => releases.preserved(entries, first), /changed or vanished/);
+  assert.throws(() => releases.preserved(entries, []), /vanished/);
   assert.deepEqual(
-    entries.map(e => [e.version, e.revision]),
-    [
-      ['v1', 1],
-      ['v1', 2],
-      ['v2', 1],
-    ],
+    entries.map(e => e.version),
+    ['v1', 'v2'],
   );
+  // What was published before stays reachable from the tag.
+  const before = first[0].url.split('/').at(-2);
+  run(['merge-base', '--is-ancestor', before, 'brave/v1']);
+  assert.notEqual(entries[0].url, first[0].url);
   assert.ok(entries.every(e => /\/[0-9a-f]{40,64}\/policies\.schema\.json$/.test(e.url)));
   const served = url => {
     const entry = entries.find(e => e.url === url);
@@ -90,7 +90,7 @@ test('releases: a tag is never moved, other output gets a revision, and the inde
   };
   await releases.verify(entries, served);
   const listed = catalog([{ app: 'brave', name: 'policies' }], entries).schemas[0];
-  assert.equal(listed.versions.v1, entries[1].url);
+  assert.equal(listed.versions.v1, entries[0].url);
   fs.rmSync(root, { recursive: true, force: true });
 });
 

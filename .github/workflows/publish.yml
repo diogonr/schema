@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       rebuild:
-        description: Generate the current versions again (new output becomes a -rN tag)
+        description: Generate the current versions again (new output moves their tags)
         type: boolean
         default: false
   push:

@@ -128,14 +128,14 @@ stable one of each app. Tags cover the last 31 days of releases, pre-releases in
 https://raw.githubusercontent.com/diogonr/schemas/brave/v1.101.65/policies.schema.json
 ```
 
-A tag is never moved. When the same upstream version is generated differently, the new output is tagged
-`APP/VERSION-r2`, then `-r3`, and the earlier tags stay. Every schema names its own release in `$id`, and
+One tag per upstream version. When the same version is generated differently, its tag moves to the new output, as a
+child of the old commit: pin the commit URL from `versions.json` to keep the exact files. Every schema names its own release in `$id`, and
 `changes.json` in a tag lists what was added, removed, deprecated or modified since the previous version, which changes
 can reject a file that was valid before, and which files grew by more than a quarter. The comparison is approximate:
 unions are read as the union of their branches.
 
-[`index.json`](index.json) lists every file of every tag: application, version, revision, platform, file scope,
-variant, format, URL pinned to the tag's commit, size and SHA-256. [`catalog.json`](catalog.json) follows the
+[`index.json`](index.json) lists every file of every tag: application, version, platform, file scope,
+variant, format, URL pinned to its commit, size and SHA-256. [`catalog.json`](catalog.json) follows the
 [SchemaStore catalog](https://json.schemastore.org/schema-catalog.json) format, with file matches where an editor can
 validate the file itself (JSON, JSONC, YAML, TOML). For other formats the schema describes a JSON view, set out in
 [`lib/catalog.cjs`](lib/catalog.cjs) with the file names of each format.

@@ -2,7 +2,7 @@
 // included, that has no `APP/VERSION` tag yet, into dist/APP/VERSION.
 // `--rebuild` generates the versions the app folders hold again, whether they are tagged or not.
 // `node publish.cjs tag [--push]` tags each one as a commit of its own holding only those files, and copies the newest
-// stable one to the app's folder. A tag is never moved: a version generated differently gets `APP/VERSION-r2`, then `-r3`.
+// stable one to the app's folder. A version generated differently moves its tag to a child commit.
 // `node publish.cjs index` writes index.json and catalog.json; `verify [REV]` downloads what was indexed since REV.
 // It runs nothing that was downloaded and needs no packages.
 const { build, versions } = require('./lib/build.cjs');
