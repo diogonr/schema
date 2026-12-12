@@ -66,6 +66,33 @@ function convert({ registry, keys, settings, messages }) {
   return { registry: object('Registry keys', [...fromFile, ...fromPlugins]), 'advanced-settings': object('Advanced settings', advanced) };
 }
 
+// The published table of platform properties: [key, default, description] per row.
+const REFERENCE = 'https://www.jetbrains.com/help/pycharm/file-idea-properties.html';
+const plain = html => html.replace(/<[^>]*>/g, '').replace(/&#(x?)([0-9a-f]+);/gi, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
+  .replace(/&(lt|gt|quot|apos|amp);/g, (_, name) => entities[name]).replace(/&nbsp;/g, ' ').trim();
+const reference = html => [...html.matchAll(/<tr\b[^>]*>\s*<td\b[^>]*>([\s\S]*?)<\/td>\s*<td\b[^>]*>([\s\S]*?)<\/td>\s*<td\b[^>]*>([\s\S]*?)<\/td>/g)]
+  .map(row => row.slice(1).map(plain)).filter(([key]) => /^[a-z][\w.]+$/i.test(key));
+
+// idea.properties, from the file the IDE ships (commented-out keys included) and the reference page. Any Java system
+// property may also be set there, so unknown keys are allowed. Values that are commented out are examples, not defaults.
+function platform(file, rows) {
+  const found = new Map(rows.map(([key, value, description]) => [key, { ...typed(value || undefined), description }]));
+  let comment = [];
+  for (const line of file.split(/\r?\n/)) {
+    const entry = line.match(/^(#?)\s?([a-z][\w.]*\.[\w.]+)=(.*)$/i);
+    if (entry) {
+      const [, commented, key, value] = entry;
+      const schema = found.get(key) || (commented ? { type: typed(value.trim()).type } : typed(value.trim()));
+      found.set(key, { ...schema, ...(comment.length && { description: comment.join(' ') }) });
+      comment = [];
+    } else if (/^#\s*-{5,}/.test(line) || !line.trim()) {
+      if (!line.trim()) comment = [];
+    } else if (line.startsWith('#')) comment.push(line.slice(1).trim());
+  }
+  return { $schema: DIALECT, title: 'idea.properties', type: 'object',
+    properties: Object.fromEntries([...found].sort(([a], [b]) => a < b ? -1 : 1)) };
+}
+
 async function scan(home) {
   const found = { registry: new Map(), keys: [], settings: [], messages: new Map(), bundled: {} };
   const jars = ['lib', 'plugins', 'modules'].filter(directory => fs.existsSync(path.join(home, directory)))
@@ -115,6 +142,8 @@ async function main(code, version, out) {
     const info = JSON.parse(fs.readFileSync([path.join(home, 'product-info.json'), path.join(home, 'Resources/product-info.json')].find(fs.existsSync), 'utf8'));
     if (info.productCode !== code.replace('IIU', 'IU')) throw new Error(`${home} is ${info.productCode}, not ${code}`);
     const found = await scan(home);
+    const properties = platform(fs.readFileSync(path.join(home, 'bin/idea.properties'), 'utf8'), reference(await download(REFERENCE)));
+    if (Object.keys(properties.properties).length < 20) throw new Error('Incomplete idea.properties');
     const schemas = convert(found);
     const counts = Object.values(schemas).map(schema => Object.keys(schema.properties).length);
     if (counts[0] < 500 || counts[1] < 30) throw new Error(`Incomplete scan: ${counts}`);
@@ -123,11 +152,11 @@ async function main(code, version, out) {
     for (const schema of Object.values(found.bundled)) {
       if (/draft-0[47]\/schema/.test(schema.$schema)) schema.$schema = DIALECT;
     }
-    const files = Object.entries({ ...schemas, ...found.bundled }).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
+    const files = Object.entries({ ...schemas, 'idea-properties': properties, ...found.bundled }).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
     metadata(out, { version: info.buildNumber, release: info.version, product: code, source: `${FEED}?code=${code}`, files: files.sort() });
     console.log(`${code} ${info.buildNumber}: ${counts[0]} registry keys, ${counts[1]} advanced settings, ${Object.keys(found.bundled).join(', ')}`);
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
 }
-module.exports = { main, recent, convert };
+module.exports = { main, recent, convert, platform, reference };

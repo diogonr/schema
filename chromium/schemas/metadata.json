@@ -4,6 +4,5 @@
   "files": [
     "policies.schema.json",
     "policies.lean.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

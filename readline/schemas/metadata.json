@@ -4,6 +4,5 @@
   "files": [
     "inputrc.schema.json",
     "inputrc.lean.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

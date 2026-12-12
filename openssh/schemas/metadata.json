@@ -6,6 +6,5 @@
     "ssh_config.schema.json",
     "sshd_config.lean.schema.json",
     "sshd_config.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

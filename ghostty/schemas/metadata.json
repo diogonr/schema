@@ -4,6 +4,5 @@
   "files": [
     "config.schema.json",
     "config.lean.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

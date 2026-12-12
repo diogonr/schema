@@ -20,6 +20,5 @@
     "kwalletrc.schema.json",
     "kwinrc.lean.schema.json",
     "kwinrc.schema.json"
-  ],
-  "prerelease": false
+  ]
 }
