@@ -1124,3 +1124,18 @@ test('metadata: every committed metadata.json follows metadata.schema.json', () 
     );
   }
 });
+
+test('versions: every versions.json follows versions.schema.json and its metadata names it', () => {
+  const ajv = new Ajv({ strict: false });
+  const check = ajv.compile(JSON.parse(fs.readFileSync(path.join(__dirname, 'versions.schema.json'))));
+  const files = fs.globSync('{*,*/*}/versions.json', { cwd: __dirname, exclude: ['node_modules/**'] });
+  assert.ok(files.length > 20);
+  for (const file of files) {
+    assert.ok(
+      check(JSON.parse(fs.readFileSync(path.join(__dirname, file)))),
+      `${file}: ${ajv.errorsText(check.errors)}`,
+    );
+    const metadata = JSON.parse(fs.readFileSync(path.join(__dirname, path.dirname(file), 'metadata.json')));
+    assert.equal(metadata.versions, 'versions.json');
+  }
+});

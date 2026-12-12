@@ -39,12 +39,5 @@
     "consumer.schema.json",
     "consumer.lean.schema.json"
   ],
-  "versions": [
-    {
-      "version": "v0.5.2",
-      "revision": 1,
-      "prerelease": false,
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/461a42b2c966e2347da4ef6c463a3aeff60c53ad6ce6e66df657c3d628498fd6/"
-    }
-  ]
+  "versions": "versions.json"
 }

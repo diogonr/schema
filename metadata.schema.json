@@ -4,22 +4,54 @@
   "title": "metadata.json of a schema release",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "version", "source", "files"],
+  "required": [
+    "$schema",
+    "version",
+    "source",
+    "files"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "app": { "type": "string", "description": "The folder the release belongs to; set when it is tagged." },
-    "version": { "type": "string", "description": "Upstream version." },
-    "prerelease": { "type": "boolean" },
-    "platform": { "type": "string", "description": "Set when the schemas depend on the platform they were read on." },
-    "arch": { "type": "string" },
-    "source": { "type": "string", "description": "The upstream revision the schemas were read from." },
-    "details": { "type": "object", "description": "Facts only this app has, such as the upstream revisions of its parts." },
+    "$schema": {
+      "type": "string"
+    },
+    "app": {
+      "type": "string",
+      "description": "The folder the release belongs to; set when it is tagged."
+    },
+    "version": {
+      "type": "string",
+      "description": "Upstream version."
+    },
+    "prerelease": {
+      "type": "boolean"
+    },
+    "platform": {
+      "type": "string",
+      "description": "Set when the schemas depend on the platform they were read on."
+    },
+    "arch": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "description": "The upstream revision the schemas were read from."
+    },
+    "details": {
+      "type": "object",
+      "description": "Facts only this app has, such as the upstream revisions of its parts."
+    },
     "generator": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "revision": { "type": "string", "description": "Commit of this repository." },
-        "method": { "type": "string", "description": "How the settings were extracted." }
+        "revision": {
+          "type": "string",
+          "description": "Commit of this repository."
+        },
+        "method": {
+          "type": "string",
+          "description": "How the settings were extracted."
+        }
       }
     },
     "sources": {
@@ -28,8 +60,19 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["url", "sha256"],
-        "properties": { "url": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+        "required": [
+          "url",
+          "sha256"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
       }
     },
     "coverage": {
@@ -39,10 +82,21 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "properties": { "type": "integer" },
-          "untyped": { "type": "integer", "description": "Properties that accept a value of any type." },
-          "undescribed": { "type": "integer", "description": "Properties without a description." },
-          "open": { "type": "integer", "description": "Objects with named properties that accept others too." }
+          "properties": {
+            "type": "integer"
+          },
+          "untyped": {
+            "type": "integer",
+            "description": "Properties that accept a value of any type."
+          },
+          "undescribed": {
+            "type": "integer",
+            "description": "Properties without a description."
+          },
+          "open": {
+            "type": "integer",
+            "description": "Objects with named properties that accept others too."
+          }
         }
       }
     },
@@ -52,29 +106,37 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["format", "filenames"],
+        "required": [
+          "format",
+          "filenames"
+        ],
         "properties": {
-          "format": { "type": "string" },
-          "filenames": { "type": "array", "items": { "type": "string" }, "description": "Globs of the files described." },
-          "view": { "type": "string", "description": "How a file that is not JSON is laid out as the JSON the schema describes." }
+          "format": {
+            "type": "string"
+          },
+          "filenames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Globs of the files described."
+          },
+          "view": {
+            "type": "string",
+            "description": "How a file that is not JSON is laid out as the JSON the schema describes."
+          }
         }
       }
     },
-    "files": { "type": "array", "items": { "type": "string" } },
-    "versions": {
+    "files": {
       "type": "array",
-      "description": "Every published version of this app, newest first; written when the releases are indexed.",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["version", "prerelease", "url"],
-        "properties": {
-          "version": { "type": "string" },
-          "revision": { "type": "integer", "description": "Of the tag; absent for a current version without one." },
-          "prerelease": { "type": "boolean" },
-          "url": { "type": "string", "description": "Folder of the version's files: append a file name." }
-        }
+        "type": "string"
       }
+    },
+    "versions": {
+      "type": "string",
+      "description": "The file beside this one that lists every published version; written when the releases are indexed."
     }
   }
 }
