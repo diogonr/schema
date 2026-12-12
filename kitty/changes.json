@@ -1,0 +1,1 @@
+{"previous":"kitty/v0.51.0","schemas":{"config.schema.json":{"added":[],"removed":[],"deprecated":[],"modified":["/bell_on_tab","/single_window_margin_width","/single_window_padding_width","/window_title_template"],"breaking":[]}},"grown":[],"removedSchemas":[]}

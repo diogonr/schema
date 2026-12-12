@@ -6,7 +6,7 @@
     "launchd": "https://raw.githubusercontent.com/apple-oss-distributions/launchd/launchd-842.92.1/man/launchd.plist.5"
   },
   "generator": {
-    "revision": "d4211c81176b938a8abfc4bde096ebb98d596b880e68c1fb10d9a8345ddb06e1",
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "apple/device-management and the launchd manual"
   },
   "sources": [
@@ -74,6 +74,5 @@
       ],
       "view": "the property list as JSON"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/versions.json"
+  }
 }

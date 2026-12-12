@@ -1,46 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "containers",
   "version": "common/v0.70.0",
   "source": "https://github.com/containers/container-libs/tree/common/v0.70.0",
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "annotated default files"
   },
-  "coverage": {
-    "containers": {
-      "properties": 176,
-      "untyped": 0,
-      "undescribed": 20,
-      "open": 18
-    },
-    "storage": {
-      "properties": 49,
-      "untyped": 0,
-      "undescribed": 3,
-      "open": 8
-    }
-  },
-  "files": [
-    "containers.lean.schema.json",
-    "containers.schema.json",
-    "storage.lean.schema.json",
-    "storage.schema.json"
-  ],
-  "schemas": {
-    "containers": {
-      "format": "toml",
-      "filenames": [
-        "**/containers/containers.conf"
-      ]
-    },
-    "storage": {
-      "format": "toml",
-      "filenames": [
-        "**/containers/storage.conf"
-      ]
-    }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/containers/versions.json",
   "sources": [
     {
       "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/common/pkg/config/config.go",
@@ -66,5 +31,41 @@
       "url": "https://raw.githubusercontent.com/containers/container-libs/common/v0.70.0/storage/types/options.go",
       "sha256": "0ae120c26ea6c3e06b5f8547540598500f44c083133975a3795e929d8076fcf8"
     }
-  ]
+  ],
+  "coverage": {
+    "containers": {
+      "properties": 176,
+      "untyped": 0,
+      "undescribed": 20,
+      "open": 18
+    },
+    "storage": {
+      "properties": 49,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 8
+    }
+  },
+  "files": [
+    "containers.lean.schema.json",
+    "containers.schema.json",
+    "storage.lean.schema.json",
+    "storage.schema.json"
+  ],
+  "prerelease": false,
+  "app": "containers",
+  "schemas": {
+    "containers": {
+      "format": "toml",
+      "filenames": [
+        "**/containers/containers.conf"
+      ]
+    },
+    "storage": {
+      "format": "toml",
+      "filenames": [
+        "**/containers/storage.conf"
+      ]
+    }
+  }
 }

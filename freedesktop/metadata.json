@@ -1,8 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "freedesktop",
   "version": "v26.10",
-  "prerelease": false,
   "source": "https://gitlab.freedesktop.org/xdg/xdg-specs/-/tree/v26.10",
   "details": {
     "unversioned": [
@@ -12,8 +10,35 @@
     ]
   },
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "specifications"
   },
+  "sources": [
+    {
+      "url": "https://gitlab.freedesktop.org/xdg/sound-theme-spec/-/raw/master/spec/sound-theme-spec.xml",
+      "sha256": "63d63ada4a70495f52820d6febee5da9ed6469ca629cc8a6c783878e0dd0b48b"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xdg/xdg-specs/-/raw/v26.10/basedir/basedir-spec.xml",
+      "sha256": "c44dba06041dcfa53c676071615c73b7407242841feadc2affd777b76c8029ae"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xdg/xdg-specs/-/raw/v26.10/desktop-entry/desktop-entry-spec.xml",
+      "sha256": "a1baadee9676a2e333377907b3eb7fb06df91976db9a013d29d338fa429f8f81"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xdg/xdg-specs/-/raw/v26.10/mime-apps/mime-apps-spec.xml",
+      "sha256": "3a90182715a3e8e8723674a6df21194238afbac98af5bfbc420ac4ee1ce2ee0d"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xdg/xdg-user-dirs/-/raw/master/data/user-dirs.defaults",
+      "sha256": "a39773befa715ce7279e48966c8a042a4b5a8a3014574f419d88734c9f7ba37d"
+    },
+    {
+      "url": "https://specifications.freedesktop.org/icon-theme/latest/",
+      "sha256": "fa7d7e109e5f74672af8329ffff28c59bc0a10d745af602908e5a6b4a26c5e69"
+    }
+  ],
   "coverage": {
     "basedir": {
       "properties": 7,
@@ -66,6 +91,8 @@
     "user-dirs.lean.schema.json",
     "user-dirs.schema.json"
   ],
+  "prerelease": false,
+  "app": "freedesktop",
   "schemas": {
     "basedir": {
       "format": "env",
@@ -107,6 +134,5 @@
       ],
       "view": "{key: value}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/versions.json"
+  }
 }

@@ -3,7 +3,8 @@
   "version": "v2.15.3",
   "source": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.3/server/opts.go",
   "generator": {
-    "revision": "6f426aaf70c25c0bff9d42d973672e56b653b212369cbe30392d013a632c1a54"
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "server/opts.go"
   },
   "sources": [
     {
@@ -32,8 +33,19 @@
     }
   },
   "files": [
-    "server.schema.json",
-    "server.lean.schema.json"
+    "UPSTREAM-LICENSE.txt",
+    "server.lean.schema.json",
+    "server.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/server/versions.json"
+  "prerelease": false,
+  "app": "nats",
+  "schemas": {
+    "server": {
+      "format": "nats-conf",
+      "filenames": [
+        "nats-server.conf"
+      ],
+      "view": "blocks as objects, variables resolved"
+    }
+  }
 }

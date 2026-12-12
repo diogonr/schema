@@ -1,12 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "postgres",
   "version": "REL_19_0",
-  "prerelease": false,
   "source": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "GUC tables, hba.c and fe-connect.c"
   },
+  "sources": [
+    {
+      "url": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
+      "sha256": "cf1ad834ccc6cd51cc8463cc1b3bb459b437ec708c816e4ff4b3bbd1172d9650"
+    }
+  ],
   "coverage": {
     "pg_hba": {
       "properties": 86,
@@ -44,6 +49,8 @@
     "postgresql.lean.schema.json",
     "postgresql.schema.json"
   ],
+  "prerelease": false,
+  "app": "postgres",
   "schemas": {
     "pg_hba": {
       "format": "conf",
@@ -75,12 +82,5 @@
       ],
       "view": "{key: value}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/versions.json",
-  "sources": [
-    {
-      "url": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
-      "sha256": "cf1ad834ccc6cd51cc8463cc1b3bb459b437ec708c816e4ff4b3bbd1172d9650"
-    }
-  ]
+  }
 }

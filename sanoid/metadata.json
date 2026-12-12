@@ -1,11 +1,21 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "sanoid",
   "version": "v2.3.0",
   "source": "https://raw.githubusercontent.com/jimsalterjrs/sanoid/v2.3.0/sanoid.defaults.conf",
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "sanoid.defaults.conf"
   },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/jimsalterjrs/sanoid/v2.3.0/sanoid",
+      "sha256": "3f2e585f607124afc30fec374660f12594fd34405bd9c6be273d0405f7baacb9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jimsalterjrs/sanoid/v2.3.0/sanoid.defaults.conf",
+      "sha256": "fa76fdc409aced7d4b9a03c159238e03b4e8f588487447fdf08a1129fa6477d3"
+    }
+  ],
   "coverage": {
     "sanoid": {
       "properties": 52,
@@ -15,9 +25,11 @@
     }
   },
   "files": [
-    "sanoid.schema.json",
-    "sanoid.lean.schema.json"
+    "sanoid.lean.schema.json",
+    "sanoid.schema.json"
   ],
+  "prerelease": false,
+  "app": "sanoid",
   "schemas": {
     "sanoid": {
       "format": "ini",
@@ -26,6 +38,5 @@
       ],
       "view": "{section: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/sanoid/versions.json"
+  }
 }

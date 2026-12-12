@@ -1,12 +1,21 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "neovim",
   "version": "v0.13.0",
-  "prerelease": false,
   "source": "https://raw.githubusercontent.com/neovim/neovim/v0.13.0/src/nvim/options.lua",
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "options.lua"
   },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/neovim/neovim/v0.13.0/LICENSE.txt",
+      "sha256": "de23202ef9a51f5e654034190539739a4abece5505f2ce75e780791106707011"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/neovim/neovim/v0.13.0/src/nvim/options.lua",
+      "sha256": "a7da6c28706b81a99a9307cedb836e9578c57e3438b9f67f9e76b8878dd27d36"
+    }
+  ],
   "coverage": {
     "options": {
       "properties": 797,
@@ -20,12 +29,13 @@
     "options.lean.schema.json",
     "options.schema.json"
   ],
+  "prerelease": false,
+  "app": "neovim",
   "schemas": {
     "options": {
       "format": "lua",
       "filenames": [],
       "view": "{key: value}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/neovim/versions.json"
+  }
 }

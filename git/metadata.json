@@ -2,8 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "v2.56.1",
   "source": "https://github.com/git/git/tree/v2.56.1/Documentation/config",
+  "details": {
+    "delta": "0.23.0"
+  },
   "generator": {
-    "revision": "f3c0c042f9e6ec92a8ac22947686d11e1fe39691ee8ad5a73bc8d7d598c59759"
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "documentation"
   },
   "sources": [
     {
@@ -420,8 +424,17 @@
     "config.nested.schema.json",
     "config.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/git/versions.json",
-  "details": {
-    "delta": "0.23.0"
+  "prerelease": false,
+  "app": "git",
+  "schemas": {
+    "config": {
+      "format": "git-config",
+      "filenames": [
+        "**/.gitconfig",
+        "**/git/config",
+        "**/.git/config"
+      ],
+      "view": "{section.key: value}"
+    }
   }
 }

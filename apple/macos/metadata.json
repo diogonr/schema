@@ -1,6 +1,5 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "macos",
   "version": "2026-11-21-63c87dba6b",
   "source": "https://github.com/nix-darwin/nix-darwin/tree/63c87dba6b/modules/system/defaults",
   "details": {
@@ -11,8 +10,27 @@
     ]
   },
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "nix-darwin options"
   },
+  "sources": [
+    {
+      "url": "https://codeload.github.com/ProfileManifests/ProfileManifests/tar.gz/0d01e64347b3b9d2b9931b46b593f425499ff7c0",
+      "sha256": "a03293b66e298071ccabae7135ae91c493ff009bdbc3d4ed71b56cddbaf7b53e"
+    },
+    {
+      "url": "https://codeload.github.com/apple/device-management/tar.gz/9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
+      "sha256": "25cb92ad26367f1f3efcf7bd9584f728c55d004b24ef451a5ee3540198c87fe1"
+    },
+    {
+      "url": "https://codeload.github.com/nix-community/home-manager/tar.gz/38b2bf3ede19e787e16709f3e770e3b06d87ffca",
+      "sha256": "c6b236e8a007a0df95be4003991d447c023896a43e0ff83bec422347ccebcee1"
+    },
+    {
+      "url": "https://codeload.github.com/nix-darwin/nix-darwin/tar.gz/63c87dba6b",
+      "sha256": "4350242598b8bf2fcdc4d0ada7dd59a472cc6f963eaef3e44bc6c10bcbaf3ab9"
+    }
+  ],
   "coverage": {
     "defaults": {
       "properties": 6917,
@@ -26,6 +44,8 @@
     "defaults.lean.schema.json",
     "defaults.schema.json"
   ],
+  "prerelease": false,
+  "app": "macos",
   "schemas": {
     "defaults": {
       "format": "plist",
@@ -34,6 +54,5 @@
       ],
       "view": "{domain: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/macos/versions.json"
+  }
 }

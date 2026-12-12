@@ -8,7 +8,8 @@
     ]
   },
   "generator": {
-    "revision": "ea7271673963b79b02a66c226f97c4f854546477ecfaa7940e4d3be0f3bdbdc9"
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "Go source: modules, struct tags and Caddyfile parsers"
   },
   "sources": [
     {
@@ -37,5 +38,23 @@
     "config.lean.schema.json",
     "config.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/caddy/versions.json"
+  "prerelease": false,
+  "app": "caddy",
+  "schemas": {
+    "caddyfile": {
+      "format": "caddyfile",
+      "filenames": [
+        "Caddyfile",
+        "*.caddyfile"
+      ],
+      "view": "{global: {option: value}, site: {directive: value}}"
+    },
+    "config": {
+      "format": "json",
+      "filenames": [
+        "caddy.json",
+        "**/caddy/config.json"
+      ]
+    }
+  }
 }

@@ -1,0 +1,1 @@
+{"previous":"nats/v2.14.11-RC.2","schemas":{"server.schema.json":{"added":[],"removed":[],"deprecated":[],"modified":["/jetstream"],"breaking":[]}},"grown":[],"removedSchemas":["consumer.lean.schema.json","consumer.schema.json","stream.lean.schema.json","stream.schema.json"]}

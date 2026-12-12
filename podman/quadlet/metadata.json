@@ -3,7 +3,8 @@
   "version": "v6.2.1",
   "source": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
   "generator": {
-    "revision": "f3c0c042f9e6ec92a8ac22947686d11e1fe39691ee8ad5a73bc8d7d598c59759"
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "quadlet.go"
   },
   "sources": [
     {
@@ -83,5 +84,64 @@
     "volume.lean.schema.json",
     "volume.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/versions.json"
+  "prerelease": false,
+  "app": "quadlet",
+  "schemas": {
+    "artifact": {
+      "format": "ini",
+      "filenames": [
+        "*.artifact"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "build": {
+      "format": "ini",
+      "filenames": [
+        "*.build"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "container": {
+      "format": "ini",
+      "filenames": [
+        "*.container"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "image": {
+      "format": "ini",
+      "filenames": [
+        "*.image"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kube": {
+      "format": "ini",
+      "filenames": [
+        "*.kube"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "network": {
+      "format": "ini",
+      "filenames": [
+        "*.network"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "pod": {
+      "format": "ini",
+      "filenames": [
+        "*.pod"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "volume": {
+      "format": "ini",
+      "filenames": [
+        "*.volume"
+      ],
+      "view": "{section: {key: value}}"
+    }
+  }
 }

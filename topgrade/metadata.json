@@ -1,11 +1,25 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "topgrade",
   "version": "v18.0.0",
   "source": "https://raw.githubusercontent.com/topgrade-rs/topgrade/v18.0.0/src/config.rs",
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "Rust sources"
   },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/topgrade-rs/topgrade/v18.0.0/config.example.toml",
+      "sha256": "0e4080e91b13a273cf0babb0bbb21f3eac207836d1662488d56cb9d1a01e649c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/topgrade-rs/topgrade/v18.0.0/src/config.rs",
+      "sha256": "f7dedf25e20262a8e6469833abd0d29aa5be0067976ccf8a5a7fbf33a65b9adf"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/topgrade-rs/topgrade/v18.0.0/src/step.rs",
+      "sha256": "c5551c47d07ed5ae95fd6152bb5213802b6ecd04474166575a5c1b29f8d0c202"
+    }
+  ],
   "coverage": {
     "topgrade": {
       "properties": 167,
@@ -15,9 +29,11 @@
     }
   },
   "files": [
-    "topgrade.schema.json",
-    "topgrade.lean.schema.json"
+    "topgrade.lean.schema.json",
+    "topgrade.schema.json"
   ],
+  "prerelease": false,
+  "app": "topgrade",
   "schemas": {
     "topgrade": {
       "format": "toml",
@@ -26,6 +42,5 @@
         "**/topgrade.d/*.toml"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/topgrade/versions.json"
+  }
 }
