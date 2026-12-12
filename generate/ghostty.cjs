@@ -11,9 +11,13 @@ const ENUM = /^pub const (\w+) = enum(?:\([\w]+\))? \{\n([\s\S]*?)^\};/gm;
 // A member, `block,` or `@"block_hollow" = 2,`.
 const MEMBER = /^ {4}(@"[^"]+"|\w+)(?: = \d+)?,/;
 
-// Name to members of each enum.
+// An enum may name one of its members as its default.
+const ENUM_DEFAULT = /const default: \w+ = \.(@"[^"]+"|\w+);/;
+
+// Name to members of each enum, and in `defaults` the member each one declares as its default.
 function enums(source) {
   const found = new Map();
+  found.defaults = new Map();
   for (const [, id, body] of source.matchAll(ENUM)) {
     const members = [];
     for (const line of body.split('\n')) {
@@ -23,6 +27,8 @@ function enums(source) {
       if (member) members.push(name(member[1]));
     }
     found.set(id, members);
+    const declared = body.match(ENUM_DEFAULT);
+    if (declared) found.defaults.set(id, name(declared[1]));
   }
   return found;
 }
@@ -55,7 +61,10 @@ function fieldSchema(zig, fallback, docs, known) {
   const schema = type(zig.trim(), known);
   if (docs.length) schema.description = docs.join('\n').trim();
   if (LITERAL_DEFAULT.test(fallback || '')) schema.default = JSON.parse(fallback);
-  else if (MEMBER_DEFAULT.test(fallback || '') && schema.enum) schema.default = name(fallback.slice(1));
+  else if (MEMBER_DEFAULT.test(fallback || '') && schema.enum)
+    // `.default` names that declaration, not a member.
+    schema.default =
+      fallback === '.default' ? known.defaults.get(zig.trim().replace(/^\?/, '')) : name(fallback.slice(1));
   return schema;
 }
 

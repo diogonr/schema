@@ -24,6 +24,13 @@ function convert(configurations) {
       const schema = JSON.parse(text);
       if (schema.$schema !== DIALECT || /"\$ref"/.test(text))
         throw new Error(`Unexpected shape of ${name}_configuration.json`);
+      // Upstream writes some integer defaults as strings.
+      const typed = node => {
+        if (!node || typeof node !== 'object') return;
+        if (node.type === 'integer' && /^-?\d+$/.test(node.default)) node.default = Number(node.default);
+        Object.values(node).forEach(typed);
+      };
+      typed(schema);
       return [name, schema];
     }),
   );

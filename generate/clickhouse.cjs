@@ -237,7 +237,8 @@ function typed(type, enums) {
   if (known && !known.multi && known.names.length) {
     return { anyOf: [{ type: 'string', enum: known.names }, scalar([])] };
   }
-  if (type === 'Bool') return scalar(['boolean', 'integer', 'string'], { minimum: 0, maximum: 1, pattern: BOOLEAN });
+  if (type === 'Bool' || type === 'BoolForce')
+    return scalar(['boolean', 'integer', 'string'], { minimum: 0, maximum: 1, pattern: BOOLEAN });
   if (type === 'BoolAuto') return scalar(['boolean', 'integer', 'string'], { pattern: `${orAuto(BOOLEAN)}$` });
   if (/^(Float|Double)$/.test(type)) return scalar(['number', 'string'], { pattern: FLOAT });
   if (/^(Float|Double)Auto$/.test(type)) return scalar(['number', 'string'], { pattern: `${orAuto(FLOAT)}$` });
@@ -269,7 +270,10 @@ function defaultValue(type, fallback, literal, enums, all) {
   if (enums.has(type)) return enums.get(type).members.get(member);
   if (NUMERIC_TYPE.test(type)) {
     const value = evaluate(fallback, all);
-    return value !== undefined && /^Bool/.test(type) ? !!value : value;
+    if (value === undefined) return value;
+    if (/^Bool/.test(type)) return !!value;
+    // C++ converts a default to the setting's type, so an integer may be declared with `true` or a fraction.
+    return /^(Float|Double)/.test(type) ? value : Math.trunc(value);
   }
   return member || undefined;
 }

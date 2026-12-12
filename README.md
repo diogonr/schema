@@ -130,6 +130,7 @@ Every app is one command, `node generate/APP.cjs [VERSION]`, taking the latest s
 npm ci --ignore-scripts
 node generate/brave.cjs
 npm test
+uv run --with-requirements test/requirements.txt python test/check_schemas.py   # a second validator
 npm run format                          # Biome: format and lint (npm run lint only checks)
 node publish.cjs build brave topgrade   # missing versions into dist/
 node publish.cjs tag                    # tag them; --push sends the tags
