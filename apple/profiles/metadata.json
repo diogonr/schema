@@ -60,5 +60,5 @@
       "view": "the property list as JSON"
     }
   },
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/versions.json"
 }

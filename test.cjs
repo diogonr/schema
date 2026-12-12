@@ -1136,6 +1136,9 @@ test('versions: every versions.json follows versions.schema.json and its metadat
       `${file}: ${ajv.errorsText(check.errors)}`,
     );
     const metadata = JSON.parse(fs.readFileSync(path.join(__dirname, path.dirname(file), 'metadata.json')));
-    assert.equal(metadata.versions, 'versions.json');
+    assert.equal(
+      metadata.versions,
+      `https://raw.githubusercontent.com/diogonr/schemas/main/${path.dirname(file)}/versions.json`,
+    );
   }
 });

@@ -35,5 +35,5 @@
     "server.schema.json",
     "server.lean.schema.json"
   ],
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/server/versions.json"
 }

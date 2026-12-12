@@ -83,5 +83,5 @@
     "volume.lean.schema.json",
     "volume.schema.json"
   ],
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/versions.json"
 }
