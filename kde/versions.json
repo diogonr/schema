@@ -3,6 +3,12 @@
   "versions": [
     {
       "version": "v6.8.4",
+      "revision": 2,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/"
+    },
+    {
+      "version": "v6.8.4",
       "revision": 1,
       "prerelease": false,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/"
