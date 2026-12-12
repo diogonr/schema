@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v2.11.9",
+  "source": "https://codeload.github.com/caddyserver/caddy/zip/refs/tags/v2.11.9",
+  "details": {
+    "open": [
+      "github.com/mholt/acmez/v3/acme.EAB"
+    ]
+  },
+  "generator": {
+    "revision": "d4211c81176b938a8abfc4bde096ebb98d596b880e68c1fb10d9a8345ddb06e1"
+  },
+  "sources": [
+    {
+      "url": "https://codeload.github.com/caddyserver/caddy/zip/refs/tags/v2.11.9",
+      "sha256": "b0207798078c03a25936469c1645eb393a0ed32d2879e34f1cb22f7658513248"
+    }
+  ],
+  "coverage": {
+    "caddyfile": {
+      "properties": 520,
+      "untyped": 0,
+      "undescribed": 12,
+      "open": 59
+    },
+    "config": {
+      "properties": 1055,
+      "untyped": 1,
+      "undescribed": 209,
+      "open": 126
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "caddyfile.lean.schema.json",
+    "caddyfile.schema.json",
+    "config.lean.schema.json",
+    "config.schema.json"
+  ]
+}
