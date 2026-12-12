@@ -86,7 +86,9 @@ function describe(xml) {
 
 function property({ parser, argument }, description) {
   const value = BOOLEAN.test(parser) ? { type: 'boolean' } : INTEGER.test(parser) ? { type: 'integer' }
-    : UNSIGNED.test(parser) ? { type: 'integer', minimum: 0 } : { type: 'string' };
+    : UNSIGNED.test(parser) ? { type: 'integer', minimum: 0 }
+    // Any other parser may read a boolean, a number or text.
+    : { type: ['string', 'number', 'boolean'] };
   const obsolete = argument === 'DISABLED_LEGACY' || parser.startsWith('config_parse_obsolete_');
   return { anyOf: [value, { type: 'array', items: value }], ...(description && { description }), ...(obsolete && { deprecated: true }) };
 }

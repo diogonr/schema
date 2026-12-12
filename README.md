@@ -11,9 +11,10 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `chromium/schemas` `policies` | Chromium managed policy JSON | Policy definitions of the stable Chromium |
 | `brave/schemas` `policies` | Brave managed policy JSON | Chromium's definitions and Brave's own, for the stable Brave |
 | `goland/schemas`, `idea/schemas` `registry`, `advanced-settings` | JetBrains registry keys and advanced settings, as a JSON object | The IDE's jars |
+| `goland/schemas`, `idea/schemas` `idea-properties` | `idea.properties`, as a JSON object | `bin/idea.properties` and the JetBrains reference page |
 | the same, `qodana`, `http-client-env`, `http-client-private-env` | `qodana.yaml`, `http-client.env.json` | Schemas the IDE ships |
 | `systemd/schemas` `service`, `timer`, `path`, `socket`, `mount`, `resolved`, `journald` | Unit and daemon ini files, as `{Section: {Key: value}}` | systemd's gperf tables and manuals |
-| `quadlet/schemas` `container`, `network`, `volume`, `image`, `build`, `pod` | Podman Quadlet files | `quadlet.go` |
+| `quadlet/schemas` `container`, `network`, `volume`, `image`, `build`, `pod`, `kube`, `artifact` | Podman Quadlet files | `quadlet.go` |
 | `sysctl/schemas` `sysctl` | `sysctl.d` keys | Linux documentation |
 | `openssh/schemas` `sshd_config`, `ssh_config` | Their keywords | OpenSSH's parsers and manuals |
 | `tmux/schemas` `options` | `tmux.conf` options | `options-table.c` |
@@ -81,7 +82,7 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
   them. Enum settings give only their default. Options of `.idea/*.xml`, inspections and `.editorconfig` `ij_*` keys
   are not covered.
 - **ini, sysctl, ssh and tmux files** are not JSON: their schemas describe a JSON view of them.
-- **systemd, quadlet**: booleans are JSON booleans; a type is set only where the parser makes it certain.
+- **systemd, quadlet**: a type is narrowed only where the parser makes it certain; every other key takes text, a number or a boolean.
 - **sysctl**: only the networking documents state types. **git**: most keys are untyped. Both allow unknown keys.
 - **openssh**: `Host` and `Match` blocks cannot be expressed.
 - **kde**: only what `.kcfg` files declare, so colour sections of `kdeglobals` are missing.

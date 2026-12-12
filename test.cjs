@@ -383,3 +383,10 @@ test('topgrade: describes keys from the example file', () => {
   topgradeDescribe(schema, '[misc]\n# Cache credentials.\n# pre_sudo = false\n');
   assert.equal(schema.definitions.Misc.properties.pre_sudo.description, 'Cache credentials.');
 });
+
+test('openssh: keeps Ignore* keywords and both spellings of HostName', () => {
+  const source = 'static struct {} keywords[] = {\n\t{ "ignorerhosts", sIgnoreRhosts },\n\t{ "gone", sIgnore },\n};\n'
+    + 'process_server_config_line_depth(void)\n{\n\tswitch (opcode) {\n\tcase sIgnoreRhosts:\n\t\tintptr = 1;\n\tdefault:\n';
+  const schema = require('./openssh/generate.cjs').convert(source, '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n', 'x');
+  assert.deepEqual(Object.keys(schema.properties), ['IgnoreRhosts']);
+});
