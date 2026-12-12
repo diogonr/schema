@@ -1,0 +1,8 @@
+{
+  "version": "v1.4.0",
+  "source": "https://raw.githubusercontent.com/ghostty-org/ghostty/v1.4.0/src/config/Config.zig",
+  "files": [
+    "config.schema.json",
+    "config.lean.schema.json"
+  ]
+}

@@ -1,79 +1,89 @@
-# VS Code Settings Schema
+# Configuration schemas
 
 ### AI GENERATED CODE
 
-Unofficial, versioned JSON Schema exports of Visual Studio Code's settings registry. Consumers need no VS Code installation. The exporter temporarily runs the official stable Linux x64 build in CI, with a clean profile and no separately installed extensions.
+Unofficial JSON Schemas for applications that publish none you can download.
 
-## Schema URLs
+| Schemas in | Describe | Generated from |
+| --- | --- | --- |
+| `vscode/schemas` `user`, `workspace`, `profile`, `machine` | VS Code `settings.json`; `user` also covers default settings, `workspace` also folder ones | The settings registry of a clean stable VS Code |
+| `zed/schemas` `settings`, `project-settings`, `keymap`, `tasks`, `debug` | `~/.config/zed/*.json`, `.zed/settings.json` | What the installed Zed gives its JSON language server |
+| `chromium/schemas` `policies` | Chromium managed policy JSON | Policy definitions of the stable Chromium |
+| `brave/schemas` `policies` | Brave managed policy JSON | Chromium's definitions and Brave's own, for the stable Brave |
+| `goland/schemas`, `idea/schemas` `registry`, `advanced-settings` | JetBrains registry keys and advanced settings, as a JSON object | The IDE's jars |
+| the same, `qodana`, `http-client-env`, `http-client-private-env` | `qodana.yaml`, `http-client.env.json` | Schemas the IDE ships |
+| `ghostty/schemas` `config` | `ghostty/config` keys and values | `Config.zig` |
+| `topgrade/schemas` `topgrade` | `topgrade.toml` | `config.rs` and `step.rs` |
+| `containers/schemas` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
 
-Replace `OWNER` with the GitHub repository owner. The first successful workflow creates these files:
+Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
+validates. `metadata.json` records the version and source.
 
-| Scope | Latest schema URL |
+```text
+https://raw.githubusercontent.com/OWNER/REPOSITORY/main/brave/schemas/policies.schema.json
+```
+
+## Versions
+
+Each upstream version has a tag, `APP/VERSION`, whose tree holds only that version's schemas. `main` holds the newest
+stable one of each app. Tags cover the last 31 days of releases, pre-releases included (`metadata.json` says
+`"prerelease": true`); an app with no release in that time gets its newest one.
+
+```text
+https://raw.githubusercontent.com/OWNER/REPOSITORY/brave/v1.101.65/policies.schema.json
+```
+
+## Generate
+
+Every app is one command, `node APP/generate.cjs [VERSION]`, taking the latest stable version by default. Needs Node 26.
+
+```sh
+npm ci --ignore-scripts
+node brave/generate.cjs
+npm test
+node publish.cjs build brave topgrade   # missing versions into dist/
+node publish.cjs tag                    # tag them; --push sends the tags
+```
+
+| App | Also needs |
 | --- | --- |
-| User | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/user.schema.json` |
-| Workspace | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/workspace.schema.json` |
-| Folder | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/folder.schema.json` |
-| Default | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/default.schema.json` |
-| Profile | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/profile.schema.json` |
-| Machine | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/machine.schema.json` |
+| `chromium`, `brave` | `tar` and [mikefarah's `yq`](https://github.com/mikefarah/yq) |
+| `vscode` | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable |
+| `goland`, `idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`) |
+| `zed` | An installed Zed on a desktop (`ZED_BIN` if it is somewhere unusual); takes no version |
 
-For a fixed VS Code version, replace `latest` with `versions/VERSION`. Each directory contains `metadata.json`, the schemas, their internal dependencies, and an upstream license notice. The first successful snapshot of each observed release is retained; the `latest` directory is refreshed on manual or exporter-change runs. Releases between scheduled runs may be skipped. Use a commit SHA in the URL for Git-level immutability.
+`vscode` and `zed` open a window with a throwaway profile for a few seconds on macOS. A daily workflow publishes
+everything except Zed. `GITHUB_TOKEN` avoids GitHub's low anonymous rate limit.
 
-Example (JSON/JSONC tooling that recognizes the `$schema` convention):
+[`lib/minimize.cjs`](lib/minimize.cjs) keeps the output small: one self-contained file, no indentation, repeated
+subschemas shared, union branches that differ only in values merged, and registry bookkeeping dropped. A `$ref` with
+sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code does.
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/folder.schema.json",
-  "editor.formatOnSave": true
-}
-```
+## Limits
 
-For external validation use the schema URL directly rather than adding `$schema` to actual settings if your validator rejects it as an unknown setting. VS Code settings allow JSON with comments; choose a JSONC-aware parser or strip comments and trailing commas before standard JSON validation. The exporter does not convert editor-specific annotations into standard validation rules.
+- **VS Code**: bundled extensions only. Formatter and theme settings complete the built-in names and accept any other.
+  A local export on macOS records macOS settings.
+- **Zed**: language server options are open objects, since each comes from an installed server. Font and theme names
+  accept any text.
+- **Chromium, Brave**: desktop policies only, not ChromeOS or mobile. Unknown keys are rejected.
+- **Ghostty**: options with their own parser accept any scalar.
+- **topgrade** follows its parser, so it rejects unknown keys.
+- **JetBrains**: the IDE stores registry and advanced settings as XML, so those two schemas describe a JSON view of
+  them. Enum settings give only their default. Options of `.idea/*.xml`, inspections and `.editorconfig` `ij_*` keys
+  are not covered.
+- **containers**: types come from the example values, and unknown keys are allowed.
 
-## How it works
+## Schemas published elsewhere
 
-- The scheduled workflow queries Microsoft's released stable versions endpoint daily, skipping an unchanged version on scheduled runs.
-- It downloads the Linux x64 tarball and invokes VS Code's extension-test entry point under Xvfb with temporary user and extensions directories.
-- The extractor uses `vscode.workspace.fs.readFile` to read the six internal settings schemas. It waits for core and built-in settings and two consecutive equal snapshots.
-- Internal `vscode://schemas/` references are recursively exported and replaced with relative file references. JSON Schema fragments and editor annotations are retained. External HTTP references, if any, remain external.
-- The generation job has read-only repository permissions. A separate publishing job commits generated files with write permission. No PAT, Pages setup or npm packages are needed.
+[mise](https://mise.jdx.dev/schema/mise.json), [fnox](https://fnox.jdx.dev/schema.json),
+[Starship](https://starship.rs/config-schema.json), [OpenCode](https://opencode.ai/config.json),
+[Docker daemon](https://www.schemastore.org/dockerd.json), [BlueBuild](https://schema.blue-build.org/recipe-v1.json),
+[Authelia](https://www.authelia.com/schemas/latest/json-schema/configuration.json).
 
-The extraction API is internal to VS Code, even though it is accessed using the public filesystem API. If it changes, the job is designed to fail rather than publish a missing or incomplete export. The starter has synthetic unit tests, not a confirmed live export yet.
+## Attribution and license
 
-## Set up
-
-```sh
-git init -b main
-git add .
-git commit -m 'Initial settings schema exporter'
-gh auth login
-gh repo create vscode-settings-schema --public --source=. --remote=origin --push
-```
-
-If already authenticated, skip `gh auth login`. The push should trigger the initial export; if needed, run `gh workflow run publish.yml` and inspect `gh run list` or the repository Actions tab. Repository/organization policies must allow Actions to write contents on the default branch. Branch protection that disallows bot commits requires a different publishing strategy (e.g. a separate generated-data branch).
-
-GitHub can disable scheduled workflows in inactive public repositories, so monitor the last successful run. There is no guarantee that every upstream patch will be observed by a daily schedule.
-
-## Development
-
-```sh
-node --test test/*.test.cjs
-# On Linux x64 with curl, tar, Xvfb, xauth, Node.js and VS Code runtime libraries:
-bash scripts/export.sh VERSION
-```
-
-Use a real stable version in place of `VERSION`. The output is written to `dist/`; remove that directory before a second local export. The checked-in workflow uses Ubuntu 24.04 GitHub-hosted runners and assumes the standard desktop runtime libraries are available.
-
-## Scope and compatibility
-
-This exports Linux desktop settings and bundled extensions, not all marketplace extensions, macOS/Windows-only settings or every dynamic setting. Unknown-setting behavior follows VS Code; it is not automatically made strict. VS Code adds nonstandard JSON Schema keywords and may have validation semantics that general-purpose validators do not reproduce. The exporter uses draft-07 as a default dialect if upstream does not specify one; verify compatibility with your chosen validator. It does not promise that every upstream schema passes a standard metaschema or that HTTP dependencies are available offline.
-
-Potential future improvements: per-OS exports, optional extension-specific bundles, actual validator integration tests and SchemaStore catalog submission.
-
-## Upstream attribution and license
-
-Not affiliated with Microsoft or Visual Studio Code. The original exporter code is offered under MIT (see LICENSE). The generated schemas derive from Visual Studio Code and its bundled extensions; the workflow copies the source repository license for the selected release into each snapshot. Microsoft and other upstream contributors retain their respective copyrights. Review bundled extension license notices and any additional applicable redistribution terms before publishing derived files; this project's license does not relicense third-party material.
-
-- [VS Code source](https://github.com/microsoft/vscode)
-- [VS Code JSON client](https://github.com/microsoft/vscode/blob/main/extensions/json-language-features/client/src/jsonClient.ts)
-- [VS Code configuration registry](https://github.com/microsoft/vscode/blob/main/src/vs/platform/configuration/common/configurationRegistry.ts)
+Not affiliated with any of these projects. The code here is MIT (see [LICENSE](LICENSE)). The generated schemas derive
+from their upstreams, documentation text included, and keep those licenses: VS Code (MIT), Zed (GPL-3.0 and
+Apache-2.0), Chromium (BSD-3-Clause), Brave (MPL-2.0), Ghostty (MIT), topgrade (GPL-3.0), containers (Apache-2.0). JetBrains
+schemas come from the IDE distributions, which are not all open source.
+Check them before publishing generated files.

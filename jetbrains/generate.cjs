@@ -1,0 +1,133 @@
+// Schemas of a JetBrains IDE, read from its jars without running it: registry keys and advanced settings (which the
+// IDE keeps as XML, so these describe them as a JSON object) and the JSON Schemas the IDE ships for its own files.
+// IDE_HOME reads an installed IDE instead of downloading the Linux build. Needs `tar` when it downloads.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+const JSZip = require('jszip');
+const { DIALECT, download, save, write, metadata } = require('../lib/schema.cjs');
+
+const FEED = 'https://data.services.jetbrains.com/products/releases';
+// Schema files inside the jars, by the name they are published under.
+const BUNDLED = { qodana: /qodana-yaml-schema\.json$/, 'http-client-env': /http-client\.env-schema\.json$/,
+  'http-client-private-env': /http-client\.private\.env-schema\.json$/ };
+
+async function releases(code) {
+  const list = JSON.parse(await download(`${FEED}?code=${code}&type=eap,rc,release&latest=false`));
+  return Object.values(list)[0];
+}
+// Releases and early-access builds published since `since`, else the newest release.
+async function recent(code, since) {
+  const all = await releases(code);
+  const found = all.filter(r => Date.parse(r.date) >= since);
+  return (found.length ? found : [all.find(r => r.type === 'release')]).map(r => ({ version: r.build, prerelease: r.type !== 'release' }));
+}
+
+const properties = text => new Map(text.replace(/\\\r?\n\s*/g, '').split(/\r?\n/)
+  .filter(line => line && !/^\s*[#!]/.test(line) && line.includes('='))
+  .map(line => [line.slice(0, line.indexOf('=')).trim(), line.slice(line.indexOf('=') + 1).trim()
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))]));
+
+const entities = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
+// The attributes of every `<tag …>` in a plugin descriptor.
+const elements = (xml, tag) => [...xml.replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<${tag}\\b((?:\\s+[\\w.-]+="[^"]*")*)\\s*/?>`, 'g'))]
+  .map(([, attributes]) => Object.fromEntries([...attributes.matchAll(/([\w.-]+)="([^"]*)"/g)]
+    .map(([, key, value]) => [key, value.replace(/&(lt|gt|quot|apos|amp);/g, (_, name) => entities[name])])));
+
+// A registry or setting value is text; its default tells what kind. `[a|b*|c]` is a choice, `*` marking the default.
+function typed(value) {
+  if (value === undefined) return {};
+  if (/^(true|false)$/.test(value)) return { type: 'boolean', default: value === 'true' };
+  if (/^-?\d{1,15}$/.test(value)) return { type: 'integer', default: Number(value) };
+  const choice = value.match(/^\[(.*\|.*)\]$/);
+  if (choice) {
+    const options = choice[1].split('|');
+    const marked = options.find(option => option.endsWith('*'));
+    return { type: 'string', enum: options.map(option => option.replace(/\*$/, '')), ...(marked && { default: marked.slice(0, -1) }) };
+  }
+  return { type: 'string', default: value };
+}
+
+function convert({ registry, keys, settings, messages }) {
+  const object = (title, entries) => ({ $schema: DIALECT, title, type: 'object',
+    properties: Object.fromEntries(entries.sort(([a], [b]) => a < b ? -1 : 1)) });
+  const fromFile = [...registry].filter(([key]) => !/\.(description|restartRequired)$/.test(key))
+    .map(([key, value]) => [key, { ...typed(value), ...(registry.has(`${key}.description`) && { description: registry.get(`${key}.description`) }) }]);
+  const fromPlugins = keys.map(({ key, defaultValue, description }) => [key, { ...typed(defaultValue), ...(description && { description }) }]);
+  const advanced = settings.map(({ id, default: value, enumClass }) => {
+    // An enum's constants are in a class file: only its default name is known here.
+    const schema = enumClass ? { type: 'string', default: value } : typed(value);
+    const title = messages.get(`advanced.setting.${id}`);
+    const description = messages.get(`advanced.setting.${id}.description`);
+    return [id, { ...schema, ...(title && { title }), ...(description && { description }) }];
+  });
+  return { registry: object('Registry keys', [...fromFile, ...fromPlugins]), 'advanced-settings': object('Advanced settings', advanced) };
+}
+
+async function scan(home) {
+  const found = { registry: new Map(), keys: [], settings: [], messages: new Map(), bundled: {} };
+  const jars = ['lib', 'plugins', 'modules'].filter(directory => fs.existsSync(path.join(home, directory)))
+    .flatMap(directory => fs.readdirSync(path.join(home, directory), { recursive: true }).filter(file => file.endsWith('.jar') && !/localization-/.test(file)).map(file => path.join(home, directory, file)))
+    .sort();
+  for (const jar of jars) {
+    const zip = await JSZip.loadAsync(fs.readFileSync(jar));
+    for (const name of Object.keys(zip.files)) {
+      const text = () => zip.files[name].async('string');
+      if (/^(META-INF\/)?[^/]+\.xml$/.test(name)) {
+        const xml = await text();
+        found.keys.push(...elements(xml, 'registryKey').filter(e => e.key));
+        found.settings.push(...elements(xml, 'advancedSetting').filter(e => e.id));
+      } else if (name === 'misc/registry.properties') {
+        for (const entry of properties(await text())) found.registry.set(...entry);
+      } else if (/^messages\/.*\.properties$/.test(name)) {
+        for (const [key, value] of properties(await text())) if (key.startsWith('advanced.setting.')) found.messages.set(key, value);
+      } else {
+        for (const [published, pattern] of Object.entries(BUNDLED)) {
+          if (pattern.test(name)) found.bundled[published] = JSON.parse(await text());
+        }
+      }
+    }
+  }
+  return found;
+}
+
+async function main(code, version, out) {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'jetbrains-'));
+  try {
+    let home = process.env.IDE_HOME;
+    if (!home) {
+      const all = await releases(code);
+      const release = version ? all.find(r => r.build === version) : all.find(r => r.type === 'release');
+      if (!release) throw new Error(`No ${code} build ${version}`);
+      const archive = path.join(work, 'ide.tar.gz');
+      await save(release.downloads.linux.link, archive);
+      const expected = (await download(release.downloads.linux.checksumLink)).split(/\s/)[0];
+      const hash = createHash('sha256');
+      for await (const chunk of fs.createReadStream(archive)) hash.update(chunk);
+      if (hash.digest('hex') !== expected) throw new Error(`Checksum mismatch for ${code} ${release.build}`);
+      home = path.join(work, 'ide');
+      fs.mkdirSync(home);
+      execFileSync('tar', ['-xzf', archive, '-C', home, '--strip-components=1']);
+      fs.rmSync(archive);
+    }
+    const info = JSON.parse(fs.readFileSync([path.join(home, 'product-info.json'), path.join(home, 'Resources/product-info.json')].find(fs.existsSync), 'utf8'));
+    if (info.productCode !== code.replace('IIU', 'IU')) throw new Error(`${home} is ${info.productCode}, not ${code}`);
+    const found = await scan(home);
+    const schemas = convert(found);
+    const counts = Object.values(schemas).map(schema => Object.keys(schema.properties).length);
+    if (counts[0] < 500 || counts[1] < 30) throw new Error(`Incomplete scan: ${counts}`);
+    fs.rmSync(out, { recursive: true, force: true });
+    // Shipped schemas are draft-04 or spell draft-07 several ways. Nothing in them differs between the two.
+    for (const schema of Object.values(found.bundled)) {
+      if (/draft-0[47]\/schema/.test(schema.$schema)) schema.$schema = DIALECT;
+    }
+    const files = Object.entries({ ...schemas, ...found.bundled }).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
+    metadata(out, { version: info.buildNumber, release: info.version, product: code, source: `${FEED}?code=${code}`, files: files.sort() });
+    console.log(`${code} ${info.buildNumber}: ${counts[0]} registry keys, ${counts[1]} advanced settings, ${Object.keys(found.bundled).join(', ')}`);
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+}
+module.exports = { main, recent, convert };

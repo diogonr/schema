@@ -1,0 +1,18 @@
+{
+  "name": "config-schemas",
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "node --test test.cjs"
+  },
+  "dependencies": {
+    "@vscode/test-electron": "^3.1.0",
+    "ajv": "^8.20.0",
+    "jszip": "^3.10.2",
+    "semver": "^7.8.6",
+    "smol-toml": "^1.9.1",
+    "vscode-jsonrpc": "^10.0.2"
+  }
+}

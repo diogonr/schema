@@ -4,6 +4,6 @@
   "publisher": "local",
   "version": "0.0.1",
   "engines": { "vscode": "^1.90.0" },
-  "main": "./extension.cjs",
+  "main": "./index.cjs",
   "private": true
 }
