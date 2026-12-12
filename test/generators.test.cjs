@@ -767,3 +767,102 @@ test('minimize: drops a default its schema rejects, keeps null, and writes porta
   assert.equal(out.properties.unset.default, null);
   assert.equal(out.properties.color.pattern, '^(?:#)(?<=#)$');
 });
+
+test('postgres: reads records and per-method options of pg_hba.conf, and service parameters', () => {
+  const hba = `parse_hba_line(void)
+{
+	if (strcmp(token->string, "local") == 0)
+	else if (strcmp(token->string, "host") == 0 ||
+	if (strcmp(token->string, "trust") == 0)
+		parsedline->auth_method = uaTrust;
+	else if (strcmp(token->string, "md5") == 0)
+	{
+		check();
+		parsedline->auth_method = uaMD5;
+	}
+	else if (strcmp(token->string, "peer") == 0)
+		parsedline->auth_method = uaPeer;
+	if (parsedline->conntype != ctLocal &&
+		parsedline->auth_method == uaPeer)
+	{
+		ereport(elevel);
+	}
+}
+parse_hba_auth_opt(char *name)
+{
+	if (strcmp(name, "map") == 0)
+	{
+		if (hbaline->auth_method != uaPeer)
+			INVALID_AUTH_OPTION("map", "peer");
+	}
+}
+`;
+  const entry = name => `<term><literal>${name}</literal></term><listitem><para>About ${name}.</para></listitem>`;
+  const auth = `<sect1 id="auth-pg-hba-conf">${entry('trust')}
+<para>a method-independent authentication option <literal>clientcert</literal></para>
+<para>the <literal>clientname</literal> option</para>
+</sect1>
+<sect1 id="auth-username-maps">
+<para>The <replaceable>map-name</replaceable> is an arbitrary name.</para>
+<para>If the <replaceable>system-username</replaceable> field starts with a slash, it is a pattern.</para>
+<para>The connection will be allowed if there is any map entry that pairs the user name</para>
+</sect1>`;
+  const libpq = `static const internalPQconninfoOption PQconninfoOptions[] = {
+	{"service", "PGSERVICE", NULL, NULL,
+		"Database-Service", "", 20,
+	{"sslmode", "PGSSLMODE", DefaultSSLMode, NULL,
+		"SSL-Mode", "", 12,
+	/* Terminating entry */
+	if (strcmp(conn->sslmode, "disable") != 0)
+		libpq_append_conn_error(conn, "invalid %s value: \\"%s\\"", "sslmode", conn->sslmode);
+sslVerifyProtocolVersion(const char *version)
+{
+}
+`;
+  const manual = `<sect2 id="libpq-paramkeywords"><varlistentry id="libpq-connect-sslmode">
+<term><literal>sslmode</literal></term><listitem><para>The mode.</para></listitem></varlistentry></sect2>`;
+  const schemas = require('../generate/postgres/files.cjs').convert({ hba, libpq, auth, manual });
+  const ajv = new Ajv({ strict: false });
+  const record = { type: 'local', database: ['a', 'b'], user: 'all', method: 'peer', options: { map: 'm' } };
+  const rules = ajv.compile(schemas.pg_hba);
+  assert.ok(rules([record, { ...record, method: 'md5', options: {} }]));
+  assert.ok(!rules([{ ...record, method: 'trust' }]));
+  assert.ok(!rules([{ ...record, type: 'host', address: 'all' }]));
+  assert.ok(!rules([{ ...record, address: 'all' }]));
+  assert.deepEqual(schemas.pg_service.definitions.service.properties, {
+    sslmode: { type: 'string', enum: ['disable'], description: 'The mode.' },
+  });
+  assert.equal(schemas.pg_ident.items.properties.map.description, 'The map-name is an arbitrary name.');
+});
+
+test('pgbouncer: types settings from the table and connection parameters from the parsers', () => {
+  const main = `const struct CfLookup pool_mode_map[] = {
+	{ "session", POOL_SESSION },
+	{ NULL }
+};
+static const struct CfKey bouncer_params [] = {
+	CF_ABS("listen_port", CF_INT, cf_listen_port, CF_NO_RELOAD, "6432"),
+	CF_ABS("pool_mode", CF_LOOKUP(pool_mode_map), cf_pool_mode, 0, "session"),
+	CF_ABS("unix_socket_mode", CF_INT, cf_unix_socket_mode, 0, "0777"),
+	{NULL}
+};
+`;
+  const parser = (name, key) => `bool ${name}(void *base)
+{
+	if (strcmp("${key}", key) == 0) {
+		port = atoi(val);
+	}
+}
+`;
+  const loader = parser('parse_database', 'port') + parser('parse_user', 'pool_size') + parser('parse_peer', 'host');
+  const markdown = '## Generic settings\n\n### listen_port\n\nThe [port](#x).\n';
+  const schema = require('../generate/pgbouncer.cjs').convert({ main, loader, markdown });
+  const { pgbouncer } = schema.properties;
+  assert.equal(pgbouncer.properties.listen_port.description, 'The port.');
+  assert.equal(pgbouncer.properties.listen_port.default, 6432);
+  assert.equal(pgbouncer.properties.unix_socket_mode.default, '0777');
+  const validate = new Ajv({ strict: false }).compile(schema);
+  assert.ok(validate({ pgbouncer: { pool_mode: 'Session' }, databases: { a: 'host=x', b: { port: 5432 } } }));
+  assert.ok(!validate({ databases: { a: { nope: 1 } } }));
+  assert.ok(!validate({ peers: { x: 'host=y' } }));
+});

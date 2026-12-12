@@ -810,6 +810,26 @@
       }
     },
     {
+      "name": "PgBouncer: pgbouncer",
+      "description": "Unofficial: PgBouncer pgbouncer as JSON (ini file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/pgbouncer/pgbouncer.schema.json"
+    },
+    {
+      "name": "PostgreSQL: pg_hba",
+      "description": "Unofficial: PostgreSQL pg_hba as JSON (conf file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/pg_hba.schema.json"
+    },
+    {
+      "name": "PostgreSQL: pg_ident",
+      "description": "Unofficial: PostgreSQL pg_ident as JSON (conf file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/pg_ident.schema.json"
+    },
+    {
+      "name": "PostgreSQL: pg_service",
+      "description": "Unofficial: PostgreSQL pg_service as JSON (ini file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/pg_service.schema.json"
+    },
+    {
       "name": "PostgreSQL: postgresql",
       "description": "Unofficial: PostgreSQL postgresql as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/postgresql.schema.json",

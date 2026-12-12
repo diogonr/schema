@@ -5,9 +5,27 @@
   "prerelease": false,
   "source": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
   "generator": {
-    "method": "GUC tables"
+    "method": "GUC tables, hba.c and fe-connect.c"
   },
   "coverage": {
+    "pg_hba": {
+      "properties": 86,
+      "untyped": 28,
+      "undescribed": 46,
+      "open": 47
+    },
+    "pg_ident": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "pg_service": {
+      "properties": 50,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    },
     "postgresql": {
       "properties": 414,
       "untyped": 0,
@@ -16,10 +34,39 @@
     }
   },
   "files": [
-    "postgresql.schema.json",
-    "postgresql.lean.schema.json"
+    "UPSTREAM-LICENSE.txt",
+    "pg_hba.lean.schema.json",
+    "pg_hba.schema.json",
+    "pg_ident.lean.schema.json",
+    "pg_ident.schema.json",
+    "pg_service.lean.schema.json",
+    "pg_service.schema.json",
+    "postgresql.lean.schema.json",
+    "postgresql.schema.json"
   ],
   "schemas": {
+    "pg_hba": {
+      "format": "conf",
+      "filenames": [
+        "pg_hba.conf"
+      ],
+      "view": "a list of records"
+    },
+    "pg_ident": {
+      "format": "conf",
+      "filenames": [
+        "pg_ident.conf"
+      ],
+      "view": "a list of mappings"
+    },
+    "pg_service": {
+      "format": "ini",
+      "filenames": [
+        ".pg_service.conf",
+        "pg_service.conf"
+      ],
+      "view": "{service: {parameter: value}}"
+    },
     "postgresql": {
       "format": "conf",
       "filenames": [
@@ -29,5 +76,11 @@
       "view": "{key: value}"
     }
   },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/postgres/versions.json",
+  "sources": [
+    {
+      "url": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
+      "sha256": "cf1ad834ccc6cd51cc8463cc1b3bb459b437ec708c816e4ff4b3bbd1172d9650"
+    }
+  ]
 }

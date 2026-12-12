@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, save, emit, github } = require('../lib/schema.cjs');
+const others = require('./postgres/files.cjs');
 
 const REPOSITORY = 'postgres/postgres';
 
@@ -438,7 +439,7 @@ async function main(version, out = path.join(__dirname, '../postgres')) {
   if (!version || !order(version)) throw new Error(`No PostgreSQL release: ${version}`);
   const source = `https://codeload.github.com/${REPOSITORY}/tar.gz/refs/tags/${version}`;
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'postgres-'));
-  let files, license;
+  let files, texts, license;
   try {
     const archive = path.join(work, 'source.tar.gz'),
       tree = path.join(work, 'tree');
@@ -446,6 +447,9 @@ async function main(version, out = path.join(__dirname, '../postgres')) {
     fs.mkdirSync(tree);
     execFileSync('tar', ['-xzf', archive, '-C', tree, '--strip-components=1']);
     files = read(tree, 'src/include', read(tree, 'src/backend'));
+    texts = Object.fromEntries(
+      Object.entries(others.SOURCES).map(([key, file]) => [key, fs.readFileSync(path.join(tree, file), 'utf8')]),
+    );
     license = fs.readFileSync(path.join(tree, 'COPYRIGHT'), 'utf8');
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
@@ -456,14 +460,25 @@ async function main(version, out = path.join(__dirname, '../postgres')) {
   if (count < 300 || !expected.every(name => schema.properties[name])) {
     throw new Error(`Incomplete GUC parse: ${count} parameters`);
   }
+  const rest = others.convert(texts);
+  const sizes = {
+    methods: rest.pg_hba.items.anyOf?.[0].properties.method.enum ?? rest.pg_hba.items.properties.method.enum,
+    parameters: Object.keys(rest.pg_service.definitions.service.properties),
+  };
+  if (sizes.methods.length < 10 || sizes.parameters.length < 30) {
+    throw new Error(`Incomplete parse: ${sizes.methods.length} methods, ${sizes.parameters.length} parameters`);
+  }
   emit(out, {
-    schemas: { postgresql: schema },
+    schemas: { postgresql: schema, ...rest },
     license,
     version,
     ...(!stable(version) && { prerelease: true }),
     source,
   });
-  console.log(`PostgreSQL ${version}: ${count} parameters`);
+  console.log(
+    `PostgreSQL ${version}: ${count} parameters, ${sizes.methods.length} authentication methods, ` +
+      `${sizes.parameters.length} connection parameters`,
+  );
 }
 module.exports = { convert, main, recent };
 if (require.main === module) main(process.argv[2]);
