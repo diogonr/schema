@@ -80,3 +80,17 @@ test("empty dynamic enums are impossible choices but conversion preserves native
   assert.ok(adapter.validate({ x: "anything" }).issues.length);
   assert.deepEqual(adapter.jsonSchema.input({ target: "draft-07" }).properties.x.enum, []);
 });
+
+test("compiling only the present keys judges like compiling the whole schema", async () => {
+  const schema = { $schema: draft, type: "object", additionalProperties: false, required: ["a"],
+    definitions: { n: { type: "integer" } },
+    properties: { a: { $ref: "#/definitions/n" }, b: { type: "boolean" }, c: { type: "string" } },
+    patternProperties: { "^x-": { type: "string" }, "^b$": { const: true } } };
+  const lazy = (await withValidation(schema))["~standard"];
+  const Ajv = (await import("ajv")).default;
+  const whole = new Ajv({ strict: false, allErrors: true }).compile(structuredClone(schema));
+  for (const value of [{ a: 1 }, { a: 1, b: true }, { a: 1, b: false }, { a: "1" }, {}, { a: 1, typo: 1 },
+    { a: 1, "x-y": "z" }, { a: 1, "x-y": 2 }, { a: 1, c: 2 }, [], null, "a"]) {
+    assert.equal(!lazy.validate(value).issues, whole(value), JSON.stringify(value));
+  }
+});
