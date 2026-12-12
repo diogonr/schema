@@ -11,6 +11,7 @@
       ],
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/agent.schema.json",
       "versions": {
+        "8.12.46": "https://raw.githubusercontent.com/diogonr/schemas/698948c457ddf9edad74430276492a3bc38156ecf154d472001e0ca0b5feded6/agent.schema.json",
         "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/agent.schema.json"
       }
     },
@@ -22,6 +23,7 @@
       ],
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/environments.schema.json",
       "versions": {
+        "8.12.46": "https://raw.githubusercontent.com/diogonr/schemas/698948c457ddf9edad74430276492a3bc38156ecf154d472001e0ca0b5feded6/environments.schema.json",
         "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/environments.schema.json"
       }
     },
@@ -30,6 +32,7 @@
       "description": "Unofficial: 1Password policies as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/policies.schema.json",
       "versions": {
+        "8.12.46": "https://raw.githubusercontent.com/diogonr/schemas/698948c457ddf9edad74430276492a3bc38156ecf154d472001e0ca0b5feded6/policies.schema.json",
         "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/policies.schema.json"
       }
     },
@@ -42,23 +45,33 @@
       ],
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/settings.schema.json",
       "versions": {
+        "8.12.46": "https://raw.githubusercontent.com/diogonr/schemas/698948c457ddf9edad74430276492a3bc38156ecf154d472001e0ca0b5feded6/settings.schema.json",
         "8.12.48": "https://raw.githubusercontent.com/diogonr/schemas/e7ac4f0f89ec825f944967a700ef1c215042107e934c469988c205fa70c45f10/settings.schema.json"
       }
     },
     {
       "name": "1Password Operator: onepassworditem",
       "description": "Unofficial: 1Password Operator onepassworditem file",
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/operator/onepassworditem.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/operator/onepassworditem.schema.json",
+      "versions": {
+        "1.12.1": "https://raw.githubusercontent.com/diogonr/schemas/e78d5f85b131237b3265bde028aaff7fc7c317a8e01a75820162ebfb4f99e72c/onepassworditem.schema.json"
+      }
     },
     {
       "name": "1Password SCIM bridge: values",
       "description": "Unofficial: 1Password SCIM bridge values file",
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/scim-bridge/values.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/scim-bridge/values.schema.json",
+      "versions": {
+        "2.11.14": "https://raw.githubusercontent.com/diogonr/schemas/bd4b5aa237c8b87c30f6be1918fb373d5926cc7f259eb34e357f17d7759171a6/values.schema.json"
+      }
     },
     {
       "name": "1Password Secrets Injector: values",
       "description": "Unofficial: 1Password Secrets Injector values file",
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/secrets-injector/values.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/secrets-injector/values.schema.json",
+      "versions": {
+        "1.2.1": "https://raw.githubusercontent.com/diogonr/schemas/af3b50dcac6371d566f0af9b465f58269ac4102f7b7a827d3b63e3c83b87b217/values.schema.json"
+      }
     },
     {
       "name": "Apple: declaration",
