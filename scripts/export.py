@@ -3,6 +3,7 @@
 import json
 import os
 import platform
+import plistlib
 import re
 import shutil
 import subprocess
@@ -16,8 +17,8 @@ BASE = "https://update.code.visualstudio.com"
 TARGETS = {
     ("Linux", "x86_64"): ("linux-x64", "code", "linux"),
     ("Linux", "aarch64"): ("linux-arm64", "code", "linux"),
-    ("Darwin", "arm64"): ("darwin-arm64", "Visual Studio Code.app/Contents/MacOS/Electron", "macos"),
-    ("Darwin", "x86_64"): ("darwin", "Visual Studio Code.app/Contents/MacOS/Electron", "macos"),
+    ("Darwin", "arm64"): ("darwin-arm64", None, "macos"),
+    ("Darwin", "x86_64"): ("darwin", None, "macos"),
     ("Windows", "amd64"): ("win32-x64-archive", "Code.exe", "windows"),
     ("Windows", "arm64"): ("win32-arm64-archive", "Code.exe", "windows"),
 }
@@ -31,6 +32,27 @@ def run(*args, **kwargs):
 def download(url, dest):
     run("curl.exe" if os.name == "nt" else "curl", "--fail", "--silent",
         "--show-error", "--location", "--retry", "3", url, "-o", dest)
+
+
+def macos_executable(install):
+    # The bundle's name and executable can change across upstream releases.
+    # Only inspect top-level application bundles (not nested Electron helpers).
+    bundles = sorted(install.glob("*.app"))
+    if not bundles:
+        bundles = sorted(install.glob("*/*.app"))
+    if len(bundles) != 1:
+        raise RuntimeError(f"Expected one VS Code app in {install}, found {bundles}")
+    contents = bundles[0] / "Contents"
+    with (contents / "Info.plist").open("rb") as stream:
+        info = plistlib.load(stream)
+    executable = info["CFBundleExecutable"]
+    if not isinstance(executable, str) or not executable or Path(executable).name != executable:
+        raise RuntimeError(f"Invalid CFBundleExecutable: {executable!r}")
+    binary = contents / "MacOS" / executable
+    if not binary.is_file() or not os.access(binary, os.X_OK):
+        raise RuntimeError(f"Missing or non-executable VS Code binary: {binary}")
+    print(f"Using macOS executable: {binary}", flush=True)
+    return binary
 
 
 def main():
@@ -61,9 +83,10 @@ def main():
             run("ditto", "-x", "-k", archive, install)
         else:
             shutil.unpack_archive(archive, install)
+        binary = macos_executable(install) if system == "Darwin" else install / executable
         env = dict(os.environ, VSCODE_VERSION=version, SCHEMA_OUTPUT=str(OUT))
         args = [
-            install / executable, workspace,
+            binary, workspace,
             f"--user-data-dir={work / 'user-data'}",
             f"--extensions-dir={work / 'extensions'}",
             f"--extensionDevelopmentPath={ROOT / 'extractor'}",
