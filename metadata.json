@@ -1,0 +1,13 @@
+{
+  "version": "v13.4.0",
+  "source": "https://raw.githubusercontent.com/grafana/grafana/v13.4.0/conf/defaults.ini",
+  "files": [
+    "grafana.schema.json",
+    "grafana.lean.schema.json",
+    "datasources.schema.json",
+    "datasources.lean.schema.json",
+    "dashboards.schema.json",
+    "dashboards.lean.schema.json"
+  ],
+  "prerelease": false
+}
