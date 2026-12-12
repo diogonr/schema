@@ -1,0 +1,165 @@
+name: Publish Zed settings schemas
+on:
+  schedule:
+    - cron: '47 8 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Stable Zed version (blank = latest)'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/export_zed.py'
+      - 'scripts/validate_schemas.py'
+      - 'test/test_schemas.py'
+      - '.github/workflows/publish-zed.yml'
+permissions:
+  contents: read
+concurrency:
+  group: publish-settings-schemas
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      needed: ${{ steps.release.outputs.needed }}
+      update_latest: ${{ steps.release.outputs.update_latest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s test -p 'test_*.py'
+      - name: Resolve release and verified archive
+        id: release
+        env:
+          REQUESTED: ${{ inputs.version }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          api=https://api.github.com/repos/zed-industries/zed/releases
+          release=$(curl -fsSL --retry 3 "$api/latest")
+          latest=$(jq -er '.tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")) | ltrimstr("v")' <<< "$release")
+          version="${REQUESTED:-$latest}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$version" != "$latest" ]]; then
+            release=$(curl -fsSL --retry 3 "$api/tags/v$version")
+          fi
+          jq -e --arg tag "v$version" '.tag_name == $tag and (.draft or .prerelease | not)' <<< "$release" >/dev/null
+          digest=$(jq -er '.assets[] | select(.name == "zed-linux-x86_64.tar.gz") | .digest | select(test("^sha256:[a-f0-9]{64}$")) | ltrimstr("sha256:")' <<< "$release")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          update_latest=false
+          [[ "$version" != "$latest" ]] || update_latest=true
+          echo "update_latest=$update_latest" >> "$GITHUB_OUTPUT"
+          needed=true
+          if [[ "$EVENT" == schedule ]]; then
+            if [[ -s schemas/zed/latest/metadata.json && -s "schemas/zed/versions/$version/metadata.json" ]] &&
+              [[ "$(jq -r .version schemas/zed/latest/metadata.json)" == "$version" ]]; then
+              needed=false
+            fi
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - name: Install isolated graphical runtime
+        if: steps.release.outputs.needed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth xdotool xclip openbox dbus-x11 mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libxcb-xkb1 libasound2t64 libsecret-1-0
+          python -m pip install jsonschema==4.25.1
+      - name: Export and validate Zed schemas
+        if: steps.release.outputs.needed == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          DIGEST: ${{ steps.release.outputs.digest }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/zed.tar.gz"
+          curl -fsSL --retry 3 "https://github.com/zed-industries/zed/releases/download/v$VERSION/zed-linux-x86_64.tar.gz" -o "$archive"
+          xvfb-run -a -s '-screen 0 1920x1080x24' dbus-run-session -- bash -c '
+            openbox >/tmp/zed-openbox.log 2>&1 &
+            exec python scripts/export_zed.py "$@"
+          ' _ "$VERSION" "$archive" "$DIGEST"
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/zed-industries/zed/v$VERSION/LICENSE-GPL" -o dist-zed/UPSTREAM-LICENSE-GPL.txt
+          python scripts/validate_schemas.py dist-zed --editor zed --smoke
+      - uses: actions/upload-artifact@v4
+        if: steps.release.outputs.needed == 'true'
+        with:
+          name: zed-schemas
+          path: dist-zed/
+          if-no-files-found: error
+
+  publish:
+    needs: generate
+    if: needs.generate.outputs.needed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: zed-schemas
+          path: dist-zed
+      - name: Publish Zed snapshot and rolling schemas
+        env:
+          VERSION: ${{ needs.generate.outputs.version }}
+          UPDATE_LATEST: ${{ needs.generate.outputs.update_latest }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          jq -e --arg v "$VERSION" '.editor == "zed" and .channel == "stable" and .version == $v' dist-zed/metadata.json >/dev/null
+          python3 scripts/validate_schemas.py dist-zed --editor zed
+          root=schemas/zed
+          mkdir -p "$root/versions"
+          if [[ ! -d "$root/versions/$VERSION" ]]; then
+            cp -a dist-zed "$root/versions/$VERSION"
+          fi
+          if [[ "$UPDATE_LATEST" == true ]]; then
+            rm -rf "$root/latest"
+            cp -a dist-zed "$root/latest"
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("schemas/zed")
+          versions = sorted((p.name for p in (root / "versions").iterdir()
+                             if (p / "metadata.json").is_file()),
+                            key=lambda v: tuple(map(int, v.split("."))), reverse=True)
+          latest = root / "latest" / "metadata.json"
+          catalog = {"editor": "zed", "channel": "stable",
+                     "latest": json.loads(latest.read_text())["version"] if latest.is_file() else None,
+                     "versions": versions, "scopes": ["settings", "project"], "platform": "linux"}
+          (root / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
+          PY
+          git add schemas/zed
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish Zed $VERSION settings schemas"
+          git push origin "HEAD:$BRANCH"
+      - name: Verify published raw HTTPS files
+        env:
+          VERSION: ${{ needs.generate.outputs.version }}
+          UPDATE_LATEST: ${{ needs.generate.outputs.update_latest }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH/schemas/zed"
+          for file in settings.schema.json project.schema.json metadata.json; do
+            curl -fsSL --retry 5 --retry-all-errors "$base/versions/$VERSION/$file" | jq -e 'type == "object"' >/dev/null
+            if [[ "$UPDATE_LATEST" == true ]]; then
+              curl -fsSL --retry 5 --retry-all-errors "$base/latest/$file" | jq -e 'type == "object"' >/dev/null
+            fi
+          done
