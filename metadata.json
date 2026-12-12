@@ -1,0 +1,10 @@
+{
+  "version": "9.1.4",
+  "source": "https://raw.githubusercontent.com/valkey-io/valkey/9.1.4/src/config.c",
+  "files": [
+    "valkey.schema.json",
+    "valkey.lean.schema.json",
+    "UPSTREAM-LICENSE.txt"
+  ],
+  "prerelease": false
+}
