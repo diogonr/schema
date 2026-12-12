@@ -120,7 +120,8 @@ function typedDefault(value, schema) {
   if (schema.type === 'string') return value;
   if (schema.items) {
     const items = value ? value.split(',') : [];
-    return schema.items.type === 'integer' ? items.map(Number) : items;
+    const values = schema.items.type === 'integer' ? items.map(number) : items;
+    return values.includes(undefined) ? undefined : values;
   }
 }
 

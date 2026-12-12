@@ -9,6 +9,12 @@
     },
     {
       "version": "1.150.0",
+      "revision": 2,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/"
+    },
+    {
+      "version": "1.150.0",
       "revision": 1,
       "prerelease": false,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/f6c4a44cdc0864131c1b6c71c79a4bd1bf782c717052b6a55240425760cfe5e6/"

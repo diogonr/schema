@@ -744,3 +744,26 @@ test('kde: nests groups, adds hand-read keys and takes a one-value list', () => 
   );
   assert.ok(!valid('kcminputrc', { Libinput: { 1: { 2: { Mouse: { NaturalScroll: 1 } } } } }));
 });
+
+test('minimize: drops a default its schema rejects, keeps null, and writes portable patterns', () => {
+  const { minimize } = require('../lib/minimize.cjs');
+  const out = minimize(
+    new Map([
+      [
+        'a',
+        {
+          type: 'object',
+          properties: {
+            bad: { type: 'string', enum: ['x'], default: 'y' },
+            unset: { type: 'string', default: null },
+            color: { type: 'string', pattern: '^(?<hex>#)(?<=#)$' },
+          },
+        },
+      ],
+    ]),
+    'a',
+  );
+  assert.ok(!('default' in out.properties.bad));
+  assert.equal(out.properties.unset.default, null);
+  assert.equal(out.properties.color.pattern, '^(?:#)(?<=#)$');
+});

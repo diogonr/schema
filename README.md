@@ -38,8 +38,6 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `clickhouse/` `server`, `users`                                                                                                                                          | `config.d` and `users.d`, as YAML or XML as JSON                                           | The settings tables and users parser                                                                                                                                                                             |
 | `grafana/grafana/` `grafana`, `datasources`, `dashboards`                                                                                                                | `grafana.ini` as `{section: {key: value}}`, data source and dashboard provisioning         | `conf/defaults.ini`, provisioning structs and samples                                                                                                                                                            |
 | `nats/server/` `server`                                                                                                                                                  | `nats-server.conf` as a JSON object                                                        | `server/opts.go`                                                                                                                                                                                                 |
-| `nats/jetstream/` `stream`, `consumer`                                                                                                                                   | JetStream stream and consumer configs                                                      | [jsm.go](https://github.com/nats-io/jsm.go)'s schemas                                                                                                                                                            |
-| `jetbrains/teamcity/` `pipeline`, `teamcity`                                                                                                                             | TeamCity pipeline YAML (`.teamcity.yml`) and `teamcity.toml`                               | [teamcity-cli](https://github.com/JetBrains/teamcity-cli)'s schemas                                                                                                                                              |
 | `postgres/` `postgresql`                                                                                                                                                 | `postgresql.conf` parameters, as a JSON object                                             | `guc_parameters.dat`, or `guc_tables.c` before 19                                                                                                                                                                |
 | `temporal/` `dynamicconfig`                                                                                                                                              | Temporal server dynamic config                                                             | `common/dynamicconfig/constants.go`                                                                                                                                                                              |
 | `valkey/` `valkey`                                                                                                                                                       | `valkey.conf` directives, as a JSON object                                                 | `src/config.c` and the annotated `valkey.conf`                                                                                                                                                                   |
@@ -130,6 +128,7 @@ Every app is one command, `node generate/APP.cjs [VERSION]`, taking the latest s
 npm ci --ignore-scripts
 node generate/brave.cjs
 npm test
+uv run --with-requirements test/requirements.txt python test/check_schemas.py   # a second validator
 npm run format                          # Biome: format and lint (npm run lint only checks)
 node publish.cjs build brave topgrade   # missing versions into dist/
 node publish.cjs tag                    # tag them; --push sends the tags
@@ -181,7 +180,9 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 [mise](https://mise.jdx.dev/schema/mise.json), [fnox](https://fnox.jdx.dev/schema.json),
 [Starship](https://starship.rs/config-schema.json), [OpenCode](https://opencode.ai/config.json),
 [Docker daemon](https://www.schemastore.org/dockerd.json), [BlueBuild](https://schema.blue-build.org/recipe-v1.json),
-[Authelia](https://www.authelia.com/latest/json-schema/configuration.json).
+[Authelia](https://www.authelia.com/latest/json-schema/configuration.json),
+[JetStream streams and consumers](https://github.com/nats-io/jsm.go/tree/main/schemas/jetstream/api/v1),
+[TeamCity](https://github.com/JetBrains/teamcity-cli/tree/main/schemas).
 
 ## Attribution and license
 
@@ -197,6 +198,6 @@ Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 
 `apple/macos/` comes from nix-darwin, Home Manager and apple/device-management (all MIT), plus domain, key and type names from ProfileManifests, which states no license, `firefox/` from Firefox (MPL-2.0), `kitty/` from kitty (GPL-3.0), each with the license beside it; `neovim/` from Neovim (Apache-2.0) and `rabbitmq/` from RabbitMQ (MPL-2.0).
 
-`nats/server/` comes from nats-server and `nats/jetstream/` from jsm.go (Apache-2.0), `jetbrains/teamcity/` from teamcity-cli (Apache-2.0), `postgres/` from PostgreSQL, `temporal/` from Temporal (MIT), `valkey/` from Valkey (BSD-3-Clause), `freedesktop/` from the freedesktop.org specifications.
+`nats/server/` comes from nats-server (Apache-2.0), `postgres/` from PostgreSQL, `temporal/` from Temporal (MIT), `valkey/` from Valkey (BSD-3-Clause), `freedesktop/` from the freedesktop.org specifications.
 
 `litellm/` comes from LiteLLM (MIT), `clickhouse/` from ClickHouse (Apache-2.0), `grafana/grafana/` from Grafana (AGPL-3.0, with the license beside it).

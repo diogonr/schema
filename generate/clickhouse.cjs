@@ -237,7 +237,8 @@ function typed(type, enums) {
   if (known && !known.multi && known.names.length) {
     return { anyOf: [{ type: 'string', enum: known.names }, scalar([])] };
   }
-  if (type === 'Bool') return scalar(['boolean', 'integer', 'string'], { minimum: 0, maximum: 1, pattern: BOOLEAN });
+  if (type === 'Bool' || type === 'BoolForce')
+    return scalar(['boolean', 'integer', 'string'], { minimum: 0, maximum: 1, pattern: BOOLEAN });
   if (type === 'BoolAuto') return scalar(['boolean', 'integer', 'string'], { pattern: `${orAuto(BOOLEAN)}$` });
   if (/^(Float|Double)$/.test(type)) return scalar(['number', 'string'], { pattern: FLOAT });
   if (/^(Float|Double)Auto$/.test(type)) return scalar(['number', 'string'], { pattern: `${orAuto(FLOAT)}$` });
@@ -262,14 +263,21 @@ function defaultValue(type, fallback, literal, enums, all) {
   const member = fallback.match(/^[\w:]+::(\w+)$/)?.[1];
   // A string literal; an empty `fallback` is what is left of one.
   if (literal !== undefined && /^R?"/.test(fallback || '"')) return literal;
-  if (fallback === 'true' || fallback === 'false') return fallback === 'true';
+  if (fallback === 'true' || fallback === 'false') {
+    const flag = fallback === 'true';
+    // C++ converts a default to the setting's type, so an integer may be declared with `true`.
+    return /^(NonZero)?U?Int/.test(type) ? Number(flag) : flag;
+  }
   // A character: 'x' or '\n'.
   if (/^'\\?.'$/.test(fallback)) return unescape(fallback.slice(1, -1));
   if (type === 'String') return all.get(fallback)?.match(/^"([^"\\]*)"$/)?.[1];
   if (enums.has(type)) return enums.get(type).members.get(member);
   if (NUMERIC_TYPE.test(type)) {
     const value = evaluate(fallback, all);
-    return value !== undefined && /^Bool/.test(type) ? !!value : value;
+    if (value === undefined) return value;
+    if (/^Bool/.test(type)) return !!value;
+    // C++ converts a default to the setting's type, so an integer may be declared with `true` or a fraction.
+    return /^(Float|Double)/.test(type) ? value : Math.trunc(value);
   }
   return member || undefined;
 }

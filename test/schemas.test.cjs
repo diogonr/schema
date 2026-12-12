@@ -23,7 +23,7 @@ const documents = new Map([
       properties: {
         b: { $ref: 'dep.json#/definitions/long', section: 'x', markdownDescription: '**b**', description: 'b' },
         a: long,
-        scope: { type: 'string', default: { section: 'data, not a keyword' } },
+        scope: { type: 'object', default: { section: 'data, not a keyword' } },
       },
     },
   ],

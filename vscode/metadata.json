@@ -1,38 +1,37 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "vscode",
   "version": "1.150.0",
-  "prerelease": false,
-  "platform": "linux",
-  "arch": "x64",
+  "platform": "darwin",
+  "arch": "arm64",
   "source": "https://github.com/microsoft/vscode/tree/1.150.0",
   "details": {
     "thirdPartyExtensions": false
   },
   "generator": {
+    "revision": "d4211c81176b938a8abfc4bde096ebb98d596b880e68c1fb10d9a8345ddb06e1",
     "method": "settings registry of a running VS Code"
   },
   "coverage": {
     "machine": {
-      "properties": 5776,
+      "properties": 5782,
       "untyped": 4,
       "undescribed": 54,
       "open": 53
     },
     "profile": {
-      "properties": 5770,
+      "properties": 5776,
       "untyped": 4,
       "undescribed": 54,
       "open": 53
     },
     "user": {
-      "properties": 6002,
+      "properties": 6008,
       "untyped": 4,
       "undescribed": 56,
       "open": 55
     },
     "workspace": {
-      "properties": 5744,
+      "properties": 5750,
       "untyped": 4,
       "undescribed": 54,
       "open": 52
@@ -52,6 +51,8 @@
     "workspace.nested.schema.json",
     "workspace.schema.json"
   ],
+  "prerelease": false,
+  "app": "vscode",
   "schemas": {
     "machine": {
       "format": "jsonc",

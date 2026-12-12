@@ -1,1 +1,1 @@
-{"$id":"https://raw.githubusercontent.com/diogonr/schemas/refs/tags/kde/v6.8.4-r2/kded5rc.lean.schema.json","$schema":"http://json-schema.org/draft-07/schema#","patternProperties":{"^Module-":{"properties":{"autoload":{"type":"boolean"}},"type":"object"}},"properties":{},"type":"object"}
+{"$id":"https://raw.githubusercontent.com/diogonr/schemas/refs/tags/kde/v6.8.4-r3/kded5rc.lean.schema.json","$schema":"http://json-schema.org/draft-07/schema#","patternProperties":{"^Module-":{"properties":{"autoload":{"type":"boolean"}},"type":"object"}},"properties":{},"type":"object"}

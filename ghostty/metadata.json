@@ -1,11 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "ghostty",
   "version": "v1.4.0",
   "source": "https://raw.githubusercontent.com/ghostty-org/ghostty/v1.4.0/src/config/Config.zig",
   "generator": {
+    "revision": "a375aaa82083cdf7ecca740cf662800ec2f68beabdb3e578284b74e6e3a900b9",
     "method": "Config.zig"
   },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/ghostty-org/ghostty/v1.4.0/src/config/Config.zig",
+      "sha256": "9074944c1de5e06031cc6f099ee5f9a5ef7d9343727f768220e2dedb78cd12d4"
+    }
+  ],
   "coverage": {
     "config": {
       "properties": 220,
@@ -15,9 +21,11 @@
     }
   },
   "files": [
-    "config.schema.json",
-    "config.lean.schema.json"
+    "config.lean.schema.json",
+    "config.schema.json"
   ],
+  "prerelease": false,
+  "app": "ghostty",
   "schemas": {
     "config": {
       "format": "conf",
