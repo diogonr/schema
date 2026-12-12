@@ -1,0 +1,10 @@
+{
+  "version": "v1.102.49",
+  "chromium": "159.0.8154.34",
+  "source": "https://github.com/brave/brave-core/tree/v1.102.49/components/policy/resources/templates/policy_definitions/BraveSoftware",
+  "files": [
+    "policies.schema.json",
+    "policies.lean.schema.json"
+  ],
+  "prerelease": true
+}
