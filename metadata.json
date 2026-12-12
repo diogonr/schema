@@ -1,12 +1,76 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "162.0",
   "source": "https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0_RELEASE",
+  "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "preference lists and policies-schema.json"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_RELEASE/browser/app/profile/firefox.js",
+      "sha256": "1db74c531866f7aacae21ef35f9da91ee179fe2409239499cd5cb62ce12a0868"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_RELEASE/browser/branding/official/pref/firefox-branding.js",
+      "sha256": "2ab8158a0f18725429641afe90741bb42345b7e0e881212eb069e33df5553bcf"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_RELEASE/browser/components/enterprisepolicies/schemas/policies-schema.json",
+      "sha256": "b5d911888a62b70185c971a7790bbdda726a5abfbfeac76bdd3ece3227d2c353"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_RELEASE/modules/libpref/init/StaticPrefList.yaml",
+      "sha256": "7526de88bab560b3cda858117ae7cb62130d6c05525560ab09e69d431dc5eef8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_162_0_RELEASE/modules/libpref/init/all.js",
+      "sha256": "a5aaf715a6646b478d549c0eb6f68f3cd177470274d69fe1ca33d809f08ea765"
+    },
+    {
+      "url": "https://www.mozilla.org/media/MPL/2.0/index.txt",
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    }
+  ],
+  "coverage": {
+    "policies": {
+      "properties": 415,
+      "untyped": 0,
+      "undescribed": 92,
+      "open": 60
+    },
+    "prefs": {
+      "properties": 5849,
+      "untyped": 0,
+      "undescribed": 741,
+      "open": 1
+    }
+  },
   "files": [
-    "prefs.schema.json",
+    "UPSTREAM-LICENSE.txt",
+    "policies.lean.schema.json",
+    "policies.schema.json",
     "prefs.lean.schema.json",
     "prefs.nested.schema.json",
-    "policies.schema.json",
-    "policies.lean.schema.json"
+    "prefs.schema.json"
   ],
-  "prerelease": false
+  "prerelease": false,
+  "app": "firefox",
+  "schemas": {
+    "policies": {
+      "format": "json",
+      "filenames": [
+        "**/distribution/policies.json",
+        "**/firefox/policies/policies.json"
+      ]
+    },
+    "prefs": {
+      "format": "js",
+      "filenames": [
+        "user.js",
+        "prefs.js"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }
