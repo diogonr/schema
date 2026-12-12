@@ -1,10 +1,51 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "v0.51.1",
   "source": "https://raw.githubusercontent.com/kovidgoyal/kitty/v0.51.1/kitty/options/definition.py",
+  "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "definition.py"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/kovidgoyal/kitty/v0.51.1/LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kovidgoyal/kitty/v0.51.1/kitty/conf/utils.py",
+      "sha256": "567fb5a656dadaf66c4e4d477e4c0cefe9c181536e76554ea2818403eb02521f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kovidgoyal/kitty/v0.51.1/kitty/options/definition.py",
+      "sha256": "7ed26705c519479fce7882fd1801cb791fc736b06a88cb990992370a78e38c38"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kovidgoyal/kitty/v0.51.1/kitty/options/utils.py",
+      "sha256": "49a900d50d008c41c7fe7a121e2d5611e75b198becddd811a2f3e827916d0d9f"
+    }
+  ],
+  "coverage": {
+    "config": {
+      "properties": 256,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    }
+  },
   "files": [
     "UPSTREAM-LICENSE.txt",
     "config.lean.schema.json",
     "config.schema.json"
   ],
-  "prerelease": false
+  "prerelease": false,
+  "app": "kitty",
+  "schemas": {
+    "config": {
+      "format": "conf",
+      "filenames": [
+        "**/kitty/kitty.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }
