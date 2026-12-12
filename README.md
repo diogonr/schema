@@ -167,7 +167,7 @@ node publish.cjs verify                 # download what the index and catalog na
 | `jetbrains/goland`, `jetbrains/idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`)                            |
 | `zed`                                | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
 
-`vscode` and `zed` open a window with a throwaway profile for a few seconds on macOS. A daily workflow publishes everything. `GITHUB_TOKEN` avoids GitHub's low anonymous rate limit.
+`vscode` and `zed` open a window with a throwaway profile for a few seconds on macOS. A daily workflow publishes everything except `goland`, `idea` and `zed`, which download a whole IDE or editor: build those by naming them. `GITHUB_TOKEN` avoids GitHub's low anonymous rate limit.
 
 [`lib/minimize.cjs`](lib/minimize.cjs) keeps the output small: one self-contained file, no indentation, repeated
 subschemas shared, union branches that differ only in values merged, and registry bookkeeping dropped. A `$ref` with

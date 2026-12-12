@@ -1,3 +1,4 @@
+// Without names it leaves out `goland`, `idea` and `zed`, which download a whole IDE or editor.
 // `node publish.cjs build [APP…]` generates the schemas of every upstream release of the last month, pre-releases
 // included, that has no `APP/VERSION` tag yet, into dist/APP/VERSION.
 // `--rebuild` generates the versions the app folders hold again, whether they are tagged or not.
