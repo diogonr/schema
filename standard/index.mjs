@@ -225,11 +225,14 @@ export async function loadStandardJSONSchema(selection = {}, options = {}) {
   return fromJSONSchema(schema, options);
 }
 
-async function defaultCompile(schema, target) {
-  // Consumers can install ajv locally, or supply their own compiler.
+// Consumers can install ajv locally, or supply their own compiler.
+async function loadAjv(target) {
   const module = target === "draft-2019-09" ? await import("ajv/dist/2019.js") :
     target === "draft-2020-12" ? await import("ajv/dist/2020.js") : await import("ajv");
-  const Ajv = module.default;
+  return module.default;
+}
+
+function compileWith(Ajv, schema, target) {
   // Dynamic editor registries occasionally emit enum: []. It represents an
   // impossible choice; express that as a false constraint for Ajv, which
   // otherwise rejects the empty array at compile time. Only the validation
@@ -249,6 +252,45 @@ async function defaultCompile(schema, target) {
     validateFormats: false, unicodeRegExp: target !== "draft-07" }).compile(schema);
 }
 
+async function defaultCompile(schema, target) {
+  return compileWith(await loadAjv(target), schema, target);
+}
+
+// Keywords under which an object with only some of `properties` declared is validated exactly as with all of them,
+// as long as the ones it has stay declared. Anything else (allOf, dependencies, propertyNames, …) is compiled whole.
+const PRUNABLE = new Set(["$schema", "$id", "$comment", "title", "description", "markdownDescription", "default", "examples",
+  "definitions", "$defs", "type", "required", "properties", "patternProperties", "additionalProperties",
+  "allowComments", "allowTrailingCommas"]);
+
+function prunable(schema) {
+  if (!object(schema.properties) || !Object.keys(schema).every(key => PRUNABLE.has(key) || key.startsWith("x-"))) return false;
+  // A reference into the property map would break once that property is left out.
+  return ![...nodes(schema)].some(node => REFS.some(key => typeof node[key] === "string" &&
+    (node[key] === "#" || /^#\/(properties|patternProperties)\//.test(node[key]))));
+}
+
+// Compiling a large settings schema takes seconds, and the largest overflow the stack. Only the keys a value holds
+// need their rules, so compile those, once per set of keys.
+async function lazyCompile(schema, target) {
+  const Ajv = await loadAjv(target);
+  const cache = new Map();
+  const validate = value => {
+    const present = object(value) ? Object.keys(value).filter(key => own(schema.properties, key)).sort() : [];
+    const signature = JSON.stringify(present);
+    let compiled = cache.get(signature);
+    if (!compiled) {
+      const reduced = { ...schema, properties: Object.fromEntries(present.map(key => [key, schema.properties[key]])) };
+      compiled = compileWith(Ajv, clone(reduced), target);
+      if (cache.size >= 32) cache.delete(cache.keys().next().value);
+      cache.set(signature, compiled);
+    }
+    const valid = compiled(value);
+    validate.errors = compiled.errors;
+    return valid;
+  };
+  return validate;
+}
+
 function issue(error) {
   const path = (error.instancePath ?? "").split("/").slice(1).map(unescapePointer);
   if (error.keyword === "required" && typeof error.params?.missingProperty === "string")
@@ -258,10 +300,13 @@ function issue(error) {
   return { message: error.message ?? "Invalid value", ...(path.length ? { path } : {}) };
 }
 
-export async function withValidation(schema, { compile = defaultCompile, fold = false } = {}) {
+export async function withValidation(schema, { compile, fold = false } = {}) {
   const standard = fromJSONSchema(schema, { fold });
   const target = dialect(schema);
-  const validate = await compile(standard["~standard"].jsonSchema.input({ target }), target);
+  const source = standard["~standard"].jsonSchema.input({ target });
+  // A compiler the caller supplies gets the whole schema.
+  compile ??= prunable(source) ? lazyCompile : defaultCompile;
+  const validate = await compile(source, target);
   if (typeof validate !== "function") throw new TypeError("Compiler must return a validation function");
   standard["~standard"].validate = value => {
     const valid = validate(value);
