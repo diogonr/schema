@@ -201,5 +201,5 @@ async function main(version, out = path.join(__dirname, 'schemas')) {
     console.log(`apple ${release.version}: ${payloads} payload types, ${declared} declaration types, ${jobs} launchd keys`);
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 }
-module.exports = { main, recent, profile, declarations, launchd };
+module.exports = { releases, documents, main, recent, profile, declarations, launchd };
 if (require.main === module) main(process.argv[2]).catch(error => { console.error(error); process.exitCode = 1; });

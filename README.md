@@ -29,7 +29,7 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `containers/schemas` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
 | `apple/schemas` `mobileconfig`, `declaration` | Configuration profiles and declarative management, as JSON | [apple/device-management](https://github.com/apple/device-management) |
 | `apple/schemas` `launchd` | `launchd.plist`, as JSON | The launchd.plist(5) manual of open-source launchd |
-| `macos/schemas` `defaults` | macOS `defaults` domains, as `{domain: {key: value}}` | [nix-darwin](https://github.com/nix-darwin/nix-darwin)'s `system.defaults` options |
+| `macos/schemas` `defaults` | macOS `defaults` domains, as `{domain: {key: value}}` | [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager) options, [apple/device-management](https://github.com/apple/device-management) payloads |
 | `firefox/schemas` `prefs`, `policies` | `user.js` prefs as a JSON object, `policies.json` | `StaticPrefList.yaml`, `all.js`, `firefox.js`, `policies-schema.json` |
 | `neovim/schemas` `options` | Neovim options (`vim.o`, `vim.opt`), as a JSON object | `src/nvim/options.lua` |
 | `kitty/schemas` `config` | `kitty.conf` options | `kitty/options/definition.py` |
@@ -90,7 +90,7 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 
 - **nats**: the server keys have no descriptions, and `$VARIABLE` values in non-string fields are rejected.
 - **temporal**: settings declared outside `constants.go` are accepted but not described.
-- **macos**: only the keys nix-darwin declares; any other key is allowed.
+- **macos**: Apple has no list of `defaults` keys. These are the ones nix-darwin, Home Manager, Apple's profile payloads and ProfileManifests declare; other keys are allowed but not described.
 - **firefox**: conditional and build-dependent defaults are left out. Ajv needs a larger stack (`node --stack-size=30000`) to compile `prefs`.
 - **apple**: launchd's source stops at launchd-842, so keys added by later macOS releases (such as `AssociatedBundleIdentifiers`) are allowed but not described.
 - **VS Code**: bundled extensions only. Formatter and theme settings complete the built-in names and accept any other.
@@ -143,6 +143,6 @@ Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 
 `apple/schemas` comes from apple/device-management (MIT, `apple/schemas/UPSTREAM-LICENSE.txt`) and the Apache-2.0 launchd manual.
 
-`macos/schemas` comes from nix-darwin (MIT), `firefox/schemas` from Firefox (MPL-2.0), `kitty/schemas` from kitty (GPL-3.0), each with the license beside it; `neovim/schemas` from Neovim (Apache-2.0) and `rabbitmq/schemas` from RabbitMQ (MPL-2.0).
+`macos/schemas` comes from nix-darwin, Home Manager and apple/device-management (all MIT), plus domain, key and type names from ProfileManifests, which states no license, `firefox/schemas` from Firefox (MPL-2.0), `kitty/schemas` from kitty (GPL-3.0), each with the license beside it; `neovim/schemas` from Neovim (Apache-2.0) and `rabbitmq/schemas` from RabbitMQ (MPL-2.0).
 
 `nats/schemas` comes from nats-server and jsm.go (Apache-2.0), `postgres/schemas` from PostgreSQL, `temporal/schemas` from Temporal (MIT), `valkey/schemas` from Valkey (BSD-3-Clause), `freedesktop/schemas` from the freedesktop.org specifications.
