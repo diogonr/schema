@@ -20,7 +20,7 @@ jobs:
       - run: npx biome ci .
       - run: npm test
       # A second validator, independent of the Ajv the generators check with.
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
       - run: pip install -r test/requirements.txt
