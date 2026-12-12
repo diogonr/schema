@@ -53,6 +53,29 @@ https://raw.githubusercontent.com/diogonr/schema/main/brave/schemas/policies.sch
 
 Where most keys are dotted (VS Code, JetBrains, git, sysctl), `NAME.nested.schema.json` also describes them split into objects (`a.b.c` as `a` → `b` → `c`). Each value names its real key in `x-path`, and `_` holds the value of a key that is also a prefix of others. Keys with placeholders are not listed there.
 
+For example, git has both `color.advice` and `color.advice.hint`. The flat and nested views of the same configuration are:
+
+```json
+{ "color.advice": true, "color.advice.hint": false }
+```
+
+```json
+{ "color": { "advice": { "_": true, "hint": false } } }
+```
+
+and the nested schema says which key each value is (descriptions left out):
+
+```json
+{
+  "color": { "type": "object", "properties": {
+    "advice": { "type": "object", "properties": {
+      "_": { "type": ["boolean", "string"], "x-path": "color.advice" },
+      "hint": { "x-path": "color.advice.hint" }
+    } }
+  } }
+}
+```
+
 ## Versions
 
 Each upstream version has a tag, `APP/VERSION`, whose tree holds only that version's schemas. `main` holds the newest
