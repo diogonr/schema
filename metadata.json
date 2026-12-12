@@ -3,7 +3,7 @@
   "version": "v1.4.0",
   "source": "https://raw.githubusercontent.com/ghostty-org/ghostty/v1.4.0/src/config/Config.zig",
   "generator": {
-    "revision": "a375aaa82083cdf7ecca740cf662800ec2f68beabdb3e578284b74e6e3a900b9",
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "Config.zig"
   },
   "sources": [
