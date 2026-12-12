@@ -225,8 +225,10 @@ async function verify(rev, root = __dirname) {
     try { before = git(['show', `${rev}:index.json`]); } catch { /* none yet: everything is new */ }
     known = new Set(JSON.parse(before).files.map(entry => entry.url));
   }
-  const current = load(path.join(root, 'catalog.json')).schemas.map(({ url }) => ({ url,
-    size: fs.statSync(path.join(root, url.slice(`${RAW}main/`.length))).size }));
+  // Read at this commit: a CDN serves what `main` was for some minutes after a push.
+  const head = git(['rev-parse', 'HEAD']);
+  const current = load(path.join(root, 'catalog.json')).schemas.map(({ url }) => url.slice(`${RAW}main/`.length))
+    .map(file => ({ url: `${RAW}${head}/${file}`, size: fs.statSync(path.join(root, file)).size }));
   const fresh = files.filter(entry => !known.has(entry.url));
   await releases_.verify([...fresh, ...current]);
   console.log(`Verified ${fresh.length} release files and ${current.length} current schemas`);
