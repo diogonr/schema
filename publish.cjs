@@ -10,7 +10,7 @@ const { execFileSync } = require('node:child_process');
 const DIST = path.join(__dirname, 'dist');
 const DAYS = 31;
 const APPS = ['vscode', 'chromium', 'brave', 'ghostty', 'topgrade', 'containers', 'goland', 'idea', 'zed',
-  'systemd', 'quadlet', 'sysctl', 'openssh', 'tmux', 'git', 'readline', 'sanoid', 'kde', 'mimir'];
+  'systemd', 'quadlet', 'sysctl', 'openssh', 'tmux', 'git', 'readline', 'sanoid', 'kde', 'mimir', 'apple'];
 
 const git = (args, env) => execFileSync('git', args, { cwd: __dirname, encoding: 'utf8', env: { ...process.env, ...env } }).trim();
 const tagName = (app, version) => `${app}/${version.replace(/^.*\//, '')}`;

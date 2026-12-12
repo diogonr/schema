@@ -6,12 +6,16 @@
   "source": "https://github.com/microsoft/vscode/tree/1.150.0",
   "files": [
     "machine.lean.schema.json",
+    "machine.nested.schema.json",
     "machine.schema.json",
     "profile.lean.schema.json",
+    "profile.nested.schema.json",
     "profile.schema.json",
     "user.lean.schema.json",
+    "user.nested.schema.json",
     "user.schema.json",
     "workspace.lean.schema.json",
+    "workspace.nested.schema.json",
     "workspace.schema.json"
   ],
   "prerelease": false

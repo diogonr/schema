@@ -5,16 +5,19 @@
   "source": "https://data.services.jetbrains.com/products/releases?code=IIU",
   "files": [
     "advanced-settings.lean.schema.json",
+    "advanced-settings.nested.schema.json",
     "advanced-settings.schema.json",
     "http-client-env.lean.schema.json",
     "http-client-env.schema.json",
     "http-client-private-env.lean.schema.json",
     "http-client-private-env.schema.json",
     "idea-properties.lean.schema.json",
+    "idea-properties.nested.schema.json",
     "idea-properties.schema.json",
     "qodana.lean.schema.json",
     "qodana.schema.json",
     "registry.lean.schema.json",
+    "registry.nested.schema.json",
     "registry.schema.json"
   ]
 }

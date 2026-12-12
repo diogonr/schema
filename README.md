@@ -26,6 +26,8 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `ghostty/schemas` `config` | `ghostty/config` keys and values | `Config.zig` |
 | `topgrade/schemas` `topgrade` | `topgrade.toml` | `config.rs` and `step.rs` |
 | `containers/schemas` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
+| `apple/schemas` `mobileconfig`, `declaration` | Configuration profiles and declarative management, as JSON | [apple/device-management](https://github.com/apple/device-management) |
+| `apple/schemas` `launchd` | `launchd.plist`, as JSON | The launchd.plist(5) manual of open-source launchd |
 
 Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
 validates. `metadata.json` records the version and source.
@@ -33,6 +35,8 @@ validates. `metadata.json` records the version and source.
 ```text
 https://raw.githubusercontent.com/diogonr/schema/main/brave/schemas/policies.schema.json
 ```
+
+Where most keys are dotted (VS Code, JetBrains, git, sysctl), `NAME.nested.schema.json` also describes them split into objects (`a.b.c` as `a` → `b` → `c`). Each value names its real key in `x-path`, and `_` holds the value of a key that is also a prefix of others. Keys with placeholders are not listed there.
 
 ## Versions
 
@@ -59,6 +63,7 @@ node publish.cjs tag                    # tag them; --push sends the tags
 | App | Also needs |
 | --- | --- |
 | `chromium`, `brave` | `tar` and [mikefarah's `yq`](https://github.com/mikefarah/yq) |
+| `apple` | `tar` and `yq` |
 | `vscode` | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable |
 | `goland`, `idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`) |
 | `zed` | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
@@ -71,6 +76,7 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 
 ## Limits
 
+- **apple**: launchd's source stops at launchd-842, so keys added by later macOS releases (such as `AssociatedBundleIdentifiers`) are allowed but not described.
 - **VS Code**: bundled extensions only. Formatter and theme settings complete the built-in names and accept any other.
   A local export on macOS records macOS settings.
 - **Zed**: language server options are open objects, since each comes from an installed server. Font and theme names
@@ -118,3 +124,5 @@ schemas come from the IDE distributions, which are not all open source.
 systemd (LGPL-2.1+), Podman
 (Apache-2.0), Linux and git (GPL-2.0), OpenSSH (BSD), tmux (ISC), readline and sanoid (GPL-3.0), KDE (GPL/LGPL) and
 Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
+
+`apple/schemas` comes from apple/device-management (MIT, `apple/schemas/UPSTREAM-LICENSE.txt`) and the Apache-2.0 launchd manual.
