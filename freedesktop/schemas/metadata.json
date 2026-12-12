@@ -19,5 +19,6 @@
     "sound-theme.schema.json",
     "user-dirs.lean.schema.json",
     "user-dirs.schema.json"
-  ]
+  ],
+  "prerelease": false
 }

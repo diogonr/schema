@@ -6,5 +6,6 @@
     "dynamicconfig.lean.schema.json",
     "dynamicconfig.nested.schema.json",
     "UPSTREAM-LICENSE.txt"
-  ]
+  ],
+  "prerelease": false
 }
