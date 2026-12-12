@@ -1,9 +1,86 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "REL_19_0",
   "source": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
-  "files": [
-    "postgresql.schema.json",
-    "postgresql.lean.schema.json"
+  "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "GUC tables, hba.c and fe-connect.c"
+  },
+  "sources": [
+    {
+      "url": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
+      "sha256": "cf1ad834ccc6cd51cc8463cc1b3bb459b437ec708c816e4ff4b3bbd1172d9650"
+    }
   ],
-  "prerelease": false
+  "coverage": {
+    "pg_hba": {
+      "properties": 86,
+      "untyped": 28,
+      "undescribed": 46,
+      "open": 47
+    },
+    "pg_ident": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 0
+    },
+    "pg_service": {
+      "properties": 50,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    },
+    "postgresql": {
+      "properties": 414,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "pg_hba.lean.schema.json",
+    "pg_hba.schema.json",
+    "pg_ident.lean.schema.json",
+    "pg_ident.schema.json",
+    "pg_service.lean.schema.json",
+    "pg_service.schema.json",
+    "postgresql.lean.schema.json",
+    "postgresql.schema.json"
+  ],
+  "prerelease": false,
+  "app": "postgres",
+  "schemas": {
+    "pg_hba": {
+      "format": "conf",
+      "filenames": [
+        "pg_hba.conf"
+      ],
+      "view": "a list of records"
+    },
+    "pg_ident": {
+      "format": "conf",
+      "filenames": [
+        "pg_ident.conf"
+      ],
+      "view": "a list of mappings"
+    },
+    "pg_service": {
+      "format": "ini",
+      "filenames": [
+        ".pg_service.conf",
+        "pg_service.conf"
+      ],
+      "view": "{service: {parameter: value}}"
+    },
+    "postgresql": {
+      "format": "conf",
+      "filenames": [
+        "postgresql.conf",
+        "postgresql.auto.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }
