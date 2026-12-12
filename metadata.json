@@ -1,0 +1,9 @@
+{
+  "version": "v17.17.0",
+  "source": "https://raw.githubusercontent.com/topgrade-rs/topgrade/v17.17.0/src/config.rs",
+  "files": [
+    "topgrade.schema.json",
+    "topgrade.lean.schema.json"
+  ],
+  "prerelease": false
+}
