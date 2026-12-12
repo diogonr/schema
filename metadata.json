@@ -14,5 +14,35 @@
     "workspace.lean.schema.json",
     "workspace.schema.json"
   ],
-  "prerelease": false
+  "prerelease": false,
+  "app": "vscode",
+  "generator": {
+    "method": "settings registry of a running VS Code"
+  },
+  "schemas": {
+    "machine": {
+      "format": "jsonc",
+      "filenames": [
+        "**/data/Machine/settings.json"
+      ]
+    },
+    "profile": {
+      "format": "jsonc",
+      "filenames": [
+        "**/Code/User/profiles/*/settings.json"
+      ]
+    },
+    "user": {
+      "format": "jsonc",
+      "filenames": [
+        "**/Code/User/settings.json"
+      ]
+    },
+    "workspace": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.vscode/settings.json"
+      ]
+    }
+  }
 }
