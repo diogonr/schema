@@ -1,10 +1,51 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "9.2.2",
   "source": "https://raw.githubusercontent.com/valkey-io/valkey/9.2.2/src/config.c",
-  "files": [
-    "valkey.schema.json",
-    "valkey.lean.schema.json",
-    "UPSTREAM-LICENSE.txt"
+  "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "config.c and valkey.conf"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/9.2.2/COPYING",
+      "sha256": "9a67d40ae9076cd60b9d228135a9c0ce5d60f84f0c54c472965d4e03fdeb8f8f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/9.2.2/src/config.c",
+      "sha256": "77f40dbf2532c9555f7c6901852d8babc4bb1e9bb87205cfdc5ba38cfafdefcb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/9.2.2/src/server.h",
+      "sha256": "8c842dc7150f3b18d2b1201ac38807820aca1cbcd47a0dbc1fd62bfa344c5c01"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/9.2.2/valkey.conf",
+      "sha256": "4f5126b97d3713b1fbf66c468aff9f3f752a603d598233315106b1f25464c7f5"
+    }
   ],
-  "prerelease": false
+  "coverage": {
+    "valkey": {
+      "properties": 281,
+      "untyped": 0,
+      "undescribed": 10,
+      "open": 1
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "valkey.lean.schema.json",
+    "valkey.schema.json"
+  ],
+  "prerelease": false,
+  "app": "valkey",
+  "schemas": {
+    "valkey": {
+      "format": "conf",
+      "filenames": [
+        "valkey.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }
