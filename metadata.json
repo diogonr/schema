@@ -1,0 +1,19 @@
+{
+  "version": "262.13037.15",
+  "release": "2026.2.6",
+  "product": "IIU",
+  "source": "https://data.services.jetbrains.com/products/releases?code=IIU",
+  "files": [
+    "advanced-settings.lean.schema.json",
+    "advanced-settings.schema.json",
+    "http-client-env.lean.schema.json",
+    "http-client-env.schema.json",
+    "http-client-private-env.lean.schema.json",
+    "http-client-private-env.schema.json",
+    "qodana.lean.schema.json",
+    "qodana.schema.json",
+    "registry.lean.schema.json",
+    "registry.schema.json"
+  ],
+  "prerelease": false
+}
