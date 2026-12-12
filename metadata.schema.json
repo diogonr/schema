@@ -60,6 +60,21 @@
         }
       }
     },
-    "files": { "type": "array", "items": { "type": "string" } }
+    "files": { "type": "array", "items": { "type": "string" } },
+    "versions": {
+      "type": "array",
+      "description": "Every published version of this app, newest first; written when the releases are indexed.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "prerelease", "url"],
+        "properties": {
+          "version": { "type": "string" },
+          "revision": { "type": "integer", "description": "Of the tag; absent for a current version without one." },
+          "prerelease": { "type": "boolean" },
+          "url": { "type": "string", "description": "Folder of the version's files: append a file name." }
+        }
+      }
+    }
   }
 }

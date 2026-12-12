@@ -26,5 +26,13 @@
       ],
       "view": "{key: value}"
     }
-  }
+  },
+  "versions": [
+    {
+      "version": "v1.4.0",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/7188ec8a69b3a8a85d03888dcd3747b29216549124da58abf414c015186ad782/"
+    }
+  ]
 }

@@ -26,5 +26,49 @@
         "mimir.yml"
       ]
     }
-  }
+  },
+  "versions": [
+    {
+      "version": "mimir-3.3.0-rc.0",
+      "revision": 1,
+      "prerelease": true,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/1bad04c2fca3cf33f4ffa05099565056326c23eed1e23479d14f26c54191eea7/"
+    },
+    {
+      "version": "mimir-3.2.7",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/f4dc81286a751639b9a5f003b0a33523aacb2a2c81a282189a97efc152d373b8/"
+    },
+    {
+      "version": "mimir-3.2.6",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/736f91e84af6e9d0f11ceaef2251a7a330b783c765176c9039b0cdf03083691e/"
+    },
+    {
+      "version": "mimir-3.2.5",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/d22539b57f1421a75132e8c46f2cae02bcbce8bb5fc30092ae3cab8e1a231d24/"
+    },
+    {
+      "version": "mimir-3.1.11",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/97df6edd5f87f2f5350ad5bdb24903207378ae87957578b8a65863a962f33ef9/"
+    },
+    {
+      "version": "mimir-3.1.10",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/0e5e7ac33cd1c4de7c6db961fa4701b218f37200b300d1a0a08eee390665746e/"
+    },
+    {
+      "version": "mimir-2.17.12",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/772bf5c1dc51b5f87fc9c02457540f7eebc6ca8288d1233b09da1161c9ccb60d/"
+    }
+  ]
 }

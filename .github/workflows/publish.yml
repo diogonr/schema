@@ -78,7 +78,7 @@ jobs:
           git diff --cached --quiet || git commit -m 'Update schemas'
           git pull --rebase origin "$BRANCH" # a push may have landed meanwhile
           node publish.cjs index # refuses to drop or change a published file
-          git add -- index.json catalog.json
+          git add -A # the index, the catalog and each metadata.json
           git diff --cached --quiet || git commit -m 'Update index'
           git push origin "HEAD:$BRANCH"
           node publish.cjs verify "$before"
