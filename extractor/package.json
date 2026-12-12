@@ -1,0 +1,9 @@
+{
+  "name": "schema-extractor",
+  "displayName": "Settings Schema Extractor",
+  "publisher": "local",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.cjs",
+  "private": true
+}

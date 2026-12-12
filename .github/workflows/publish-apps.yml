@@ -1,0 +1,71 @@
+name: Publish app schemas
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['**.cjs', 'package-lock.json', '.github/workflows/publish-apps.yml']
+permissions:
+  contents: read
+concurrency:
+  group: publish-app-schemas
+  cancel-in-progress: false
+jobs:
+  # Runs what it downloads, so it cannot write to the repository.
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120 # each JetBrains release is a download of over 1 GB
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the tags say which versions exist
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # Zed is published by hand: it needs a desktop session.
+      - run: xvfb-run -a node publish.cjs build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: ignore
+  # Versions that built are published even when others failed. No packages are installed here.
+  publish:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v4
+        continue-on-error: true # nothing new was built
+        with:
+          name: dist
+          path: dist
+      - env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node publish.cjs tag --push
+          git add -- */schemas
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update schemas'
+          git pull --rebase origin "$BRANCH" # the other publish workflows commit to it too
+          git push origin "HEAD:$BRANCH"
