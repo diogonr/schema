@@ -1,0 +1,19 @@
+{
+  "version": "v6.2.1",
+  "source": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
+  "files": [
+    "build.lean.schema.json",
+    "build.schema.json",
+    "container.lean.schema.json",
+    "container.schema.json",
+    "image.lean.schema.json",
+    "image.schema.json",
+    "network.lean.schema.json",
+    "network.schema.json",
+    "pod.lean.schema.json",
+    "pod.schema.json",
+    "volume.lean.schema.json",
+    "volume.schema.json"
+  ],
+  "prerelease": false
+}
