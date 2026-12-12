@@ -1,0 +1,20 @@
+{
+  "channel": "stable",
+  "latest": "1.150.0",
+  "versions": [
+    "1.150.0"
+  ],
+  "variants": [
+    "linux",
+    "macos",
+    "windows"
+  ],
+  "scopes": [
+    "user",
+    "workspace",
+    "folder",
+    "default",
+    "profile",
+    "machine"
+  ]
+}
