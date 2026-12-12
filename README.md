@@ -34,6 +34,12 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `neovim/schemas` `options` | Neovim options (`vim.o`, `vim.opt`), as a JSON object | `src/nvim/options.lua` |
 | `kitty/schemas` `config` | `kitty.conf` options | `kitty/options/definition.py` |
 | `rabbitmq/schemas` `rabbitmq` | `rabbitmq.conf` keys, as a JSON object | The server's cuttlefish schemas |
+| `nats/schemas` `server`, `stream`, `consumer` | `nats-server.conf` as a JSON object; JetStream stream and consumer configs | `server/opts.go`; [jsm.go](https://github.com/nats-io/jsm.go)'s schemas |
+| `postgres/schemas` `postgresql` | `postgresql.conf` parameters, as a JSON object | `guc_parameters.dat`, or `guc_tables.c` before 19 |
+| `temporal/schemas` `dynamicconfig` | Temporal server dynamic config | `common/dynamicconfig/constants.go` |
+| `valkey/schemas` `valkey` | `valkey.conf` directives, as a JSON object | `src/config.c` and the annotated `valkey.conf` |
+| `freedesktop/schemas` `desktop`, `mimeapps`, `basedir`, `user-dirs`, `icon-theme`, `sound-theme` | `.desktop` files, `mimeapps.list`, XDG variables, `user-dirs.dirs`, theme indexes | The freedesktop.org specifications |
+| `systemd/schemas` `network`, `netdev`, `link`, `nspawn`, `system`, `logind` and other daemon files | networkd, nspawn and daemon ini files | systemd's parser tables and manuals |
 
 Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
 validates. `metadata.json` records the version and source.
@@ -82,6 +88,8 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 
 ## Limits
 
+- **nats**: the server keys have no descriptions, and `$VARIABLE` values in non-string fields are rejected.
+- **temporal**: settings declared outside `constants.go` are accepted but not described.
 - **macos**: only the keys nix-darwin declares; any other key is allowed.
 - **firefox**: conditional and build-dependent defaults are left out. Ajv needs a larger stack (`node --stack-size=30000`) to compile `prefs`.
 - **apple**: launchd's source stops at launchd-842, so keys added by later macOS releases (such as `AssociatedBundleIdentifiers`) are allowed but not described.
@@ -136,3 +144,5 @@ Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 `apple/schemas` comes from apple/device-management (MIT, `apple/schemas/UPSTREAM-LICENSE.txt`) and the Apache-2.0 launchd manual.
 
 `macos/schemas` comes from nix-darwin (MIT), `firefox/schemas` from Firefox (MPL-2.0), `kitty/schemas` from kitty (GPL-3.0), each with the license beside it; `neovim/schemas` from Neovim (Apache-2.0) and `rabbitmq/schemas` from RabbitMQ (MPL-2.0).
+
+`nats/schemas` comes from nats-server and jsm.go (Apache-2.0), `postgres/schemas` from PostgreSQL, `temporal/schemas` from Temporal (MIT), `valkey/schemas` from Valkey (BSD-3-Clause), `freedesktop/schemas` from the freedesktop.org specifications.

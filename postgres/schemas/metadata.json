@@ -1,0 +1,8 @@
+{
+  "version": "REL_19_0",
+  "source": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
+  "files": [
+    "postgresql.schema.json",
+    "postgresql.lean.schema.json"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": "v1.32.3",
+  "source": "https://raw.githubusercontent.com/temporalio/temporal/v1.32.3/common/dynamicconfig/constants.go",
+  "files": [
+    "dynamicconfig.schema.json",
+    "dynamicconfig.lean.schema.json",
+    "dynamicconfig.nested.schema.json",
+    "UPSTREAM-LICENSE.txt"
+  ]
+}
