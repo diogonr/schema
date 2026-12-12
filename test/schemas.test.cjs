@@ -250,3 +250,17 @@ test('write: the same input in another order gives the same bytes, and annotatio
   assert.equal(written.coverage.r.properties, 2);
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test('minimize: definitions of two schemas have different names', () => {
+  const shared = { type: 'object', properties: { key: { type: 'string', description: 'x'.repeat(100) } } };
+  const names = prefix => {
+    const documents = new Map([['a', { properties: { one: shared, two: shared } }]]);
+    const { definitions, properties } = minimize(documents, 'a', { prefix });
+    const found = Object.keys(definitions);
+    assert.ok(found.length);
+    assert.equal(properties.one.$ref, `#/definitions/${found[0]}`);
+    return found;
+  };
+  assert.deepEqual(names('kde_dolphinrc'), ['kde_dolphinrc_0']);
+  assert.deepEqual(names('kde_kwalletrc'), ['kde_kwalletrc_0']);
+});
