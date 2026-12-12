@@ -1,0 +1,89 @@
+name: Publish VS Code settings schemas
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'extractor/**'
+      - 'scripts/**'
+      - 'test/**'
+      - '.github/workflows/publish.yml'
+permissions:
+  contents: read
+concurrency:
+  group: publish-settings-schemas
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test bundle transformation
+        run: node --test test/*.test.cjs
+      - name: Check latest stable version
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          version=$(curl -fsSL --retry 3 'https://update.code.visualstudio.com/api/releases/stable?released=true' | jq -er '.[0] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT" == schedule && -f schemas/latest/metadata.json ]] && [[ "$(jq -r .version schemas/latest/metadata.json)" == "$version" ]]; then
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Export schemas
+        if: steps.check.outputs.needed == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: bash scripts/export.sh "$VERSION"
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.needed == 'true'
+        with:
+          name: schemas
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: generate
+    if: needs.generate.outputs.needed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: schemas
+          path: dist
+      - name: Publish latest and archive version
+        env:
+          VERSION: ${{ needs.generate.outputs.version }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(jq -r .version dist/metadata.json)" = "$VERSION"
+          mkdir -p schemas/versions
+          rm -rf schemas/latest
+          cp -a dist schemas/latest
+          # Preserve the first successful version snapshot; latest may be regenerated.
+          if [[ ! -d "schemas/versions/$VERSION" ]]; then
+            cp -a dist "schemas/versions/$VERSION"
+          fi
+          git add schemas/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish VS Code $VERSION settings schemas"
+          git push origin "HEAD:$BRANCH"
