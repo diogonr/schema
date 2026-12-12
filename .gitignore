@@ -3,3 +3,4 @@
 /.vscode-test/
 /dist-zed/
 __pycache__/
+/standard/node_modules/
