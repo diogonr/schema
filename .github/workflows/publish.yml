@@ -34,7 +34,7 @@ jobs:
       - run: xvfb-run -a dbus-run-session -- node publish.cjs build
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: dist
