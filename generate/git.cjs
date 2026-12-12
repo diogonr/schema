@@ -1,8 +1,10 @@
-// git publishes no schema of its configuration. Documentation/config/*.adoc describes every variable.
+// git publishes no schema of its configuration. Documentation/config/*.adoc describes every variable. The pager Delta
+// keeps its options in git config too; its source declares them.
 const path = require('node:path');
-const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
+const { DIALECT, download, github, release, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'git/git';
+const DELTA = 'dandavison/delta';
 // `v2.47.0` or `v2.48.0-rc1`.
 const TAG = /^v(\d+)\.(\d+)\.(\d+)(?:-rc(\d+))?$/;
 
@@ -135,7 +137,94 @@ function dropContradictingTypes(properties, patternProperties) {
   }
 }
 
-function convert(texts) {
+// Types of named aliases and diff drivers, whose text does not open by naming one.
+const NAMED_TYPES = {
+  'alias.*': 'string',
+  'alias.*.command': 'string',
+  'diff.<driver>.binary': 'boolean',
+  'diff.<driver>.cachetextconv': 'boolean',
+  'diff.<driver>.command': 'string',
+  'diff.<driver>.textconv': 'string',
+  'diff.<driver>.wordRegex': 'string',
+  'diff.<driver>.xfuncname': 'string',
+  'diff.<driver>.algorithm': 'string',
+};
+// gitattributes(5), not the configuration documents, names a driver's own algorithm.
+const DRIVER_ALGORITHM = `diff.<driver>.algorithm::
+	The diff algorithm of a diff driver. See gitattributes(5).
+`;
+
+// `bool`, `usize` and so on as JSON types. git writes every value as text, so a number held in a string may be either.
+function deltaType(type, attribute, field) {
+  const bare = type.replace(/^Option<(.+)>$/, '$1');
+  if (bare === 'bool') return 'boolean';
+  if (bare === 'usize') return 'integer';
+  if (bare === 'f64') return 'number';
+  // `side-by-side` takes a switch, `hunk` or a width.
+  if (bare === 'SideBySide') return ['boolean', 'integer', 'string'];
+  if (bare !== 'String') throw new Error(`Unknown type of Delta's ${field}: ${type}`);
+  const preset = attribute.match(/default_value = "(\d+(\.\d+)?)"/);
+  if (preset) return [preset[2] ? 'number' : 'integer', 'string'];
+  return /value_name = "N"/.test(attribute) ? ['integer', 'string'] : 'string';
+}
+
+// The options Delta reads from git config, as { name: schema }: the fields `set_options!` lists in options/set.rs, and
+// the builtin features that have a flag, each named and typed by its declaration in cli.rs.
+function deltaOptions(cli, set) {
+  const listed = [...set.matchAll(/set_options!\(\s*\[([^\]]*)\]/g)].flatMap(
+    match => match[1].replace(/\/\/.*$/gm, '').match(/\w+/g) || [],
+  );
+  const read = new Set([...listed, 'features', 'diff_highlight', 'diff_so_fancy']);
+  const body = cli.match(/^pub struct Opt \{\n([\s\S]*?)^\}/m)?.[1] || '';
+  const options = {};
+  // Each piece is the attributes and documentation of one field, then its name and type.
+  const pieces = body.split(/^ {4}pub (\w+): ([^\n]+),\n/m);
+  for (let i = 1; i < pieces.length; i += 3) {
+    const [attribute, field, type] = [pieces[i - 1], pieces[i], pieces[i + 1]];
+    if (!read.delete(field)) continue;
+    const name = attribute.match(/\blong = "([^"]+)"/)?.[1];
+    if (!name) throw new Error(`No name of Delta's ${field}`);
+    const docs = [...attribute.matchAll(/^ {4}\/\/\/ ?(.*)$/gm)].map(match => match[1]).join('\n');
+    const description = docs.split('\n\n')[0].trim();
+    options[name] = { type: deltaType(type, attribute, field), ...(description && { description }) };
+  }
+  if (read.size) throw new Error(`Delta options without a declaration: ${[...read].join(', ')}`);
+  return options;
+}
+
+const undocumented = ({ description, ...schema }) => schema;
+
+// What the nested view adds for names the user chooses: `alias.<name>`, `diff.<driver>.*` and Delta's own features,
+// `delta.<feature>.*`. Only the alias has a type of its own; elsewhere a plain value under another spelling passes.
+function nesting({ properties, patternProperties }) {
+  const members = (section, pattern) =>
+    Object.fromEntries(
+      Object.entries(patternProperties).flatMap(([key, schema]) => {
+        const name = key.match(pattern)?.[1];
+        return name && key.startsWith(`^${section}\\.`) ? [[name, schema]] : [];
+      }),
+    );
+  const command = patternProperties['^alias\\..+\\.command$'];
+  const delta = Object.entries(properties).filter(([key]) => key.startsWith('delta.'));
+  return {
+    ignoreCase: true,
+    sections: {
+      alias: {
+        ...patternProperties['^alias\\..+$'],
+        type: ['string', 'object'],
+        ...(command && { properties: { command: undocumented(command) } }),
+      },
+      diff: { properties: members('diff', /\.\+\\\.(\w+)\$$/) },
+      ...(delta.length && {
+        delta: {
+          properties: Object.fromEntries(delta.map(([key, schema]) => [key.slice(6), undocumented(schema)])),
+        },
+      }),
+    },
+  };
+}
+
+function convert(texts, delta = {}) {
   const entries = texts.flatMap(read);
   // A `section.*` entry that lists its names only introduces them.
   const listed = listedSections(entries);
@@ -143,7 +232,7 @@ function convert(texts) {
     patternProperties = {};
   for (const { key, description } of entries) {
     if (/^(advice|extensions)\.\*$/.test(key) && listed.has(key.split('.')[0])) continue;
-    const type = stated(description);
+    const type = NAMED_TYPES[key] || stated(description);
     const schema = { ...(type && { type }), ...(description && { description }) };
     const isPattern = PLACEHOLDER.test(key);
     const target = isPattern ? patternProperties : properties;
@@ -152,6 +241,7 @@ function convert(texts) {
     if (!known) target[name] = schema;
     else if (known.type !== schema.type) delete known.type; // Two entries that share a pattern.
   }
+  for (const [name, schema] of Object.entries(delta)) properties[`delta.${name}`] = schema;
   dropContradictingTypes(properties, patternProperties);
   return {
     $schema: DIALECT,
@@ -202,17 +292,25 @@ async function main(version, out = path.join(__dirname, '../git')) {
     const batch = names.slice(i, i + 8);
     texts.push(...(await Promise.all(batch.map(name => download(`${base}/${name}`)))));
   }
-  const schema = convert(texts);
+  const attributes = await download(
+    `https://raw.githubusercontent.com/${REPOSITORY}/${version}/Documentation/gitattributes.adoc`,
+  );
+  if (attributes.includes('diff.<name>.algorithm')) texts.push(DRIVER_ALGORITHM);
+  const delta = await release(DELTA, { prefix: '' });
+  const source = file => download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
+  const schema = convert(texts, deltaOptions(await source('cli.rs'), await source('options/set.rs')));
   const keys = Object.keys(schema.properties).length,
     patterns = Object.keys(schema.patternProperties).length;
   if (keys < 500 || patterns < 50 || !schema.properties['core.bare'])
     throw new Error(`Incomplete git config parse: ${keys} keys, ${patterns} patterns`);
   emit(out, {
     schemas: { config: schema },
+    nesting: { config: nesting(schema) },
     version,
+    delta,
     source: `https://github.com/${REPOSITORY}/tree/${version}/Documentation/config`,
   });
   console.log(`git ${version}: ${keys} keys, ${patterns} patterns, ${names.length} files`);
 }
-module.exports = { convert, main, recent };
+module.exports = { convert, deltaOptions, nesting, main, recent };
 if (require.main === module) main(process.argv[2]);

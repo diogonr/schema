@@ -7,6 +7,14 @@
   },
   "sources": [
     {
+      "url": "https://raw.githubusercontent.com/dandavison/delta/0.23.0/src/cli.rs",
+      "sha256": "36f88cbda81d80f7c8a17a2e98491c960f3251b60df81929bd0c77046613452a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dandavison/delta/0.23.0/src/options/set.rs",
+      "sha256": "77ad0f54bdec79deb6c7f80857e47ae992c9f1ed1944b9efed025881f7cfd54d"
+    },
+    {
       "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/add.adoc",
       "sha256": "580cff013d68cb8eb3be8ac80dc8ff07b04d679776ce91cdc1b0664bede9371d"
     },
@@ -393,20 +401,27 @@
     {
       "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/worktree.adoc",
       "sha256": "e5d0cce7c402c53cb224865f87b9cf9027a31cfd8d664bed32c6bb0e6a2e0729"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/gitattributes.adoc",
+      "sha256": "4ca89456d5b3cf9c4fe3c5f1a020ec86ef81be50b3d5c00f40c15edce9bd3bde"
     }
   ],
   "coverage": {
     "config": {
-      "properties": 686,
+      "properties": 785,
       "untyped": 577,
       "undescribed": 0,
       "open": 1
     }
   },
   "files": [
-    "config.schema.json",
     "config.lean.schema.json",
-    "config.nested.schema.json"
+    "config.nested.schema.json",
+    "config.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/git/versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/git/versions.json",
+  "details": {
+    "delta": "0.23.0"
+  }
 }

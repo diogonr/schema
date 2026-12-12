@@ -159,6 +159,13 @@ test('published schemas: valid offline, and each lean variant accepts what its f
       equivalent(load('full'), load('lean'));
       if (variants.nested) {
         const full = load('full');
+        // git's keys are listed a second time in lower case.
+        const members = node => {
+          const names = Object.keys(node.properties || {});
+          return Object.entries(node.properties || {}).flatMap(([name, value]) =>
+            app === 'git' && names.some(other => other !== name && other.toLowerCase() === name) ? [] : [value],
+          );
+        };
         const walk = node => {
           if (node['x-path'] !== undefined) {
             const value = resolve(
@@ -167,13 +174,11 @@ test('published schemas: valid offline, and each lean variant accepts what its f
             );
             const { 'x-path': key, ...rest } = node;
             assert.deepEqual(rest, value.$ref ? { allOf: [value] } : value, key);
-          } else for (const child of Object.values(node.properties || {})) walk(child);
+          } else for (const child of members(node)) walk(child);
         };
         const paths = [];
         const collect = node =>
-          node['x-path'] !== undefined
-            ? paths.push(node['x-path'])
-            : Object.values(node.properties || {}).forEach(collect);
+          node['x-path'] !== undefined ? paths.push(node['x-path']) : members(node).forEach(collect);
         walk(load('nested'));
         collect(load('nested'));
         assert.deepEqual(paths.sort(), Object.keys(full.properties).sort());

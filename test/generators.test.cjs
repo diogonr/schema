@@ -291,6 +291,100 @@ const struct options_table_entry options_table[] = {
   assert.equal(properties['after-new-window'].anyOf.length, 2);
   assert.ok('^@' in patternProperties);
 });
+test('containers: the Go structs add missing keys and move those upstream shows under the wrong table', () => {
+  const schema = containers.convert(
+    `[engine]
+
+# [engine.destinations]
+# Directory of volumes.
+#volume_path = "/volumes"
+`,
+    'x',
+  );
+  const source = `type Config struct {
+	Engine EngineConfig \`toml:"engine"\`
+}
+
+type EngineConfig struct {
+	VolumePath string \`toml:"volume_path,omitempty"\`
+	Destinations map[string]Destination \`toml:"destinations,omitempty"\`
+	// Locks.
+	Locks uint32 \`toml:"locks,omitempty"\`
+}
+
+type Destination struct {
+	URI string \`toml:"uri"\`
+}
+`;
+  const { engine } = containers.merge(schema, source, 'Config').properties;
+  assert.deepEqual(engine.properties.volume_path, { type: 'string', description: 'Directory of volumes.' });
+  assert.deepEqual(engine.properties.locks, { type: 'integer', description: 'Locks.' });
+  assert.deepEqual(engine.properties.destinations.properties, {});
+  assert.deepEqual(engine.properties.destinations.additionalProperties.properties, { uri: { type: 'string' } });
+});
+
+test('git: the nested view types aliases, diff drivers and Delta, in either case', () => {
+  const delta = gitConfig.deltaOptions(
+    `pub struct Opt {
+    #[arg(long = "line-numbers")]
+    /// Show line numbers.
+    ///
+    /// More.
+    pub line_numbers: bool,
+
+    #[arg(long = "tabs", default_value = "8")]
+    pub tab_width: usize,
+
+    #[arg(long = "features")]
+    pub features: Option<String>,
+
+    #[arg(long = "diff-highlight")]
+    pub diff_highlight: bool,
+
+    #[arg(long = "diff-so-fancy")]
+    pub diff_so_fancy: bool,
+
+    #[arg(long = "show-config")]
+    pub show_config: bool,
+}
+`,
+    'set_options!(\n [\n // Note.\n line_numbers,\n tab_width\n ],',
+  );
+  assert.deepEqual(delta['line-numbers'], { type: 'boolean', description: 'Show line numbers.' });
+  assert.equal(delta.tabs.type, 'integer');
+  assert.equal(delta['show-config'], undefined);
+  const schema = gitConfig.convert(
+    [
+      `alias.*::
+alias.*.command::
+	Aliases.
+
+diff.<driver>.textconv::
+	The command.
+
+help.autoCorrect::
+	Correct.
+`,
+    ],
+    delta,
+  );
+  const nested = require('../lib/schema.cjs').nest(schema, gitConfig.nesting(schema));
+  const accepts = new Ajv({ strict: false }).compile(nested);
+  assert.equal(
+    accepts({
+      alias: { st: 'status', x: { command: 'log' } },
+      diff: { json: { textconv: 'jq -S .' } },
+      delta: { 'line-numbers': true, mine: { tabs: 4 } },
+      help: { autocorrect: 'prompt' },
+    }),
+    true,
+  );
+  assert.equal(accepts({ alias: { st: true } }), false);
+  assert.equal(accepts({ diff: { json: { textconv: 1 } } }), false);
+  assert.equal(accepts({ delta: { mine: { 'line-numbers': 'x' } } }), false);
+  assert.equal(nested.properties.help.properties.autocorrect.description, undefined);
+});
+
 test('git: reads keys, placeholders, sub-lists and stated types', () => {
   const { properties, patternProperties } = gitConfig.convert([
     `core.bare::
