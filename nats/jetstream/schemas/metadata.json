@@ -3,7 +3,8 @@
   "version": "v0.5.2",
   "source": "https://github.com/nats-io/jsm.go/tree/v0.5.2/schemas/jetstream/api/v1",
   "generator": {
-    "revision": "6f426aaf70c25c0bff9d42d973672e56b653b212369cbe30392d013a632c1a54"
+    "revision": "2b04860a723064f79a618193319c6afd4d87c7017cd1594b8471907058f95c02",
+    "method": "jsm.go schemas"
   },
   "sources": [
     {
@@ -38,5 +39,17 @@
     "stream.lean.schema.json",
     "consumer.schema.json",
     "consumer.lean.schema.json"
-  ]
+  ],
+  "prerelease": false,
+  "app": "jetstream",
+  "schemas": {
+    "consumer": {
+      "format": "json",
+      "filenames": []
+    },
+    "stream": {
+      "format": "json",
+      "filenames": []
+    }
+  }
 }
