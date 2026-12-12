@@ -1,0 +1,14 @@
+{
+  "version": "v2.14.11-RC.2",
+  "source": "https://raw.githubusercontent.com/nats-io/nats-server/v2.14.11-RC.2/server/opts.go",
+  "jetstream": "https://github.com/nats-io/jsm.go/tree/v0.5.2/schemas/jetstream/api/v1",
+  "files": [
+    "server.schema.json",
+    "server.lean.schema.json",
+    "stream.schema.json",
+    "stream.lean.schema.json",
+    "consumer.schema.json",
+    "consumer.lean.schema.json"
+  ],
+  "prerelease": true
+}
