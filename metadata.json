@@ -1,0 +1,9 @@
+{
+  "version": "160.0.8157.0",
+  "source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/160.0.8157.0/components/policy/resources/templates",
+  "files": [
+    "policies.schema.json",
+    "policies.lean.schema.json"
+  ],
+  "prerelease": true
+}
