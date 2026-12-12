@@ -1,0 +1,9 @@
+{
+  "version": "161.0.8198.0",
+  "source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/161.0.8198.0/components/policy/resources/templates",
+  "files": [
+    "policies.schema.json",
+    "policies.lean.schema.json"
+  ],
+  "prerelease": true
+}
