@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Download and run a pinned stable VS Code release on its native OS."""
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "dist"
+BASE = "https://update.code.visualstudio.com"
+TARGETS = {
+    ("Linux", "x86_64"): ("linux-x64", "code", "linux"),
+    ("Linux", "aarch64"): ("linux-arm64", "code", "linux"),
+    ("Darwin", "arm64"): ("darwin-arm64", "Visual Studio Code.app/Contents/MacOS/Electron", "macos"),
+    ("Darwin", "x86_64"): ("darwin", "Visual Studio Code.app/Contents/MacOS/Electron", "macos"),
+    ("Windows", "amd64"): ("win32-x64-archive", "Code.exe", "windows"),
+    ("Windows", "arm64"): ("win32-arm64-archive", "Code.exe", "windows"),
+}
+SCOPES = ("user", "workspace", "folder", "default", "profile", "machine")
+
+
+def run(*args, **kwargs):
+    subprocess.run([str(a) for a in args], check=True, **kwargs)
+
+
+def download(url, dest):
+    run("curl.exe" if os.name == "nt" else "curl", "--fail", "--silent",
+        "--show-error", "--location", "--retry", "3", url, "-o", dest)
+
+
+def main():
+    if len(sys.argv) != 2 or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", sys.argv[1]):
+        raise SystemExit("Usage: python scripts/export.py VERSION (stable version)")
+    version = sys.argv[1]
+    system = platform.system()
+    target, executable, variant = TARGETS[(system, platform.machine().lower())]
+    if OUT.exists():
+        raise SystemExit("Remove dist/ before exporting again")
+    with tempfile.TemporaryDirectory(prefix="vscode-schema-") as temp:
+        work = Path(temp)
+        install = work / "code"
+        install.mkdir()
+        workspace = work / "workspace"
+        workspace.mkdir()
+        archive = work / ("code.tar.gz" if system == "Linux" else "code.zip")
+        download(f"{BASE}/{version}/{target}/stable", archive)
+        if system == "Linux":
+            run("tar", "-xzf", archive, "-C", install, "--strip-components=1")
+            # GitHub's ephemeral Linux runners need the official Chromium SUID
+            # helper configured. Keep Electron sandboxing enabled.
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                helper = install / "chrome-sandbox"
+                run("sudo", "chown", "root:root", helper)
+                run("sudo", "chmod", "4755", helper)
+        elif system == "Darwin":
+            run("ditto", "-x", "-k", archive, install)
+        else:
+            shutil.unpack_archive(archive, install)
+        env = dict(os.environ, VSCODE_VERSION=version, SCHEMA_OUTPUT=str(OUT))
+        args = [
+            install / executable, workspace,
+            f"--user-data-dir={work / 'user-data'}",
+            f"--extensions-dir={work / 'extensions'}",
+            f"--extensionDevelopmentPath={ROOT / 'extractor'}",
+            f"--extensionTestsPath={ROOT / 'extractor' / 'export.cjs'}",
+            "--skip-welcome", "--skip-release-notes", "--disable-updates",
+            "--disable-workspace-trust", "--disable-gpu",
+        ]
+        if system == "Linux":
+            args = ["xvfb-run", "-a", *args]
+        run(*args, env=env, timeout=300)
+    metadata_path = OUT / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    expected_platform = {"linux": "linux", "macos": "darwin", "windows": "win32"}[variant]
+    if metadata["version"] != version or metadata["platform"] != expected_platform:
+        raise RuntimeError(f"Unexpected export: {metadata}")
+    files = set(metadata["files"])
+    if not {f"{scope}.schema.json" for scope in SCOPES} <= files:
+        raise RuntimeError("Missing settings scope")
+    for filename in files:
+        if Path(filename).name != filename or not filename.endswith(".schema.json"):
+            raise RuntimeError(f"Invalid exported filename: {filename}")
+        json.loads((OUT / filename).read_text(encoding="utf-8"))
+    metadata.update(variant=variant, channel="stable", downloadTarget=target)
+    metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    download(f"https://raw.githubusercontent.com/microsoft/vscode/{version}/LICENSE.txt",
+             OUT / "UPSTREAM-LICENSE.txt")
+
+
+if __name__ == "__main__":
+    main()
