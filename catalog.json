@@ -1060,6 +1060,23 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/timesyncd.schema.json"
     },
     {
+      "name": "TeamCity: pipeline",
+      "description": "Unofficial: TeamCity pipeline file",
+      "fileMatch": [
+        ".teamcity.yml",
+        ".teamcity.yaml"
+      ],
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/pipeline.schema.json"
+    },
+    {
+      "name": "TeamCity: teamcity",
+      "description": "Unofficial: TeamCity teamcity file",
+      "fileMatch": [
+        "teamcity.toml"
+      ],
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/teamcity.schema.json"
+    },
+    {
       "name": "Temporal: dynamicconfig",
       "description": "Unofficial: Temporal dynamicconfig file",
       "fileMatch": [
