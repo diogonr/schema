@@ -1,0 +1,13 @@
+{
+  "editor": "zed",
+  "channel": "stable",
+  "latest": "1.32.0",
+  "versions": [
+    "1.32.0"
+  ],
+  "scopes": [
+    "settings",
+    "project"
+  ],
+  "platform": "linux"
+}
