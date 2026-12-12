@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "v1.9.1",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/"
+    }
+  ]
+}
