@@ -62,6 +62,46 @@ gh workflow run publish-zed.yml -f version=1.32.0
 
 Omit the version to export the current stable release. Zed releases are checked independently every day; versioned snapshots are preserved and backfills do not replace latest. The release archive is verified against the SHA-256 digest published by GitHub before execution.
 
+## Standard Schema / Standard JSON Schema (JavaScript and TypeScript)
+
+The static JSON files above remain the canonical editor exports. [Standard Schema](https://standardschema.dev/) is a JavaScript interface, not a JSON file format. The public [ES module](https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/standard/index.mjs) and its [TypeScript declarations](https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/standard/index.d.mts) expose both V1 interfaces. No npm registry package is published yet.
+
+For Node.js 20+ (ES modules), download the adapter into your project:
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/standard/index.mjs -o editor-schemas.mjs
+curl -fsSL https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/standard/index.d.mts -o editor-schemas.d.mts
+npm install ajv
+~~~
+
+~~~js
+import { loadStandardSchema, loadStandardJSONSchema } from "./editor-schemas.mjs";
+
+const vscode = await loadStandardSchema({
+  editor: "vscode",
+  platform: "macos",
+  scope: "folder",
+  version: "latest",
+  strict: true,
+});
+
+console.log(vscode["~standard"].validate({ "editor.formatOnSave": true }));
+console.log(vscode["~standard"].jsonSchema.input({ target: "draft-07" }));
+
+const zed = await loadStandardJSONSchema({
+  editor: "zed",
+  scope: "project",
+  version: "1.32.0",
+});
+const schema = zed["~standard"].jsonSchema.output({ target: "draft-2019-09" });
+~~~
+
+Use `loadStandardJSONSchema` if you only need schema conversion: it has no runtime dependencies. Use `loadStandardSchema` for both interfaces: the default compiler is Ajv 8, loaded only when validation is requested. You may instead provide `{ compile: (schema, target) => validator }` with a synchronous boolean-returning validator and optional Ajv-style errors. Loading is asynchronous; conversion and validation of the loaded object are synchronous. Validation does not coerce values or apply defaults. The default compiler ignores unknown editor-specific keywords and disables its metaschema precheck to accommodate known upstream deviations; compilation errors still propagate.
+
+The adapter bundles sibling JSON documents on load, preserving local pointer targets and cycles, and refuses mixed dialects, unsupported resource identities during relocation, and missing references. It leaves absolute HTTP(S) references unchanged (not fetched automatically). Zed's current schemas are already standalone. Only the source dialect is exposed (VS Code draft-07, Zed 2019-09); requesting a different target throws rather than relabeling the schema. Input and output have the same schema because validation does not transform values. The TypeScript interface declares unknown input/output, not invented static types for thousands of settings.
+
+An optional `{ fold: true }` compacts simple primitive const/enum alternatives after bundling. It is conservative: overlapping oneOf alternatives and potentially referenced alternative positions are not moved. Object discriminators and annotated alternatives are left unchanged. This is a separate representation, not a change to the original schema. It does not promise a specific size reduction.
+
 ## Validation
 
 Before publication, both exporters parse every declared schema and check local and cross-file JSON references. The Python `jsonschema` validator tests representative valid and invalid settings, and reports upstream metaschema compatibility warnings. VS Code additionally tests the strict root behavior. HTTP references are reported, not fetched as part of graph validation. After publication the workflows smoke-test public raw HTTPS URLs. This is not exhaustive validation of every possible setting or external dependency.
