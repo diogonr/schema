@@ -42,6 +42,7 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `temporal/` `dynamicconfig`                                                                                                                                              | Temporal server dynamic config                                                             | `common/dynamicconfig/constants.go`                                                                                                                                                                              |
 | `valkey/` `valkey`                                                                                                                                                       | `valkey.conf` directives, as a JSON object                                                 | `src/config.c` and the annotated `valkey.conf`                                                                                                                                                                   |
 | `freedesktop/` `desktop`, `mimeapps`, `basedir`, `user-dirs`, `icon-theme`, `sound-theme`                                                                                | `.desktop` files, `mimeapps.list`, XDG variables, `user-dirs.dirs`, theme indexes          | The freedesktop.org specifications                                                                                                                                                                               |
+| `caddy/` `caddyfile`, `config`                                                                                                                                           | A Caddyfile as nested objects (below); Caddy's JSON config                                 | Caddy's Go source: Caddyfile parsers, module IDs, `json:` and `caddy:` struct tags, doc comments                                                                                                                 |
 | `systemd/` `network`, `netdev`, `link`, `nspawn`, `system`, `logind` and other daemon files                                                                              | networkd, nspawn and daemon ini files                                                      | systemd's parser tables and manuals                                                                                                                                                                              |
 
 Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
@@ -97,6 +98,25 @@ The mapping is reversible through `x-path`, not through the object names:
 file names of each schema, the generator's commit and method, the SHA-256 of everything downloaded, and `coverage`,
 which counts properties left untyped or without a description and objects that accept unknown keys. It does not list
 upstream settings a generator skipped.
+
+## Caddyfile view
+
+`caddy/caddyfile` describes a Caddyfile as nested objects: `global` is the global options block, `(name)` a snippet,
+`&(name)` a named route, and any other key a site address (or a comma list of them). In a block a key is a directive,
+or `@name` for a named matcher. A value is `true` (no arguments), a string or number (one argument), a list of
+arguments, or an object of subdirectives with the line's arguments under `args`; a directive given more than once is a
+list of those. Blocks that hold directives (`handle`, `route`, `handle_path`, …) take directives again.
+
+```json
+{
+  "global": { "email": "a@b.c" },
+  "example.com": {
+    "@api": { "path": "/api/*" },
+    "encode": ["zstd", "gzip"],
+    "reverse_proxy": { "args": ["@api", "localhost:9000"], "header_up": "Host {host}" }
+  }
+}
+```
 
 ## Versions
 
@@ -172,6 +192,11 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 - **sysctl**: only the networking documents state types. **git**: most keys are untyped. Both allow unknown keys.
 - **openssh**: `Host` and `Match` blocks cannot be expressed.
 - **kde**: only what `.kcfg` files declare, plus a short list of keys that C++ reads by hand, so colour sections of `kdeglobals` are missing.
+- **caddy**: `config` closes the structs of Caddy's own modules, as Caddy decodes them strictly, but accepts any module
+  name it does not ship, with any keys; keys are matched in their exact case, though Go also takes other cases.
+  Types from outside the repository, such as acmez's `acme.EAB`, are left open. `caddyfile` types the names of
+  directives, global options, matchers and subdirectives, not their arguments. Names Caddy does not ship are accepted
+  for plugins, except those one edit away from a name it does, which are taken as typos.
 - **mimir**: hidden settings are not in the descriptor, so they are rejected.
 - **containers**: types come from the example values, and unknown keys are allowed.
 
@@ -200,4 +225,4 @@ Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 
 `nats/server/` comes from nats-server (Apache-2.0), `postgres/` from PostgreSQL, `temporal/` from Temporal (MIT), `valkey/` from Valkey (BSD-3-Clause), `freedesktop/` from the freedesktop.org specifications.
 
-`litellm/` comes from LiteLLM (MIT), `clickhouse/` from ClickHouse (Apache-2.0), `grafana/grafana/` from Grafana (AGPL-3.0, with the license beside it).
+`caddy/` comes from Caddy (Apache-2.0, with the license beside it). `litellm/` comes from LiteLLM (MIT), `clickhouse/` from ClickHouse (Apache-2.0), `grafana/grafana/` from Grafana (AGPL-3.0, with the license beside it).
