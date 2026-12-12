@@ -1,0 +1,24 @@
+{
+  "version": "v26.10",
+  "source": "https://gitlab.freedesktop.org/xdg/xdg-specs/-/tree/v26.10",
+  "unversioned": [
+    "https://specifications.freedesktop.org/icon-theme/latest/",
+    "https://gitlab.freedesktop.org/xdg/sound-theme-spec/-/raw/master/spec/sound-theme-spec.xml",
+    "https://gitlab.freedesktop.org/xdg/xdg-user-dirs/-/raw/master/data/user-dirs.defaults"
+  ],
+  "files": [
+    "basedir.lean.schema.json",
+    "basedir.schema.json",
+    "desktop.lean.schema.json",
+    "desktop.schema.json",
+    "icon-theme.lean.schema.json",
+    "icon-theme.schema.json",
+    "mimeapps.lean.schema.json",
+    "mimeapps.schema.json",
+    "sound-theme.lean.schema.json",
+    "sound-theme.schema.json",
+    "user-dirs.lean.schema.json",
+    "user-dirs.schema.json"
+  ],
+  "prerelease": false
+}
