@@ -12,7 +12,9 @@ on:
     branches: [main]
     paths:
       - 'extractor/**'
-      - 'scripts/**'
+      - 'scripts/export.py'
+      - 'scripts/export.sh'
+      - 'scripts/validate_schemas.py'
       - 'test/**'
       - '.github/workflows/publish.yml'
 permissions:
@@ -35,6 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node --test test/*.test.cjs
+      - run: python3 -m unittest discover -s test -p 'test_*.py'
       - name: Resolve stable version
         id: check
         env:
@@ -57,7 +60,7 @@ jobs:
             for variant in linux macos windows; do
               for base in schemas/latest "schemas/versions/$version"; do
                 file="$base/$variant/metadata.json"
-                if [[ ! -f "$file" ]] || [[ "$(jq -r .version "$file")" != "$version" ]]; then
+                if [[ ! -f "$file" ]] || [[ "$(jq -r .version "$file")" != "$version" ]] || [[ ! -s "$base/$variant/folder.strict.schema.json" ]]; then
                   needed=true
                 fi
               done
@@ -92,6 +95,10 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: python scripts/export.py "$VERSION"
         shell: bash
+      - name: Validate references and strict variants
+        run: |
+          python -m pip install jsonschema==4.25.1
+          python scripts/validate_schemas.py dist --editor vscode --strict --smoke
       - uses: actions/upload-artifact@v4
         with:
           name: schemas-${{ matrix.variant }}
@@ -125,9 +132,7 @@ jobs:
             metadata="dist/schemas-$variant/metadata.json"
             jq -e --arg v "$VERSION" --arg os "$variant" \
               '.version == $v and .variant == $os and .channel == "stable"' "$metadata" >/dev/null
-            for scope in user workspace folder default profile machine; do
-              test -s "dist/schemas-$variant/$scope.schema.json"
-            done
+            python3 scripts/validate_schemas.py "dist/schemas-$variant" --editor vscode --strict
           done
 
           snapshot="schemas/versions/$VERSION"
@@ -138,10 +143,13 @@ jobs:
             if [[ ! -d "$snapshot/$variant" ]]; then
               cp -a "dist/schemas-$variant" "$snapshot/$variant"
             fi
+            # Derive strict roots from the archived native bytes, never replace native snapshots.
+            python3 scripts/validate_schemas.py "$snapshot/$variant" --editor vscode --strict
           done
           if [[ ! -f "$snapshot/metadata.json" ]]; then
             cp -a "$snapshot/linux/." "$snapshot/"
           fi
+          python3 scripts/validate_schemas.py "$snapshot" --editor vscode --strict
           if [[ "$UPDATE_LATEST" == true ]]; then
             rm -rf schemas/latest
             mkdir -p schemas/latest
@@ -165,7 +173,7 @@ jobs:
           versions.sort(key=lambda s: tuple(map(int, s.split("."))), reverse=True)
           latest = root / "latest" / "metadata.json"
           catalog = {"channel": "stable", "latest": json.loads(latest.read_text())["version"] if latest.is_file() else None,
-                     "versions": versions, "variants": variants, "scopes": scopes}
+                     "versions": versions, "variants": variants, "scopes": scopes, "strictVariants": True}
           (root / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
           PY
           git add schemas/
@@ -174,3 +182,19 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Publish VS Code $VERSION settings schemas (all platforms)"
           git push origin "HEAD:$BRANCH"
+      - name: Verify published raw HTTPS files
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          UPDATE_LATEST: ${{ needs.plan.outputs.update_latest }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH/schemas"
+          for variant in linux macos windows; do
+            for file in folder.schema.json folder.strict.schema.json metadata.json; do
+              curl -fsSL --retry 5 --retry-all-errors "$base/versions/$VERSION/$variant/$file" | jq -e 'type == "object"' >/dev/null
+              if [[ "$UPDATE_LATEST" == true ]]; then
+                curl -fsSL --retry 5 --retry-all-errors "$base/latest/$variant/$file" | jq -e 'type == "object"' >/dev/null
+              fi
+            done
+          done
