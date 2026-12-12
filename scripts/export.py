@@ -111,8 +111,24 @@ def main():
         json.loads((OUT / filename).read_text(encoding="utf-8"))
     metadata.update(variant=variant, channel="stable", downloadTarget=target)
     metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    download(f"https://raw.githubusercontent.com/microsoft/vscode/{version}/LICENSE.txt",
-             OUT / "UPSTREAM-LICENSE.txt")
+    # Reuse an already archived notice for this exact upstream version. This
+    # avoids repeatedly hitting the raw CDN when regenerating strict variants.
+    notice = OUT / "UPSTREAM-LICENSE.txt"
+    archived = ROOT / "schemas" / "versions" / version / "UPSTREAM-LICENSE.txt"
+    if archived.is_file():
+        shutil.copyfile(archived, notice)
+    else:
+        try:
+            download(f"https://raw.githubusercontent.com/microsoft/vscode/{version}/LICENSE.txt", notice)
+        except subprocess.CalledProcessError:
+            # GitHub's contents endpoint serves the identical versioned source file.
+            run("curl.exe" if os.name == "nt" else "curl", "--fail", "--silent",
+                "--show-error", "--location", "--retry", "5",
+                "-H", "Accept: application/vnd.github.raw+json",
+                f"https://api.github.com/repos/microsoft/vscode/contents/LICENSE.txt?ref={version}",
+                "-o", notice)
+    if "MIT License" not in notice.read_text(encoding="utf-8"):
+        raise ValueError("Unexpected upstream license text")
 
 
 if __name__ == "__main__":
