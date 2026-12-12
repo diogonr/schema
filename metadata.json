@@ -1,0 +1,11 @@
+{
+  "version": "V_10_6_P2",
+  "source": "https://github.com/openssh/openssh-portable/tree/V_10_6_P2",
+  "files": [
+    "ssh_config.lean.schema.json",
+    "ssh_config.schema.json",
+    "sshd_config.lean.schema.json",
+    "sshd_config.schema.json"
+  ],
+  "prerelease": false
+}
