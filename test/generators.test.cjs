@@ -717,3 +717,30 @@ test('litellm: typed keys take os.environ references', () => {
   assert.ok(validate({ general_settings: { port: 'os.environ/PORT' } }));
   assert.ok(!validate({ general_settings: { port: 'eighty' } }));
 });
+
+test('kde: nests groups, adds hand-read keys and takes a one-value list', () => {
+  const source = text => ({ file: 'kwin/src/kwin.kcfg', text: `<kcfg><kcfgfile arg="true"/>${text}</kcfg>` });
+  const found = kde.convert([
+    source(
+      '<group name="Effect-overview"><entry name="BorderActivate" type="IntList"><default>7</default></entry></group>',
+    ),
+    source('<group name="a" parentGroupName="b"><entry name="c" type="Bool"/></group>'),
+  ]);
+  const schemas = kde.declare(found, file =>
+    file.endsWith('main.xml')
+      ? '<entry name="Image" type="String"/>'
+      : file.endsWith('device.cpp')
+        ? 'ConfigData<bool>>(QByteArrayLiteral("NaturalScroll") ConfigData<QString>>(QByteArrayLiteral("PointerAcceleration")'
+        : '"Show Inline Previews" "Show hidden files" "Sort by" "Sort directories first" "View Style" "Show Speedbar" "Places Icons Auto-resize" "Places Icons Static Size" "BrowserApplication" "MenuBar" "LayoutName" "autoload" "next activity" "previous activity" "IgnoreDefaults" "Prepend" "Append"',
+  );
+  const valid = (name, value) => new Ajv({ strict: false }).validate(schemas[name], value);
+  assert.ok(schemas.kwinrc.properties.b.properties.a.properties.c);
+  assert.ok(valid('kwinrc', { 'Effect-overview': { BorderActivate: 9 } }));
+  assert.ok(!valid('kwinrc', { 'Effect-overview': { BorderActivate: 'x' } }));
+  assert.ok(valid('kded5rc', { 'Module-x': { autoload: false } }));
+  assert.ok(!valid('kded5rc', { 'Module-x': { autoload: 'no' } }));
+  assert.ok(
+    valid('kcminputrc', { Libinput: { 1: { 2: { Mouse: { PointerAcceleration: '-0.200', NaturalScroll: true } } } } }),
+  );
+  assert.ok(!valid('kcminputrc', { Libinput: { 1: { 2: { Mouse: { NaturalScroll: 1 } } } } }));
+});

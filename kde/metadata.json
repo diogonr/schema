@@ -1,6 +1,5 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "kde",
   "version": "v6.8.4",
   "source": "https://github.com/KDE/kwin/tree/v6.8.4",
   "details": {
@@ -10,30 +9,536 @@
       "plasma-desktop": "v6.8.4",
       "kscreenlocker": "v6.8.4",
       "dolphin": "v26.08.3",
-      "kwallet": "v6.32.0"
+      "kwallet": "v6.32.0",
+      "kio": "v6.32.0",
+      "kxmlgui": "v6.32.0",
+      "kded": "v6.32.0"
     }
   },
   "generator": {
-    "method": "KConfigXT files"
+    "revision": "51678651f81a76e440028223bfcffe596b7277aa5836902060c23af4b1595405",
+    "method": "KConfigXT files and the C++ that reads them"
   },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/panels/folders/dolphin_folderspanelsettings.kcfg",
+      "sha256": "01047bc5099aa4c2655b281f01096ca3c441e931490102528287c89ac53550c3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/panels/information/dolphin_informationpanelsettings.kcfg",
+      "sha256": "84f4252cb03079db6365cc3ec55a91a174d059f442bc8d65780a155fefa30a55"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/panels/places/dolphin_placespanelsettings.kcfg",
+      "sha256": "7503cae7b53552c264669e11f2a2bd1acdc9286e1a8d69d28cb05532f5af9b1f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/search/dolphin_searchsettings.kcfg",
+      "sha256": "169d793f7944d7af47c4b57ab0b2699bf7683ba35f165c49c9e83696d0098012"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_compactmodesettings.kcfg",
+      "sha256": "71fae3c213444bef40536583549d0dbddc92495468f0845ab72766f87e76bec8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_contentdisplaysettings.kcfg",
+      "sha256": "be7baa5fd2a38bdbff1764d9b1c1736f1613eacdf5b5174f4ed17e178bf5fa82"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_contextmenusettings.kcfg",
+      "sha256": "eae038e7c9aedb184ae568eb49be38a0b5cbc572ec616c8ddd8221ecd43a48ff"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_detailsmodesettings.kcfg",
+      "sha256": "0bffd196f87877699a109558af68b2c292173140cbbd0b4b00fea0ed2b6bbfa1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_directoryviewpropertysettings.kcfg",
+      "sha256": "47b28377cbe113e2f94966961df5494a68a2ba9098a55ba89b8b84852f99e45d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_generalsettings.kcfg",
+      "sha256": "0c542774061dca4588a07829abe572eaa40877d55cf2223747fdf4ba1dcce2b9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_iconsmodesettings.kcfg",
+      "sha256": "36ff7f1a892643930a1e6bc62da0034302d9f27faf7aa6001d446a4aac417508"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/dolphin/v26.08.3/src/settings/dolphin_versioncontrolsettings.kcfg",
+      "sha256": "2d465d2fb61d096b63fbce38594ef03f3e50b4bbe211ac0916359ec4119f6a1a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kded/v6.32.0/src/kded.cpp",
+      "sha256": "ef48ab4ff8c4d1c12e5653a776d856cca5e497a04a19493d19872bfa320ec48f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kio/v5.116.0/src/gui/openurljob.cpp",
+      "sha256": "c34b9e11eaaf6e0eba6df334a09e588040011d9f11c6b93d749eb0909f6b4700"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kio/v6.32.0/src/filewidgets/defaults-kfile.h",
+      "sha256": "8e4dc66d43d8fa6b07e61b7de18a05b5d9ea23001eb6bac68b170c60dfa1484e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kio/v6.32.0/src/filewidgets/kdiroperator.cpp",
+      "sha256": "61e62c2d3342b48e4bee6731a9e350967ffae23351e0f33a77060645c0eb70e0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kscreenlocker/v6.8.4/settings/kscreenlockersettings.kcfg",
+      "sha256": "ca3ef95b9f01109d14f5d19d3e2427ee08e0ac914e1b8f69f88545c6db5761e4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwallet/v6.32.0/src/kwalletsettings.kcfg",
+      "sha256": "b6bc379805a9bbcca86ae61e70d80cb1c5d887db15e8cd983ecf26d6cda5c733"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/backends/libinput/device.cpp",
+      "sha256": "d6ca7c85a0c87d171353659d79566639bb21706c11c41a1720b698ee1188dc64"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/animations/animationskdeglobalssettings.kcfg",
+      "sha256": "7685d8601967b5c176823fc8c13fe9c9c1abbb65c08ed657001690df63432a32"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/decoration/kwindecorationsettings.kcfg",
+      "sha256": "ef5fd1437963077f82af66dbe1d92d9d896526bc91467574eeabf7566295df56"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/desktop/virtualdesktopssettings.kcfg",
+      "sha256": "50cfe0a3a046e401c648d2dafcd9587c4a8e9ec29382d9b85bb7605544179ed9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/options/kwinoptions_kdeglobals_settings.kcfg",
+      "sha256": "482bfee6402c2f206bdf6d9c4a87eaae138da0d0bb79cfdd62827d2704d16bc2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/options/kwinoptions_settings.kcfg",
+      "sha256": "0507b5e29c8f96382a8aac6e4e3589303c9fc2a6daa66977435602b998cdd3ee"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/screenedges/kwinscreenedgeeffectsettings.kcfg",
+      "sha256": "78ebfe13d695a746875a44acb4f36499c29c3b4af93b8d5c06326c397162430a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/screenedges/kwinscreenedgescriptsettings.kcfg",
+      "sha256": "efa6b339199a273af9f3e8937fa7fa3dc550ea9c23534bbfca7e1989becf985f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/screenedges/kwinscreenedgesettings.kcfg",
+      "sha256": "58b69579a86005b1bbbf7a0fb4fb5f4049be90548b2ff4631e344297069b4fd2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/screenedges/kwintouchscreenedgeeffectsettings.kcfg",
+      "sha256": "4ae8e1e3c736219f332b1104b20c003fb214d4a63b47ca5077f7d2edb0a0786b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/screenedges/kwintouchscreenscriptsettings.kcfg",
+      "sha256": "cb168accd95d454ef5dadcaad175f0e660f896a69637bfbe63299b3a1a58d5dd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/screenedges/kwintouchscreensettings.kcfg",
+      "sha256": "28a422a4b13636751943f41f86a423fdec80dd70d5fc4303a15907ae69892128"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/tabbox/kwinswitcheffectsettings.kcfg",
+      "sha256": "7d0a59a14a10e94b807b83cb001fc496bbafa3b2dbf3534538b084469ee2aa4f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/tabbox/kwintabboxsettings.kcfg",
+      "sha256": "991104ab26186700107bcf713cd09750bd053ea6ba5eff171dc50171e6a000df"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/virtualkeyboard/virtualkeyboardsettings.kcfg",
+      "sha256": "4c5552133f2d264228d5f05a46d7cdff200ff9c0fc33d2360f676327a2250dd1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kcms/xwayland/kwinxwaylandsettings.kcfg",
+      "sha256": "225b292c226c7d003b115020af9bcd1a2465b3d7811e5b461fb04293470c4c7f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/kwin.kcfg",
+      "sha256": "68f0ed7a16b6d16d64370cdfeb394722aac04692265d014a621cee184993f736"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/blur/blur.kcfg",
+      "sha256": "6a4f5594e9f8e344e60f0372f993f082709a6391198a39fcd359a5bb14f4edd3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/colorblindnesscorrection/colorblindnesscorrectionconfig.kcfg",
+      "sha256": "0731399369b70e517c47547f4acd7558f11653e5df81c891d0f253b60321f8c4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/diminactive/diminactive.kcfg",
+      "sha256": "7d10760cee4cc7ac239c9ff503452540c1dd6627af1e41f72cd178abdfe0f5c2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/dwellclicker/dwellclickerconfig.kcfg",
+      "sha256": "7942d2a80ff8d3bc64525986b0752eb1341acd93e974a3f00603c9dccb93f043"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/fallapart/fallapart.kcfg",
+      "sha256": "b6002c63460ba9321997cb33a82dc6dfbb27aaf261054247aab48fcf180584e3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/glide/glide.kcfg",
+      "sha256": "194745a44b38c369be153d7c6acfee325fb1eda86e2c2a326730a1e36560fb22"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/hidecursor/hidecursorconfig.kcfg",
+      "sha256": "57c8e6a67823c7a7f0d2060707d7b5b21b4a8c7865b52afce5de9a38dcb0689b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/kscreen/kscreen.kcfg",
+      "sha256": "65d698718217549ff6ac835c0694b0cee058c1ddf063653b7d1b009c5d1ed370"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/magiclamp/magiclamp.kcfg",
+      "sha256": "9a1885a4cddbdcf09018ca5779bba7af39a8ce2f7b605ca64cb2cfc40bca59a4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/magnifier/magnifier.kcfg",
+      "sha256": "4820c04e4817727e9915f8c3d7ac3954cfb534a2b1311537fdef9a162c298bde"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/mouseclick/mouseclick.kcfg",
+      "sha256": "5761b8e7efcac200731ee1c8831cf00c8b4faf0e521be1a488326aa521cd5b8e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/mousemark/mousemark.kcfg",
+      "sha256": "15c3ce84cbbd22cd569b92eeec074f4c2bee608ece1843213b872aad189ecb64"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/nightlight/nightlightsettings.kcfg",
+      "sha256": "3a0044de0946dba4ad86c8baafa6160cd19214d73aa174a4c6e563281c3de244"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/nightlight/nightlightstate.kcfg",
+      "sha256": "743f41b9dc0ba80a3df8bfb11fe17b8971393f23e5ed905b515929f681f639d8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/overview/overviewconfig.kcfg",
+      "sha256": "496c1675c6aa3e73f648656e718b64e04b413763a42eaae2fc82022935ce6d6b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/shakecursor/shakecursorconfig.kcfg",
+      "sha256": "0c1bdd3667419a49092fea2ac66c8950ea3f4c673e500b56a3605ad5e0e93aa1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/sheet/sheet.kcfg",
+      "sha256": "d45349eb518561f1bdee9daadc825734d7c66754038ffe1e1280e859b28e0157"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/slide/slide.kcfg",
+      "sha256": "5081136cd7f8daba4bb653abd5dae67b509e6760ace97ddb3c1e5363ac13ad42"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/slidingpopups/slidingpopups.kcfg",
+      "sha256": "1516076fc1a30c1563811dcdaafd2624c0fe0335df3bba7c9e5642778a109a85"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/thumbnailaside/thumbnailaside.kcfg",
+      "sha256": "b7d3a54ad2064cafb4bc8bbc0d4f3b88cd01568b8fe9563c832a54ef9c7335e4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/trackmouse/trackmouse.kcfg",
+      "sha256": "5fdb5d5230fd0b257ee48bfe62a6e19043b6415b7ac79d2f805965cc72c87916"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/windowview/windowviewconfig.kcfg",
+      "sha256": "41534d2f5a01f7f5b7190a1eda632527bba705a723bb4afa57710853e0242ce7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/wobblywindows/wobblywindows.kcfg",
+      "sha256": "8545dd0da7bf0d70469b1eab8a5c7e3e2b582c42b0c9817aa967afab4a669f54"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/plugins/zoom/zoom.kcfg",
+      "sha256": "78f322bfd7f095416ca19d4c939671a19f0bd5033d0e72a2131d0ad83084411a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/rulebooksettingsbase.kcfg",
+      "sha256": "ab081b89454753eb11565629ad2079f1f100e1b0b9263aad9ab5b2ff4756988b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kwin/v6.8.4/src/rulesettings.kcfg",
+      "sha256": "d544907ff6d352a26490c52f6e362ca008c66f5e9cd43a38529feb1466e192f6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/kxmlgui/v6.32.0/src/kmainwindow.cpp",
+      "sha256": "cddad0eaaee600aba24a258039628893e338223c05757437e53d71089dc26b2f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/emojier/emojiersettings.kcfg",
+      "sha256": "af05f94e99c9632b53a1ce3201cefe4433d940f22dc85ca24c2fa18a4aa99a0c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/imports/activitymanager/switcherbackend.cpp",
+      "sha256": "30bebba4db0f4eaa0b66dde18be6b35cda8868772cf85a5950e8c8a32118329f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilitybell.kcfg",
+      "sha256": "ea9f9f6ad599603b2eea5869f500069b6375703b962afce6ae7ee2d38ee318d7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilitycolorblindnesscorrection.kcfg",
+      "sha256": "8c36432e2bf87d122018b78e9a0e28bf03035ae7c19c08b3a270603ab3715a5b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilitydwellclicker.kcfg",
+      "sha256": "bc8e37e13760e062c2eb1f9c1559aebba9d8c64e4ef8c414810952dda71a6d57"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilityinvert.kcfg",
+      "sha256": "f30206377362ce6d94f6af28f9b6006bab18e06f251edfc5c95b64d3bf752aed"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilitykeyboard.kcfg",
+      "sha256": "0bc2de565c5d08ee1465527904d3871148656cfe9b2367cc4bf79e43df3c7554"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilitykeyboardfilters.kcfg",
+      "sha256": "e86a5bba7830be7b404fa1974aa439d187b48e68108e4e157c5ed62c486e5aca"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilitymouse.kcfg",
+      "sha256": "608e0286ff86fd2c6b4ee95fb3aba381b36e393118f7bf3ade9623ded12c3770"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilityshakecursor.kcfg",
+      "sha256": "5cd81eda4e33a30443e226fc0409d17c947e6b88dff2588434b214b54c082c8d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/access/kcmaccessibilityzoommagnifier.kcfg",
+      "sha256": "465de6eeb107ccf5959e541dbb7dac6e040ee07f57b5648e6a7d8116b184e8f4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/gamecontroller/gamecontrolleremulationsettings.kcfg",
+      "sha256": "9b8499f48b2f1c6d1eff0cc5f266fcd1b942788fdb50da3f0fb1752715905cd7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/keyboard/keyboardmiscsettings.kcfg",
+      "sha256": "600c1236647d53d011f9524adc63e2c09979e1f3b4a9c3824f3d5fd2880c346b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/keyboard/keyboardsettings.kcfg",
+      "sha256": "c37ab3ba110dec78857d8a4bec0e09aabc487ab60dd632cc740e9f944c0f9c56"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/ksmserver/smserversettings.kcfg",
+      "sha256": "4c6e5e09563ccef153cd7f4167f3c1a51bc23a6be01ca3d9f1c0c975165715b8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/ksplash/splashscreensettings.kcfg",
+      "sha256": "297ea914e5136190c940bd995a8276734fe95de3f32b05ab0c935b5c9f465be0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/landingpage/landingpage_kdeglobalssettings.kcfg",
+      "sha256": "6db8846e5b2a83a66e1174c06856c41848f2a349a7d2c7dffff3309fa3823033"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/qtquicksettings/renderer.kcfg",
+      "sha256": "10a66baddbb9799a887c9b65da251ce002c798e44112188be775af3de5fe5458"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/recentFiles/kactivitymanagerd_plugins_settings.kcfg",
+      "sha256": "6951b6bdf9f91a73512d23f861e32ca87c3886019f209da007a4ee7edcf2ffb5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/runners/krunner/krunnersettingsbase.kcfg",
+      "sha256": "32618585d9b63a0620bd28a3ef46d3b533d4e929c632180ef20824fb6caee3c0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/workspaceoptions/workspaceoptions_kdeglobalssettings.kcfg",
+      "sha256": "617c008db1c366e7fde8876513890c93e8cd923e42a4c4ffb41fadb0b7bb1ae9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/workspaceoptions/workspaceoptions_kwinsettings.kcfg",
+      "sha256": "1cc10398b8b299611cf00566e6f5b7fa01aa25fed78be125b79fb78440735d63"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kcms/workspaceoptions/workspaceoptions_plasmasettings.kcfg",
+      "sha256": "6cadd143820739e6d0fd9de86537e3ef9bb9bb1dc482285ac610ed644af67e42"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/kded/screenreader/kcmaccessibilityscreenreader.kcfg",
+      "sha256": "27c7fdf853cce98a3d65abe0888f29b60afb1a0657939e46b27aac31cbecd6b1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/solid-device-automounter/kcm/LayoutSettings.kcfg",
+      "sha256": "9fc0c84c2a83b7b458bf569b6f99c4c1378407e4e3038f40fe1771fcd34cee0b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/solid-device-automounter/lib/AutomounterSettingsBase.kcfg",
+      "sha256": "11e13abf0228cdf8bfb7cc5f73935e4a748019d01378c24d86ca659607cd0349"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-desktop/v6.8.4/solid-device-automounter/lib/DeviceSettings.kcfg",
+      "sha256": "25eacfd0f74ebef00a91c231ae7db3b5fa3afec59043bb0ea2e82863123a4a4c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/applets/kicker/kastatsfavoritesmodel.cpp",
+      "sha256": "02304705467128b91068d817ad7d356e0e7d6d5b4ce1d925ec735012a7101b1c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/components/sessionsprivate/kscreenlockersettings.kcfg",
+      "sha256": "f0b69a985b2ae49412d591713d7501dd04b6a1bbf38b349b5263e58b9416a3ec"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/freespacenotifier/freespacenotifier.kcfg",
+      "sha256": "dd95a2d0371fbf33696dad1e4730d90b731886eb854c7655300a85473020f704"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/geotimezoned/geotimezonedstate.kcfg",
+      "sha256": "ddb176ea4c603e2116df25d0ad6874bff83f30206191a444dc1ff3189263a9d6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/colors/colorssettings.kcfg",
+      "sha256": "754a0d0d02733caac7c55615039e2ee22eabfa123f6197944a390b5bbfd444c7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/componentchooser/terminal_settings.kcfg",
+      "sha256": "7d0fae291c0ae16806aabdc8f878df5b8ff5aab5f930cf108c88137b7cb5588a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/cursortheme/cursorthemesettings.kcfg",
+      "sha256": "477649e4abd0474ca8cf4f50f827a70e834337d0fac2e34ccd44512cd068cf67"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/cursortheme/launchfeedbacksettings.kcfg",
+      "sha256": "8f6f4f49b46d459406ba060eb53130143827392194ba726ebd2a39362e8c36a3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/desktoptheme/desktopthemesettings.kcfg",
+      "sha256": "6b7107b147ca1ddf6e2d35e1faa39f171561a7514ee927e38e406745c0837f73"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/feedback/feedbacksettings.kcfg",
+      "sha256": "9f221ed13c245247afac29d2856177c72487e38977cd31d9844840670a58bff3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/fonts/fontsaasettingsbase.kcfg",
+      "sha256": "c05786973fada29955139845e67a2c4fd908668f636b90530f08ee985c665287"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/fonts/fontssettings.kcfg",
+      "sha256": "e1282dfc3162dccb57ae2ffa099203a9bf6d7c01458de5b493c62440471a44bf"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/icons/iconssettingsbase.kcfg",
+      "sha256": "372aa4b4fbbb8164198d6b063c9aefd80921a3a20212a0899d186112cb067367"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/lookandfeel/kded/lookandfeelautoswitcherstate.kcfg",
+      "sha256": "3352d4a3e2406118f3a7d7a7de2eebc062babb5221bd3d4e2f83316da5181c8b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/lookandfeel/lookandfeelsettings.kcfg",
+      "sha256": "98d0200eb628f35d543983eb61b562fd616b779bab550aa92b064351fdc89e88"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/nightlight/nightlightsettings.kcfg",
+      "sha256": "a70fb7165c3b5c795913e602e375fbffdc9089cb91d541203ac750b8c75dbd01"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/nighttime/nighttimesettings.kcfg",
+      "sha256": "f7f73ed7542e92c23f53e868341e0ed297ac90c37b918cfa8492482cab2f101c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/region_language/regionandlangsettingsbase.kcfg",
+      "sha256": "d91d9c8b1aebd0d20f8ef8889acd315f7e8e61073969844351deedacb1cf1330"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/soundtheme/soundthemesettings.kcfg",
+      "sha256": "d2d1511a9c2cc7548c479bc4584c0ea27d1b42cf15bc7b5ffcd485df9cc8aa3f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/kcms/style/stylesettings.kcfg",
+      "sha256": "0ca8e736f41859095cd0eaed5493ece1c4545baf3ecae3fc2550bcf989515ccd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/klipper/klipper.kcfg",
+      "sha256": "0de7f3efc46725b10c77df4bbddfad6a97c5eaa17223e978ee27458300323dbe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/libklookandfeel/klookandfeelmanifest.cpp",
+      "sha256": "26459c6213c9d04bb44e538f89cc030c753964601bd308a7615780dbc6385f26"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/libnotificationmanager/kcfg/badgesettings.kcfg",
+      "sha256": "27fbddb8537c58ea24be7ab83ca1e4a80c126c4c638513b8a27c632c81f7678f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/libnotificationmanager/kcfg/behaviorsettings.kcfg",
+      "sha256": "b8ec6500f55b338dd0ac0d4e4f41373b9e1e9bbf10886c6afe04e22e67f5a3b3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/libnotificationmanager/kcfg/donotdisturbsettings.kcfg",
+      "sha256": "d6eedee2c361988a66bba129044b47d8ea71f091fe39e6b12d9f4fce5de86614"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/libnotificationmanager/kcfg/eventsettings.kcfg",
+      "sha256": "86e8fd35d5ed2fdb965294ff6301058da2979ec35f31b87289758f7dceb76214"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/libnotificationmanager/kcfg/jobsettings.kcfg",
+      "sha256": "0c4c345f6915f7acb4c997f7e71948c06a9b5a58f6ef5988b4d0a7302256995b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/libnotificationmanager/kcfg/notificationsettings.kcfg",
+      "sha256": "166ef5b9765d7c56abb14205a7cba6a646cc6479b3df4f84d9c7da69b0b17bf6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/startkde/session-restore/smserversettings.kcfg",
+      "sha256": "4c6e5e09563ccef153cd7f4167f3c1a51bc23a6be01ca3d9f1c0c975165715b8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KDE/plasma-workspace/v6.8.4/wallpapers/image/imagepackage/contents/config/main.xml",
+      "sha256": "3246cbb85671d39c8f295f902dfdda03641fb1a992913b608cb901899b7841bd"
+    }
+  ],
   "coverage": {
     "dolphinrc": {
-      "properties": 99,
+      "properties": 110,
       "untyped": 0,
-      "undescribed": 15,
-      "open": 13
+      "undescribed": 26,
+      "open": 15
+    },
+    "kcminputrc": {
+      "properties": 24,
+      "untyped": 0,
+      "undescribed": 24,
+      "open": 3
+    },
+    "kded5rc": {
+      "properties": 1,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 2
     },
     "kdeglobals": {
-      "properties": 40,
+      "properties": 50,
       "untyped": 0,
-      "undescribed": 11,
-      "open": 7
+      "undescribed": 20,
+      "open": 8
+    },
+    "kglobalshortcutsrc": {
+      "properties": 3,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 2
+    },
+    "kicker-extra-favoritesrc": {
+      "properties": 4,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 2
     },
     "kscreenlockerrc": {
-      "properties": 10,
+      "properties": 26,
       "untyped": 0,
-      "undescribed": 6,
-      "open": 3
+      "undescribed": 9,
+      "open": 6
     },
     "kwalletrc": {
       "properties": 17,
@@ -42,24 +547,42 @@
       "open": 5
     },
     "kwinrc": {
-      "properties": 278,
+      "properties": 281,
       "untyped": 20,
-      "undescribed": 141,
-      "open": 39
+      "undescribed": 142,
+      "open": 40
+    },
+    "plasma-localerc": {
+      "properties": 13,
+      "untyped": 0,
+      "undescribed": 13,
+      "open": 3
     }
   },
   "files": [
     "dolphinrc.lean.schema.json",
     "dolphinrc.schema.json",
+    "kcminputrc.lean.schema.json",
+    "kcminputrc.schema.json",
+    "kded5rc.lean.schema.json",
+    "kded5rc.schema.json",
     "kdeglobals.lean.schema.json",
     "kdeglobals.schema.json",
+    "kglobalshortcutsrc.lean.schema.json",
+    "kglobalshortcutsrc.schema.json",
+    "kicker-extra-favoritesrc.lean.schema.json",
+    "kicker-extra-favoritesrc.schema.json",
     "kscreenlockerrc.lean.schema.json",
     "kscreenlockerrc.schema.json",
     "kwalletrc.lean.schema.json",
     "kwalletrc.schema.json",
     "kwinrc.lean.schema.json",
-    "kwinrc.schema.json"
+    "kwinrc.schema.json",
+    "plasma-localerc.lean.schema.json",
+    "plasma-localerc.schema.json"
   ],
+  "prerelease": false,
+  "app": "kde",
   "schemas": {
     "dolphinrc": {
       "format": "ini",
@@ -68,10 +591,38 @@
       ],
       "view": "{section: {key: value}}"
     },
+    "kcminputrc": {
+      "format": "ini",
+      "filenames": [
+        "**/kcminputrc"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kded5rc": {
+      "format": "ini",
+      "filenames": [
+        "**/kded5rc"
+      ],
+      "view": "{section: {key: value}}"
+    },
     "kdeglobals": {
       "format": "ini",
       "filenames": [
         "**/kdeglobals"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kglobalshortcutsrc": {
+      "format": "ini",
+      "filenames": [
+        "**/kglobalshortcutsrc"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "kicker-extra-favoritesrc": {
+      "format": "ini",
+      "filenames": [
+        "**/kicker-extra-favoritesrc"
       ],
       "view": "{section: {key: value}}"
     },
@@ -93,6 +644,13 @@
       "format": "ini",
       "filenames": [
         "**/kwinrc"
+      ],
+      "view": "{section: {key: value}}"
+    },
+    "plasma-localerc": {
+      "format": "ini",
+      "filenames": [
+        "**/plasma-localerc"
       ],
       "view": "{section: {key: value}}"
     }

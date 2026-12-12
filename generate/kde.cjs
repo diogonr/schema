@@ -1,13 +1,24 @@
 // KDE publishes no schema for its rc files. The KConfigXT (.kcfg) files that generate the settings classes declare
-// most groups and keys; applications also write keys by hand, so unknown ones are allowed.
+// most groups and keys; the rest are read by hand in C++, and listed below with the file that reads them. Applications
+// write more than that, so unknown ones are allowed. A group `[A][B]` is the object `A.B`.
 const path = require('node:path');
 const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
 
 // The smallest number of keys a complete parse of each file yields; kwalletrc has a kcfg only in newer releases.
-const FILES = { kwinrc: 150, kdeglobals: 25, kscreenlockerrc: 4, kwalletrc: 8, dolphinrc: 60 };
+const FILES = { kwinrc: 150, kdeglobals: 25, kscreenlockerrc: 4, kwalletrc: 8, dolphinrc: 60, 'plasma-localerc': 8 };
 // Plasma gives the version. Gear and Frameworks number their own: each takes its newest release of that time.
 const PLASMA = 'kwin';
-const REPOSITORIES = ['kwin', 'plasma-workspace', 'plasma-desktop', 'kscreenlocker', 'dolphin', 'kwallet'];
+const REPOSITORIES = [
+  'kwin',
+  'plasma-workspace',
+  'plasma-desktop',
+  'kscreenlocker',
+  'dolphin',
+  'kwallet',
+  'kio',
+  'kxmlgui',
+  'kded',
+];
 
 const unescape = text =>
   text.replace(
@@ -42,10 +53,11 @@ const TYPES = {
   longlong: { type: 'integer' },
   ulonglong: { type: 'integer', minimum: 0 },
   double: { type: 'number' },
-  stringlist: { type: 'array', items: { type: 'string' } },
-  pathlist: { type: 'array', items: { type: 'string' } },
-  urllist: { type: 'array', items: { type: 'string' } },
-  intlist: { type: 'array', items: { type: 'integer' } },
+  // A list of one value is written like the value, so a list takes that too.
+  stringlist: { type: ['array', 'string'], items: { type: 'string' } },
+  pathlist: { type: ['array', 'string'], items: { type: 'string' } },
+  urllist: { type: ['array', 'string'], items: { type: 'string' } },
+  intlist: { type: ['array', 'integer'], items: { type: 'integer' } },
   ...Object.fromEntries(
     ['string', 'password', 'path', 'url', 'color', 'font', 'datetime', 'time', 'size', 'rect', 'point'].map(type => [
       type,
@@ -96,7 +108,7 @@ function property(entry) {
   } else if (schema.type === 'integer' || schema.type === 'number') {
     if (number(value) !== undefined) schema.default = number(value);
   } else if (schema.type === 'string') schema.default = value;
-  else if (schema.type === 'array') {
+  else if (schema.items) {
     const items = value ? value.split(',') : [];
     schema.default = schema.items.type === 'integer' ? items.map(Number) : items;
   }
@@ -119,6 +131,102 @@ function merge(a, b) {
     else delete out[keyword];
   }
   return out;
+}
+
+const bool = { type: 'boolean' };
+const string = { type: 'string' };
+const list = { type: ['array', 'string'], items: string };
+
+// The file dialog stores its settings in whichever application's file opened it.
+const DIALOG = 'kio/src/filewidgets/kdiroperator.cpp';
+const DEFAULTS = 'kio/src/filewidgets/defaults-kfile.h';
+const dialog = [
+  ['Show Inline Previews', bool, DIALOG],
+  ['Show hidden files', bool, DIALOG],
+  ['Sort by', { enum: ['Name', 'Size', 'Date', 'Type'] }, DIALOG],
+  ['Sort directories first', bool, DIALOG],
+  ['View Style', { enum: ['Simple', 'Detail', 'Tree', 'DetailTree'] }, DIALOG],
+  ['Show Speedbar', bool, DEFAULTS],
+  ['Places Icons Auto-resize', bool, DEFAULTS],
+  ['Places Icons Static Size', { type: 'integer' }, DEFAULTS],
+];
+const switcher = 'plasma-workspace/libklookandfeel/klookandfeelmanifest.cpp';
+const FAVORITES = 'plasma-workspace/applets/kicker/kastatsfavoritesmodel.cpp';
+const ACTIVITIES = 'plasma-desktop/imports/activitymanager/switcherbackend.cpp';
+
+// [rc file, group path, key, schema, the file that reads it]. A path part starting with `^` matches group names.
+const DECLARED = [
+  ...['kdeglobals', 'dolphinrc'].flatMap(rc =>
+    dialog.map(([key, schema, file]) => [rc, ['KFileDialog Settings'], key, schema, file]),
+  ),
+  [
+    'kdeglobals',
+    ['General'],
+    'BrowserApplication',
+    { ...string, description: 'Read by KDE Frameworks 5; Frameworks 6 uses the MIME associations.', deprecated: true },
+    'kio@v5.116.0/src/gui/openurljob.cpp',
+  ],
+  ['dolphinrc', ['MainWindow'], 'MenuBar', { enum: ['Enabled', 'Disabled'] }, 'kxmlgui/src/kmainwindow.cpp'],
+  ['kwinrc', ['DesktopSwitcher'], 'LayoutName', string, switcher],
+  ['kwinrc', ['WindowSwitcher'], 'LayoutName', string, switcher],
+  ['kded5rc', ['^Module-'], 'autoload', bool, 'kded/src/kded.cpp'],
+  ['kglobalshortcutsrc', ['plasmashell'], 'next activity', string, ACTIVITIES],
+  ['kglobalshortcutsrc', ['plasmashell'], 'previous activity', string, ACTIVITIES],
+  ['kicker-extra-favoritesrc', ['General'], 'IgnoreDefaults', bool, FAVORITES],
+  ['kicker-extra-favoritesrc', ['General'], 'Prepend', list, FAVORITES],
+  ['kicker-extra-favoritesrc', ['General'], 'Append', list, FAVORITES],
+];
+// The settings of the image wallpaper, which the lock screen keeps under its own group.
+const WALLPAPER = 'plasma-workspace/wallpapers/image/imagepackage/contents/config/main.xml';
+// KWin declares the keys of an input device in one table, with their C++ types.
+const DEVICE = 'kwin/src/backends/libinput/device.cpp';
+const CPP = {
+  bool,
+  quint32: { type: 'integer', minimum: 0 },
+  qreal: { type: 'number' },
+  QString: { type: ['number', 'string'] },
+};
+
+// The object a group path names, made on the way there.
+function group(node, parts) {
+  for (const part of parts) {
+    const map = part.startsWith('^') ? 'patternProperties' : 'properties';
+    node[map] ||= {};
+    node[map][part] ||= { type: 'object', properties: {} };
+    node = node[map][part];
+  }
+  return node;
+}
+
+// Adds what kcfg files do not declare. `read` returns the text of a file, failing when there is none.
+function declare(files, read) {
+  const at = (rc, parts) => {
+    files[rc] ||= { $schema: DIALECT, title: rc, type: 'object', properties: {} };
+    return group(files[rc], parts);
+  };
+  for (const [rc, parts, key, schema, file] of DECLARED) {
+    if (!read(file).includes(`"${key}"`)) throw new Error(`${file} no longer names "${key}"`);
+    at(rc, parts).properties[key] = schema;
+  }
+  const wallpaper = at('kscreenlockerrc', ['Greeter', 'Wallpaper', 'org.kde.image', 'General']);
+  for (const entry of elements(read(WALLPAPER), 'entry')) wallpaper.properties[entry.name] = property(entry);
+  if (!wallpaper.properties.Image) throw new Error(`No Image in ${WALLPAPER}`);
+
+  const keys = Object.fromEntries(
+    [...read(DEVICE).matchAll(/ConfigData<(\w+)>>\(QByteArrayLiteral\("(\w+)"\)/g)]
+      .filter(([, type]) => CPP[type])
+      .map(([, type, key]) => [key, CPP[type]]),
+  );
+  if (!keys.NaturalScroll || !keys.PointerAcceleration) throw new Error(`Incomplete device table in ${DEVICE}`);
+  keys.PointerAcceleration = { ...keys.PointerAcceleration, minimum: -1, maximum: 1 };
+  // [Libinput][vendor][product][name]; [Libinput][Defaults] holds the fallbacks.
+  const device = { type: 'object', additionalProperties: { type: 'object', properties: keys } };
+  at('kcminputrc', []).properties.Libinput = {
+    type: 'object',
+    properties: { Defaults: { type: 'object' } },
+    additionalProperties: { type: 'object', additionalProperties: device },
+  };
+  return files;
 }
 
 // sources: [{ file, text }], `file` being `repository/path`. Returns { rcName: schema }.
@@ -145,24 +253,21 @@ function convert(sources) {
       }
     }
   }
-  const sorted = map => [...map].sort(([a], [b]) => (a < b ? -1 : 1));
   return Object.fromEntries(
-    sorted(found).map(([name, groups]) => [
-      name,
-      {
-        $schema: DIALECT,
-        title: name,
-        type: 'object',
-        properties: Object.fromEntries(
-          sorted(groups).map(([group, keys]) => [
-            group,
-            { type: 'object', properties: Object.fromEntries(sorted(keys)) },
-          ]),
-        ),
-      },
-    ]),
+    [...found].map(([name, groups]) => {
+      const schema = { $schema: DIALECT, title: name, type: 'object', properties: {} };
+      for (const [id, keys] of groups) {
+        const node = group(schema, id.split(']['));
+        for (const [key, value] of keys) node.properties[key] = value;
+      }
+      return [name, schema];
+    }),
   );
 }
+
+// How many keys a schema declares, in groups of any depth.
+const count = schema =>
+  Object.values(schema?.properties || {}).reduce((sum, child) => sum + (child.properties ? count(child) : 1), 0);
 
 const parts = tag =>
   tag
@@ -217,9 +322,16 @@ async function main(version, out = path.join(__dirname, '../kde')) {
       });
     }
   }
-  const schemas = convert(sources);
-  const count = schema =>
-    Object.values(schema?.properties || {}).reduce((sum, group) => sum + Object.keys(group.properties).length, 0);
+  // Each file at its repository's release, or at the tag its name pins.
+  const texts = new Map();
+  for (const file of new Set([...DECLARED.map(entry => entry[4]), WALLPAPER, DEVICE])) {
+    const [, repository, pinned, rest] = file.match(/^([^/@]+)(?:@([^/]+))?\/(.*)$/);
+    texts.set(
+      file,
+      await download(`https://raw.githubusercontent.com/KDE/${repository}/${pinned || releases[repository]}/${rest}`),
+    );
+  }
+  const schemas = declare(convert(sources), file => texts.get(file));
   for (const [name, expected] of Object.entries(FILES)) {
     if (name === 'kwalletrc' && !sources.some(source => source.file.startsWith('kwallet/'))) {
       console.log(`kde: kwallet ${releases.kwallet} has no kcfg, skipping kwalletrc`);
@@ -229,9 +341,9 @@ async function main(version, out = path.join(__dirname, '../kde')) {
   emit(out, { schemas, version, source: `https://github.com/KDE/kwin/tree/${version}`, releases });
   console.log(
     `kde ${version}: ${Object.entries(schemas)
-      .map(([name, schema]) => `${name} ${Object.keys(schema.properties).length} groups/${count(schema)} keys`)
+      .map(([name, schema]) => `${name} ${count(schema)}`)
       .join(', ')}`,
   );
 }
-module.exports = { convert, main, recent };
+module.exports = { convert, declare, main, recent };
 if (require.main === module) main(process.argv[2]);
