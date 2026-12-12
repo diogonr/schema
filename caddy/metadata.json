@@ -8,7 +8,7 @@
     ]
   },
   "generator": {
-    "revision": "d4211c81176b938a8abfc4bde096ebb98d596b880e68c1fb10d9a8345ddb06e1"
+    "revision": "ea7271673963b79b02a66c226f97c4f854546477ecfaa7940e4d3be0f3bdbdc9"
   },
   "sources": [
     {
@@ -24,10 +24,10 @@
       "open": 59
     },
     "config": {
-      "properties": 1055,
+      "properties": 965,
       "untyped": 1,
-      "undescribed": 209,
-      "open": 126
+      "undescribed": 100,
+      "open": 36
     }
   },
   "files": [

@@ -69,6 +69,16 @@ test('minimize: keeps cycles as references', () => {
   );
   assert.equal(inner.definitions[inner.properties.n.$ref.split('/').pop()].items.$ref, inner.properties.n.$ref);
 });
+test('minimize: keeps the names of definitions on request', () => {
+  const root = {
+    properties: { a: { $ref: '#/definitions/x.one' }, b: { $ref: '#/definitions/doc' } },
+    definitions: { 'x.one': { type: 'string' }, doc: { description: 'only text' }, unused: { type: 'null' } },
+  };
+  const out = minimize(new Map([['r.json', root]]), 'r.json', { names: true });
+  assert.deepEqual(out.properties.a, { $ref: '#/definitions/x.one' });
+  assert.deepEqual(out.properties.b, { description: 'only text' });
+  assert.deepEqual(Object.keys(out.definitions), ['x.one']);
+});
 test('minimize: folds value-only branches, but not overlapping oneOf ones', () => {
   assert.deepEqual(fold([{ const: 'a' }, { enum: ['b'] }], false), [{ enum: ['a', 'b'] }]);
   assert.equal(fold([{ enum: [1, 2] }, { enum: [2] }], true).length, 2);

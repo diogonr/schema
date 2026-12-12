@@ -163,19 +163,48 @@ const BASIC = {
   ),
 };
 
-// The JSON config: the struct `caddy.Config` and every module reachable from it, unknown modules accepted.
+// The JSON config: the struct `caddy.Config` and every module reachable from it. Definitions are named for what they
+// are, so that generated types read well: a module by its ID (`http.handlers.reverse_proxy`), a module slot by its
+// namespace (`http.handlers`), any other type by its Go package and name (`caddyhttp.Route`). A slot that names its
+// module by an inline key is a union of the modules Caddy ships, each with that key as a constant, which code generators
+// turn into a discriminated union, and of one for plugins (`http.handlers.plugin`) that takes any other name. Modules by
+// name, such as apps, accept ones Caddy does not ship too.
 function config(index, found = modules(index)) {
   const definitions = {};
   const open = new Set();
   const pending = [];
-  const key = name => name.replace(/[/~]/g, '_');
-  const ref = name => ({ $ref: `#/definitions/${key(name)}` });
-  const define = (name, build) => {
-    if (!(key(name) in definitions)) {
-      definitions[key(name)] = {};
-      Object.assign(definitions[key(name)], build());
+  // Modules and slots, which come first, so that a module's name wins over its Go type's where both are one schema.
+  const leading = new Set();
+  const ref = key => ({ $ref: `#/definitions/${key}` });
+  const define = (key, build) => {
+    if (!(key in definitions)) {
+      definitions[key] = {};
+      Object.assign(definitions[key], build());
     }
-    return ref(name);
+    return ref(key);
+  };
+  // `modules/caddyhttp/reverseproxy` and `Handler` are `reverseproxy.Handler`, the root package's types `caddy.…`, and
+  // the whole directory where two packages share a name.
+  const goKeys = new Map();
+  const taken = new Set();
+  const goKey = (dir, name) => {
+    const qualified = `${dir}.${name}`;
+    if (!goKeys.has(qualified)) {
+      let key = `${dir.split('/').pop() || 'caddy'}.${name}`;
+      if (taken.has(key)) key = `${dir.replace(/\//g, '.')}.${name}`;
+      taken.add(key);
+      goKeys.set(qualified, key);
+    }
+    return goKeys.get(qualified);
+  };
+  // The root namespace holds the apps; a namespace that is also a module's ID, such as a filter encoder's, is set apart.
+  const slotKey = ns => (!ns ? 'apps' : found.has(ns) ? `${ns}.modules` : ns);
+  // What each module and slot was defined as, so that one used two ways is not given the other's schema.
+  const forms = new Map();
+  const once = (key, form) => {
+    if (forms.has(key) && forms.get(key) !== form) throw new Error(`${key} is both ${forms.get(key)} and ${form}`);
+    forms.set(key, form);
+    leading.add(key);
   };
   const declaration = (dir, name) => index.packages.get(dir)?.types.get(name);
 
@@ -223,7 +252,7 @@ function config(index, found = modules(index)) {
 
   function named(dir, name) {
     const qualified = `${dir}.${name}`;
-    return define(qualified, () => {
+    return define(goKey(dir, name), () => {
       const declared = declaration(dir, name);
       if (!declared) {
         open.add(qualified);
@@ -351,49 +380,73 @@ function config(index, found = modules(index)) {
     return build(shape(node, file));
   }
 
-  // One module named by its `inline` key. A name Caddy does not ship is left open.
+  // One module named by its `inline` key: a union of those Caddy ships and one for plugins.
   function inlined(ns, inline) {
-    return define(`slot ${ns} ${inline}`, () => {
+    const key = slotKey(ns);
+    once(key, `a slot by ${inline}`);
+    return define(key, () => {
       const names = inNamespace(found, ns);
-      return {
-        type: 'object',
-        required: [inline],
-        properties: {
-          [inline]: {
-            description: `The name of a module in the \`${ns}\` namespace.`,
-            ...(names.length ? { anyOf: [{ enum: names.map(short) }, string] } : string),
-          },
-        },
-        ...(names.length && {
-          allOf: names.map(id => ({
-            if: { properties: { [inline]: { const: short(id) } }, required: [inline] },
-            // biome-ignore lint/suspicious/noThenProperty: a JSON Schema keyword
-            then: value(id, inline),
-          })),
-        }),
-      };
+      const description = `A module of the \`${ns}\` namespace, named by \`${inline}\`.`;
+      return { description, anyOf: [...names.map(id => value(id, inline)), unshipped(ns, inline, names)] };
     });
   }
-  // A module's config: with an inline key, its struct with that key added.
+  // A module Caddy does not ship, from a plugin: any object whose inline key names none it does. Code generators type
+  // it as an object with only that key, which leaves the shipped modules' own fields checked.
+  function unshipped(ns, inline, names) {
+    let key = `${ns}.plugin`;
+    while (found.has(key) || key in definitions) key += '_';
+    leading.add(key);
+    return define(key, () => ({
+      description: `A module of the \`${ns}\` namespace that Caddy does not ship, accepted unchecked.`,
+      type: 'object',
+      required: [inline],
+      properties: {
+        [inline]: {
+          description: `The name of a module in the \`${ns}\` namespace.`,
+          type: 'string',
+          ...(names.length && { not: { enum: names.map(short) } }),
+        },
+      },
+    }));
+  }
+  // A module's config: its struct, with an inline key that key's constant added and required.
   function value(id, inline) {
     const module = found.get(id);
     const base = named(module.dir, module.name);
-    if (!inline) return base;
-    const name = `module ${id} ${inline}`;
-    if (!(key(name) in definitions)) {
-      definitions[key(name)] = {};
+    once(id, inline ? `a module by ${inline}` : 'a module by name');
+    if (!(id in definitions)) {
+      definitions[id] = {};
       pending.push(() => {
         const resolved = definitions[base.$ref.split('/').pop()];
-        definitions[key(name)] = resolved.properties
-          ? { ...resolved, properties: { [inline]: { const: short(id) }, ...resolved.properties } }
-          : { allOf: [base] };
+        const tag = { [inline]: { const: short(id) } };
+        definitions[id] = !inline
+          ? { ...resolved }
+          : resolved.properties
+            ? {
+                ...resolved,
+                properties: { ...tag, ...resolved.properties, ...tag },
+                required: [inline, ...(resolved.required || [])],
+              }
+            : resolved.additionalProperties !== undefined
+              ? // A map, such as the `vars` handler's: its entries beside the key.
+                {
+                  ...(resolved.description && { description: resolved.description }),
+                  type: 'object',
+                  properties: tag,
+                  required: [inline],
+                  additionalProperties: resolved.additionalProperties,
+                }
+              : { allOf: [base, { properties: tag, required: [inline] }] };
       });
     }
-    return ref(name);
+    return ref(id);
   }
-  // Modules by name, the name being the key.
+  // Modules by name, the name being the key. Others are accepted unchecked.
   function moduleMap(ns) {
-    return define(`map ${ns}`, () => ({
+    const key = slotKey(ns);
+    once(key, 'a map of modules');
+    return define(key, () => ({
+      description: `Modules of the \`${ns}\` namespace, by name.`,
       type: 'object',
       properties: Object.fromEntries(inNamespace(found, ns).map(id => [short(id), value(id)])),
     }));
@@ -402,13 +455,16 @@ function config(index, found = modules(index)) {
   const root = named('', 'Config');
   for (const fill of pending) fill();
   const top = definitions[root.$ref.split('/').pop()];
+  const ordered = Object.fromEntries(
+    [...Object.entries(definitions)].sort(([a], [b]) => leading.has(b) - leading.has(a)),
+  );
   return {
     schema: {
       $schema: DIALECT,
       title: 'Caddy JSON config',
       ...top,
       description: `${top.description}\n\nModules Caddy does not ship are accepted unchecked.`,
-      definitions,
+      definitions: ordered,
     },
     open: [...open].sort(),
     modules: found,
@@ -775,6 +831,7 @@ async function main(version, out = path.join(__dirname, '../caddy')) {
     throw new Error(`Incomplete parse: ${json.modules.size} modules, ${directives} directives, ${options} options`);
   emit(out, {
     schemas: { caddyfile: schema, config: json.schema },
+    named: ['config'],
     license: `${REPOSITORY} ${version}\n\n${license}`,
     version,
     source,

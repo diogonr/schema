@@ -192,18 +192,26 @@ func parseGrace(d *caddyfile.Dispenser, _ any) (any, error) { return nil, nil }
 
 const compile = schema => new Ajv({ strict: false }).compile(schema);
 
-test('caddy config: modules by inline key and by name, closed structs, unknown modules open', () => {
+test('caddy config: modules by inline key as a union, by name open, closed structs, readable names', () => {
   const { config } = caddy.convert(SOURCE);
   assert.deepEqual(config.open, []);
   const valid = compile(config.schema);
   const handler = { handler: 'static', body: 'hi', status: 200 };
   assert.ok(valid({ admin: { listen: ':2019', '@id': 'a' }, apps: { web: { timeout: '1.5h', handle: [handler] } } }));
   assert.ok(valid({ apps: { web: { timeout: 5, handle: [{ handler: 'plugin', anything: 1 }] }, plugin: { x: 1 } } }));
+  const { definitions } = config.schema;
+  assert.deepEqual(definitions['web.handlers'].anyOf, [
+    { $ref: '#/definitions/web.handlers.static' },
+    { $ref: '#/definitions/web.handlers.plugin' },
+  ]);
+  assert.deepEqual(definitions['web.handlers.static'].properties.handler, { const: 'static' });
+  assert.deepEqual(definitions['web.handlers.static'].required, ['handler']);
+  assert.equal(definitions.web.properties.handle.items.$ref, '#/definitions/web.handlers');
   assert.ok(!valid({ admin: { lisen: ':2019' } }));
   assert.ok(!valid({ apps: { web: { handle: [{ ...handler, stauts: 200 }] } } }));
   assert.ok(!valid({ apps: { web: { timeout: '5 minutes' } } }));
   assert.ok(!valid({ apps: { web: { handle: [{ body: 'no handler' }] } } }));
-  assert.ok(config.schema.definitions['.AdminConfig'].properties.old.deprecated);
+  assert.ok(definitions['caddy.AdminConfig'].properties.old.deprecated);
 });
 
 test('caddy caddyfile: directives, subdirectives and options typed, plugins accepted, near misses refused', () => {
