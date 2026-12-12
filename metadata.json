@@ -1,0 +1,9 @@
+{
+  "version": "v1.106.12",
+  "source": "https://codeload.github.com/BerriAI/litellm/tar.gz/refs/tags/v1.106.12",
+  "files": [
+    "config.schema.json",
+    "config.lean.schema.json"
+  ],
+  "prerelease": false
+}
