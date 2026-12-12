@@ -390,3 +390,22 @@ test('openssh: keeps Ignore* keywords and both spellings of HostName', () => {
   const schema = require('./openssh/generate.cjs').convert(source, '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n', 'x');
   assert.deepEqual(Object.keys(schema.properties), ['IgnoreRhosts']);
 });
+
+test('nest: splits dotted keys and keeps a value that is also a parent under _', () => {
+  const nested = require('./lib/schema.cjs').nest({ type: 'object', additionalProperties: false,
+    properties: { 'a.b': { type: 'boolean' }, 'a.b.c': { type: 'string' } } });
+  const b = nested.properties.a.properties.b;
+  assert.deepEqual(b.properties._, { type: 'boolean', 'x-path': 'a.b' });
+  assert.deepEqual(b.properties.c, { type: 'string', 'x-path': 'a.b.c' });
+});
+
+test('apple: keys payloads by type and reads launchd items', () => {
+  const apple = require('./apple/generate.cjs');
+  const doc = (payloadtype, payloadkeys) => ({ title: payloadtype, payload: { payloadtype }, payloadkeys });
+  const schema = apple.profile([doc('TopLevel', [{ key: 'PayloadContent', type: '<array>' }]), doc('CommonPayloadKeys', [{ key: 'PayloadType', type: '<string>' }]),
+    doc('com.apple.dock', [{ key: 'tilesize', type: '<integer>', range: { min: 16 } }])]);
+  assert.equal(schema.properties.PayloadContent.items.allOf[0].then.properties.tilesize.minimum, 16);
+  const job = apple.launchd('.Bl -ohang\n.It Sy Label <string>\nThe name.\n.It Sy KeepAlive <boolean or dictionary of stuff>\n.Bl -ohang\n.It Sy Crashed <boolean>\n.El\n.El\n');
+  assert.equal(job.properties.KeepAlive.anyOf[1].properties.Crashed.type, 'boolean');
+  assert.equal(job.properties.Label.description, 'The name.');
+});

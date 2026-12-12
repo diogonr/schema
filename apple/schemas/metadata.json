@@ -1,0 +1,14 @@
+{
+  "version": "v27.2",
+  "source": "https://github.com/apple/device-management/tree/9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
+  "launchd": "https://raw.githubusercontent.com/apple-oss-distributions/launchd/launchd-842.92.1/man/launchd.plist.5",
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "declaration.lean.schema.json",
+    "declaration.schema.json",
+    "launchd.lean.schema.json",
+    "launchd.schema.json",
+    "mobileconfig.lean.schema.json",
+    "mobileconfig.schema.json"
+  ]
+}
