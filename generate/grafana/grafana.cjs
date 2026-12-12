@@ -10,7 +10,10 @@ const REPOSITORY = 'grafana/grafana';
 // `${VAR}`, `$__env{VAR}`, `$__file{path}` and other expanders, which any value may use.
 const EXPANSION = String.raw`\$(__\w+)?\{[^}]+\}`;
 // What ini.v1 reads as a boolean. An empty value leaves the default.
-const BOOLEAN = { type: ['boolean', 'string'], pattern: `^(|1|0|t|f|T|F|true|false|TRUE|FALSE|True|False|yes|no|YES|NO|Yes|No|y|n|on|off|ON|OFF|On|Off)$|${EXPANSION}` };
+const BOOLEAN = {
+  type: ['boolean', 'string'],
+  pattern: `^(|1|0|t|f|T|F|true|false|TRUE|FALSE|True|False|yes|no|YES|NO|Yes|No|y|n|on|off|ON|OFF|On|Off)$|${EXPANSION}`,
+};
 const INTEGER = { type: ['integer', 'string'], pattern: `^(-?[0-9]+)?$|${EXPANSION}` };
 const SCALAR = { type: ['string', 'number', 'boolean'] };
 
@@ -18,8 +21,12 @@ const SCALAR = { type: ['string', 'number', 'boolean'] };
 // a ratio or a file mode.
 function type(key, value, description) {
   if (value === 'true' || value === 'false') return BOOLEAN;
-  if (/^(0|-?[1-9]\d*)$/.test(value) && !/rate|ratio|param|sampl|percent|factor|scale|threshold|version/i.test(key)
-    && !/\bduration\b|\b\d+(ms|s|m|h|d|w)\b|\bfloat|\bdecimal|\b0\.\d/i.test(description)) return INTEGER;
+  if (
+    /^(0|-?[1-9]\d*)$/.test(value) &&
+    !/rate|ratio|param|sampl|percent|factor|scale|threshold|version/i.test(key) &&
+    !/\bduration\b|\b\d+(ms|s|m|h|d|w)\b|\bfloat|\bdecimal|\b0\.\d/i.test(description)
+  )
+    return INTEGER;
   return SCALAR;
 }
 
@@ -28,7 +35,8 @@ const EXAMPLE = /^(example|mylabel|feature\d|foo$)/i;
 
 function settings(text) {
   const sections = new Map([['DEFAULT', new Map()]]);
-  let section = 'DEFAULT', comment = [];
+  let section = 'DEFAULT',
+    comment = [];
   for (const line of text.split(/\r?\n/).map(line => line.trim())) {
     const header = line.match(/^\[(.+)\]$/);
     const setting = line.match(/^([#;] ?)?([a-z_A-Z][\w.-]*) *=\s*(.*)$/);
@@ -62,7 +70,10 @@ function ini(text) {
     properties[name] = { type: 'object', properties: Object.fromEntries(keys), additionalProperties: SCALAR };
   }
   return {
-    $schema: DIALECT, title: 'grafana.ini', type: 'object', properties,
+    $schema: DIALECT,
+    title: 'grafana.ini',
+    type: 'object',
+    properties,
     // Sections such as `auth.*` and `plugin.<id>` are named by the user. `DEFAULT` holds the keys above the first one.
     additionalProperties: { type: 'object', additionalProperties: SCALAR },
   };
@@ -94,7 +105,10 @@ function fields(source, struct) {
 
 // How values.go reads each kind, environment variables expanded. Its strings also take numbers and booleans.
 const VALUES = {
-  StringValue: SCALAR, BoolValue: BOOLEAN, IntValue: INTEGER, Int64Value: INTEGER,
+  StringValue: SCALAR,
+  BoolValue: BOOLEAN,
+  IntValue: INTEGER,
+  Int64Value: INTEGER,
   JSONValue: { type: 'object' },
   StringMapValue: { type: 'object', additionalProperties: SCALAR },
   JSONSliceValue: { type: 'array', items: { type: 'object' } },
@@ -102,18 +116,22 @@ const VALUES = {
 function object(source, struct, described) {
   return {
     type: 'object',
-    properties: Object.fromEntries(fields(source, struct).map(([key, kind]) => {
-      const schema = VALUES[kind.replace(/^values\./, '')];
-      if (!schema) throw new Error(`Unknown type of ${struct}.${key}: ${kind}`);
-      const description = described.get(key);
-      return [key, { ...schema, ...(description && { description }) }];
-    })),
+    properties: Object.fromEntries(
+      fields(source, struct).map(([key, kind]) => {
+        const schema = VALUES[kind.replace(/^values\./, '')];
+        if (!schema) throw new Error(`Unknown type of ${struct}.${key}: ${kind}`);
+        const description = described.get(key);
+        return [key, { ...schema, ...(description && { description }) }];
+      }),
+    ),
   };
 }
 
 // The current format only: files without `apiVersion` have the old one.
 const document = (title, properties) => ({
-  $schema: DIALECT, title, type: 'object',
+  $schema: DIALECT,
+  title,
+  type: 'object',
   properties: { apiVersion: { ...INTEGER, description: 'Version of the file format: 1.' }, ...properties },
 });
 const list = items => ({ type: ['array', 'null'], items });
@@ -150,10 +168,15 @@ const FILES = {
 // Releases, newest version first.
 async function releases() {
   const found = [];
-  for (let page = 1; page <= 2; page++) found.push(...await github(`${REPOSITORY}/releases?per_page=100&page=${page}`));
+  for (let page = 1; page <= 2; page++)
+    found.push(...(await github(`${REPOSITORY}/releases?per_page=100&page=${page}`)));
   return found
     .filter(release => !release.draft && semver.valid(release.tag_name.slice(1)))
-    .map(release => ({ version: release.tag_name, prerelease: release.prerelease || !!semver.prerelease(release.tag_name), published: Date.parse(release.published_at) }))
+    .map(release => ({
+      version: release.tag_name,
+      prerelease: release.prerelease || !!semver.prerelease(release.tag_name),
+      published: Date.parse(release.published_at),
+    }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
 async function recent(since) {
@@ -168,21 +191,35 @@ async function main(version, out = path.join(__dirname, '../../grafana/grafana')
   version ||= (await releases()).find(release => !release.prerelease)?.version;
   if (!version) throw new Error('No Grafana release');
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
-  const input = Object.fromEntries(await Promise.all(Object.entries(FILES).map(async ([key, file]) => [key, await download(`${base}/${file}`)])));
+  const input = Object.fromEntries(
+    await Promise.all(Object.entries(FILES).map(async ([key, file]) => [key, await download(`${base}/${file}`)])),
+  );
   const license = await download(`${base}/LICENSE`);
   const documents = convert(input);
   const { properties } = documents.get('grafana');
   const sections = Object.keys(properties).length;
   const keys = Object.values(properties).reduce((sum, section) => sum + Object.keys(section.properties).length, 0);
-  const counts = ['datasources', 'dashboards'].map(name => Object.keys(documents.get(name).properties[name === 'datasources' ? name : 'providers'].items.properties).length);
-  if (sections < 80 || keys < 600 || !properties.server?.properties.http_port || !properties['auth.generic_oauth'] || counts[0] < 15 || counts[1] < 8) {
+  const counts = ['datasources', 'dashboards'].map(
+    name =>
+      Object.keys(documents.get(name).properties[name === 'datasources' ? name : 'providers'].items.properties).length,
+  );
+  if (
+    sections < 80 ||
+    keys < 600 ||
+    !properties.server?.properties.http_port ||
+    !properties['auth.generic_oauth'] ||
+    counts[0] < 15 ||
+    counts[1] < 8
+  ) {
     throw new Error(`Incomplete parse: ${sections} sections, ${keys} keys, ${counts} provisioning fields`);
   }
   fs.rmSync(out, { recursive: true, force: true });
   const files = [...documents].flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
   fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
   metadata(out, { version, source: `${base}/conf/defaults.ini`, files });
-  console.log(`grafana ${version}: ${sections} sections, ${keys} keys, ${counts[0]} data source and ${counts[1]} dashboard provider fields`);
+  console.log(
+    `grafana ${version}: ${sections} sections, ${keys} keys, ${counts[0]} data source and ${counts[1]} dashboard provider fields`,
+  );
 }
 module.exports = { convert, main, recent };
 if (require.main === module) main(process.argv[2]);

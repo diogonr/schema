@@ -1,7 +1,7 @@
 name: Publish schemas
 on:
   schedule:
-    - cron: '23 7 * * *'
+    - cron: "23 7 * * *"
   workflow_dispatch:
     inputs:
       rebuild:
@@ -10,7 +10,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['**.cjs', 'package-lock.json', '.github/workflows/publish.yml']
+    paths: ["**.cjs", "package-lock.json", ".github/workflows/publish.yml"]
 permissions:
   contents: read
 concurrency:

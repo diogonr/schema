@@ -9,18 +9,24 @@ const REPOSITORY = 'temporalio/temporal';
 // Comments and literals are matched together, so that neither is read inside the other.
 const LITERAL = /"(?:\\.|[^"\\\n])*"|`[^`]*`|'(?:\\.|[^'\\\n])*'/.source;
 // A comment that deprecates a setting stays, as a marker in front of it.
-const uncomment = source => source.replace(new RegExp(`(${LITERAL})|((?:\\/\\/[^\\n]*\\n\\s*)+)|\\/\\*[\\s\\S]*?\\*\\/`, 'g'), (_, literal, comment) => {
-  if (literal) return literal;
-  const note = comment?.replace(/^\s*\/\/ ?/gm, '').match(/^Deprecated\b[\s\S]*/m)?.[0];
-  return note ? `\u0001${encodeURIComponent(note.replace(/\s+/g, ' ').trim())}\u0001 ` : ' ';
-});
+const uncomment = source =>
+  source.replace(
+    new RegExp(`(${LITERAL})|((?:\\/\\/[^\\n]*\\n\\s*)+)|\\/\\*[\\s\\S]*?\\*\\/`, 'g'),
+    (_, literal, comment) => {
+      if (literal) return literal;
+      const note = comment?.replace(/^\s*\/\/ ?/gm, '').match(/^Deprecated\b[\s\S]*/m)?.[0];
+      return note ? `\u0001${encodeURIComponent(note.replace(/\s+/g, ' ').trim())}\u0001 ` : ' ';
+    },
+  );
 
 // The arguments of the call whose `(` ends at `start`, split at the commas outside brackets and literals.
 function args(source, start) {
   const found = [];
   const token = new RegExp(`${LITERAL}|[([{}\\])]|,`, 'g');
   token.lastIndex = start;
-  let depth = 0, from = start, match;
+  let depth = 0,
+    from = start,
+    match;
   while ((match = token.exec(source))) {
     const text = match[0];
     if ('([{'.includes(text)) depth++;
@@ -37,21 +43,36 @@ function args(source, start) {
 function string(text) {
   const parts = text?.match(new RegExp(LITERAL, 'g'));
   if (!parts || text.replace(new RegExp(LITERAL, 'g'), '').replace(/[\s+]/g, '')) return;
-  return parts.map(part => part[0] === '`' ? part.slice(1, -1)
-    : part.slice(1, -1).replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] || c)).join('');
+  return parts
+    .map(part =>
+      part[0] === '`'
+        ? part.slice(1, -1)
+        : part.slice(1, -1).replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] || c),
+    )
+    .join('');
 }
 // `10 * 1024` or `1_000`.
 function number(text) {
   const factors = text.split('*').map(part => part.trim().replaceAll('_', ''));
-  if (factors.every(part => /^-?\d+(\.\d+)?(e\d+)?$/.test(part))) return factors.reduce((product, part) => product * Number(part), 1);
+  if (factors.every(part => /^-?\d+(\.\d+)?(e\d+)?$/.test(part)))
+    return factors.reduce((product, part) => product * Number(part), 1);
 }
 const UNITS = { Nanosecond: 1, Microsecond: 1e3, Millisecond: 1e6, Second: 1e9, Minute: 60e9, Hour: 3600e9 };
 function duration(text) {
   if (text === '0') return '0s';
-  const match = text.match(/^(?:([\d_]+)\s*\*\s*)?time\.(\w+)$/) || text.match(/^time\.(\w+)\s*\*\s*([\d_]+)$/)?.map((_, i, m) => [m[0], m[2], m[1]][i]);
+  const match =
+    text.match(/^(?:([\d_]+)\s*\*\s*)?time\.(\w+)$/) ||
+    text.match(/^time\.(\w+)\s*\*\s*([\d_]+)$/)?.map((_, i, m) => [m[0], m[2], m[1]][i]);
   if (!match || !UNITS[match[2]]) return;
   const total = Number((match[1] || '1').replaceAll('_', '')) * UNITS[match[2]];
-  for (const [unit, size] of [['h', 3600e9], ['m', 60e9], ['s', 1e9], ['ms', 1e6], ['us', 1e3], ['ns', 1]]) {
+  for (const [unit, size] of [
+    ['h', 3600e9],
+    ['m', 60e9],
+    ['s', 1e9],
+    ['ms', 1e6],
+    ['us', 1e3],
+    ['ns', 1],
+  ]) {
     if (total % size === 0) return `${total / size}${unit}`;
   }
 }
@@ -68,12 +89,12 @@ const TYPES = {
   Map: { type: 'object' },
 };
 const literalDefault = {
-  Bool: text => text === 'true' ? true : text === 'false' ? false : undefined,
+  Bool: text => (text === 'true' ? true : text === 'false' ? false : undefined),
   Int: number,
   Float: number,
   String: string,
   Duration: duration,
-  Map: text => /\{\s*\}$/.test(text) ? {} : undefined,
+  Map: text => (/\{\s*\}$/.test(text) ? {} : undefined),
 };
 
 // Constraint names are matched whatever their case, and an unknown one fails the load.
@@ -97,9 +118,11 @@ const constraints = {
 // The YAML loader ignores other fields of an entry.
 const list = value => ({ type: ['array', 'null'], items: { type: 'object', properties: { value, constraints } } });
 
-function setting(scope, kind, suffix, parts) {
+function setting(_scope, kind, suffix, parts) {
   const description = string(parts.at(-1));
-  let type = TYPES[kind], schema = type || {}, value;
+  let type = TYPES[kind],
+    schema = type || {},
+    value;
   // `(key, default, description)`, or `(key, converter, default, description)`.
   const def = parts.at(-2);
   if (suffix === 'WithConstrainedDefault') return { schema, description };
@@ -120,7 +143,10 @@ function setting(scope, kind, suffix, parts) {
 function convert(text) {
   const source = uncomment(text);
   const properties = {};
-  const pattern = /(?:\u0001([^\u0001]*)\u0001\s*)?(?:\b\w+\s*=\s*|\b)(?:\u0001([^\u0001]*)\u0001\s*)?\bNew(Global|NamespaceID|Namespace|TaskQueue|ShardID|TaskType|Destination|ChasmTaskType)(Bool|Int|Float|String|Duration|Map|Typed)Setting(WithConstrainedDefault|WithConverter)?(?:\[[^(]*\])?\(/g;
+  // U+0001 marks the comments `uncomment` kept, so that each setting can be paired with its own.
+  const pattern =
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the marker above
+    /(?:\u0001([^\u0001]*)\u0001\s*)?(?:\b\w+\s*=\s*|\b)(?:\u0001([^\u0001]*)\u0001\s*)?\bNew(Global|NamespaceID|Namespace|TaskQueue|ShardID|TaskType|Destination|ChasmTaskType)(Bool|Int|Float|String|Duration|Map|Typed)Setting(WithConstrainedDefault|WithConverter)?(?:\[[^(]*\])?\(/g;
   let match;
   while ((match = pattern.exec(source))) {
     const [, before, after, scope, kind, suffix] = match;
@@ -129,7 +155,11 @@ function convert(text) {
     const key = string(parts[0]);
     if (key === undefined) throw new Error(`A key is not a literal: ${parts[0]}`);
     const { schema, description, value } = setting(scope, kind, suffix, parts);
-    const message = note ? decodeURIComponent(note) : /^deprecated\b/i.test(description?.trim() || '') ? description.trim() : undefined;
+    const message = note
+      ? decodeURIComponent(note)
+      : /^deprecated\b/i.test(description?.trim() || '')
+        ? description.trim()
+        : undefined;
     properties[key] = {
       ...list(schema),
       description: [description?.trim(), scope !== 'Global' && `Filtered by: ${scope}.`].filter(Boolean).join('\n\n'),
@@ -138,7 +168,9 @@ function convert(text) {
     };
   }
   return {
-    $schema: DIALECT, title: 'Temporal dynamic config', type: 'object',
+    $schema: DIALECT,
+    title: 'Temporal dynamic config',
+    type: 'object',
     properties: Object.fromEntries(Object.entries(properties).sort(([a], [b]) => a.localeCompare(b))),
     additionalProperties: list({}),
   };
@@ -148,7 +180,11 @@ function convert(text) {
 async function releases() {
   return (await github(`${REPOSITORY}/releases?per_page=100`))
     .filter(release => !release.draft && semver.valid(release.tag_name))
-    .map(release => ({ version: release.tag_name, prerelease: release.prerelease || !!semver.prerelease(release.tag_name), published: Date.parse(release.published_at) }))
+    .map(release => ({
+      version: release.tag_name,
+      prerelease: release.prerelease || !!semver.prerelease(release.tag_name),
+      published: Date.parse(release.published_at),
+    }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
 async function recent(since) {
@@ -166,7 +202,8 @@ async function main(version, out = path.join(__dirname, '../temporal')) {
   const source = `${raw}/common/dynamicconfig/constants.go`;
   const schema = convert(await download(source));
   const count = Object.keys(schema.properties).length;
-  if (count < 400 || !schema.properties['frontend.rps'] || !schema.properties['history.persistenceMaxQPS']) throw new Error(`Incomplete constants.go parse: ${count} settings`);
+  if (count < 400 || !schema.properties['frontend.rps'] || !schema.properties['history.persistenceMaxQPS'])
+    throw new Error(`Incomplete constants.go parse: ${count} settings`);
   const license = await download(`${raw}/LICENSE`);
   fs.rmSync(out, { recursive: true, force: true });
   const files = write(out, 'dynamicconfig', new Map([['dynamicconfig', schema]]));

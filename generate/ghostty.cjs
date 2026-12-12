@@ -39,7 +39,10 @@ function convert(source) {
   const properties = {};
   let docs = [];
   for (const line of source.split('\n')) {
-    if (line.startsWith('///')) { docs.push(line.slice(4)); continue; }
+    if (line.startsWith('///')) {
+      docs.push(line.slice(4));
+      continue;
+    }
     const field = line.match(/^(@"[\w-]+"|[a-z]\w*): (.+?)(?: = (.*?))?,?$/);
     if (field && !line.endsWith('(')) {
       const [, id, zig, fallback] = field;
@@ -52,8 +55,11 @@ function convert(source) {
     docs = [];
   }
   // Keys Ghostty still reads under their old names.
-  for (const [, old, renamed] of source.matchAll(/\.\{ "([\w-]+)", cli\.compatibilityRenamed\(Config, "([\w-]+)"\) \}/g)) {
-    if (properties[renamed]) properties[old] = { ...properties[renamed], deprecated: true, deprecationMessage: `Renamed to ${renamed}.` };
+  for (const [, old, renamed] of source.matchAll(
+    /\.\{ "([\w-]+)", cli\.compatibilityRenamed\(Config, "([\w-]+)"\) \}/g,
+  )) {
+    if (properties[renamed])
+      properties[old] = { ...properties[renamed], deprecated: true, deprecationMessage: `Renamed to ${renamed}.` };
   }
   for (const [, old] of source.matchAll(/\.\{ "([\w-]+)", compat\w+ \}/g)) {
     properties[old] ||= { type: SCALAR, deprecated: true };
@@ -67,7 +73,7 @@ async function main(version, out = path.join(__dirname, '../ghostty')) {
   const schema = convert(await download(url));
   const count = Object.keys(schema.properties).length;
   if (count < 150) throw new Error(`Incomplete Config.zig parse: ${count} keys`);
-    metadata(out, { version, source: url, files: write(out, 'config', new Map([['config', schema]])) });
+  metadata(out, { version, source: url, files: write(out, 'config', new Map([['config', schema]])) });
   console.log(`Ghostty ${version}: ${count} keys`);
 }
 module.exports = { convert, main };
