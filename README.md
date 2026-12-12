@@ -2,73 +2,70 @@
 
 ### AI GENERATED CODE
 
-Unofficial, versioned JSON Schema exports of Visual Studio Code's settings registry. Consumers need no VS Code installation. The exporter temporarily runs the official stable Linux x64 build in CI, with a clean profile and no separately installed extensions.
+Unofficial, versioned JSON Schema exports of Visual Studio Code's settings registry. Consumers need no VS Code installation. The exporter temporarily runs the official stable desktop builds in CI, with a clean profile and no separately installed extensions.
 
 ## Schema URLs
 
-Replace `OWNER` with the GitHub repository owner. The first successful workflow creates these files:
+Every successful export publishes six settings scopes for each native desktop platform.
 
-| Scope | Latest schema URL |
+Base URL: `https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/schemas/`
+
+| Scope | Rolling path (Linux example) |
 | --- | --- |
-| User | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/user.schema.json` |
-| Workspace | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/workspace.schema.json` |
-| Folder | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/folder.schema.json` |
-| Default | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/default.schema.json` |
-| Profile | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/profile.schema.json` |
-| Machine | `https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/machine.schema.json` |
+| User | `latest/linux/user.schema.json` |
+| Workspace | `latest/linux/workspace.schema.json` |
+| Folder | `latest/linux/folder.schema.json` |
+| Default | `latest/linux/default.schema.json` |
+| Profile | `latest/linux/profile.schema.json` |
+| Machine | `latest/linux/machine.schema.json` |
 
-For a fixed VS Code version, replace `latest` with `versions/VERSION`. Each directory contains `metadata.json`, the schemas, their internal dependencies, and an upstream license notice. The first successful snapshot of each observed release is retained; the `latest` directory is refreshed on manual or exporter-change runs. Releases between scheduled runs may be skipped. Use a commit SHA in the URL for Git-level immutability.
+Replace `linux` with `macos` or `windows` for the native variants. The matrix runs Linux x64, macOS arm64, and Windows x64; these are OS variants, not every architecture.
 
-Example (JSON/JSONC tooling that recognizes the `$schema` convention):
+- [Latest Linux folder schema](https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/schemas/latest/linux/folder.schema.json)
+- [Latest macOS folder schema](https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/schemas/latest/macos/folder.schema.json)
+- [Latest Windows folder schema](https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/schemas/latest/windows/folder.schema.json)
+- [Version catalog](https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/schemas/index.json)
+
+To pin a release, replace `latest` with `versions/VERSION`, e.g. `versions/1.150.0/macos/folder.schema.json`. Unqualified paths such as `latest/folder.schema.json` are copies of Linux for backward compatibility. Each platform directory contains metadata, the schemas, internal dependencies and an upstream license notice. URLs are available only after successful publication.
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/OWNER/vscode-settings-schema/main/schemas/latest/folder.schema.json",
+  "$schema": "https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/schemas/latest/macos/folder.schema.json",
   "editor.formatOnSave": true
 }
 ```
 
-For external validation use the schema URL directly rather than adding `$schema` to actual settings if your validator rejects it as an unknown setting. VS Code settings allow JSON with comments; choose a JSONC-aware parser or strip comments and trailing commas before standard JSON validation. The exporter does not convert editor-specific annotations into standard validation rules.
+For external validation use the schema URL directly rather than adding `$schema` to actual settings if your validator rejects it as an unknown setting. Choose a JSONC-aware parser or strip comments and trailing commas before standard JSON validation.
 
-## How it works
+## Publishing
 
-- The scheduled workflow queries Microsoft's released stable versions endpoint daily, skipping an unchanged version on scheduled runs.
-- It downloads the Linux x64 tarball and invokes VS Code's extension-test entry point under Xvfb with temporary user and extensions directories.
-- The extractor uses `vscode.workspace.fs.readFile` to read the six internal settings schemas. It waits for core and built-in settings and two consecutive equal snapshots.
-- Internal `vscode://schemas/` references are recursively exported and replaced with relative file references. JSON Schema fragments and editor annotations are retained. External HTTP references, if any, remain external.
-- The generation job has read-only repository permissions. A separate publishing job commits generated files with write permission. No PAT, Pages setup or npm packages are needed.
+The daily GitHub Actions workflow queries Microsoft's released stable versions endpoint. If the latest release is already available for all three platforms, scheduled runs skip generation. The generation jobs run native VS Code instances with isolated profiles and no separately installed extensions. They extract the six internal settings schemas using `vscode.workspace.fs.readFile`, wait for the full schema set to stabilize, and recursively rewrite internal references into relative file references. The publishing job runs only after every platform succeeds.
 
-The extraction API is internal to VS Code, even though it is accessed using the public filesystem API. If it changes, the job is designed to fail rather than publish a missing or incomplete export. The starter has synthetic unit tests, not a confirmed live export yet.
-
-## Set up
+The first successful snapshot of each observed version and platform is preserved. Manual and source-change runs can regenerate the rolling URLs. Historical versions can be exported on demand without replacing `latest`:
 
 ```sh
-git init -b main
-git add .
-git commit -m 'Initial settings schema exporter'
-gh auth login
-gh repo create vscode-settings-schema --public --source=. --remote=origin --push
+gh workflow run publish.yml -f version=1.150.0
+gh run watch
 ```
 
-If already authenticated, skip `gh auth login`. The push should trigger the initial export; if needed, run `gh workflow run publish.yml` and inspect `gh run list` or the repository Actions tab. Repository/organization policies must allow Actions to write contents on the default branch. Branch protection that disallows bot commits requires a different publishing strategy (e.g. a separate generated-data branch).
-
-GitHub can disable scheduled workflows in inactive public repositories, so monitor the last successful run. There is no guarantee that every upstream patch will be observed by a daily schedule.
+Omit the version to export the current stable release. Older versions must still be listed in Microsoft's stable release API and run on the chosen operating systems. There is no automatic full-history backfill; daily schedules may skip intermediate releases. A commit SHA in a raw URL provides Git-level immutability. GitHub may disable scheduled workflows on inactive public repositories.
 
 ## Development
 
 ```sh
 node --test test/*.test.cjs
-# On Linux x64 with curl, tar, Xvfb, xauth, Node.js and VS Code runtime libraries:
-bash scripts/export.sh VERSION
+python scripts/export.py VERSION
 ```
 
-Use a real stable version in place of `VERSION`. The output is written to `dist/`; remove that directory before a second local export. The checked-in workflow uses Ubuntu 24.04 GitHub-hosted runners and assumes the standard desktop runtime libraries are available.
+Use a real stable version in place of VERSION. Requires Python 3, curl, native desktop runtime libraries, and on Linux tar, Xvfb and a correctly configured Chromium sandbox helper. macOS uses ditto to unpack the official archive. Remove dist/ before exporting again. The exporter writes dist/ and verifies the native platform and version.
+
+The extraction API is internal to VS Code, even though it is accessed using the public filesystem API. If it changes, the job is designed to fail rather than publish a missing or incomplete export.
 
 ## Scope and compatibility
 
-This exports Linux desktop settings and bundled extensions, not all marketplace extensions, macOS/Windows-only settings or every dynamic setting. Unknown-setting behavior follows VS Code; it is not automatically made strict. VS Code adds nonstandard JSON Schema keywords and may have validation semantics that general-purpose validators do not reproduce. The exporter uses draft-07 as a default dialect if upstream does not specify one; verify compatibility with your chosen validator. It does not promise that every upstream schema passes a standard metaschema or that HTTP dependencies are available offline.
+The published schemas cover native desktop stable releases and bundled extensions. They do not include arbitrary marketplace extensions, Insiders, VSCodium or remote/web-specific settings registries. Unknown-setting behavior follows VS Code; it is not automatically made strict. VS Code adds nonstandard JSON Schema keywords and may have validation semantics that general-purpose validators do not reproduce. The exporter defaults to draft-07 if upstream does not specify a dialect; HTTP dependencies remain external.
 
-Potential future improvements: per-OS exports, optional extension-specific bundles, actual validator integration tests and SchemaStore catalog submission.
+Potential future improvements: Insiders, VSCodium, optional extension-specific bundles, actual validator integration tests and SchemaStore catalog submission.
 
 ## Upstream attribution and license
 
