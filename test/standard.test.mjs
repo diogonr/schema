@@ -66,12 +66,23 @@ test("published snapshots load with native dialects", async () => {
   assert.ok(zed["~standard"].jsonSchema.output({ target: "draft-2019-09" }).properties.tab_size);
 });
 
-test("Ajv compiles the published VS Code and Zed snapshots", async () => {
+test("Ajv compiles the published VS Code folder snapshot", async () => {
   const baseURL = new URL("../schemas/", import.meta.url);
   const vscode = (await loadStandardSchema({ version: "1.150.0", platform: "linux", scope: "folder" }, { baseURL }))["~standard"];
   assert.equal(vscode.validate({ "editor.formatOnSave": true }).issues, undefined);
   assert.ok(vscode.validate({ "editor.formatOnSave": "yes" }).issues.length);
+});
+
+test("Ajv compiles the published Zed user snapshot", async () => {
+  const baseURL = new URL("../schemas/", import.meta.url);
   const zed = (await loadStandardSchema({ editor: "zed", version: "1.32.0" }, { baseURL }))["~standard"];
   assert.equal(zed.validate({ tab_size: 4 }).issues, undefined);
   assert.ok(zed.validate({ tab_size: "four" }).issues.length);
+});
+
+test("empty dynamic enums are impossible choices but conversion preserves native JSON", async () => {
+  const adapter = (await withValidation({ $schema: draft, type: "object", properties: { x: { enum: [] } } }))["~standard"];
+  assert.equal(adapter.validate({}).issues, undefined);
+  assert.ok(adapter.validate({ x: "anything" }).issues.length);
+  assert.deepEqual(adapter.jsonSchema.input({ target: "draft-07" }).properties.x.enum, []);
 });
