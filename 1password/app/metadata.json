@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "8.12.48",
+  "source": "https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-8.12.48.zip",
+  "details": {
+    "mdm": "https://support.1password.com/mobile-device-management/",
+    "agent": "https://www.1password.dev/ssh/agent/config.md",
+    "hooks": "https://github.com/1Password/agent-hooks/tree/b5cc50468e89b0bacdda74568ecf56b84a997df6",
+    "undocumented": [
+      "browsers.extension.enabled",
+      "developers.experience.enabled"
+    ]
+  },
+  "generator": {
+    "revision": "fc9fc5926e0a42d782c1ced6c77b2cceb9cb6c604a8b53133c65cb428fea8a14"
+  },
+  "sources": [
+    {
+      "url": "https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-8.12.48.zip",
+      "sha256": "4a48b6676ded71f83edaee089c2c38d51620a9153c085b7524c63b024773265f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/1Password/agent-hooks/b5cc50468e89b0bacdda74568ecf56b84a997df6/hooks/1password-validate-mounted-env-files/hook.sh",
+      "sha256": "5829971b515cdfd718fd53275c6e45236cdd2adcb7ffc8df3891d88035ee0f9f"
+    },
+    {
+      "url": "https://releases.1password.com/windows/stable/index.xml",
+      "sha256": "1f05a118f642f66ec6e22f72411f97ed0016efce914fc9378f0a9201657e9b6c"
+    },
+    {
+      "url": "https://support.1password.com/mobile-device-management/",
+      "sha256": "4b8b58d580aa61dbeddf1c8f37ee00639fba566f7479402e634ee4d6e9785cfe"
+    },
+    {
+      "url": "https://support.1password.com/settings-security/",
+      "sha256": "941d64cf7a10e5f6bb4aac05f318b49358f3e540d4a1562d0b3d173576f81ac6"
+    },
+    {
+      "url": "https://www.1password.dev/environments/agent-hook-validate.md",
+      "sha256": "5f5385e276a30192e726623ab153438759d870a49af268ff751369adc3e26be7"
+    },
+    {
+      "url": "https://www.1password.dev/ssh/agent/config.md",
+      "sha256": "764dad4b5620f180be1d0d261398b3f811ecf20986970199dcb82c467255f8f1"
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "properties": 4,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    },
+    "environments": {
+      "properties": 1,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 1
+    },
+    "policies": {
+      "properties": 42,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 1
+    },
+    "settings": {
+      "properties": 43,
+      "untyped": 4,
+      "undescribed": 0,
+      "open": 1
+    }
+  },
+  "files": [
+    "agent.lean.schema.json",
+    "agent.schema.json",
+    "environments.lean.schema.json",
+    "environments.schema.json",
+    "policies.lean.schema.json",
+    "policies.nested.schema.json",
+    "policies.schema.json",
+    "settings.lean.schema.json",
+    "settings.nested.schema.json",
+    "settings.schema.json"
+  ]
+}

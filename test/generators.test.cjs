@@ -960,3 +960,55 @@ static const struct CfKey bouncer_params [] = {
   assert.ok(!validate({ databases: { a: { nope: 1 } } }));
   assert.ok(!validate({ peers: { x: 'host=y' } }));
 });
+
+test('1password: types policies from the ADMX template and settings.json only where certain', () => {
+  const op = require('../generate/1password/app.cjs');
+  const switchPolicy = name =>
+    `<policy name="${name}" class="Both" displayName="$(string.t)" explainText="$(string.e)" key="K" valueName="${name}"><enabledValue><decimal value="1"/></enabledValue><disabledValue><decimal value="0"/></disabledValue></policy>`;
+  const definitions = `<policies>${switchPolicy('security.revealPasswords')}
+<policy name="security.autolock.minutes" class="Both" displayName="$(string.m)" explainText="$(string.e)" key="K" presentation="p"><elements><decimal id="m" valueName="security.autolock.minutes" required="false" minValue="1" maxValue="1440"/></elements></policy>
+<policy name="updates.updateChannel" class="Both" displayName="$(string.u)" explainText="$(string.e)" key="K" presentation="p"><elements><enum id="u" valueName="updates.updateChannel" required="true"><item displayName="$(string.b)"><value><string>&quot;BETA&quot;</string></value></item></enum></elements></policy>
+<policy name="app.defaultVaultForSaving" class="Both" displayName="$(string.v)" explainText="$(string.e)" key="K" presentation="p"><elements><text id="v" valueName="app.defaultVaultForSaving"/></elements></policy>
+<policy name="ManagedInstall" class="Both" displayName="$(string.i)" explainText="$(string.e)" key="K" presentation="p"><elements><enum id="i" valueName="ManagedInstall"><item displayName="$(string.b)"><value><string>1</string></value></item></enum></elements></policy></policies>`;
+  const resources =
+    '<string id="t">Reveal</string><string id="m">Minutes</string><string id="u">Channel</string><string id="v">Vault</string><string id="i">Install</string><string id="b">Beta</string><string id="e">For information about this setting, visit https://x\n\nReference: k</string>';
+  const template = op.admx(definitions, resources);
+  assert.deepEqual(
+    template.map(p => p.kind),
+    ['boolean', 'integer', 'enum', 'string', 'enum'],
+  );
+  const row = (title, key, type) => `<tr><th>${title}</th><td><code>${key}</code></td><td>${type}</td></tr>`;
+  const html = Array.from({ length: 20 }, (_, i) => row(`S${i}`, `x.k${i}`, 'Boolean')).join('');
+  const article = op.mdm(
+    `<h2 id=security-opi8>Security</h2><table><tbody>${row('Auto-lock†', 'security.autolock.minutes', 'Integer')}${html}</tbody></table><p class=note>†&#8201;You can choose a number from <code>0</code> to <code>480</code>.</p>`,
+  );
+  const policies = op.policies(template, article);
+  const accepts = new Ajv({ strict: false }).compile(policies);
+  assert.ok(
+    accepts({ 'security.revealPasswords': 1, 'security.autolock.minutes': 0, 'updates.updateChannel': 'BETA' }),
+  );
+  assert.ok(accepts({ 'updates.updateChannel': '"BETA"', 'security.revealPasswords': true }));
+  assert.ok(!accepts({ 'updates.updateChannel': 'NIGHTLY' }));
+  assert.ok(!accepts({ 'security.autolock.minutes': 1441 }));
+  assert.match(policies.properties['security.autolock.minutes'].description, /^iOS: Auto-lock \(Integer\)/);
+  const settings = op.settings(template);
+  assert.equal(settings.properties.ManagedInstall, undefined);
+  assert.equal(settings.properties['security.revealPasswords'].type, 'boolean');
+  // The form of a text or enum value in settings.json is not documented.
+  assert.equal(settings.properties['updates.updateChannel'].type, undefined);
+  assert.equal(settings.properties['app.defaultVaultForSaving'].type, undefined);
+  assert.ok(new Ajv({ strict: false }).validate(settings, { 'some.other.key': [1] }));
+});
+
+test('1password: agent.toml entries take only the documented keys', () => {
+  const op = require('../generate/1password/app.cjs');
+  const page = '`[[ssh-keys]]` Keys must be lowercase and can be one or more of `item`, `vault`, or `account`. Values';
+  const accepts = new Ajv({ strict: false }).compile(op.agent(page));
+  assert.ok(accepts({ 'ssh-keys': [{ item: 'Git', vault: 'Work' }, { account: 'my.1password.com' }] }));
+  assert.ok(!accepts({ 'ssh-keys': [{}] }));
+  assert.ok(!accepts({ 'ssh-keys': [{ Item: 'Git' }] }));
+  assert.throws(() => op.agent(page.replace('`account`', '`host`')), /changed/);
+  const environments = op.environments('if [[ "$line" =~ ^mount_paths[[:space:]]*= ]]; then');
+  assert.ok(new Ajv({ strict: false }).validate(environments, { mount_paths: ['.env'] }));
+  assert.ok(!new Ajv({ strict: false }).validate(environments, { mount_paths: '.env' }));
+});

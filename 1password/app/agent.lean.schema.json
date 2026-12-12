@@ -1,0 +1,1 @@
+{"$schema":"http://json-schema.org/draft-07/schema#","additionalProperties":false,"properties":{"ssh-keys":{"items":{"additionalProperties":false,"minProperties":1,"properties":{"account":{"minLength":1,"type":"string"},"item":{"minLength":1,"type":"string"},"vault":{"minLength":1,"type":"string"}},"type":"object"},"type":"array"}},"type":"object"}
