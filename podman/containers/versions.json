@@ -3,7 +3,6 @@
   "versions": [
     {
       "version": "v0.70.0",
-      "revision": 1,
       "prerelease": false,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/177f96dd8dff894ada090ee2202de0af1de411d56b2167389d7f39b185e3d1ed/"
     }

@@ -7,7 +7,8 @@
       "description": "Unofficial: Apple declaration file",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/declaration.schema.json",
       "versions": {
-        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/declaration.schema.json"
+        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/e76d66f26b01cfd6f94e5322b0a6c53c380dae920deec546905117c577764c31/declaration.schema.json",
+        "v27.2-r2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/declaration.schema.json"
       }
     },
     {
@@ -15,7 +16,8 @@
       "description": "Unofficial: Apple launchd as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/launchd.schema.json",
       "versions": {
-        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/launchd.schema.json"
+        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/e76d66f26b01cfd6f94e5322b0a6c53c380dae920deec546905117c577764c31/launchd.schema.json",
+        "v27.2-r2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/launchd.schema.json"
       }
     },
     {
@@ -23,7 +25,8 @@
       "description": "Unofficial: Apple mobileconfig as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/profiles/mobileconfig.schema.json",
       "versions": {
-        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/mobileconfig.schema.json"
+        "v27.2": "https://raw.githubusercontent.com/diogonr/schemas/e76d66f26b01cfd6f94e5322b0a6c53c380dae920deec546905117c577764c31/mobileconfig.schema.json",
+        "v27.2-r2": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/mobileconfig.schema.json"
       }
     },
     {
@@ -218,7 +221,8 @@
         "v26.8.63.7-lts": "https://raw.githubusercontent.com/diogonr/schemas/6eb50252e01da5dc4a9812cd9b27fee62fe4071888d748b20c0382b7cc4ee7d7/server.schema.json",
         "v26.9.54.4-stable": "https://raw.githubusercontent.com/diogonr/schemas/e9be07dab27122c8082dc44359c0c1221184ec1d2af2168ec7a0d82eaedddd90/server.schema.json",
         "v26.10.29.14-stable": "https://raw.githubusercontent.com/diogonr/schemas/0960c9811208ac01cd8c9e0258ad914e02b99768c9e2ae31f69388431dd97bf7/server.schema.json",
-        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/628b0e8ca147dfb292cd2adb10e38df68f6be8565fd22fcfcd043d37e641d18c/server.schema.json"
+        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/999978bdf68328eded90b23e30854dbd2aad8896bcfa0a29cbb3720234ba7fc8/server.schema.json",
+        "v26.11.18.10-stable-r2": "https://raw.githubusercontent.com/diogonr/schemas/628b0e8ca147dfb292cd2adb10e38df68f6be8565fd22fcfcd043d37e641d18c/server.schema.json"
       }
     },
     {
@@ -234,7 +238,8 @@
         "v26.8.63.7-lts": "https://raw.githubusercontent.com/diogonr/schemas/6eb50252e01da5dc4a9812cd9b27fee62fe4071888d748b20c0382b7cc4ee7d7/users.schema.json",
         "v26.9.54.4-stable": "https://raw.githubusercontent.com/diogonr/schemas/e9be07dab27122c8082dc44359c0c1221184ec1d2af2168ec7a0d82eaedddd90/users.schema.json",
         "v26.10.29.14-stable": "https://raw.githubusercontent.com/diogonr/schemas/0960c9811208ac01cd8c9e0258ad914e02b99768c9e2ae31f69388431dd97bf7/users.schema.json",
-        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/628b0e8ca147dfb292cd2adb10e38df68f6be8565fd22fcfcd043d37e641d18c/users.schema.json"
+        "v26.11.18.10-stable": "https://raw.githubusercontent.com/diogonr/schemas/999978bdf68328eded90b23e30854dbd2aad8896bcfa0a29cbb3720234ba7fc8/users.schema.json",
+        "v26.11.18.10-stable-r2": "https://raw.githubusercontent.com/diogonr/schemas/628b0e8ca147dfb292cd2adb10e38df68f6be8565fd22fcfcd043d37e641d18c/users.schema.json"
       }
     },
     {
@@ -368,7 +373,8 @@
       "description": "Unofficial: Ghostty config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/ghostty/config.schema.json",
       "versions": {
-        "v1.4.0": "https://raw.githubusercontent.com/diogonr/schemas/8ce11c5ef17ce76a5d9cdb0e1781c450fbbe1319d2a122aa656ea034399b7e9d/config.schema.json"
+        "v1.4.0": "https://raw.githubusercontent.com/diogonr/schemas/94b5859134f197c01d166dd21f860c8c08a9447da37b60596793f3baa22e18d7/config.schema.json",
+        "v1.4.0-r2": "https://raw.githubusercontent.com/diogonr/schemas/8ce11c5ef17ce76a5d9cdb0e1781c450fbbe1319d2a122aa656ea034399b7e9d/config.schema.json"
       }
     },
     {
@@ -547,7 +553,8 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/advanced-settings.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/advanced-settings.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/advanced-settings.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/advanced-settings.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/c97bb6f24558f1bb6f40ddf8c474eec17cf6f67c11dbe746aa5feae8f6bafc77/advanced-settings.schema.json",
+        "263.8311.190-r2": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/advanced-settings.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/advanced-settings.schema.json"
       }
     },
@@ -565,7 +572,8 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/http-client-env.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/http-client-env.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/http-client-env.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/http-client-env.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/c97bb6f24558f1bb6f40ddf8c474eec17cf6f67c11dbe746aa5feae8f6bafc77/http-client-env.schema.json",
+        "263.8311.190-r2": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/http-client-env.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/http-client-env.schema.json"
       }
     },
@@ -583,7 +591,8 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/http-client-private-env.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/http-client-private-env.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/http-client-private-env.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/http-client-private-env.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/c97bb6f24558f1bb6f40ddf8c474eec17cf6f67c11dbe746aa5feae8f6bafc77/http-client-private-env.schema.json",
+        "263.8311.190-r2": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/http-client-private-env.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/http-client-private-env.schema.json"
       }
     },
@@ -592,7 +601,8 @@
       "description": "Unofficial: IntelliJ IDEA idea-properties as JSON (properties file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/idea-properties.schema.json",
       "versions": {
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/idea-properties.schema.json"
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/c97bb6f24558f1bb6f40ddf8c474eec17cf6f67c11dbe746aa5feae8f6bafc77/idea-properties.schema.json",
+        "263.8311.190-r2": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/idea-properties.schema.json"
       }
     },
     {
@@ -600,7 +610,8 @@
       "description": "Unofficial: IntelliJ IDEA options as JSON (xml file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/options.schema.json",
       "versions": {
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/options.schema.json"
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/c97bb6f24558f1bb6f40ddf8c474eec17cf6f67c11dbe746aa5feae8f6bafc77/options.schema.json",
+        "263.8311.190-r2": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/options.schema.json"
       }
     },
     {
@@ -617,7 +628,8 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/qodana.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/qodana.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/qodana.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/qodana.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/c97bb6f24558f1bb6f40ddf8c474eec17cf6f67c11dbe746aa5feae8f6bafc77/qodana.schema.json",
+        "263.8311.190-r2": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/qodana.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/qodana.schema.json"
       }
     },
@@ -635,7 +647,8 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/registry.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/registry.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/registry.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/registry.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/c97bb6f24558f1bb6f40ddf8c474eec17cf6f67c11dbe746aa5feae8f6bafc77/registry.schema.json",
+        "263.8311.190-r2": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/registry.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/registry.schema.json"
       }
     },
@@ -644,7 +657,9 @@
       "description": "Unofficial: KDE dolphinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/dolphinrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/dolphinrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/dolphinrc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/dolphinrc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/dolphinrc.schema.json"
       }
     },
     {
@@ -652,7 +667,9 @@
       "description": "Unofficial: KDE kcminputrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kcminputrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kcminputrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kcminputrc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kcminputrc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kcminputrc.schema.json"
       }
     },
     {
@@ -660,7 +677,9 @@
       "description": "Unofficial: KDE kded5rc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kded5rc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kded5rc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kded5rc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kded5rc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kded5rc.schema.json"
       }
     },
     {
@@ -668,7 +687,9 @@
       "description": "Unofficial: KDE kdeglobals as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kdeglobals.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kdeglobals.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kdeglobals.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kdeglobals.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kdeglobals.schema.json"
       }
     },
     {
@@ -676,7 +697,9 @@
       "description": "Unofficial: KDE kglobalshortcutsrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kglobalshortcutsrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kglobalshortcutsrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kglobalshortcutsrc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kglobalshortcutsrc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kglobalshortcutsrc.schema.json"
       }
     },
     {
@@ -684,7 +707,9 @@
       "description": "Unofficial: KDE kicker-extra-favoritesrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kicker-extra-favoritesrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kicker-extra-favoritesrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kicker-extra-favoritesrc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kicker-extra-favoritesrc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kicker-extra-favoritesrc.schema.json"
       }
     },
     {
@@ -692,7 +717,9 @@
       "description": "Unofficial: KDE kscreenlockerrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kscreenlockerrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kscreenlockerrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kscreenlockerrc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kscreenlockerrc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kscreenlockerrc.schema.json"
       }
     },
     {
@@ -700,7 +727,9 @@
       "description": "Unofficial: KDE kwalletrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwalletrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwalletrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kwalletrc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kwalletrc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwalletrc.schema.json"
       }
     },
     {
@@ -708,7 +737,9 @@
       "description": "Unofficial: KDE kwinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwinrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwinrc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kwinrc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kwinrc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwinrc.schema.json"
       }
     },
     {
@@ -716,7 +747,9 @@
       "description": "Unofficial: KDE plasma-localerc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/plasma-localerc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/plasma-localerc.schema.json"
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/plasma-localerc.schema.json",
+        "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/plasma-localerc.schema.json",
+        "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/plasma-localerc.schema.json"
       }
     },
     {
@@ -744,6 +777,7 @@
         "v1.110.4": "https://raw.githubusercontent.com/diogonr/schemas/703bbd12df3a248110bdd3c8b72b914a4e5c32c9f620f41916edb8dd3e56047b/config.schema.json",
         "v1.111.1": "https://raw.githubusercontent.com/diogonr/schemas/65563a2aa51ad4b0a9084d2b8a0054722a5682a41fc92d388d6d54074ac54a34/config.schema.json",
         "v1.112.5": "https://raw.githubusercontent.com/diogonr/schemas/192edf4a279e16e1b7e1688096d41624fcff0865fb59efed189f669d816b81ac/config.schema.json",
+        "v1.113.0-rc.1": "https://raw.githubusercontent.com/diogonr/schemas/2847658763945433644d916efd03d60cf8912b9fac5f970de909a2616c21d6e5/config.schema.json",
         "v1.113.3": "https://raw.githubusercontent.com/diogonr/schemas/6c77a9f964deee1c7ee49f391ae5980a654fd6c8034c80f33bd4151f7fb4d3e5/config.schema.json"
       }
     },
@@ -906,6 +940,7 @@
       "description": "Unofficial: RabbitMQ rabbitmq as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/rabbitmq/rabbitmq.schema.json",
       "versions": {
+        "v4.0.7": "https://raw.githubusercontent.com/diogonr/schemas/e44a21d9653aacd8ae384ab332cf8698cac684b58fc6d88c10a4596cbdc1a89a/rabbitmq.schema.json",
         "v4.3.8": "https://raw.githubusercontent.com/diogonr/schemas/bd5f07aec6255e9f4977dd138430f5e74a35752396f64f5e24d3b1e616f54f1d/rabbitmq.schema.json",
         "v4.4.1": "https://raw.githubusercontent.com/diogonr/schemas/afc1f0655129f41faa63b56bf3bfaaa29213e16f1791ec064c9dd165abf9159e/rabbitmq.schema.json"
       }
@@ -1183,7 +1218,8 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/machine.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/machine.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/machine.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/machine.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/a29e3d2eab378da39abe4553c4e5feeba5ff0c778c3092101e3f406ce3ebc3ce/machine.schema.json",
+        "1.150.0-r2": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/machine.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/machine.schema.json"
       }
     },
@@ -1199,7 +1235,8 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/profile.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/profile.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/profile.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/profile.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/a29e3d2eab378da39abe4553c4e5feeba5ff0c778c3092101e3f406ce3ebc3ce/profile.schema.json",
+        "1.150.0-r2": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/profile.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/profile.schema.json"
       }
     },
@@ -1215,7 +1252,8 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/user.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/user.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/user.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/user.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/a29e3d2eab378da39abe4553c4e5feeba5ff0c778c3092101e3f406ce3ebc3ce/user.schema.json",
+        "1.150.0-r2": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/user.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/user.schema.json"
       }
     },
@@ -1231,7 +1269,8 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/workspace.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/workspace.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/workspace.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/workspace.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/a29e3d2eab378da39abe4553c4e5feeba5ff0c778c3092101e3f406ce3ebc3ce/workspace.schema.json",
+        "1.150.0-r2": "https://raw.githubusercontent.com/diogonr/schemas/31ab4e32df6ec2c8c101f068949af69f505ad6166ab10b1221416f4a12139afc/workspace.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/workspace.schema.json"
       }
     },

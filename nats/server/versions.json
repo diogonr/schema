@@ -3,13 +3,11 @@
   "versions": [
     {
       "version": "v2.15.4-RC.2",
-      "revision": 1,
       "prerelease": true,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/fe176889109bd1145044c1c434792e1bae5736dd1d5e73efac5f9f38c699efa1/"
     },
     {
       "version": "v2.15.4-RC.1",
-      "revision": 1,
       "prerelease": true,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/9021a8f490df5f56e1928c07b9b5449c89765708213fe87cb12448b757ca5e7f/"
     },
@@ -20,13 +18,11 @@
     },
     {
       "version": "v2.14.11-RC.2",
-      "revision": 1,
       "prerelease": true,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/bc8e0b4b919982b5240270346e5204271d2e13105c35d7fb39b35237620e528f/"
     },
     {
       "version": "v2.14.11-RC.1",
-      "revision": 1,
       "prerelease": true,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/44dc5e6e6207faa3708418682b89b6b61b2c0424a17e7aa77390f0fd2468b54c/"
     }

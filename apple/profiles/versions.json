@@ -2,16 +2,14 @@
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
   "versions": [
     {
-      "version": "v27.2",
-      "revision": 2,
+      "version": "v27.2-r2",
       "prerelease": false,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/5b0333d71881c26f6b67754db03bcd7538335b6697541a2067f65e59afc2d0bf/"
     },
     {
       "version": "v27.2",
-      "revision": 1,
       "prerelease": false,
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/e76d66f26b01cfd6f94e5322b0a6c53c380dae920deec546905117c577764c31/"
     }
   ]
 }

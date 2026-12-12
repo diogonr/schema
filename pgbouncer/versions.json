@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "pgbouncer_1_26_1",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/pgbouncer/"
+    }
+  ]
+}
