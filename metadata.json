@@ -1,0 +1,10 @@
+{
+  "version": "v0.51.0",
+  "source": "https://raw.githubusercontent.com/kovidgoyal/kitty/v0.51.0/kitty/options/definition.py",
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "config.lean.schema.json",
+    "config.schema.json"
+  ],
+  "prerelease": false
+}
