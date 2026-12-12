@@ -551,3 +551,42 @@ test('macos: takes only keys and types from a preference manifest', () => {
     + '<dict><key>pfm_name</key><string>PayloadUUID</string></dict></array><key>x</key><false/></dict></plist>');
   assert.deepEqual(macos.manifest(parsed), { d: { 'A & B': { type: 'number' } } });
 });
+
+test('grafana: typed defaults, expansions, dynamic sections', () => {
+  const grafana = require('./grafana/generate.cjs');
+  const s = name => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
+  const schema = grafana.convert({ ini: '[server]\nhttp_port = 3000\n', datasourceSample: '', dashboardSample: '',
+    datasourceTypes: s('upsertDataSourceFromConfigV1') + s('deleteDatasourceConfigV1'), dashboardTypes: s('configs') }).get('grafana');
+  const validate = new Ajv({ strict: false }).compile(schema);
+  assert.ok(validate({ server: { http_port: '${PORT}' }, 'auth.x': { a: 'b' } }));
+  assert.ok(!validate({ server: { http_port: 'many' } }));
+});
+
+test('clickhouse: reads setting tables and enums', () => {
+  const { users } = require('./clickhouse/generate.cjs').convert({
+    settings: `DECLARE_WITH_ALIAS(Mode, mode, Mode::FAST, "Mode.", 0, speed)\n MAKE_OBSOLETE(M, Bool, old, true)`,
+    enums: 'IMPLEMENT_SETTING_ENUM(Mode, X, {{"fast", Mode::FAST}, {"slow", Mode::SLOW}})',
+  });
+  const { speed, old } = users.definitions.profile.properties;
+  assert.equal(speed.default, 'fast');
+  assert.equal(old.deprecated, true);
+  const validate = new Ajv({ strict: false }).compile(users);
+  assert.ok(validate({ profiles: { a: { mode: 'slow' } } }));
+  assert.ok(!validate({ profiles: { a: { mode: 'medium' } } }));
+});
+
+test('litellm: typed keys take os.environ references', () => {
+  const stub = (name, body = 'x: int') => `class ${name}:\n    ${body}\n`;
+  const files = {
+    'litellm/proxy/proxy_server.py': '\n', 'litellm/__init__.py': '\n',
+    'litellm/proxy/_types.py': stub('ConfigGeneralSettings', 'port: int'),
+    'litellm/types/router.py': ['LiteLLM_Params', 'LiteLLMParamsTypedDict', 'ModelInfo', 'UpdateRouterConfig', 'SearchToolLiteLLMParams'].map(name => stub(name)).join(''),
+    'litellm/types/utils.py': stub('ModelInfo'),
+    'litellm/types/guardrails.py': stub('SupportedGuardrailIntegrations', 'A = "a"') + stub('LitellmParams'),
+    'litellm/router.py': 'def _router_init(self):\n    pass\n',
+    'litellm/caching/caching.py': 'class Cache:\n    def __init__(\n        self,\n    ):\n        pass\n',
+  };
+  const validate = new Ajv({ strict: false }).compile(require('./litellm/generate.cjs').convert(file => files[file]));
+  assert.ok(validate({ general_settings: { port: 'os.environ/PORT' } }));
+  assert.ok(!validate({ general_settings: { port: 'eighty' } }));
+});

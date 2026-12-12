@@ -43,7 +43,7 @@ function checkObject(schema) {
 // The schema an app has by default, when `scope` is left out.
 const SCOPES = { vscode: "user", zed: "settings", chromium: "policies", brave: "policies", ghostty: "config",
   topgrade: "topgrade", containers: "containers", goland: "registry", idea: "registry", systemd: "service",
-  nats: "server", postgres: "postgresql", temporal: "dynamicconfig", valkey: "valkey", freedesktop: "desktop", macos: "defaults", kitty: "config", rabbitmq: "rabbitmq", neovim: "options", firefox: "policies", apple: "mobileconfig", quadlet: "container", sysctl: "sysctl", openssh: "sshd_config", tmux: "options", git: "config", readline: "inputrc",
+  litellm: "config", clickhouse: "server", grafana: "grafana", nats: "server", postgres: "postgresql", temporal: "dynamicconfig", valkey: "valkey", freedesktop: "desktop", macos: "defaults", kitty: "config", rabbitmq: "rabbitmq", neovim: "options", firefox: "policies", apple: "mobileconfig", quadlet: "container", sysctl: "sysctl", openssh: "sshd_config", tmux: "options", git: "config", readline: "inputrc",
   sanoid: "sanoid", kde: "kwinrc", mimir: "mimir" };
 
 export function editorSchemaURL(selection = {}, baseURL = BASE) {

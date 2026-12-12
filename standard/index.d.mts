@@ -26,7 +26,8 @@ export type Selection = {
   editor?: "vscode" | "zed" | "chromium" | "brave" | "ghostty" | "topgrade" | "containers" | "goland" | "idea"
     | "systemd" | "quadlet" | "sysctl" | "openssh" | "tmux" | "git" | "readline" | "sanoid" | "kde" | "mimir" | "apple"
     | "macos" | "kitty" | "rabbitmq" | "neovim" | "firefox"
-    | "nats" | "postgres" | "temporal" | "valkey" | "freedesktop";
+    | "nats" | "postgres" | "temporal" | "valkey" | "freedesktop"
+    | "litellm" | "clickhouse" | "grafana";
   /** Schema name within the app, such as "user", "keymap" or "policies". */
   scope?: string;
   /** "latest", or the version of an APP/VERSION tag. */

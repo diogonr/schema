@@ -34,6 +34,9 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `neovim/schemas` `options` | Neovim options (`vim.o`, `vim.opt`), as a JSON object | `src/nvim/options.lua` |
 | `kitty/schemas` `config` | `kitty.conf` options | `kitty/options/definition.py` |
 | `rabbitmq/schemas` `rabbitmq` | `rabbitmq.conf` keys, as a JSON object | The server's cuttlefish schemas |
+| `litellm/schemas` `config` | LiteLLM proxy `config.yaml` | Its Python classes and signatures |
+| `clickhouse/schemas` `server`, `users` | `config.d` and `users.d`, as YAML or XML as JSON | The settings tables and users parser |
+| `grafana/schemas` `grafana`, `datasources`, `dashboards` | `grafana.ini` as `{section: {key: value}}`, data source and dashboard provisioning | `conf/defaults.ini`, provisioning structs and samples |
 | `nats/schemas` `server`, `stream`, `consumer` | `nats-server.conf` as a JSON object; JetStream stream and consumer configs | `server/opts.go`; [jsm.go](https://github.com/nats-io/jsm.go)'s schemas |
 | `postgres/schemas` `postgresql` | `postgresql.conf` parameters, as a JSON object | `guc_parameters.dat`, or `guc_tables.c` before 19 |
 | `temporal/schemas` `dynamicconfig` | Temporal server dynamic config | `common/dynamicconfig/constants.go` |
@@ -146,3 +149,5 @@ Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 `macos/schemas` comes from nix-darwin, Home Manager and apple/device-management (all MIT), plus domain, key and type names from ProfileManifests, which states no license, `firefox/schemas` from Firefox (MPL-2.0), `kitty/schemas` from kitty (GPL-3.0), each with the license beside it; `neovim/schemas` from Neovim (Apache-2.0) and `rabbitmq/schemas` from RabbitMQ (MPL-2.0).
 
 `nats/schemas` comes from nats-server and jsm.go (Apache-2.0), `postgres/schemas` from PostgreSQL, `temporal/schemas` from Temporal (MIT), `valkey/schemas` from Valkey (BSD-3-Clause), `freedesktop/schemas` from the freedesktop.org specifications.
+
+`litellm/schemas` comes from LiteLLM (MIT), `clickhouse/schemas` from ClickHouse (Apache-2.0), `grafana/schemas` from Grafana (AGPL-3.0, with the license beside it).
