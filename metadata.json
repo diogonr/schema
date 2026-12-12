@@ -1,8 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "vscode",
   "version": "1.150.0",
-  "prerelease": false,
   "platform": "linux",
   "arch": "x64",
   "source": "https://github.com/microsoft/vscode/tree/1.150.0",
@@ -10,6 +8,7 @@
     "thirdPartyExtensions": false
   },
   "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "settings registry of a running VS Code"
   },
   "coverage": {
@@ -52,6 +51,8 @@
     "workspace.nested.schema.json",
     "workspace.schema.json"
   ],
+  "prerelease": false,
+  "app": "vscode",
   "schemas": {
     "machine": {
       "format": "jsonc",
@@ -77,6 +78,5 @@
         "**/.vscode/settings.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/vscode/versions.json"
+  }
 }
