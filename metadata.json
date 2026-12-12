@@ -1,0 +1,19 @@
+{
+  "version": "1.32.0-pre",
+  "platform": "linux",
+  "thirdPartyExtensions": false,
+  "source": "https://github.com/zed-industries/zed/tree/v1.32.0-pre",
+  "files": [
+    "debug.lean.schema.json",
+    "debug.schema.json",
+    "keymap.lean.schema.json",
+    "keymap.schema.json",
+    "project-settings.lean.schema.json",
+    "project-settings.schema.json",
+    "settings.lean.schema.json",
+    "settings.schema.json",
+    "tasks.lean.schema.json",
+    "tasks.schema.json"
+  ],
+  "prerelease": true
+}
