@@ -2,7 +2,7 @@
 // under its documentation; the value shown gives the option's type.
 const path = require('node:path');
 const toml = require('smol-toml');
-const { DIALECT, download, release, write, metadata } = require('../../lib/schema.cjs');
+const { DIALECT, download, release, emit } = require('../../lib/schema.cjs');
 
 // The schema of an example value, or nothing when the text after `=` is prose rather than TOML.
 function valueType(text) {
@@ -69,7 +69,7 @@ function convert(text, title) {
 async function main(commit, out = path.join(__dirname, '../../podman/containers')) {
   // The two files live in one repository that tags its modules apart; `common/` releases carry both.
   commit ||= await release('containers/container-libs', { prefix: 'common/v' });
-  const files = [];
+  const schemas = {};
   for (const [name, source, expected] of [
     ['containers', 'common/pkg/config/containers.conf', 'engine'],
     ['storage', 'storage/storage.conf', 'storage'],
@@ -80,14 +80,10 @@ async function main(commit, out = path.join(__dirname, '../../podman/containers'
     );
     const count = Object.keys(schema.properties[expected]?.properties || {}).length;
     if (count < 8) throw new Error(`Incomplete ${name}.conf parse: ${count} keys in [${expected}]`);
-    files.push(...write(out, name, new Map([[name, schema]])));
+    schemas[name] = schema;
   }
-  metadata(out, {
-    version: commit,
-    source: `https://github.com/containers/container-libs/tree/${commit}`,
-    files: files.sort(),
-  });
-  console.log(`containers ${commit}: ${files.length} schemas`);
+  emit(out, { schemas, version: commit, source: `https://github.com/containers/container-libs/tree/${commit}` });
+  console.log(`containers ${commit}: ${Object.keys(schemas).join(', ')}`);
 }
 module.exports = { convert, main };
 if (require.main === module) main(process.argv[2]);

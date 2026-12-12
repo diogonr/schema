@@ -1,8 +1,7 @@
 // Linux has no schema for sysctl settings. The keys are read from the kernel's /proc/sys documentation, which is
 // incomplete, so unknown keys stay allowed.
 const path = require('node:path');
-const fs = require('node:fs');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'torvalds/linux';
 const DIRECTORIES = [
@@ -187,9 +186,11 @@ async function main(version, out = path.join(__dirname, '../sysctl')) {
     const count = keys.filter(key => key.startsWith(prefix)).length;
     if (count < expected) throw new Error(`Incomplete sysctl parse: ${count} keys under ${prefix}`);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'sysctl', new Map([['sysctl', schema]]));
-  metadata(out, { version, source: `https://github.com/${REPOSITORY}/tree/${version}/Documentation`, files });
+  emit(out, {
+    schemas: { sysctl: schema },
+    version,
+    source: `https://github.com/${REPOSITORY}/tree/${version}/Documentation`,
+  });
   console.log(
     `sysctl ${version}: ${Object.keys(schema.properties).length} keys, ${Object.keys(schema.patternProperties).length} patterns`,
   );

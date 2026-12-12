@@ -1,9 +1,8 @@
 // Grafana publishes no schema for grafana.ini or its provisioning files (only dashboards have one, elsewhere).
 // conf/defaults.ini lists the settings; the provisioning structs say what is read from the YAML files.
 const path = require('node:path');
-const fs = require('node:fs');
 const semver = require('semver');
-const { DIALECT, download, github, write, metadata } = require('../../lib/schema.cjs');
+const { DIALECT, download, github, emit, newestStable } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'grafana/grafana';
 
@@ -188,8 +187,7 @@ async function recent(since) {
 }
 
 async function main(version, out = path.join(__dirname, '../../grafana/grafana')) {
-  version ||= (await releases()).find(release => !release.prerelease)?.version;
-  if (!version) throw new Error('No Grafana release');
+  version ||= newestStable(await releases(), 'Grafana');
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const input = Object.fromEntries(
     await Promise.all(Object.entries(FILES).map(async ([key, file]) => [key, await download(`${base}/${file}`)])),
@@ -213,10 +211,7 @@ async function main(version, out = path.join(__dirname, '../../grafana/grafana')
   ) {
     throw new Error(`Incomplete parse: ${sections} sections, ${keys} keys, ${counts} provisioning fields`);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = [...documents].flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
-  metadata(out, { version, source: `${base}/conf/defaults.ini`, files });
+  emit(out, { schemas: Object.fromEntries(documents), license, version, source: `${base}/conf/defaults.ini` });
   console.log(
     `grafana ${version}: ${sections} sections, ${keys} keys, ${counts[0]} data source and ${counts[1]} dashboard provider fields`,
   );

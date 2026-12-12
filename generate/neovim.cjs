@@ -1,8 +1,7 @@
 // Neovim publishes no schema. src/nvim/options.lua declares every option; it is read as data, never run.
 const path = require('node:path');
-const fs = require('node:fs');
 const semver = require('semver');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'neovim/neovim';
 
@@ -213,32 +212,23 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(release => release.published >= since);
-  const list = found.length ? found : all.filter(release => !release.prerelease).slice(0, 1);
-  if (!list.length) throw new Error('No Neovim release');
-  return list.map(({ version, prerelease }) => ({ version, prerelease }));
-}
+const recent = async since => releasedSince(await releases(), since, 'Neovim');
 
 async function main(version, out = path.join(__dirname, '../neovim')) {
-  version ||= (await releases()).find(release => !release.prerelease)?.version;
-  if (!version) throw new Error('No Neovim release');
+  version ||= newestStable(await releases(), 'Neovim');
   const source = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/src/nvim/options.lua`;
   const schema = convert(await download(source));
   const count = Object.keys(schema.properties).length;
   const { number, shiftwidth, listchars } = schema.properties;
   if (count < 500 || !number || !shiftwidth || !listchars)
     throw new Error(`Incomplete options.lua parse: ${count} names`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'options', new Map([['options', schema]]));
-  // The descriptions are Neovim's, so its licence goes along.
-  fs.writeFileSync(
-    path.join(out, 'UPSTREAM-LICENSE.txt'),
-    await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/LICENSE.txt`),
-  );
-  files.push('UPSTREAM-LICENSE.txt');
-  metadata(out, { version, source, files: files.sort() });
+  emit(out, {
+    schemas: { options: schema },
+    // The descriptions are Neovim's, so its licence goes along.
+    license: await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/LICENSE.txt`),
+    version,
+    source,
+  });
   console.log(`Neovim ${version}: ${count} option names`);
 }
 module.exports = { convert, main, recent };

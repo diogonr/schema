@@ -7,7 +7,7 @@ const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { createHash } = require('node:crypto');
-const { download, github, save, write, metadata } = require('../lib/schema.cjs');
+const { github, save, download, metadata, write } = require('../lib/schema.cjs');
 
 // Schema URL in Zed -> published name (the file each one describes).
 const PUBLISHED = {

@@ -1,8 +1,7 @@
 // KDE publishes no schema for its rc files. The KConfigXT (.kcfg) files that generate the settings classes declare
 // most groups and keys; applications also write keys by hand, so unknown ones are allowed.
-const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
 
 // The smallest number of keys a complete parse of each file yields; kwalletrc has a kcfg only in newer releases.
 const FILES = { kwinrc: 150, kdeglobals: 25, kscreenlockerrc: 4, kwalletrc: 8, dolphinrc: 60 };
@@ -227,9 +226,7 @@ async function main(version, out = path.join(__dirname, '../kde')) {
     } else if (count(schemas[name]) < expected)
       throw new Error(`Incomplete ${name} parse: ${count(schemas[name])} keys`);
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = Object.entries(schemas).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  metadata(out, { version, source: `https://github.com/KDE/kwin/tree/${version}`, releases, files: files.sort() });
+  emit(out, { schemas, version, source: `https://github.com/KDE/kwin/tree/${version}`, releases });
   console.log(
     `kde ${version}: ${Object.entries(schemas)
       .map(([name, schema]) => `${name} ${Object.keys(schema.properties).length} groups/${count(schema)} keys`)

@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { DIALECT, download, bytes, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, bytes, github, download, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'BerriAI/litellm';
 
@@ -571,10 +571,7 @@ async function main(version, out = path.join(__dirname, '../litellm')) {
   };
   if (Object.keys(least).some(key => counts[key] < least[key]))
     throw new Error(`Incomplete LiteLLM parse: ${JSON.stringify(counts)}`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'config', new Map([['config', schema]]));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), licence);
-  metadata(out, { version, source, files });
+  emit(out, { schemas: { config: schema }, license: licence, version, source });
   console.log(
     `LiteLLM ${version}: ${Object.entries(counts)
       .map(([key, n]) => `${n} ${key}`)

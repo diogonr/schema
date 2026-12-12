@@ -1,7 +1,6 @@
 // git publishes no schema of its configuration. Documentation/config/*.adoc describes every variable.
 const path = require('node:path');
-const fs = require('node:fs');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'git/git';
 const TAG = /^v(\d+)\.(\d+)\.(\d+)(?:-rc(\d+))?$/;
@@ -176,9 +175,11 @@ async function main(version, out = path.join(__dirname, '../git')) {
     patterns = Object.keys(schema.patternProperties).length;
   if (keys < 500 || patterns < 50 || !schema.properties['core.bare'])
     throw new Error(`Incomplete git config parse: ${keys} keys, ${patterns} patterns`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'config', new Map([['config', schema]]));
-  metadata(out, { version, source: `https://github.com/${REPOSITORY}/tree/${version}/Documentation/config`, files });
+  emit(out, {
+    schemas: { config: schema },
+    version,
+    source: `https://github.com/${REPOSITORY}/tree/${version}/Documentation/config`,
+  });
   console.log(`git ${version}: ${keys} keys, ${patterns} patterns, ${names.length} files`);
 }
 module.exports = { convert, main, recent };

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, download, save, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, emit, save } = require('../lib/schema.cjs');
 
 const FTP = 'https://ftp.gnu.org/gnu/readline/';
 const archive = version => `${FTP}readline-${version}.tar.gz`;
@@ -127,9 +127,7 @@ async function main(version, out = path.join(__dirname, '../readline')) {
   const all = Object.values(schema.properties);
   if (all.length < 40 || all.filter(property => property.description).length < 40)
     throw new Error(`Incomplete bind.c parse: ${all.length} variables`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'inputrc', new Map([['inputrc', schema]]));
-  metadata(out, { version, source: archive(version), files });
+  emit(out, { schemas: { inputrc: schema }, version, source: archive(version) });
   console.log(`readline ${version}: ${all.length} variables`);
 }
 module.exports = { convert, main, recent };

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, save, github, write, metadata } = require('../../lib/schema.cjs');
+const { DIALECT, github, emit, save } = require('../../lib/schema.cjs');
 const apple = require('./profiles.cjs');
 
 const REPOSITORY = 'nix-darwin/nix-darwin';
@@ -272,19 +272,15 @@ async function main(version, out = path.join(__dirname, '../../apple/macos')) {
     const keys = Object.values(schema.properties).flatMap(domain => Object.values(domain.properties));
     if (keys.length < 4000 || keys.filter(key => key.type).length < 3800)
       throw new Error(`Incomplete parse: ${keys.length} keys`);
-    fs.rmSync(out, { recursive: true, force: true });
-    const written = write(out, 'defaults', new Map([['defaults', schema]]));
-    fs.writeFileSync(
-      path.join(out, 'UPSTREAM-LICENSE.txt'),
-      [
+    emit(out, {
+      schemas: { defaults: schema },
+      license: [
         read('LICENSE'),
         ...[
           [manager, 'LICENSE'],
           [payloads, 'LICENSE.txt'],
         ].map(([directory, file]) => fs.readFileSync(path.join(directory, file), 'utf8')),
       ].join('\n\n'),
-    );
-    metadata(out, {
       version,
       source: `https://github.com/${REPOSITORY}/tree/${nix}/${DEFAULTS}`,
       also: [
@@ -292,7 +288,6 @@ async function main(version, out = path.join(__dirname, '../../apple/macos')) {
         `https://github.com/apple/device-management/tree/${profile.sha}/mdm/profiles`,
         `https://github.com/${MANIFESTS}/tree/${community}/Manifests`,
       ],
-      files: [...written, 'UPSTREAM-LICENSE.txt'].sort(),
     });
     console.log(
       `macos ${version}: ${Object.keys(schema.properties).length} domains, ${keys.length} keys, ${keys.filter(k => k.type).length} typed, ${keys.filter(k => k.description).length} described`,

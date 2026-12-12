@@ -1,8 +1,7 @@
 // ClickHouse publishes no schema. Its settings are declared in C++ tables, and users.d is read by UsersConfigParser.
 // Both schemas describe the configuration as YAML, or XML turned into JSON: elements are keys, attributes `@name`.
-const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'ClickHouse/ClickHouse';
 const SOURCES = {
@@ -459,10 +458,7 @@ async function main(version, out = path.join(__dirname, '../clickhouse')) {
       `Incomplete parse: ${count(schemas.server)} server keys, ${count(profile)} profile keys, ${count(mergeTree)} MergeTree settings`,
     );
   }
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = Object.entries(schemas).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
-  metadata(out, { version, source: `${base}/src`, files });
+  emit(out, { schemas, license, version, source: `${base}/src` });
   console.log(
     `clickhouse ${version}: ${count(schemas.server)} server keys, ${count(mergeTree)} MergeTree settings, ${count(profile)} profile keys`,
   );

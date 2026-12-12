@@ -1,8 +1,7 @@
 // freedesktop.org specifies these files in prose and tables, with no machine-readable schema. A schema describes the
 // JSON view of an ini-like file, { "Group": { Key: value } }, or of an environment as { VARIABLE: value }.
-const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, emit } = require('../lib/schema.cjs');
 
 const GITLAB = 'https://gitlab.freedesktop.org';
 const SPECS = `${GITLAB}/xdg/xdg-specs/-/raw`;
@@ -184,13 +183,11 @@ async function main(version, out = path.join(__dirname, '../freedesktop')) {
   };
   const keys = Object.keys(schemas.desktop.properties['Desktop Entry'].properties).length;
   if (keys < 30) throw new Error(`Incomplete desktop entry parse: ${keys} keys`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = Object.entries(schemas).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  metadata(out, {
+  emit(out, {
+    schemas,
     version,
     source: `${GITLAB}/xdg/xdg-specs/-/tree/${version}`,
     unversioned: [ICONS, SOUNDS, DIRS],
-    files: files.sort(),
   });
   console.log(
     `freedesktop ${version}: ${keys} desktop entry keys, ${Object.keys(schemas.basedir.properties).length} variables, ${Object.keys(schemas['user-dirs'].properties).length} user directories`,

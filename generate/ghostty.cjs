@@ -1,6 +1,6 @@
 // Ghostty publishes no schema. Its options are the fields of `Config` in Config.zig, with their docs.
 const path = require('node:path');
-const { DIALECT, download, release, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, release, emit } = require('../lib/schema.cjs');
 
 const name = text => text.replace(/^@"|"$/g, '');
 const SCALAR = ['string', 'number', 'boolean'];
@@ -73,7 +73,7 @@ async function main(version, out = path.join(__dirname, '../ghostty')) {
   const schema = convert(await download(url));
   const count = Object.keys(schema.properties).length;
   if (count < 150) throw new Error(`Incomplete Config.zig parse: ${count} keys`);
-  metadata(out, { version, source: url, files: write(out, 'config', new Map([['config', schema]])) });
+  emit(out, { schemas: { config: schema }, version, source: url });
   console.log(`Ghostty ${version}: ${count} keys`);
 }
 module.exports = { convert, main };

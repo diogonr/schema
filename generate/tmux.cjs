@@ -1,7 +1,6 @@
 // tmux publishes no schema. options-table.c is the table it checks `set-option` against.
 const path = require('node:path');
-const fs = require('node:fs');
-const { DIALECT, download, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, emit, github, newestStable, releasedSince } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'tmux/tmux';
 // `3.5a`, `3.8` or `3.7-rc2`: not semver. A release candidate comes before its release, a letter after it.
@@ -170,25 +169,16 @@ async function releases() {
     }))
     .sort((a, b) => compare(b.version, a.version));
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(release => release.published >= since);
-  const list = found.length ? found : all.filter(release => !release.prerelease).slice(0, 1);
-  if (!list.length) throw new Error('No tmux release');
-  return list.map(({ version, prerelease }) => ({ version, prerelease }));
-}
+const recent = async since => releasedSince(await releases(), since, 'tmux');
 
 async function main(version, out = path.join(__dirname, '../tmux')) {
-  version ||= (await releases()).find(release => !release.prerelease)?.version;
-  if (!version) throw new Error('No tmux release');
+  version ||= newestStable(await releases(), 'tmux');
   const source = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/options-table.c`;
   const schema = convert(await download(source));
   const count = Object.keys(schema.properties).length;
   if (count < 120 || !schema.properties.prefix || !schema.properties['status-style'])
     throw new Error(`Incomplete options-table.c parse: ${count} options`);
-  fs.rmSync(out, { recursive: true, force: true });
-  const files = write(out, 'options', new Map([['options', schema]]));
-  metadata(out, { version, source, files });
+  emit(out, { schemas: { options: schema }, version, source });
   console.log(`tmux ${version}: ${count} options`);
 }
 module.exports = { convert, main, recent };
