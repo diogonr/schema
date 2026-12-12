@@ -1,0 +1,10 @@
+{
+  "version": "v1.103.28",
+  "chromium": "160.0.8195.35",
+  "source": "https://github.com/brave/brave-core/tree/v1.103.28/components/policy/resources/templates/policy_definitions/BraveSoftware",
+  "files": [
+    "policies.schema.json",
+    "policies.lean.schema.json"
+  ],
+  "prerelease": true
+}
