@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "8.3",
+      "revision": 1,
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/a891e70800f7307cf6cbaf5661691a1f7a11e4ac3a105c0b0a9a818a0c407f2e/"
+    }
+  ]
+}

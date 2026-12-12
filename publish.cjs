@@ -299,7 +299,7 @@ function tag({ push = false, dist = DIST, root = __dirname, run = git } = {}) {
   return made;
 }
 
-// Writes into an app's metadata.json every tagged version, newest first, so that they are found from the folder.
+// Writes an app's versions.json, every tagged version newest first, and names it in metadata.json.
 function listVersions(app, entries, root) {
   const file = path.join(root, folder(app), 'metadata.json');
   const metadata = load(file);
@@ -316,7 +316,9 @@ function listVersions(app, entries, root) {
   const versions = [...found.values()].sort(
     (a, b) => releases_.order(b.version, a.version) || (b.revision ?? 0) - (a.revision ?? 0),
   );
-  fs.writeFileSync(file, `${JSON.stringify({ ...metadata, versions }, null, 2)}\n`);
+  const list = { $schema: `${RAW}main/versions.schema.json`, versions };
+  fs.writeFileSync(path.join(root, folder(app), 'versions.json'), `${JSON.stringify(list, null, 2)}\n`);
+  fs.writeFileSync(file, `${JSON.stringify({ ...metadata, versions: 'versions.json' }, null, 2)}\n`);
 }
 
 function writeIndex(root = __dirname) {

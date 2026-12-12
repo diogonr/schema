@@ -60,12 +60,5 @@
       "view": "the property list as JSON"
     }
   },
-  "versions": [
-    {
-      "version": "v27.2",
-      "revision": 1,
-      "prerelease": false,
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/"
-    }
-  ]
+  "versions": "versions.json"
 }

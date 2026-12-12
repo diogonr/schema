@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "title": "versions.json: the published versions of one app",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "versions"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "versions": {
+      "type": "array",
+      "description": "Newest first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "prerelease",
+          "url"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "Of the tag; absent for a current version without one."
+          },
+          "prerelease": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string",
+            "description": "Folder of the version's files: append a file name."
+          }
+        }
+      }
+    }
+  }
+}
