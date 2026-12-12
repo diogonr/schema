@@ -1,7 +1,34 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "nats",
   "version": "v2.15.3",
   "source": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.3/server/opts.go",
-  "jetstream": "https://github.com/nats-io/jsm.go/tree/v0.5.2/schemas/jetstream/api/v1",
+  "details": {
+    "jetstream": "https://github.com/nats-io/jsm.go/tree/v0.5.2/schemas/jetstream/api/v1"
+  },
+  "generator": {
+    "method": "server/opts.go and jsm.go schemas"
+  },
+  "coverage": {
+    "consumer": {
+      "properties": 43,
+      "untyped": 0,
+      "undescribed": 8,
+      "open": 7
+    },
+    "server": {
+      "properties": 498,
+      "untyped": 7,
+      "undescribed": 253,
+      "open": 3
+    },
+    "stream": {
+      "properties": 68,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 9
+    }
+  },
   "files": [
     "server.schema.json",
     "server.lean.schema.json",
@@ -9,5 +36,22 @@
     "stream.lean.schema.json",
     "consumer.schema.json",
     "consumer.lean.schema.json"
-  ]
+  ],
+  "schemas": {
+    "consumer": {
+      "format": "json",
+      "filenames": []
+    },
+    "server": {
+      "format": "nats-conf",
+      "filenames": [
+        "nats-server.conf"
+      ],
+      "view": "blocks as objects, variables resolved"
+    },
+    "stream": {
+      "format": "json",
+      "filenames": []
+    }
+  }
 }

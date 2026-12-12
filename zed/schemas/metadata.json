@@ -1,8 +1,48 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "zed",
   "version": "1.32.0",
+  "prerelease": false,
   "platform": "linux",
-  "thirdPartyExtensions": false,
   "source": "https://github.com/zed-industries/zed/tree/v1.32.0",
+  "details": {
+    "thirdPartyExtensions": false
+  },
+  "generator": {
+    "method": "schemas Zed serves its JSON language server"
+  },
+  "coverage": {
+    "debug": {
+      "properties": 186,
+      "untyped": 0,
+      "undescribed": 19,
+      "open": 31
+    },
+    "keymap": {
+      "properties": 257,
+      "untyped": 0,
+      "undescribed": 43,
+      "open": 16
+    },
+    "project-settings": {
+      "properties": 294,
+      "untyped": 3,
+      "undescribed": 21,
+      "open": 2
+    },
+    "settings": {
+      "properties": 1611,
+      "untyped": 3,
+      "undescribed": 145,
+      "open": 3
+    },
+    "tasks": {
+      "properties": 21,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 0
+    }
+  },
   "files": [
     "debug.lean.schema.json",
     "debug.schema.json",
@@ -15,5 +55,38 @@
     "tasks.lean.schema.json",
     "tasks.schema.json"
   ],
-  "prerelease": false
+  "schemas": {
+    "debug": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.config/zed/debug.json",
+        "**/.zed/debug.json"
+      ]
+    },
+    "keymap": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.config/zed/keymap.json"
+      ]
+    },
+    "project-settings": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.zed/settings.json"
+      ]
+    },
+    "settings": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.config/zed/settings.json"
+      ]
+    },
+    "tasks": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.config/zed/tasks.json",
+        "**/.zed/tasks.json"
+      ]
+    }
+  }
 }

@@ -76,6 +76,21 @@ and the nested schema says which key each value is (descriptions left out):
 }
 ```
 
+The mapping is reversible through `x-path`, not through the object names:
+
+- `x-path` is the key exactly as the flat schema has it, with no escaping. Escape it (`~` as `~0`, `/` as `~1`) only to
+  build a JSON Pointer such as `#/properties/...`.
+- Keys are split at every `.`, so an empty segment is a property named `""`.
+- Where a key is also the prefix of others (`a` and `a.b`), its value is `_` inside `a`. If `a._` is a key too, the
+  value moves to `__`, and so on: read `x-path`, not the name.
+- Placeholders (`a.<name>.b`, described by `patternProperties`) have no fixed path, so only the flat schema has them.
+  An object is closed in the nested view only where the flat schema is closed and has no patterns.
+
+`metadata.json` follows [`metadata.schema.json`](metadata.schema.json): upstream version and source, the file format and
+file names of each schema, the generator's commit and method, the SHA-256 of everything downloaded, and `coverage`,
+which counts properties left untyped or without a description and objects that accept unknown keys. It does not list
+upstream settings a generator skipped.
+
 ## Versions
 
 Each upstream version has a tag, `APP/VERSION`, whose tree holds only that version's schemas. `main` holds the newest

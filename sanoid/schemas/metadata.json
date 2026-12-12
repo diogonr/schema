@@ -1,8 +1,30 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "sanoid",
   "version": "v2.3.0",
   "source": "https://raw.githubusercontent.com/jimsalterjrs/sanoid/v2.3.0/sanoid.defaults.conf",
+  "generator": {
+    "method": "sanoid.defaults.conf"
+  },
+  "coverage": {
+    "sanoid": {
+      "properties": 52,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    }
+  },
   "files": [
     "sanoid.schema.json",
     "sanoid.lean.schema.json"
-  ]
+  ],
+  "schemas": {
+    "sanoid": {
+      "format": "ini",
+      "filenames": [
+        "**/sanoid/sanoid.conf"
+      ],
+      "view": "{section: {key: value}}"
+    }
+  }
 }

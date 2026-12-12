@@ -1,9 +1,33 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "git",
   "version": "v2.56.1",
   "source": "https://github.com/git/git/tree/v2.56.1/Documentation/config",
+  "generator": {
+    "method": "documentation"
+  },
+  "coverage": {
+    "config": {
+      "properties": 686,
+      "untyped": 577,
+      "undescribed": 0,
+      "open": 1
+    }
+  },
   "files": [
     "config.lean.schema.json",
     "config.nested.schema.json",
     "config.schema.json"
-  ]
+  ],
+  "schemas": {
+    "config": {
+      "format": "git-config",
+      "filenames": [
+        "**/.gitconfig",
+        "**/git/config",
+        "**/.git/config"
+      ],
+      "view": "{section.key: value}"
+    }
+  }
 }

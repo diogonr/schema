@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { isDeepStrictEqual } = require('node:util');
 const { published } = require('./lib/corpus.cjs');
 const { APPS: CATALOG, RAW, describe, catalog } = require('./lib/catalog.cjs');
 const releases_ = require('./lib/index.cjs');
@@ -101,6 +102,7 @@ async function build(apps, { rebuild = false } = {}) {
       const staging = path.join(DIST, app, '.staging');
       fs.rmSync(staging, { recursive: true, force: true });
       try {
+        require('./lib/schema.cjs').reset();
         await require(`./${app}/generate.cjs`).main(version, staging);
         const file = path.join(staging, 'metadata.json');
         const metadata = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -122,7 +124,7 @@ async function build(apps, { rebuild = false } = {}) {
 
 const SCHEMA = /\.schema\.json$/;
 const load = file => JSON.parse(fs.readFileSync(file, 'utf8'));
-const unnamed = ({ $id, ...schema }) => JSON.stringify(schema);
+const unnamed = ({ $id, ...schema }) => schema;
 const schemaFiles = directory => fs.readdirSync(directory).filter(file => SCHEMA.test(file)).sort();
 
 // Whether a tag holds the schemas of `directory`, their `$id` aside.
@@ -130,7 +132,7 @@ function holds(tag, directory, run) {
   const files = schemaFiles(directory);
   const tagged = run(['ls-tree', '--name-only', tag]).split('\n').filter(file => SCHEMA.test(file)).sort();
   return files.join() === tagged.join()
-    && files.every(file => unnamed(JSON.parse(run(['show', `${tag}:${file}`]))) === unnamed(load(path.join(directory, file))));
+    && files.every(file => isDeepStrictEqual(unnamed(JSON.parse(run(['show', `${tag}:${file}`]))), unnamed(load(path.join(directory, file)))));
 }
 
 // changes.json against the newest tag of an older version, with sizes that grew by a quarter and more than 4 KB.
@@ -162,7 +164,8 @@ function stamp(app, tag, directory) {
   }
   const names = [...new Set(schemaFiles(directory).map(file => file.split('.')[0]))];
   const file = path.join(directory, 'metadata.json');
-  const metadata = { ...load(file), app, ...(names.length && { schemas: Object.fromEntries(names.map(name => [name, describe(app, name)])) }) };
+  const read = load(file);
+  const metadata = { ...read, app, generator: { ...read.generator, method: CATALOG[app].method }, ...(names.length && { schemas: Object.fromEntries(names.map(name => [name, describe(app, name)])) }) };
   fs.writeFileSync(file, JSON.stringify(metadata, null, 2) + '\n');
 }
 

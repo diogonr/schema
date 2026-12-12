@@ -1,9 +1,32 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "sysctl",
   "version": "v7.3",
   "source": "https://github.com/torvalds/linux/tree/v7.3/Documentation",
+  "generator": {
+    "method": "Linux documentation"
+  },
+  "coverage": {
+    "sysctl": {
+      "properties": 604,
+      "untyped": 236,
+      "undescribed": 0,
+      "open": 1
+    }
+  },
   "files": [
     "sysctl.lean.schema.json",
     "sysctl.nested.schema.json",
     "sysctl.schema.json"
-  ]
+  ],
+  "schemas": {
+    "sysctl": {
+      "format": "conf",
+      "filenames": [
+        "**/sysctl.conf",
+        "**/sysctl.d/*.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }

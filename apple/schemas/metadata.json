@@ -1,7 +1,35 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "apple",
   "version": "v27.2",
+  "prerelease": false,
   "source": "https://github.com/apple/device-management/tree/9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
-  "launchd": "https://raw.githubusercontent.com/apple-oss-distributions/launchd/launchd-842.92.1/man/launchd.plist.5",
+  "details": {
+    "launchd": "https://raw.githubusercontent.com/apple-oss-distributions/launchd/launchd-842.92.1/man/launchd.plist.5"
+  },
+  "generator": {
+    "method": "apple/device-management and the launchd manual"
+  },
+  "coverage": {
+    "declaration": {
+      "properties": 842,
+      "untyped": 0,
+      "undescribed": 120,
+      "open": 313
+    },
+    "launchd": {
+      "properties": 66,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 6
+    },
+    "mobileconfig": {
+      "properties": 1772,
+      "untyped": 0,
+      "undescribed": 119,
+      "open": 365
+    }
+  },
   "files": [
     "UPSTREAM-LICENSE.txt",
     "declaration.lean.schema.json",
@@ -11,5 +39,25 @@
     "mobileconfig.lean.schema.json",
     "mobileconfig.schema.json"
   ],
-  "prerelease": false
+  "schemas": {
+    "declaration": {
+      "format": "json",
+      "filenames": []
+    },
+    "launchd": {
+      "format": "plist",
+      "filenames": [
+        "**/LaunchAgents/*.plist",
+        "**/LaunchDaemons/*.plist"
+      ],
+      "view": "the property list as JSON"
+    },
+    "mobileconfig": {
+      "format": "plist",
+      "filenames": [
+        "*.mobileconfig"
+      ],
+      "view": "the property list as JSON"
+    }
+  }
 }

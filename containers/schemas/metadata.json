@@ -1,10 +1,43 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "containers",
   "version": "common/v0.70.0",
   "source": "https://github.com/containers/container-libs/tree/common/v0.70.0",
+  "generator": {
+    "method": "annotated default files"
+  },
+  "coverage": {
+    "containers": {
+      "properties": 152,
+      "untyped": 0,
+      "undescribed": 20,
+      "open": 15
+    },
+    "storage": {
+      "properties": 31,
+      "untyped": 0,
+      "undescribed": 3,
+      "open": 6
+    }
+  },
   "files": [
     "containers.lean.schema.json",
     "containers.schema.json",
     "storage.lean.schema.json",
     "storage.schema.json"
-  ]
+  ],
+  "schemas": {
+    "containers": {
+      "format": "toml",
+      "filenames": [
+        "**/containers/containers.conf"
+      ]
+    },
+    "storage": {
+      "format": "toml",
+      "filenames": [
+        "**/containers/storage.conf"
+      ]
+    }
+  }
 }

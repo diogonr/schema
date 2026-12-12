@@ -1,8 +1,53 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "idea",
   "version": "263.8311.190",
-  "release": "2026.3.1",
-  "product": "IIU",
   "source": "https://data.services.jetbrains.com/products/releases?code=IIU",
+  "details": {
+    "release": "2026.3.1",
+    "product": "IIU"
+  },
+  "generator": {
+    "method": "IDE jars and a running IDE"
+  },
+  "coverage": {
+    "advanced-settings": {
+      "properties": 172,
+      "untyped": 0,
+      "undescribed": 97,
+      "open": 1
+    },
+    "http-client-env": {
+      "properties": 52,
+      "untyped": 0,
+      "undescribed": 27,
+      "open": 9
+    },
+    "http-client-private-env": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 4,
+      "open": 1
+    },
+    "idea-properties": {
+      "properties": 28,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 1
+    },
+    "qodana": {
+      "properties": 117,
+      "untyped": 1,
+      "undescribed": 4,
+      "open": 11
+    },
+    "registry": {
+      "properties": 2918,
+      "untyped": 0,
+      "undescribed": 13,
+      "open": 1
+    }
+  },
   "files": [
     "advanced-settings.lean.schema.json",
     "advanced-settings.nested.schema.json",
@@ -19,5 +64,47 @@
     "registry.lean.schema.json",
     "registry.nested.schema.json",
     "registry.schema.json"
-  ]
+  ],
+  "schemas": {
+    "advanced-settings": {
+      "format": "xml",
+      "filenames": [
+        "**/options/advancedSettings.xml"
+      ],
+      "view": "{key: value}"
+    },
+    "http-client-env": {
+      "format": "json",
+      "filenames": [
+        "http-client.env.json"
+      ]
+    },
+    "http-client-private-env": {
+      "format": "json",
+      "filenames": [
+        "http-client.private.env.json"
+      ]
+    },
+    "idea-properties": {
+      "format": "properties",
+      "filenames": [
+        "idea.properties"
+      ],
+      "view": "{key: value}"
+    },
+    "qodana": {
+      "format": "yaml",
+      "filenames": [
+        "qodana.yaml",
+        "qodana.yml"
+      ]
+    },
+    "registry": {
+      "format": "xml",
+      "filenames": [
+        "**/options/ide.general.xml"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }

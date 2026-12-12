@@ -1,8 +1,30 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "app": "topgrade",
   "version": "v18.0.0",
   "source": "https://raw.githubusercontent.com/topgrade-rs/topgrade/v18.0.0/src/config.rs",
+  "generator": {
+    "method": "Rust sources"
+  },
+  "coverage": {
+    "topgrade": {
+      "properties": 167,
+      "untyped": 1,
+      "undescribed": 59,
+      "open": 0
+    }
+  },
   "files": [
     "topgrade.schema.json",
     "topgrade.lean.schema.json"
-  ]
+  ],
+  "schemas": {
+    "topgrade": {
+      "format": "toml",
+      "filenames": [
+        "topgrade.toml",
+        "**/topgrade.d/*.toml"
+      ]
+    }
+  }
 }
