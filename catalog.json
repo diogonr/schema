@@ -631,12 +631,18 @@
     {
       "name": "NATS JetStream: consumer",
       "description": "Unofficial schema of the NATS JetStream consumer file.",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/jetstream/schemas/consumer.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/jetstream/schemas/consumer.schema.json",
+      "versions": {
+        "v0.5.2": "https://raw.githubusercontent.com/diogonr/schema/461a42b2c966e2347da4ef6c463a3aeff60c53ad6ce6e66df657c3d628498fd6/consumer.schema.json"
+      }
     },
     {
       "name": "NATS JetStream: stream",
       "description": "Unofficial schema of the NATS JetStream stream file.",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/jetstream/schemas/stream.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/jetstream/schemas/stream.schema.json",
+      "versions": {
+        "v0.5.2": "https://raw.githubusercontent.com/diogonr/schema/461a42b2c966e2347da4ef6c463a3aeff60c53ad6ce6e66df657c3d628498fd6/stream.schema.json"
+      }
     },
     {
       "name": "KDE: dolphinrc",
