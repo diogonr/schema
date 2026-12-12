@@ -8,7 +8,7 @@
     ]
   },
   "generator": {
-    "revision": "6055b07bff8870c49f311593f527a81eac8716f8fa3203bccac431b9b759eb3c",
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
     "method": "Go source: modules, struct tags and Caddyfile parsers"
   },
   "sources": [
@@ -25,10 +25,10 @@
       "open": 59
     },
     "config": {
-      "properties": 1055,
+      "properties": 965,
       "untyped": 1,
-      "undescribed": 209,
-      "open": 126
+      "undescribed": 100,
+      "open": 36
     }
   },
   "files": [
