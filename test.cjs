@@ -414,3 +414,62 @@ test('jetbrains: views option components by the file that stores them', () => {
   const { properties } = require('./jetbrains/generate.cjs').options([{ component: 'C', files: ['editor.xml'], options: { a: { type: 'boolean', default: false, deprecated: true } } }]);
   assert.deepEqual(properties['editor.xml'].properties.C.properties.a, { type: 'boolean', deprecated: true, default: false });
 });
+
+test('macos: reads options per domain and leaves rewritten values untyped', () => {
+  const file = `    system.defaults.dock.tilesize = mkOption {\n      type = types.nullOr (types.ints.between 16 128);\n      description = "Size.";\n    };\n`
+    + `    system.defaults.dock.spacer = lib.mkOption {\n      type = types.nullOr types.bool;\n      apply = x: 1;\n    };\n`;
+  const { properties } = require('./macos/generate.cjs').convert([file], 'userDefaultsToList "com.apple.dock" cfg.dock;');
+  assert.deepEqual(properties['com.apple.dock'].properties.tilesize, { type: 'integer', minimum: 16, maximum: 128, description: 'Size.' });
+  assert.deepEqual(properties['com.apple.dock'].properties.spacer, {});
+});
+
+test('kitty: reads options, choices and deprecations from definition.py', () => {
+  const { properties } = require('./kitty/generate.cjs').convert(`opt('allow', 'no', choices=('no', 'yes'), long_text='''
+See :opt:\`size\`.
+''')
+opt('size', '11.0', option_type='to_font_size')
+opt('+env', '', option_type='env')
+definition.add_deprecation('deprecated_send_text', 'send_text')
+`, '');
+  assert.deepEqual(properties.allow.enum, ['no', 'yes', true, false]);
+  assert.deepEqual(properties.size, { type: 'number', description: 'See `size`.', default: 11 });
+  assert.equal(properties.env.anyOf.length, 2);
+  assert.equal(properties.send_text.deprecated, true);
+});
+
+test('rabbitmq: maps cuttlefish keys and placeholders', () => {
+  const out = require('./rabbitmq/generate.cjs').convert(new Map([['a.schema', '%% @doc Port.\n{mapping, "a.$name", "x.a", [{datatype, [{atom, infinity}, integer]}]}.\n{mapping, "a.b", "x.b", [{default, on}, {datatype, flag}]}.\n']]));
+  assert.deepEqual(out.properties['a.b'], { type: 'string', enum: ['on', 'off'], default: 'on' });
+  const [[pattern, value]] = Object.entries(out.patternProperties);
+  assert.ok(new RegExp(pattern).test('a.c') && !new RegExp(pattern).test('a.b'));
+  assert.equal(value.description, 'Port.');
+});
+
+test('neovim: reads options.lua without running it', () => {
+  const { properties: p } = require('./neovim/generate.cjs').convert(`local options = {
+  options = {
+    { abbreviation = 'cb', full_name = 'clipboard', list = 'onecomma', scope = { 'global' }, type = 'string',
+      validation_cb = 'validate_str_generic', schema = { flags = { 'unnamed' } }, defaults = '' },
+    { full_name = 'terse', short_desc = N_('Deprecated'), scope = { 'global' }, type = 'boolean',
+      defaults = { condition = 'MSWIN', if_true = true } },
+  },
+}`);
+  assert.equal(p.cb, p.clipboard);
+  assert.deepEqual(p.cb.anyOf[1], { type: 'array', items: { type: 'string', enum: ['unnamed'] } });
+  assert.deepEqual(p.terse, { type: 'boolean', description: 'Deprecated.', deprecated: true });
+});
+
+test('firefox: keeps conditional defaults out', () => {
+  const files = [['- name: c.d\n  type: int32_t\n#ifdef XP_WIN\n  value: 1\n#else\n  value: 2\n#endif\n', 'yaml'],
+    ['pref("a.b", false);\n#ifdef X\npref("g.h", "x");\n#endif\n', 'js']];
+  const { prefs } = require('./firefox/generate.cjs').convert({ files, schema: '{"properties":{}}' });
+  assert.equal(prefs.properties['a.b'].default, false);
+  assert.equal('default' in prefs.properties['c.d'], false);
+  assert.equal('default' in prefs.properties['g.h'], false);
+});
+
+test('nest: a closed schema with patterns is opened when they are dropped', () => {
+  const nested = require('./lib/schema.cjs').nest({ type: 'object', additionalProperties: false, patternProperties: { '^a\\.x': {} },
+    properties: { 'a.b': { type: 'boolean' }, 'a.c': { type: 'boolean' } } });
+  assert.equal(nested.additionalProperties, true);
+});
