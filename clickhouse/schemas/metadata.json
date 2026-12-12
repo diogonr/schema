@@ -6,5 +6,6 @@
     "server.lean.schema.json",
     "users.schema.json",
     "users.lean.schema.json"
-  ]
+  ],
+  "prerelease": false
 }

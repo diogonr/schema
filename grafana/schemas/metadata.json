@@ -8,5 +8,6 @@
     "datasources.lean.schema.json",
     "dashboards.schema.json",
     "dashboards.lean.schema.json"
-  ]
+  ],
+  "prerelease": false
 }
