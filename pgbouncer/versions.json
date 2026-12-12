@@ -4,7 +4,7 @@
     {
       "version": "pgbouncer_1_26_1",
       "prerelease": false,
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/pgbouncer/"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/3d18ea715cd4719d87d97c9998165e0dd25049dfa852619e93dbe5d27632a54d/"
     }
   ]
 }
