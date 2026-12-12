@@ -650,12 +650,32 @@
       }
     },
     {
+      "name": "KDE: kcminputrc",
+      "description": "Unofficial: KDE kcminputrc as JSON (ini file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kcminputrc.schema.json"
+    },
+    {
+      "name": "KDE: kded5rc",
+      "description": "Unofficial: KDE kded5rc as JSON (ini file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kded5rc.schema.json"
+    },
+    {
       "name": "KDE: kdeglobals",
       "description": "Unofficial: KDE kdeglobals as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kdeglobals.schema.json",
       "versions": {
         "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/kdeglobals.schema.json"
       }
+    },
+    {
+      "name": "KDE: kglobalshortcutsrc",
+      "description": "Unofficial: KDE kglobalshortcutsrc as JSON (ini file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kglobalshortcutsrc.schema.json"
+    },
+    {
+      "name": "KDE: kicker-extra-favoritesrc",
+      "description": "Unofficial: KDE kicker-extra-favoritesrc as JSON (ini file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kicker-extra-favoritesrc.schema.json"
     },
     {
       "name": "KDE: kscreenlockerrc",
@@ -680,6 +700,11 @@
       "versions": {
         "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/75f49fe8bbfde8ce8d7235519eee287516b9272fc09437f2f626e5215deb381d/kwinrc.schema.json"
       }
+    },
+    {
+      "name": "KDE: plasma-localerc",
+      "description": "Unofficial: KDE plasma-localerc as JSON (ini file)",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/plasma-localerc.schema.json"
     },
     {
       "name": "kitty: config",
