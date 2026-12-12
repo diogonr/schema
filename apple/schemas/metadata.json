@@ -10,5 +10,6 @@
     "launchd.schema.json",
     "mobileconfig.lean.schema.json",
     "mobileconfig.schema.json"
-  ]
+  ],
+  "prerelease": false
 }
