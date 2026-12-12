@@ -1,0 +1,9 @@
+{
+  "version": "v0.13.0",
+  "source": "https://raw.githubusercontent.com/neovim/neovim/v0.13.0/src/nvim/options.lua",
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "options.lean.schema.json",
+    "options.schema.json"
+  ]
+}

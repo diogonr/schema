@@ -1,0 +1,9 @@
+{
+  "version": "2026-11-21-63c87dba6b",
+  "source": "https://github.com/nix-darwin/nix-darwin/tree/63c87dba6b/modules/system/defaults",
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "defaults.lean.schema.json",
+    "defaults.schema.json"
+  ]
+}

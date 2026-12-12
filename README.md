@@ -29,6 +29,11 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `containers/schemas` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
 | `apple/schemas` `mobileconfig`, `declaration` | Configuration profiles and declarative management, as JSON | [apple/device-management](https://github.com/apple/device-management) |
 | `apple/schemas` `launchd` | `launchd.plist`, as JSON | The launchd.plist(5) manual of open-source launchd |
+| `macos/schemas` `defaults` | macOS `defaults` domains, as `{domain: {key: value}}` | [nix-darwin](https://github.com/nix-darwin/nix-darwin)'s `system.defaults` options |
+| `firefox/schemas` `prefs`, `policies` | `user.js` prefs as a JSON object, `policies.json` | `StaticPrefList.yaml`, `all.js`, `firefox.js`, `policies-schema.json` |
+| `neovim/schemas` `options` | Neovim options (`vim.o`, `vim.opt`), as a JSON object | `src/nvim/options.lua` |
+| `kitty/schemas` `config` | `kitty.conf` options | `kitty/options/definition.py` |
+| `rabbitmq/schemas` `rabbitmq` | `rabbitmq.conf` keys, as a JSON object | The server's cuttlefish schemas |
 
 Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
 validates. `metadata.json` records the version and source.
@@ -77,6 +82,8 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 
 ## Limits
 
+- **macos**: only the keys nix-darwin declares; any other key is allowed.
+- **firefox**: conditional and build-dependent defaults are left out. Ajv needs a larger stack (`node --stack-size=30000`) to compile `prefs`.
 - **apple**: launchd's source stops at launchd-842, so keys added by later macOS releases (such as `AssociatedBundleIdentifiers`) are allowed but not described.
 - **VS Code**: bundled extensions only. Formatter and theme settings complete the built-in names and accept any other.
   A local export on macOS records macOS settings.
@@ -127,3 +134,5 @@ systemd (LGPL-2.1+), Podman
 Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 
 `apple/schemas` comes from apple/device-management (MIT, `apple/schemas/UPSTREAM-LICENSE.txt`) and the Apache-2.0 launchd manual.
+
+`macos/schemas` comes from nix-darwin (MIT), `firefox/schemas` from Firefox (MPL-2.0), `kitty/schemas` from kitty (GPL-3.0), each with the license beside it; `neovim/schemas` from Neovim (Apache-2.0) and `rabbitmq/schemas` from RabbitMQ (MPL-2.0).

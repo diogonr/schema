@@ -1,0 +1,9 @@
+{
+  "version": "v4.4.1",
+  "source": "https://github.com/rabbitmq/rabbitmq-server/tree/v4.4.1/deps",
+  "files": [
+    "rabbitmq.schema.json",
+    "rabbitmq.lean.schema.json",
+    "rabbitmq.nested.schema.json"
+  ]
+}
