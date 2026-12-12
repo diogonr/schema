@@ -1,7 +1,7 @@
 {
   "version": "1.150.0",
-  "platform": "darwin",
-  "arch": "arm64",
+  "platform": "linux",
+  "arch": "x64",
   "thirdPartyExtensions": false,
   "source": "https://github.com/microsoft/vscode/tree/1.150.0",
   "files": [
@@ -13,5 +13,6 @@
     "user.schema.json",
     "workspace.lean.schema.json",
     "workspace.schema.json"
-  ]
+  ],
+  "prerelease": false
 }

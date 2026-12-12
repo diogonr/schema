@@ -6,5 +6,6 @@
     "containers.schema.json",
     "storage.lean.schema.json",
     "storage.schema.json"
-  ]
+  ],
+  "prerelease": false
 }

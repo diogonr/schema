@@ -14,5 +14,6 @@
     "qodana.schema.json",
     "registry.lean.schema.json",
     "registry.schema.json"
-  ]
+  ],
+  "prerelease": false
 }
