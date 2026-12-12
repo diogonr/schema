@@ -57,5 +57,6 @@
         "teamcity.toml"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/versions.json"
 }

@@ -1106,7 +1106,12 @@
         ".teamcity.yml",
         ".teamcity.yaml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/pipeline.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/pipeline.schema.json",
+      "versions": {
+        "v1.8.0": "https://raw.githubusercontent.com/diogonr/schemas/d5760837fc2a017f1ba99fee9efb1a567e5bbdbae3f005807987becf88666d96/pipeline.schema.json",
+        "v1.9.0": "https://raw.githubusercontent.com/diogonr/schemas/5f9e0c1e6af87c8fbd822274ac98cad3fbce253afce653f59035664467b259d4/pipeline.schema.json",
+        "v1.9.1": "https://raw.githubusercontent.com/diogonr/schemas/421196851782742b7bb2ff6238faf691f81210e03e90ff69e89fac92c175b421/pipeline.schema.json"
+      }
     },
     {
       "name": "TeamCity: teamcity",
@@ -1114,7 +1119,12 @@
       "fileMatch": [
         "teamcity.toml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/teamcity.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/teamcity/teamcity.schema.json",
+      "versions": {
+        "v1.8.0": "https://raw.githubusercontent.com/diogonr/schemas/d5760837fc2a017f1ba99fee9efb1a567e5bbdbae3f005807987becf88666d96/teamcity.schema.json",
+        "v1.9.0": "https://raw.githubusercontent.com/diogonr/schemas/5f9e0c1e6af87c8fbd822274ac98cad3fbce253afce653f59035664467b259d4/teamcity.schema.json",
+        "v1.9.1": "https://raw.githubusercontent.com/diogonr/schemas/421196851782742b7bb2ff6238faf691f81210e03e90ff69e89fac92c175b421/teamcity.schema.json"
+      }
     },
     {
       "name": "Temporal: dynamicconfig",
