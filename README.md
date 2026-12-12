@@ -20,7 +20,7 @@ Each name is two files: `NAME.schema.json` with descriptions, and the smaller `N
 validates. `metadata.json` records the version and source.
 
 ```text
-https://raw.githubusercontent.com/OWNER/REPOSITORY/main/brave/schemas/policies.schema.json
+https://raw.githubusercontent.com/diogonr/schema/main/brave/schemas/policies.schema.json
 ```
 
 ## Versions
@@ -30,7 +30,7 @@ stable one of each app. Tags cover the last 31 days of releases, pre-releases in
 `"prerelease": true`); an app with no release in that time gets its newest one.
 
 ```text
-https://raw.githubusercontent.com/OWNER/REPOSITORY/brave/v1.101.65/policies.schema.json
+https://raw.githubusercontent.com/diogonr/schema/brave/v1.101.65/policies.schema.json
 ```
 
 ## Generate

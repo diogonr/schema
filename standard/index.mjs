@@ -1,5 +1,5 @@
 // Public, dependency-free Standard JSON Schema adapter. Ajv is optional for validation.
-const BASE = "https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/";
+const BASE = "https://raw.githubusercontent.com/diogonr/schema/main/";
 const VENDOR = "editor-settings-schemas";
 const DIALECTS = new Map([
   ["http://json-schema.org/draft-07/schema", "draft-07"],
