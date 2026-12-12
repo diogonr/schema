@@ -1,9 +1,39 @@
 {
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "8.3",
   "source": "https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz",
-  "files": [
-    "inputrc.schema.json",
-    "inputrc.lean.schema.json"
+  "generator": {
+    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "method": "bind.c and the manual"
+  },
+  "sources": [
+    {
+      "url": "https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz",
+      "sha256": "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc"
+    }
   ],
-  "prerelease": false
+  "coverage": {
+    "inputrc": {
+      "properties": 51,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 0
+    }
+  },
+  "files": [
+    "inputrc.lean.schema.json",
+    "inputrc.schema.json"
+  ],
+  "prerelease": false,
+  "app": "readline",
+  "schemas": {
+    "inputrc": {
+      "format": "conf",
+      "filenames": [
+        "**/.inputrc",
+        "**/inputrc"
+      ],
+      "view": "{key: value}"
+    }
+  }
 }
