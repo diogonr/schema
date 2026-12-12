@@ -1,0 +1,12 @@
+{
+  "version": "115.47.0esr",
+  "source": "https://github.com/mozilla-firefox/firefox/tree/FIREFOX_115_47_0esr_RELEASE",
+  "files": [
+    "prefs.schema.json",
+    "prefs.lean.schema.json",
+    "prefs.nested.schema.json",
+    "policies.schema.json",
+    "policies.lean.schema.json"
+  ],
+  "prerelease": false
+}
