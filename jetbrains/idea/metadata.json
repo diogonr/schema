@@ -59,6 +59,8 @@
     "idea-properties.lean.schema.json",
     "idea-properties.nested.schema.json",
     "idea-properties.schema.json",
+    "options.lean.schema.json",
+    "options.schema.json",
     "qodana.lean.schema.json",
     "qodana.schema.json",
     "registry.lean.schema.json",
@@ -92,6 +94,14 @@
       ],
       "view": "{key: value}"
     },
+    "options": {
+      "format": "xml",
+      "filenames": [
+        "**/options/*.xml",
+        "**/.idea/*.xml"
+      ],
+      "view": "{file: {component: {option: value}}}"
+    },
     "qodana": {
       "format": "yaml",
       "filenames": [
@@ -106,5 +116,6 @@
       ],
       "view": "{key: value}"
     }
-  }
+  },
+  "prerelease": false
 }

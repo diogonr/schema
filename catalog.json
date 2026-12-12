@@ -537,7 +537,7 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/advanced-settings.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/advanced-settings.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/advanced-settings.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/bf3d140877840ebd7da3f042601fca70fe625160589070387548008509b9a775/advanced-settings.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/advanced-settings.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/advanced-settings.schema.json"
       }
     },
@@ -558,7 +558,7 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/http-client-env.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/http-client-env.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/http-client-env.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/bf3d140877840ebd7da3f042601fca70fe625160589070387548008509b9a775/http-client-env.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/http-client-env.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/http-client-env.schema.json"
       }
     },
@@ -579,14 +579,25 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/http-client-private-env.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/http-client-private-env.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/http-client-private-env.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/bf3d140877840ebd7da3f042601fca70fe625160589070387548008509b9a775/http-client-private-env.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/http-client-private-env.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/http-client-private-env.schema.json"
       }
     },
     {
       "name": "IntelliJ IDEA: idea-properties",
       "description": "Unofficial schema of the IntelliJ IDEA idea-properties JSON view (properties file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/idea-properties.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/idea-properties.schema.json",
+      "versions": {
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/idea-properties.schema.json"
+      }
+    },
+    {
+      "name": "IntelliJ IDEA: options",
+      "description": "Unofficial schema of the IntelliJ IDEA options JSON view (xml file).",
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/options.schema.json",
+      "versions": {
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/options.schema.json"
+      }
     },
     {
       "name": "IntelliJ IDEA: qodana",
@@ -606,7 +617,7 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/qodana.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/qodana.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/qodana.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/bf3d140877840ebd7da3f042601fca70fe625160589070387548008509b9a775/qodana.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/qodana.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/qodana.schema.json"
       }
     },
@@ -624,7 +635,7 @@
         "263.7307.353": "https://raw.githubusercontent.com/diogonr/schemas/5cba0122ad575c5d701c5cb5e4a937f0f7458661c279a71f91f040206487e338/registry.schema.json",
         "263.8311.30": "https://raw.githubusercontent.com/diogonr/schemas/5fe0b2d17f08f2d6eff560e927b1a7e4dc2e533d04311b651d9a4ac9a108db60/registry.schema.json",
         "263.8311.100": "https://raw.githubusercontent.com/diogonr/schemas/f1e060440f57e940cc5e1db5e9f3ddcd6e72db3e53a6513fe8c2955992f3f948/registry.schema.json",
-        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/bf3d140877840ebd7da3f042601fca70fe625160589070387548008509b9a775/registry.schema.json",
+        "263.8311.190": "https://raw.githubusercontent.com/diogonr/schemas/b605dcb28bdd54eba0ec37026fe4beebac7128dc66eed3a1d9a69044d6ff2a88/registry.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schemas/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/registry.schema.json"
       }
     },
