@@ -1,12 +1,11 @@
 // NATS publishes no schema of nats-server.conf: its keys are read from the parser, the `switch` statements of
-// server/opts.go. The JetStream stream and consumer configurations are the schemas nats-io/jsm.go publishes.
+// server/opts.go. The JetStream configurations are ../jetstream.
 const path = require('node:path');
 const fs = require('node:fs');
 const semver = require('semver');
-const { DIALECT, download, github, release, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, github, write, metadata } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'nats-io/nats-server';
-const CLIENT = 'nats-io/jsm.go';
 const SOURCES = ['server/opts.go', 'server/ocsp_peer.go', 'server/ocsp_responsecache.go'];
 
 // Go source with comments removed. A copy with the insides of literals blanked keeps brace counting honest.
@@ -211,17 +210,7 @@ function server(sources) {
   return { $schema: DIALECT, title: 'nats-server.conf', description: 'The nats-server configuration as a JSON object, blocks as objects, variables resolved.', ...root, definitions };
 }
 
-function convert(sources, configurations = {}) {
-  return new Map([
-    ...(sources ? [['server', server(sources)]] : []),
-    // Upstream's own schema, already draft-07.
-    ...Object.entries(configurations).map(([name, text]) => {
-      const schema = JSON.parse(text);
-      if (schema.$schema !== DIALECT || /"\$ref"/.test(text)) throw new Error(`Unexpected shape of ${name}_configuration.json`);
-      return [name, schema];
-    }),
-  ]);
-}
+const convert = sources => new Map([['server', server(sources)]]);
 
 // Releases, newest version first.
 async function releases() {
@@ -242,27 +231,16 @@ async function main(version, out = path.join(__dirname, 'schemas')) {
   version ||= (await releases()).find(item => !item.prerelease)?.version;
   if (!version) throw new Error('No nats-server release');
   const raw = (repository, tag, file) => `https://raw.githubusercontent.com/${repository}/${tag}/${file}`;
-  const client = await release(CLIENT);
-  const sources = await Promise.all(SOURCES.map(file => download(raw(REPOSITORY, version, file))));
-  const configurations = {};
-  for (const name of ['stream', 'consumer']) {
-    configurations[name] = await download(raw(CLIENT, client, `schemas/jetstream/api/v1/${name}_configuration.json`));
-  }
-  const documents = convert(sources, configurations);
-  const counts = Object.fromEntries([...documents].map(([name, schema]) => [name, Object.keys(schema.properties).length]));
+  const documents = convert(await Promise.all(SOURCES.map(file => download(raw(REPOSITORY, version, file)))));
   const root = documents.get('server').properties;
-  if (counts.server < 90 || counts.stream < 30 || counts.consumer < 30 || !['port', 'jetstream', 'accounts', 'authorization', 'tls'].every(key => root[key])) {
-    throw new Error(`Incomplete parse: ${JSON.stringify(counts)}`);
-  }
-  const licenses = [];
-  for (const [repository, tag] of [[REPOSITORY, version], [CLIENT, client]]) {
-    licenses.push(`${repository} ${tag}\n\n${await download(raw(repository, tag, 'LICENSE'))}`);
-  }
+  const count = Object.keys(root).length;
+  if (count < 90 || !['port', 'jetstream', 'accounts', 'authorization', 'tls'].every(key => root[key])) throw new Error(`Incomplete parse: ${count} keys`);
+  const license = `${REPOSITORY} ${version}\n\n${await download(raw(REPOSITORY, version, 'LICENSE'))}`;
   fs.rmSync(out, { recursive: true, force: true });
   const files = [...documents].flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), licenses.join('\n'));
-  metadata(out, { version, source: raw(REPOSITORY, version, SOURCES[0]), jetstream: `https://github.com/${CLIENT}/tree/${client}/schemas/jetstream/api/v1`, files });
-  console.log(`nats-server ${version}, jsm.go ${client}: ${Object.entries(counts).map(([name, count]) => `${count} ${name} keys`).join(', ')}`);
+  fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);
+  metadata(out, { version, source: raw(REPOSITORY, version, SOURCES[0]), files });
+  console.log(`nats-server ${version}: ${count} keys`);
 }
 module.exports = { convert, main, recent };
 if (require.main === module) main(process.argv[2]);

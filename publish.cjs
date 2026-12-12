@@ -2,7 +2,7 @@
 // included, that has no `APP/VERSION` tag yet, into dist/APP/VERSION.
 // `--rebuild` generates the versions APP/schemas holds again, whether they are tagged or not.
 // `node publish.cjs tag [--push]` tags each one as a commit of its own holding only those files, and copies the newest
-// stable one to APP/schemas. A tag is never moved: a version generated differently gets `APP/VERSION-r2`, then `-r3`.
+// stable one to the app's schemas folder. A tag is never moved: a version generated differently gets `APP/VERSION-r2`, then `-r3`.
 // `node publish.cjs index` writes index.json and catalog.json; `verify [REV]` downloads what was indexed since REV.
 // It runs nothing that was downloaded and needs no packages.
 const fs = require('node:fs');
@@ -11,7 +11,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { isDeepStrictEqual } = require('node:util');
 const { published } = require('./lib/corpus.cjs');
-const { APPS: CATALOG, RAW, describe, catalog } = require('./lib/catalog.cjs');
+const { APPS: CATALOG, RAW, describe, catalog, folder } = require('./lib/catalog.cjs');
 const releases_ = require('./lib/index.cjs');
 const { diff } = require('./lib/diff.cjs');
 
@@ -21,7 +21,7 @@ const APPS = ['vscode', 'chromium', 'brave', 'ghostty', 'topgrade', 'containers'
   'systemd', 'quadlet', 'sysctl', 'openssh', 'tmux', 'git', 'readline', 'sanoid', 'kde', 'mimir', 'apple',
   'macos', 'kitty', 'rabbitmq', 'neovim', 'firefox',
   'nats', 'postgres', 'temporal', 'valkey', 'freedesktop',
-  'litellm', 'clickhouse', 'grafana'];
+  'litellm', 'clickhouse', 'grafana', 'jetstream'];
 
 const git = (args, env) => execFileSync('git', args, { cwd: __dirname, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, ...env } }).trim();
 const tagName = (app, version) => `${app}/${version.replace(/^.*\//, '')}`;
@@ -70,7 +70,7 @@ async function versions(app, since) {
     zed: async () => process.platform !== 'linux' ? [{ version: undefined, prerelease: false }]
       : (await fromGithub('zed-industries/zed')).map(({ version, prerelease }) => ({ version: version.replace(/^v/, ''), prerelease })),
     // The other apps' generators list their own versions.
-  }[app] ?? (() => require(`./${app}/generate.cjs`).recent(since)))();
+  }[app] ?? (() => require(`./${folder(app)}/generate.cjs`).recent(since)))();
   if (!list.length) {
     const repository = { ghostty: 'ghostty-org/ghostty', topgrade: 'topgrade-rs/topgrade' }[app];
     if (repository) return [{ version: await release(repository), prerelease: false }];
@@ -90,7 +90,7 @@ async function build(apps, { rebuild = false } = {}) {
     if (!APPS.includes(app)) throw new Error(`Unknown app: ${app}`);
     let found;
     try {
-      const file = path.join(__dirname, app, 'schemas', 'metadata.json');
+      const file = path.join(__dirname, folder(app), 'schemas', 'metadata.json');
       if (rebuild) {
         if (!fs.existsSync(file)) continue;
         const { version, prerelease = false } = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -103,7 +103,7 @@ async function build(apps, { rebuild = false } = {}) {
       fs.rmSync(staging, { recursive: true, force: true });
       try {
         require('./lib/schema.cjs').reset();
-        await require(`./${app}/generate.cjs`).main(version, staging);
+        await require(`./${folder(app)}/generate.cjs`).main(version, staging);
         const file = path.join(staging, 'metadata.json');
         const metadata = JSON.parse(fs.readFileSync(file, 'utf8'));
         fs.writeFileSync(file, JSON.stringify({ ...metadata, prerelease }, null, 2) + '\n');
@@ -197,7 +197,7 @@ function tag({ push = false, dist = DIST, root = __dirname, run = git } = {}) {
     }
     // What a tag already holds is left as main has it.
     if (!latest || latest.same) continue;
-    const current = path.join(root, app, 'schemas');
+    const current = path.join(root, folder(app), 'schemas');
     const file = path.join(current, 'metadata.json');
     if (fs.existsSync(file) && newer(JSON.parse(fs.readFileSync(file, 'utf8')).version, latest.version)) continue;
     fs.rmSync(current, { recursive: true, force: true });

@@ -2,7 +2,7 @@
 // or integers; the man pages describe them. A schema describes the JSON view of the file: { Section: { Key: value(s) } }.
 const fs = require('node:fs');
 const path = require('node:path');
-const { DIALECT, download, github, release, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, github, release, write, metadata } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'containers/podman';
 // Unit type to the fewest keys its section may have.

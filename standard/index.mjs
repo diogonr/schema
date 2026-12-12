@@ -43,8 +43,13 @@ function checkObject(schema) {
 // The schema an app has by default, when `scope` is left out.
 const SCOPES = { vscode: "user", zed: "settings", chromium: "policies", brave: "policies", ghostty: "config",
   topgrade: "topgrade", containers: "containers", goland: "registry", idea: "registry", systemd: "service",
-  litellm: "config", clickhouse: "server", grafana: "grafana", nats: "server", postgres: "postgresql", temporal: "dynamicconfig", valkey: "valkey", freedesktop: "desktop", macos: "defaults", kitty: "config", rabbitmq: "rabbitmq", neovim: "options", firefox: "policies", apple: "mobileconfig", quadlet: "container", sysctl: "sysctl", openssh: "sshd_config", tmux: "options", git: "config", readline: "inputrc",
+  litellm: "config", clickhouse: "server", grafana: "grafana", nats: "server", jetstream: "stream", postgres: "postgresql", temporal: "dynamicconfig", valkey: "valkey", freedesktop: "desktop", macos: "defaults", kitty: "config", rabbitmq: "rabbitmq", neovim: "options", firefox: "policies", apple: "mobileconfig", quadlet: "container", sysctl: "sysctl", openssh: "sshd_config", tmux: "options", git: "config", readline: "inputrc",
   sanoid: "sanoid", kde: "kwinrc", mimir: "mimir" };
+
+// Apps that share a vendor's folder. Their tags keep the app's name.
+const FOLDERS = { idea: "jetbrains/idea", goland: "jetbrains/goland", grafana: "grafana/grafana", mimir: "grafana/mimir",
+  containers: "podman/containers", quadlet: "podman/quadlet", apple: "apple/profiles", macos: "apple/macos",
+  nats: "nats/server", jetstream: "nats/jetstream" };
 
 export function editorSchemaURL(selection = {}, baseURL = BASE) {
   const { editor = "vscode", version = "latest", lean = false } = selection;
@@ -57,7 +62,7 @@ export function editorSchemaURL(selection = {}, baseURL = BASE) {
     throw new TypeError("baseURL must be a directory URL ending in /");
   const file = scope + (lean ? ".lean" : "") + ".schema.json";
   // Versions are tags beside the main branch, each holding only its own schema files.
-  return new URL(version === "latest" ? editor + "/schemas/" + file : "../refs/tags/" + editor + "/" + version + "/" + file, base);
+  return new URL(version === "latest" ? (FOLDERS[editor] ?? editor) + "/schemas/" + file : "../refs/tags/" + editor + "/" + version + "/" + file, base);
 }
 
 async function readJSON(url) {
