@@ -6,8 +6,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, download, save, github, write, metadata } = require('../lib/schema.cjs');
-const apple = require('../apple/generate.cjs');
+const { DIALECT, download, save, github, write, metadata } = require('../../lib/schema.cjs');
+const apple = require('../profiles/generate.cjs');
 
 const REPOSITORY = 'nix-darwin/nix-darwin';
 const DEFAULTS = 'modules/system/defaults';

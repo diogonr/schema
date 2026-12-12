@@ -10,12 +10,12 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `zed/schemas` `settings`, `project-settings`, `keymap`, `tasks`, `debug` | `~/.config/zed/*.json`, `.zed/settings.json` | What the installed Zed gives its JSON language server |
 | `chromium/schemas` `policies` | Chromium managed policy JSON | Policy definitions of the stable Chromium |
 | `brave/schemas` `policies` | Brave managed policy JSON | Chromium's definitions and Brave's own, for the stable Brave |
-| `goland/schemas`, `idea/schemas` `registry`, `advanced-settings` | JetBrains registry keys and advanced settings, as a JSON object | The IDE's jars |
-| `goland/schemas`, `idea/schemas` `options` | The XML files under `options/` and `.idea/`, as `{file: {component: {option: value}}}` | The state classes, read by running the IDE |
-| `goland/schemas`, `idea/schemas` `idea-properties` | `idea.properties`, as a JSON object | `bin/idea.properties` and the JetBrains reference page |
+| `jetbrains/goland/schemas`, `jetbrains/idea/schemas` `registry`, `advanced-settings` | JetBrains registry keys and advanced settings, as a JSON object | The IDE's jars |
+| `jetbrains/goland/schemas`, `jetbrains/idea/schemas` `options` | The XML files under `options/` and `.idea/`, as `{file: {component: {option: value}}}` | The state classes, read by running the IDE |
+| `jetbrains/goland/schemas`, `jetbrains/idea/schemas` `idea-properties` | `idea.properties`, as a JSON object | `bin/idea.properties` and the JetBrains reference page |
 | the same, `qodana`, `http-client-env`, `http-client-private-env` | `qodana.yaml`, `http-client.env.json` | Schemas the IDE ships |
 | `systemd/schemas` `service`, `timer`, `path`, `socket`, `mount`, `resolved`, `journald` | Unit and daemon ini files, as `{Section: {Key: value}}` | systemd's gperf tables and manuals |
-| `quadlet/schemas` `container`, `network`, `volume`, `image`, `build`, `pod`, `kube`, `artifact` | Podman Quadlet files | `quadlet.go` |
+| `podman/quadlet/schemas` `container`, `network`, `volume`, `image`, `build`, `pod`, `kube`, `artifact` | Podman Quadlet files | `quadlet.go` |
 | `sysctl/schemas` `sysctl` | `sysctl.d` keys | Linux documentation |
 | `openssh/schemas` `sshd_config`, `ssh_config` | Their keywords | OpenSSH's parsers and manuals |
 | `tmux/schemas` `options` | `tmux.conf` options | `options-table.c` |
@@ -23,21 +23,22 @@ Unofficial JSON Schemas for applications that publish none you can download.
 | `readline/schemas` `inputrc` | `inputrc` variables | `bind.c` and the manual |
 | `sanoid/schemas` `sanoid` | `sanoid.conf` | `sanoid.defaults.conf` |
 | `kde/schemas` `kwinrc`, `kdeglobals`, `dolphinrc`, `kscreenlockerrc`, `kwalletrc` | KDE config files | KConfigXT files |
-| `mimir/schemas` `mimir` | Mimir YAML | Its config descriptor |
+| `grafana/mimir/schemas` `mimir` | Mimir YAML | Its config descriptor |
 | `ghostty/schemas` `config` | `ghostty/config` keys and values | `Config.zig` |
 | `topgrade/schemas` `topgrade` | `topgrade.toml` | `config.rs` and `step.rs` |
-| `containers/schemas` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
-| `apple/schemas` `mobileconfig`, `declaration` | Configuration profiles and declarative management, as JSON | [apple/device-management](https://github.com/apple/device-management) |
-| `apple/schemas` `launchd` | `launchd.plist`, as JSON | The launchd.plist(5) manual of open-source launchd |
-| `macos/schemas` `defaults` | macOS `defaults` domains, as `{domain: {key: value}}` | [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager) options, [apple/device-management](https://github.com/apple/device-management) payloads |
+| `podman/containers/schemas` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
+| `apple/profiles/schemas` `mobileconfig`, `declaration` | Configuration profiles and declarative management, as JSON | [apple/device-management](https://github.com/apple/device-management) |
+| `apple/profiles/schemas` `launchd` | `launchd.plist`, as JSON | The launchd.plist(5) manual of open-source launchd |
+| `apple/macos/schemas` `defaults` | macOS `defaults` domains, as `{domain: {key: value}}` | [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager) options, [apple/device-management](https://github.com/apple/device-management) payloads |
 | `firefox/schemas` `prefs`, `policies` | `user.js` prefs as a JSON object, `policies.json` | `StaticPrefList.yaml`, `all.js`, `firefox.js`, `policies-schema.json` |
 | `neovim/schemas` `options` | Neovim options (`vim.o`, `vim.opt`), as a JSON object | `src/nvim/options.lua` |
 | `kitty/schemas` `config` | `kitty.conf` options | `kitty/options/definition.py` |
 | `rabbitmq/schemas` `rabbitmq` | `rabbitmq.conf` keys, as a JSON object | The server's cuttlefish schemas |
 | `litellm/schemas` `config` | LiteLLM proxy `config.yaml` | Its Python classes and signatures |
 | `clickhouse/schemas` `server`, `users` | `config.d` and `users.d`, as YAML or XML as JSON | The settings tables and users parser |
-| `grafana/schemas` `grafana`, `datasources`, `dashboards` | `grafana.ini` as `{section: {key: value}}`, data source and dashboard provisioning | `conf/defaults.ini`, provisioning structs and samples |
-| `nats/schemas` `server`, `stream`, `consumer` | `nats-server.conf` as a JSON object; JetStream stream and consumer configs | `server/opts.go`; [jsm.go](https://github.com/nats-io/jsm.go)'s schemas |
+| `grafana/grafana/schemas` `grafana`, `datasources`, `dashboards` | `grafana.ini` as `{section: {key: value}}`, data source and dashboard provisioning | `conf/defaults.ini`, provisioning structs and samples |
+| `nats/server/schemas` `server` | `nats-server.conf` as a JSON object | `server/opts.go` |
+| `nats/jetstream/schemas` `stream`, `consumer` | JetStream stream and consumer configs | [jsm.go](https://github.com/nats-io/jsm.go)'s schemas |
 | `postgres/schemas` `postgresql` | `postgresql.conf` parameters, as a JSON object | `guc_parameters.dat`, or `guc_tables.c` before 19 |
 | `temporal/schemas` `dynamicconfig` | Temporal server dynamic config | `common/dynamicconfig/constants.go` |
 | `valkey/schemas` `valkey` | `valkey.conf` directives, as a JSON object | `src/config.c` and the annotated `valkey.conf` |
@@ -115,7 +116,7 @@ validate the file itself (JSON, JSONC, YAML, TOML). For other formats the schema
 
 ## Generate
 
-Every app is one command, `node APP/generate.cjs [VERSION]`, taking the latest stable version by default. Needs Node 26.
+Every app is one command, `node APP/generate.cjs [VERSION]`, taking the latest stable version by default. Needs Node 26. Related apps share a vendor folder (`jetbrains/`, `grafana/`, `podman/`, `apple/`, `nats/`); there, use `VENDOR/APP`. Version tags keep the app's name (`idea/VERSION`).
 
 ```sh
 npm ci --ignore-scripts
@@ -130,9 +131,9 @@ node publish.cjs verify                 # download what the index and catalog na
 | App | Also needs |
 | --- | --- |
 | `chromium`, `brave` | `tar` and [mikefarah's `yq`](https://github.com/mikefarah/yq) |
-| `apple` | `tar` and `yq` |
+| `apple/profiles` | `tar` and `yq` |
 | `vscode` | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable |
-| `goland`, `idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`) |
+| `jetbrains/goland`, `jetbrains/idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`) |
 | `zed` | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
 
 `vscode` and `zed` open a window with a throwaway profile for a few seconds on macOS. A daily workflow publishes everything. `GITHUB_TOKEN` avoids GitHub's low anonymous rate limit.
@@ -196,10 +197,10 @@ systemd (LGPL-2.1+), Podman
 (Apache-2.0), Linux and git (GPL-2.0), OpenSSH (BSD), tmux (ISC), readline and sanoid (GPL-3.0), KDE (GPL/LGPL) and
 Mimir (AGPL-3.0) apply to theirs. Check them before publishing generated files.
 
-`apple/schemas` comes from apple/device-management (MIT, `apple/schemas/UPSTREAM-LICENSE.txt`) and the Apache-2.0 launchd manual.
+`apple/profiles/schemas` comes from apple/device-management (MIT, `apple/profiles/schemas/UPSTREAM-LICENSE.txt`) and the Apache-2.0 launchd manual.
 
-`macos/schemas` comes from nix-darwin, Home Manager and apple/device-management (all MIT), plus domain, key and type names from ProfileManifests, which states no license, `firefox/schemas` from Firefox (MPL-2.0), `kitty/schemas` from kitty (GPL-3.0), each with the license beside it; `neovim/schemas` from Neovim (Apache-2.0) and `rabbitmq/schemas` from RabbitMQ (MPL-2.0).
+`apple/macos/schemas` comes from nix-darwin, Home Manager and apple/device-management (all MIT), plus domain, key and type names from ProfileManifests, which states no license, `firefox/schemas` from Firefox (MPL-2.0), `kitty/schemas` from kitty (GPL-3.0), each with the license beside it; `neovim/schemas` from Neovim (Apache-2.0) and `rabbitmq/schemas` from RabbitMQ (MPL-2.0).
 
-`nats/schemas` comes from nats-server and jsm.go (Apache-2.0), `postgres/schemas` from PostgreSQL, `temporal/schemas` from Temporal (MIT), `valkey/schemas` from Valkey (BSD-3-Clause), `freedesktop/schemas` from the freedesktop.org specifications.
+`nats/server/schemas` comes from nats-server and `nats/jetstream/schemas` from jsm.go (Apache-2.0), `postgres/schemas` from PostgreSQL, `temporal/schemas` from Temporal (MIT), `valkey/schemas` from Valkey (BSD-3-Clause), `freedesktop/schemas` from the freedesktop.org specifications.
 
-`litellm/schemas` comes from LiteLLM (MIT), `clickhouse/schemas` from ClickHouse (Apache-2.0), `grafana/schemas` from Grafana (AGPL-3.0, with the license beside it).
+`litellm/schemas` comes from LiteLLM (MIT), `clickhouse/schemas` from ClickHouse (Apache-2.0), `grafana/grafana/schemas` from Grafana (AGPL-3.0, with the license beside it).

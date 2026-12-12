@@ -5,7 +5,7 @@
     {
       "name": "Apple: declaration",
       "description": "Unofficial schema of the Apple declaration file.",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/apple/schemas/declaration.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/apple/profiles/schemas/declaration.schema.json",
       "versions": {
         "v27.2": "https://raw.githubusercontent.com/diogonr/schema/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/declaration.schema.json"
       }
@@ -13,7 +13,7 @@
     {
       "name": "Apple: launchd",
       "description": "Unofficial schema of the Apple launchd JSON view (plist file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/apple/schemas/launchd.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/apple/profiles/schemas/launchd.schema.json",
       "versions": {
         "v27.2": "https://raw.githubusercontent.com/diogonr/schema/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/launchd.schema.json"
       }
@@ -21,7 +21,7 @@
     {
       "name": "Apple: mobileconfig",
       "description": "Unofficial schema of the Apple mobileconfig JSON view (plist file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/apple/schemas/mobileconfig.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/apple/profiles/schemas/mobileconfig.schema.json",
       "versions": {
         "v27.2": "https://raw.githubusercontent.com/diogonr/schema/138e427a23e349bf68e653431f17dcafa77a19efe3d504537055bb1385363614/mobileconfig.schema.json"
       }
@@ -229,7 +229,7 @@
       "fileMatch": [
         "**/containers/containers.conf"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/containers/schemas/containers.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/containers/schemas/containers.schema.json",
       "versions": {
         "v0.70.0": "https://raw.githubusercontent.com/diogonr/schema/177f96dd8dff894ada090ee2202de0af1de411d56b2167389d7f39b185e3d1ed/containers.schema.json"
       }
@@ -240,7 +240,7 @@
       "fileMatch": [
         "**/containers/storage.conf"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/containers/schemas/storage.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/containers/schemas/storage.schema.json",
       "versions": {
         "v0.70.0": "https://raw.githubusercontent.com/diogonr/schema/177f96dd8dff894ada090ee2202de0af1de411d56b2167389d7f39b185e3d1ed/storage.schema.json"
       }
@@ -369,7 +369,7 @@
     {
       "name": "GoLand: advanced-settings",
       "description": "Unofficial schema of the GoLand advanced-settings JSON view (xml file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/goland/schemas/advanced-settings.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/goland/schemas/advanced-settings.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schema/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/advanced-settings.schema.json",
         "253.33813.119": "https://raw.githubusercontent.com/diogonr/schema/7fb70259973be3317fbe4f71c95600edaf01642d820233bf9234f9c50a2149c7/advanced-settings.schema.json",
@@ -387,7 +387,7 @@
       "fileMatch": [
         "http-client.env.json"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/goland/schemas/http-client-env.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/goland/schemas/http-client-env.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schema/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/http-client-env.schema.json",
         "253.33813.119": "https://raw.githubusercontent.com/diogonr/schema/7fb70259973be3317fbe4f71c95600edaf01642d820233bf9234f9c50a2149c7/http-client-env.schema.json",
@@ -405,7 +405,7 @@
       "fileMatch": [
         "http-client.private.env.json"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/goland/schemas/http-client-private-env.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/goland/schemas/http-client-private-env.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schema/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/http-client-private-env.schema.json",
         "253.33813.119": "https://raw.githubusercontent.com/diogonr/schema/7fb70259973be3317fbe4f71c95600edaf01642d820233bf9234f9c50a2149c7/http-client-private-env.schema.json",
@@ -420,12 +420,12 @@
     {
       "name": "GoLand: idea-properties",
       "description": "Unofficial schema of the GoLand idea-properties JSON view (properties file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/goland/schemas/idea-properties.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/goland/schemas/idea-properties.schema.json"
     },
     {
       "name": "GoLand: options",
       "description": "Unofficial schema of the GoLand options JSON view (xml file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/goland/schemas/options.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/goland/schemas/options.schema.json"
     },
     {
       "name": "GoLand: qodana",
@@ -434,7 +434,7 @@
         "qodana.yaml",
         "qodana.yml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/goland/schemas/qodana.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/goland/schemas/qodana.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schema/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/qodana.schema.json",
         "253.33813.119": "https://raw.githubusercontent.com/diogonr/schema/7fb70259973be3317fbe4f71c95600edaf01642d820233bf9234f9c50a2149c7/qodana.schema.json",
@@ -449,7 +449,7 @@
     {
       "name": "GoLand: registry",
       "description": "Unofficial schema of the GoLand registry JSON view (xml file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/goland/schemas/registry.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/goland/schemas/registry.schema.json",
       "versions": {
         "252.28539.165": "https://raw.githubusercontent.com/diogonr/schema/5c51bf7114e700ee569cc7f72a2fb92991f00ddb968aeb22c1abea4a449130f0/registry.schema.json",
         "253.33813.119": "https://raw.githubusercontent.com/diogonr/schema/7fb70259973be3317fbe4f71c95600edaf01642d820233bf9234f9c50a2149c7/registry.schema.json",
@@ -468,7 +468,7 @@
         "**/provisioning/dashboards/*.yaml",
         "**/provisioning/dashboards/*.yml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/grafana/schemas/dashboards.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/grafana/grafana/schemas/dashboards.schema.json",
       "versions": {
         "v12.4.16": "https://raw.githubusercontent.com/diogonr/schema/4eb4b4e44165c7dbd939ba6a4fba065dd5368e4284970cd037b159cbaafdb98a/dashboards.schema.json",
         "v12.4.17": "https://raw.githubusercontent.com/diogonr/schema/9b4675334b0b9e9f970e34ca7e6eeba88d290c74fbe8707920e038db64d8175a/dashboards.schema.json",
@@ -490,7 +490,7 @@
         "**/provisioning/datasources/*.yaml",
         "**/provisioning/datasources/*.yml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/grafana/schemas/datasources.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/grafana/grafana/schemas/datasources.schema.json",
       "versions": {
         "v12.4.16": "https://raw.githubusercontent.com/diogonr/schema/4eb4b4e44165c7dbd939ba6a4fba065dd5368e4284970cd037b159cbaafdb98a/datasources.schema.json",
         "v12.4.17": "https://raw.githubusercontent.com/diogonr/schema/9b4675334b0b9e9f970e34ca7e6eeba88d290c74fbe8707920e038db64d8175a/datasources.schema.json",
@@ -508,7 +508,7 @@
     {
       "name": "Grafana: grafana",
       "description": "Unofficial schema of the Grafana grafana JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/grafana/schemas/grafana.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/grafana/grafana/schemas/grafana.schema.json",
       "versions": {
         "v12.4.16": "https://raw.githubusercontent.com/diogonr/schema/4eb4b4e44165c7dbd939ba6a4fba065dd5368e4284970cd037b159cbaafdb98a/grafana.schema.json",
         "v12.4.17": "https://raw.githubusercontent.com/diogonr/schema/9b4675334b0b9e9f970e34ca7e6eeba88d290c74fbe8707920e038db64d8175a/grafana.schema.json",
@@ -526,7 +526,7 @@
     {
       "name": "IntelliJ IDEA: advanced-settings",
       "description": "Unofficial schema of the IntelliJ IDEA advanced-settings JSON view (xml file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/idea/schemas/advanced-settings.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/idea/schemas/advanced-settings.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schema/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/advanced-settings.schema.json",
         "253.33813.120": "https://raw.githubusercontent.com/diogonr/schema/ab31a88a95f0d91201040cfbaddb956286019c2c882adb45fce0381ff83b8c98/advanced-settings.schema.json",
@@ -547,7 +547,7 @@
       "fileMatch": [
         "http-client.env.json"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/idea/schemas/http-client-env.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/idea/schemas/http-client-env.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schema/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/http-client-env.schema.json",
         "253.33813.120": "https://raw.githubusercontent.com/diogonr/schema/ab31a88a95f0d91201040cfbaddb956286019c2c882adb45fce0381ff83b8c98/http-client-env.schema.json",
@@ -568,7 +568,7 @@
       "fileMatch": [
         "http-client.private.env.json"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/idea/schemas/http-client-private-env.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/idea/schemas/http-client-private-env.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schema/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/http-client-private-env.schema.json",
         "253.33813.120": "https://raw.githubusercontent.com/diogonr/schema/ab31a88a95f0d91201040cfbaddb956286019c2c882adb45fce0381ff83b8c98/http-client-private-env.schema.json",
@@ -586,7 +586,7 @@
     {
       "name": "IntelliJ IDEA: idea-properties",
       "description": "Unofficial schema of the IntelliJ IDEA idea-properties JSON view (properties file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/idea/schemas/idea-properties.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/idea/schemas/idea-properties.schema.json"
     },
     {
       "name": "IntelliJ IDEA: qodana",
@@ -595,7 +595,7 @@
         "qodana.yaml",
         "qodana.yml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/idea/schemas/qodana.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/idea/schemas/qodana.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schema/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/qodana.schema.json",
         "253.33813.120": "https://raw.githubusercontent.com/diogonr/schema/ab31a88a95f0d91201040cfbaddb956286019c2c882adb45fce0381ff83b8c98/qodana.schema.json",
@@ -613,7 +613,7 @@
     {
       "name": "IntelliJ IDEA: registry",
       "description": "Unofficial schema of the IntelliJ IDEA registry JSON view (xml file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/idea/schemas/registry.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/jetbrains/idea/schemas/registry.schema.json",
       "versions": {
         "252.28539.166": "https://raw.githubusercontent.com/diogonr/schema/283f10581328ea9f831000ed9d2f6f79175333b559e2883ca77a83ce932bc078/registry.schema.json",
         "253.33813.120": "https://raw.githubusercontent.com/diogonr/schema/ab31a88a95f0d91201040cfbaddb956286019c2c882adb45fce0381ff83b8c98/registry.schema.json",
@@ -627,6 +627,16 @@
         "263.8311.190": "https://raw.githubusercontent.com/diogonr/schema/bf3d140877840ebd7da3f042601fca70fe625160589070387548008509b9a775/registry.schema.json",
         "263.9005.22": "https://raw.githubusercontent.com/diogonr/schema/fcb5ce748ac1cb192dfd4d06f688d41cc03055ee6dd817030743a9ed28ab6df7/registry.schema.json"
       }
+    },
+    {
+      "name": "NATS JetStream: consumer",
+      "description": "Unofficial schema of the NATS JetStream consumer file.",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/jetstream/schemas/consumer.schema.json"
+    },
+    {
+      "name": "NATS JetStream: stream",
+      "description": "Unofficial schema of the NATS JetStream stream file.",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/jetstream/schemas/stream.schema.json"
     },
     {
       "name": "KDE: dolphinrc",
@@ -699,7 +709,7 @@
     {
       "name": "macOS: defaults",
       "description": "Unofficial schema of the macOS defaults JSON view (plist file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/macos/schemas/defaults.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/apple/macos/schemas/defaults.schema.json",
       "versions": {
         "2026-11-21-63c87dba6b": "https://raw.githubusercontent.com/diogonr/schema/b07b7e04949d27fe055ed7181b2990367babb02b40c3ef98ada1fb2210cc17b0/defaults.schema.json"
       }
@@ -711,7 +721,7 @@
         "mimir.yaml",
         "mimir.yml"
       ],
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/mimir/schemas/mimir.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/grafana/mimir/schemas/mimir.schema.json",
       "versions": {
         "mimir-2.17.12": "https://raw.githubusercontent.com/diogonr/schema/772bf5c1dc51b5f87fc9c02457540f7eebc6ca8288d1233b09da1161c9ccb60d/mimir.schema.json",
         "mimir-3.1.10": "https://raw.githubusercontent.com/diogonr/schema/0e5e7ac33cd1c4de7c6db961fa4701b218f37200b300d1a0a08eee390665746e/mimir.schema.json",
@@ -723,36 +733,14 @@
       }
     },
     {
-      "name": "NATS: consumer",
-      "description": "Unofficial schema of the NATS consumer file.",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/schemas/consumer.schema.json",
-      "versions": {
-        "v2.14.11-RC.1": "https://raw.githubusercontent.com/diogonr/schema/44dc5e6e6207faa3708418682b89b6b61b2c0424a17e7aa77390f0fd2468b54c/consumer.schema.json",
-        "v2.14.11-RC.2": "https://raw.githubusercontent.com/diogonr/schema/bc8e0b4b919982b5240270346e5204271d2e13105c35d7fb39b35237620e528f/consumer.schema.json",
-        "v2.15.4-RC.1": "https://raw.githubusercontent.com/diogonr/schema/9021a8f490df5f56e1928c07b9b5449c89765708213fe87cb12448b757ca5e7f/consumer.schema.json",
-        "v2.15.4-RC.2": "https://raw.githubusercontent.com/diogonr/schema/fe176889109bd1145044c1c434792e1bae5736dd1d5e73efac5f9f38c699efa1/consumer.schema.json"
-      }
-    },
-    {
       "name": "NATS: server",
       "description": "Unofficial schema of the NATS server JSON view (nats-conf file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/schemas/server.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/server/schemas/server.schema.json",
       "versions": {
         "v2.14.11-RC.1": "https://raw.githubusercontent.com/diogonr/schema/44dc5e6e6207faa3708418682b89b6b61b2c0424a17e7aa77390f0fd2468b54c/server.schema.json",
         "v2.14.11-RC.2": "https://raw.githubusercontent.com/diogonr/schema/bc8e0b4b919982b5240270346e5204271d2e13105c35d7fb39b35237620e528f/server.schema.json",
         "v2.15.4-RC.1": "https://raw.githubusercontent.com/diogonr/schema/9021a8f490df5f56e1928c07b9b5449c89765708213fe87cb12448b757ca5e7f/server.schema.json",
         "v2.15.4-RC.2": "https://raw.githubusercontent.com/diogonr/schema/fe176889109bd1145044c1c434792e1bae5736dd1d5e73efac5f9f38c699efa1/server.schema.json"
-      }
-    },
-    {
-      "name": "NATS: stream",
-      "description": "Unofficial schema of the NATS stream file.",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/nats/schemas/stream.schema.json",
-      "versions": {
-        "v2.14.11-RC.1": "https://raw.githubusercontent.com/diogonr/schema/44dc5e6e6207faa3708418682b89b6b61b2c0424a17e7aa77390f0fd2468b54c/stream.schema.json",
-        "v2.14.11-RC.2": "https://raw.githubusercontent.com/diogonr/schema/bc8e0b4b919982b5240270346e5204271d2e13105c35d7fb39b35237620e528f/stream.schema.json",
-        "v2.15.4-RC.1": "https://raw.githubusercontent.com/diogonr/schema/9021a8f490df5f56e1928c07b9b5449c89765708213fe87cb12448b757ca5e7f/stream.schema.json",
-        "v2.15.4-RC.2": "https://raw.githubusercontent.com/diogonr/schema/fe176889109bd1145044c1c434792e1bae5736dd1d5e73efac5f9f38c699efa1/stream.schema.json"
       }
     },
     {
@@ -791,12 +779,12 @@
     {
       "name": "Podman Quadlet: artifact",
       "description": "Unofficial schema of the Podman Quadlet artifact JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/artifact.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/artifact.schema.json"
     },
     {
       "name": "Podman Quadlet: build",
       "description": "Unofficial schema of the Podman Quadlet build JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/build.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/build.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schema/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/build.schema.json",
         "v6.2.1": "https://raw.githubusercontent.com/diogonr/schema/74599830e94a0f31f47ae36979ab7c1ceeba0e771e5733158fd2c442070f2efd/build.schema.json"
@@ -805,7 +793,7 @@
     {
       "name": "Podman Quadlet: container",
       "description": "Unofficial schema of the Podman Quadlet container JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/container.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/container.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schema/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/container.schema.json",
         "v6.2.1": "https://raw.githubusercontent.com/diogonr/schema/74599830e94a0f31f47ae36979ab7c1ceeba0e771e5733158fd2c442070f2efd/container.schema.json"
@@ -814,7 +802,7 @@
     {
       "name": "Podman Quadlet: image",
       "description": "Unofficial schema of the Podman Quadlet image JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/image.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/image.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schema/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/image.schema.json",
         "v6.2.1": "https://raw.githubusercontent.com/diogonr/schema/74599830e94a0f31f47ae36979ab7c1ceeba0e771e5733158fd2c442070f2efd/image.schema.json"
@@ -823,12 +811,12 @@
     {
       "name": "Podman Quadlet: kube",
       "description": "Unofficial schema of the Podman Quadlet kube JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/kube.schema.json"
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/kube.schema.json"
     },
     {
       "name": "Podman Quadlet: network",
       "description": "Unofficial schema of the Podman Quadlet network JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/network.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/network.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schema/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/network.schema.json",
         "v6.2.1": "https://raw.githubusercontent.com/diogonr/schema/74599830e94a0f31f47ae36979ab7c1ceeba0e771e5733158fd2c442070f2efd/network.schema.json"
@@ -837,7 +825,7 @@
     {
       "name": "Podman Quadlet: pod",
       "description": "Unofficial schema of the Podman Quadlet pod JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/pod.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/pod.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schema/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/pod.schema.json",
         "v6.2.1": "https://raw.githubusercontent.com/diogonr/schema/74599830e94a0f31f47ae36979ab7c1ceeba0e771e5733158fd2c442070f2efd/pod.schema.json"
@@ -846,7 +834,7 @@
     {
       "name": "Podman Quadlet: volume",
       "description": "Unofficial schema of the Podman Quadlet volume JSON view (ini file).",
-      "url": "https://raw.githubusercontent.com/diogonr/schema/main/quadlet/schemas/volume.schema.json",
+      "url": "https://raw.githubusercontent.com/diogonr/schema/main/podman/quadlet/schemas/volume.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schema/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/volume.schema.json",
         "v6.2.1": "https://raw.githubusercontent.com/diogonr/schema/74599830e94a0f31f47ae36979ab7c1ceeba0e771e5733158fd2c442070f2efd/volume.schema.json"

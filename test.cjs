@@ -4,12 +4,12 @@ const { minimize, fold } = require('./lib/minimize.cjs');
 const { bundle, openInstalled, roots } = require('./vscode/extension/index.cjs');
 const ghostty = require('./ghostty/generate.cjs');
 const topgrade = require('./topgrade/generate.cjs');
-const containers = require('./containers/generate.cjs');
+const containers = require('./podman/containers/generate.cjs');
 const chromium = require('./chromium/generate.cjs');
 const { flag } = require('./lib/schema.cjs');
 const { describe: topgradeDescribe } = require('./topgrade/generate.cjs');
 const systemd = require('./systemd/generate.cjs');
-const quadlet = require('./quadlet/generate.cjs');
+const quadlet = require('./podman/quadlet/generate.cjs');
 const sysctl = require('./sysctl/generate.cjs');
 const openssh = require('./openssh/generate.cjs');
 const tmux = require('./tmux/generate.cjs');
@@ -17,7 +17,7 @@ const gitConfig = require('./git/generate.cjs');
 const readline = require('./readline/generate.cjs');
 const sanoid = require('./sanoid/generate.cjs');
 const kde = require('./kde/generate.cjs');
-const mimir = require('./mimir/generate.cjs');
+const mimir = require('./grafana/mimir/generate.cjs');
 const { tag, tagName } = require('./publish.cjs');
 const jetbrains = require('./jetbrains/generate.cjs');
 const { validate, equivalent, resolve } = require('./lib/verify.cjs');
@@ -396,7 +396,7 @@ test('nest: splits dotted keys and keeps a value that is also a parent under _',
 });
 
 test('apple: keys payloads by type and reads launchd items', () => {
-  const apple = require('./apple/generate.cjs');
+  const apple = require('./apple/profiles/generate.cjs');
   const doc = (payloadtype, payloadkeys) => ({ title: payloadtype, payload: { payloadtype }, payloadkeys });
   const schema = apple.profile([doc('TopLevel', [{ key: 'PayloadContent', type: '<array>' }]), doc('CommonPayloadKeys', [{ key: 'PayloadType', type: '<string>' }]),
     doc('com.apple.dock', [{ key: 'tilesize', type: '<integer>', range: { min: 16 } }])]);
@@ -414,7 +414,7 @@ test('jetbrains: views option components by the file that stores them', () => {
 test('macos: reads options per domain and leaves rewritten values untyped', () => {
   const file = `    system.defaults.dock.tilesize = mkOption {\n      type = types.nullOr (types.ints.between 16 128);\n      description = "Size.";\n    };\n`
     + `    system.defaults.dock.spacer = lib.mkOption {\n      type = types.nullOr types.bool;\n      apply = x: 1;\n    };\n`;
-  const { properties } = require('./macos/generate.cjs').convert([file], 'userDefaultsToList "com.apple.dock" cfg.dock;');
+  const { properties } = require('./apple/macos/generate.cjs').convert([file], 'userDefaultsToList "com.apple.dock" cfg.dock;');
   assert.deepEqual(properties['com.apple.dock'].properties.tilesize, { type: 'integer', minimum: 16, maximum: 128, description: 'Size.' });
   assert.deepEqual(properties['com.apple.dock'].properties.spacer, {});
 });
@@ -497,7 +497,7 @@ func (o *Options) processConfigFileLine(k string, v any) {
 	}
 }
 `;
-  const schema = require('./nats/generate.cjs').convert([source]).get('server');
+  const schema = require('./nats/server/generate.cjs').convert([source]).get('server');
   assert.deepEqual(schema.properties.port, { type: 'integer' });
   assert.equal(schema.additionalProperties, false);
 });
@@ -532,7 +532,7 @@ test('systemd: reads C tables, section descriptions and repeatable sections', ()
 });
 
 test('macos: later sources add domains and keys without replacing any', () => {
-  const macos = require('./macos/generate.cjs');
+  const macos = require('./apple/macos/generate.cjs');
   const options = macos.home([`    "com.apple.Safari" = {\n      AutoFill = mkNullableEnableOption "autofill";\n    };\n`]);
   assert.deepEqual(options['com.apple.Safari'].AutoFill, { type: 'boolean', description: 'Whether to enable autofill.' });
   const schema = macos.extend({ properties: { d: { properties: { k: { type: 'integer' } } } } }, { d: { k: { type: 'string' }, n: {} }, e: {} });
@@ -541,7 +541,7 @@ test('macos: later sources add domains and keys without replacing any', () => {
 });
 
 test('macos: takes only keys and types from a preference manifest', () => {
-  const macos = require('./macos/generate.cjs');
+  const macos = require('./apple/macos/generate.cjs');
   const parsed = macos.plist('<plist><dict><key>pfm_domain</key><string>d</string><key>pfm_subkeys</key><array>'
     + '<dict><key>pfm_name</key><string>A &amp; B</string><key>pfm_type</key><string>real</string><key>pfm_title</key><string>T</string></dict>'
     + '<dict><key>pfm_name</key><string>PayloadUUID</string></dict></array><key>x</key><false/></dict></plist>');
@@ -549,7 +549,7 @@ test('macos: takes only keys and types from a preference manifest', () => {
 });
 
 test('grafana: typed defaults, expansions, dynamic sections', () => {
-  const grafana = require('./grafana/generate.cjs');
+  const grafana = require('./grafana/grafana/generate.cjs');
   const s = name => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
   const schema = grafana.convert({ ini: '[server]\nhttp_port = 3000\n', datasourceSample: '', dashboardSample: '',
     datasourceTypes: s('upsertDataSourceFromConfigV1') + s('deleteDatasourceConfigV1'), dashboardTypes: s('configs') }).get('grafana');
@@ -741,7 +741,7 @@ test('write: the same input in another order gives the same bytes, and annotatio
 test('metadata: every committed metadata.json follows metadata.schema.json', () => {
   const ajv = new Ajv({ strict: false });
   const check = ajv.compile(JSON.parse(fs.readFileSync(path.join(__dirname, 'metadata.schema.json'))));
-  for (const file of fs.globSync('*/schemas/metadata.json', { cwd: __dirname })) {
+  for (const file of fs.globSync(['*/schemas/metadata.json', '*/*/schemas/metadata.json'], { cwd: __dirname })) {
     assert.ok(check(JSON.parse(fs.readFileSync(path.join(__dirname, file)))), `${file}: ${ajv.errorsText(check.errors)}`);
   }
 });

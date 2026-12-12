@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, download, save, github, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, save, github, write, metadata } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'apple/device-management';
 // The newest open-source launchd; later macOS releases add keys it does not list, so unknown keys are allowed.

@@ -1,6 +1,6 @@
 // goland: see jetbrains/generate.cjs.
 const path = require('node:path');
-const jetbrains = require('../jetbrains/generate.cjs');
+const jetbrains = require('../generate.cjs');
 
 const main = (version, out = path.join(__dirname, 'schemas')) => jetbrains.main('GO', version, out);
 module.exports = { main };

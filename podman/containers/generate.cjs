@@ -2,7 +2,7 @@
 // under its documentation; the value shown gives the option's type.
 const path = require('node:path');
 const toml = require('smol-toml');
-const { DIALECT, download, release, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, download, release, write, metadata } = require('../../lib/schema.cjs');
 
 // The schema of an example value, or nothing when the text after `=` is prose rather than TOML.
 function valueType(text) {
