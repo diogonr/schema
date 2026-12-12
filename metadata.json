@@ -1,0 +1,126 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v4.0.7",
+  "source": "https://github.com/rabbitmq/rabbitmq-server/tree/v4.0.7/deps",
+  "generator": {
+    "revision": "fe5b0dde7cdaa26718c422981ee662023386ce6f0be7d847fd5b1a07853b676d",
+    "method": "cuttlefish schemas"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbit/priv/schema/rabbit.schema",
+      "sha256": "2c4b2ce26dd366370ff0effea5f3e036a404bed94fa5b1d8155bc9c501587378"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_auth_backend_cache/priv/schema/rabbitmq_auth_backend_cache.schema",
+      "sha256": "fde83eef35d7e0ec9292eff712d7167d2b0a337dccda4684263f9b245aabf1d9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_auth_backend_http/priv/schema/rabbitmq_auth_backend_http.schema",
+      "sha256": "9c70ef531e084ea9285ae26ae3e55aea5c5f047c2e3ac2e1d3fd743a6f6a188b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_auth_backend_ldap/priv/schema/rabbitmq_auth_backend_ldap.schema",
+      "sha256": "b6a6b340df9ddd4660ea1b90b6ad7d9fa2b36aa3648bd89060d683063394ae0a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_auth_backend_oauth2/priv/schema/rabbitmq_auth_backend_oauth2.schema",
+      "sha256": "d58ba90b74636a549c648240931d53fc46ea2137148998282631d6cd61d7d590"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_aws/priv/schema/rabbitmq_aws.schema",
+      "sha256": "b955888f41fb4e383b9dcb8315fa7f20652db443d102a216e52790e3045ad89f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_event_exchange/priv/schema/rabbitmq_event_exchange.schema",
+      "sha256": "25e18b20fa5d215d41fc8ae4f858ad1bb6e09483f278d484b82db45f6fd34aa5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_management/priv/schema/rabbitmq_management.schema",
+      "sha256": "c799a065ac300cfbcd2745ee23704349701d2f99649bfe7009d2e6d296431d29"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_management_agent/priv/schema/rabbitmq_management_agent.schema",
+      "sha256": "7b8283359ece0cf2ed6ad84aa596e55f8dcf6f8639b7aad29f21eed3ba95701a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_mqtt/priv/schema/rabbitmq_mqtt.schema",
+      "sha256": "bc8500f4a91fcfa388df0bd43440e38b8fee019691c120d0fdeab965128b55b7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_peer_discovery_aws/priv/schema/rabbitmq_peer_discovery_aws.schema",
+      "sha256": "aca5080fd871ed9b8cc765addc7312d247739496029be24b382cda0308bb0886"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_peer_discovery_common/priv/schema/rabbitmq_peer_discovery_common.schema",
+      "sha256": "b18b61e6f92246400ec4c3c6a785dbda3433c2922aaecb4144d3a0bb4df9481f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_peer_discovery_consul/priv/schema/rabbitmq_peer_discovery_consul.schema",
+      "sha256": "be1e909a5fbdeface255e849e9f585e6463c259267025fa030b89831b58f6cb2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_peer_discovery_etcd/priv/schema/rabbitmq_peer_discovery_etcd.schema",
+      "sha256": "e3321d9656b6d7d46761c96c0fd8d7c26a23c477e74956805b2b2e48fe29af49"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_peer_discovery_k8s/priv/schema/rabbitmq_peer_discovery_k8s.schema",
+      "sha256": "f632c1ca21b0dd4ebf146e2bb5e22594d7ceb6cd659007e9eaa55bf45682e615"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_prometheus/priv/schema/rabbitmq_prometheus.schema",
+      "sha256": "6b9597b1886a249b8fefbc0a6cb2f75dffe42b52ca5d139113382a5f6bc6463f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_shovel/priv/schema/rabbitmq_shovel.schema",
+      "sha256": "497114668f908fc250cffc0d30f837f88df17eebb820c4e96f708c5073b1b4ce"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_stomp/priv/schema/rabbitmq_stomp.schema",
+      "sha256": "1817f0fa83a0dc3ac1e885fd11719673870fa6de64e2de3fa5e18845025fd813"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_stream/priv/schema/rabbitmq_stream.schema",
+      "sha256": "9da02f774e26bdfd7a5a727057f71c7136ef5ca682dfacccb666137362e9b3a6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_tracing/priv/schema/rabbitmq_tracing.schema",
+      "sha256": "96b74939ff751f4897d376a06f927cf64e1e3295df02646921ef4c98adefd571"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_trust_store/priv/schema/rabbitmq_trust_store.schema",
+      "sha256": "df3cdadaf0e5f328ee7724e902b23b2337461dd28ab68bccd21b856ece0fb5d7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_web_mqtt/priv/schema/rabbitmq_web_mqtt.schema",
+      "sha256": "7c7bcec664d2534b1310f81656719d1f44514e754629f545cf1052ee532e7eca"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.0.7/deps/rabbitmq_web_stomp/priv/schema/rabbitmq_web_stomp.schema",
+      "sha256": "56a8678c5cc9e4740cc27fa7cd1d12e131125287e0598ccf4c5b0cb25dc98815"
+    }
+  ],
+  "coverage": {
+    "rabbitmq": {
+      "properties": 852,
+      "untyped": 0,
+      "undescribed": 426,
+      "open": 0
+    }
+  },
+  "files": [
+    "rabbitmq.lean.schema.json",
+    "rabbitmq.nested.schema.json",
+    "rabbitmq.schema.json"
+  ],
+  "app": "rabbitmq",
+  "schemas": {
+    "rabbitmq": {
+      "format": "conf",
+      "filenames": [
+        "**/rabbitmq.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
+}
