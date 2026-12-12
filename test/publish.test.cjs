@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { tag, tagName } = require('../publish.cjs');
 const { published } = require('../lib/corpus.cjs');
-const { APPS: CATALOG, DIRECT, catalog, describe } = require('../lib/catalog.cjs');
+const { APPS: CATALOG, DIRECT, catalog, describe, folder } = require('../lib/catalog.cjs');
 const releases = require('../lib/index.cjs');
 const { diff } = require('../lib/diff.cjs');
 const { execFileSync } = require('node:child_process');
@@ -174,5 +174,16 @@ test('versions: every versions.json follows versions.schema.json and its metadat
       metadata.versions,
       `https://raw.githubusercontent.com/diogonr/schemas/main/${path.dirname(file)}/versions.json`,
     );
+  }
+});
+
+test('publish: every app it runs has a generator where the build looks for one', () => {
+  const { APPS } = require('../lib/build.cjs');
+  // The build takes these from an editor or an IDE, through generators of other names.
+  const shared = { goland: 'jetbrains/goland', idea: 'jetbrains/idea' };
+  for (const app of APPS) {
+    const file = path.join(ROOT, 'generate', `${shared[app] ?? folder(app)}.cjs`);
+    assert.ok(fs.existsSync(file), `${app}: no ${file}`);
+    assert.equal(typeof require(file).main, 'function', `${app}: no main`);
   }
 });
