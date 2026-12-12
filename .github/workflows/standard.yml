@@ -4,12 +4,12 @@ on:
     branches: [main]
     paths:
       - 'standard/**'
-      - 'test/standard.test.mjs'
+      - 'standard/test.mjs'
       - '.github/workflows/standard.yml'
   pull_request:
     paths:
       - 'standard/**'
-      - 'test/standard.test.mjs'
+      - 'standard/test.mjs'
       - '.github/workflows/standard.yml'
   workflow_dispatch:
 permissions:
@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - run: npm install --prefix standard --ignore-scripts --no-package-lock
-      - run: node --test test/standard.test.mjs
+      - run: node --test standard/test.mjs
       - name: Verify published module endpoint
         if: github.event_name == 'push'
         run: |

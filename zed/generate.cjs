@@ -1,11 +1,13 @@
-// `node zed/generate.cjs` runs the installed Zed (ZED_BIN) with a throwaway profile, in which capture.cjs
-// saves the schemas Zed serves. A window opens for a few seconds.
+// `node zed/generate.cjs [VERSION]` runs Zed with a throwaway profile, in which capture.cjs saves the schemas Zed
+// serves. It takes the installed Zed (ZED_BIN), which ignores VERSION and opens a window for a few seconds. On Linux
+// without ZED_BIN it downloads the release, which needs `tar` and a display (`xvfb-run -a`).
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const { setTimeout: sleep } = require('node:timers/promises');
-const { write, metadata } = require('../lib/schema.cjs');
+const { createHash } = require('node:crypto');
+const { download, github, save, write, metadata } = require('../lib/schema.cjs');
 
 // Schema URL in Zed -> published name (the file each one describes).
 const PUBLISHED = { settings: 'settings', project_settings: 'project-settings', keymap: 'keymap', tasks: 'tasks', debug_tasks: 'debug' };
@@ -37,15 +39,30 @@ function convert(raw, out, version) {
   metadata(out, { version, platform: process.platform, thirdPartyExtensions: false, source: `https://github.com/zed-industries/zed/tree/v${version}`, files: files.sort() });
   return files;
 }
-async function main(_, out = path.join(__dirname, 'schemas')) {
-  const zed = [process.env.ZED_BIN, path.join(os.homedir(), 'Applications/Zed.app/Contents/MacOS/zed'), '/Applications/Zed.app/Contents/MacOS/zed']
-    .find(file => file && fs.existsSync(file));
-  if (!zed) throw new Error("Set ZED_BIN to Zed's main executable");
-  const version = execFileSync(path.join(path.dirname(zed), 'cli'), ['--version'], { encoding: 'utf8' }).match(/\d+\.\d+\.\d+/)[0];
+
+// The Linux build of a release, checked against the digest GitHub records for it.
+async function fetchZed(version, work) {
+  const release = await github(`zed-industries/zed/releases/${version ? `tags/v${version}` : 'latest'}`);
+  const asset = release.assets.find(asset => asset.name === 'zed-linux-x86_64.tar.gz');
+  const archive = path.join(work, 'zed.tar.gz');
+  await save(asset.browser_download_url, archive);
+  if (`sha256:${createHash('sha256').update(fs.readFileSync(archive)).digest('hex')}` !== asset.digest) throw new Error('Zed checksum mismatch');
+  execFileSync('tar', ['-xzf', archive, '-C', work]);
+  const [app] = fs.readdirSync(work).filter(name => name.endsWith('.app'));
+  return { zed: path.join(work, app, 'libexec/zed-editor'), version: release.tag_name.slice(1) };
+}
+
+async function main(wanted, out = path.join(__dirname, 'schemas')) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'zed-schema-'));
   const at = (...names) => path.join(work, ...names);
   let child;
   try {
+    let zed = [process.env.ZED_BIN, path.join(os.homedir(), 'Applications/Zed.app/Contents/MacOS/zed'), '/Applications/Zed.app/Contents/MacOS/zed']
+      .find(file => file && fs.existsSync(file));
+    let version;
+    if (zed) version = execFileSync(path.join(path.dirname(zed), 'cli'), ['--version'], { encoding: 'utf8' }).match(/\d+\.\d+\.\d+/)[0];
+    else if (process.platform === 'linux') ({ zed, version } = await fetchZed(wanted, work));
+    else throw new Error("Set ZED_BIN to Zed's main executable");
     for (const directory of ['data/config', 'workspace', 'raw']) fs.mkdirSync(at(directory), { recursive: true });
     fs.writeFileSync(at('data/config/settings.json'), JSON.stringify({
       lsp: { 'json-language-server': { binary: { path: process.execPath, arguments: [path.join(__dirname, 'capture.cjs')] } } },
@@ -54,11 +71,15 @@ async function main(_, out = path.join(__dirname, 'schemas')) {
     }));
     fs.writeFileSync(at('workspace/open.json'), '{}\n');
     child = spawn(zed, ['--user-data-dir', at('data'), at('workspace'), at('workspace/open.json')],
-      { stdio: 'ignore', env: { ...process.env, SCHEMA_OUTPUT: at('raw') } });
+      { stdio: 'ignore', env: { ...process.env, SCHEMA_OUTPUT: at('raw'),
+        // A virtual display has no GPU.
+        ...(process.platform === 'linux' && { ZED_ALLOW_EMULATED_GPU: '1', WINIT_UNIX_BACKEND: 'x11', WAYLAND_DISPLAY: '' }) } });
     for (let i = 0; i < 60 && !fs.existsSync(at('raw/idle')); i++) await sleep(1000);
     if (!fs.existsSync(at('raw/idle'))) throw new Error('Zed served no schemas');
     await sleep(3000);
-    console.log(`Zed ${version}: ${convert(at('raw'), out, version).length} schemas`);
+    const count = convert(at('raw'), out, version).length;
+    fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), await download(`https://raw.githubusercontent.com/zed-industries/zed/v${version}/LICENSE-GPL`));
+    console.log(`Zed ${version}: ${count} schemas`);
   } finally {
     child?.kill();
     fs.rmSync(work, { recursive: true, force: true });

@@ -1,115 +1,50 @@
-name: Publish VS Code settings schemas
+name: Publish schemas
 on:
   schedule:
     - cron: '23 7 * * *'
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Stable VS Code version to export (blank = latest)'
-        required: false
-        type: string
   push:
     branches: [main]
-    paths:
-      - 'extractor/**'
-      - 'scripts/export.py'
-      - 'scripts/export.sh'
-      - 'scripts/validate_schemas.py'
-      - 'test/**'
-      - '.github/workflows/publish.yml'
+    paths: ['**.cjs', 'package-lock.json', '.github/workflows/publish.yml']
 permissions:
   contents: read
 concurrency:
-  group: publish-settings-schemas
+  group: publish-app-schemas
   cancel-in-progress: false
-
 jobs:
-  plan:
+  # Runs what it downloads, so it cannot write to the repository.
+  build:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      version: ${{ steps.check.outputs.version }}
-      needed: ${{ steps.check.outputs.needed }}
-      update_latest: ${{ steps.check.outputs.update_latest }}
+    timeout-minutes: 120 # each JetBrains release is a download of over 1 GB
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: node --test test/*.test.cjs
-      - run: python3 -m unittest discover -s test -p 'test_*.py'
-      - name: Resolve stable version
-        id: check
-        env:
-          REQUESTED: ${{ inputs.version }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          releases=$(curl -fsSL --retry 3 'https://update.code.visualstudio.com/api/releases/stable?released=true')
-          latest=$(jq -er '.[0] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<< "$releases")
-          version="${REQUESTED:-$latest}"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          jq -e --arg v "$version" 'index($v) != null' <<< "$releases" >/dev/null
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          update_latest=false
-          [[ "$version" != "$latest" ]] || update_latest=true
-          echo "update_latest=$update_latest" >> "$GITHUB_OUTPUT"
-          needed=true
-          if [[ "$EVENT" == schedule ]]; then
-            needed=false
-            for variant in linux macos windows; do
-              for base in schemas/latest "schemas/versions/$version"; do
-                file="$base/$variant/metadata.json"
-                if [[ ! -f "$file" ]] || [[ "$(jq -r .version "$file")" != "$version" ]] || [[ ! -s "$base/$variant/folder.strict.schema.json" ]]; then
-                  needed=true
-                fi
-              done
-            done
-          fi
-          echo "needed=$needed" >> "$GITHUB_OUTPUT"
-
-  generate:
-    needs: plan
-    if: needs.plan.outputs.needed == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - variant: linux
-            runner: ubuntu-24.04
-          - variant: macos
-            runner: macos-15
-          - variant: windows
-            runner: windows-2025
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
+          fetch-depth: 0 # the tags say which versions exist
+      - uses: actions/setup-node@v7
         with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - name: Export native schemas
+          node-version: 26
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # What Zed needs to start on a runner without a GPU.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth dbus-x11 mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libxcb-xkb1 libasound2t64 libsecret-1-0
+      - run: xvfb-run -a dbus-run-session -- node publish.cjs build
         env:
-          VERSION: ${{ needs.plan.outputs.version }}
-        run: python scripts/export.py "$VERSION"
-        shell: bash
-      - name: Validate references and strict variants
-        run: |
-          python -m pip install jsonschema==4.25.1
-          python scripts/validate_schemas.py dist --editor vscode --strict --smoke
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
-          name: schemas-${{ matrix.variant }}
-          path: dist/
-          if-no-files-found: error
-
+          name: dist
+          path: dist
+          if-no-files-found: ignore
+  # Versions that built are published even when others failed. No packages are installed here.
   publish:
-    needs: [plan, generate]
-    if: needs.plan.outputs.needed == 'true'
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -117,93 +52,23 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-node@v7
         with:
-          pattern: schemas-*
+          node-version: 26
+      - uses: actions/download-artifact@v4
+        continue-on-error: true # nothing new was built
+        with:
+          name: dist
           path: dist
-      - name: Publish latest and archive version
-        env:
-          VERSION: ${{ needs.plan.outputs.version }}
-          UPDATE_LATEST: ${{ needs.plan.outputs.update_latest }}
+      - env:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          for variant in linux macos windows; do
-            metadata="dist/schemas-$variant/metadata.json"
-            jq -e --arg v "$VERSION" --arg os "$variant" \
-              '.version == $v and .variant == $os and .channel == "stable"' "$metadata" >/dev/null
-            python3 scripts/validate_schemas.py "dist/schemas-$variant" --editor vscode --strict
-          done
-
-          snapshot="schemas/versions/$VERSION"
-          mkdir -p "$snapshot"
-          # Preserve any existing first-published variant. Unqualified paths
-          # remain copies of Linux for backward compatibility.
-          for variant in linux macos windows; do
-            if [[ ! -d "$snapshot/$variant" ]]; then
-              cp -a "dist/schemas-$variant" "$snapshot/$variant"
-            fi
-            # Derive strict roots from the archived native bytes, never replace native snapshots.
-            python3 scripts/validate_schemas.py "$snapshot/$variant" --editor vscode --strict
-          done
-          if [[ ! -f "$snapshot/metadata.json" ]]; then
-            cp -a "$snapshot/linux/." "$snapshot/"
-          fi
-          python3 scripts/validate_schemas.py "$snapshot" --editor vscode --strict
-          if [[ "$UPDATE_LATEST" == true ]]; then
-            rm -rf schemas/latest
-            mkdir -p schemas/latest
-            for variant in linux macos windows; do
-              cp -a "dist/schemas-$variant" "schemas/latest/$variant"
-            done
-            cp -a schemas/latest/linux/. schemas/latest/
-          fi
-
-          # Machine-readable catalog, listing only complete version sets.
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          root = Path("schemas")
-          variants = ["linux", "macos", "windows"]
-          scopes = ["user", "workspace", "folder", "default", "profile", "machine"]
-          versions = [
-              p.name for p in (root / "versions").iterdir()
-              if p.is_dir() and all((p / v / "metadata.json").is_file() for v in variants)
-          ]
-          versions.sort(key=lambda s: tuple(map(int, s.split("."))), reverse=True)
-          latest = root / "latest" / "metadata.json"
-          catalog = {"channel": "stable", "latest": json.loads(latest.read_text())["version"] if latest.is_file() else None,
-                     "versions": versions, "variants": variants, "scopes": scopes, "strictVariants": True}
-          (root / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
-          PY
-          git add schemas/
-          if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish VS Code $VERSION settings schemas (all platforms)"
-          # A maintainer can push source changes while a generation runs.
-          # Rebase only the generated commit; never overwrite remote history.
-          for attempt in 1 2 3; do
-            if git push origin "HEAD:$BRANCH"; then exit 0; fi
-            git fetch origin "$BRANCH"
-            git rebase "origin/$BRANCH"
-            sleep "$attempt"
-          done
-          exit 1
-      - name: Verify published raw HTTPS files
-        env:
-          VERSION: ${{ needs.plan.outputs.version }}
-          UPDATE_LATEST: ${{ needs.plan.outputs.update_latest }}
-          BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH/schemas"
-          for variant in linux macos windows; do
-            for file in folder.schema.json folder.strict.schema.json metadata.json; do
-              curl -fsSL --retry 5 --retry-all-errors "$base/versions/$VERSION/$variant/$file" | jq -e 'type == "object"' >/dev/null
-              if [[ "$UPDATE_LATEST" == true ]]; then
-                curl -fsSL --retry 5 --retry-all-errors "$base/latest/$variant/$file" | jq -e 'type == "object"' >/dev/null
-              fi
-            done
-          done
+          node publish.cjs tag --push
+          git add -- */schemas
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update schemas'
+          git pull --rebase origin "$BRANCH" # a push may have landed meanwhile
+          git push origin "HEAD:$BRANCH"

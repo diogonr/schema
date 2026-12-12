@@ -1,5 +1,5 @@
 // Public, dependency-free Standard JSON Schema adapter. Ajv is optional for validation.
-const BASE = "https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/schemas/";
+const BASE = "https://raw.githubusercontent.com/diogonr/vscode-settings-schema/main/";
 const VENDOR = "editor-settings-schemas";
 const DIALECTS = new Map([
   ["http://json-schema.org/draft-07/schema", "draft-07"],
@@ -40,30 +40,22 @@ function checkObject(schema) {
   return schema;
 }
 
+// The schema an app has by default, when `scope` is left out.
+const SCOPES = { vscode: "user", zed: "settings", chromium: "policies", brave: "policies", ghostty: "config",
+  topgrade: "topgrade", containers: "containers", goland: "registry", idea: "registry" };
+
 export function editorSchemaURL(selection = {}, baseURL = BASE) {
-  const { editor = "vscode", platform = "linux", version = "latest", strict = false } = selection;
-  if (version !== "latest" && !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version))
-    throw new TypeError("Expected latest or an exact stable release version");
-  const release = version === "latest" ? "latest" : "versions/" + version;
-  let path;
-  if (editor === "vscode") {
-    const scope = selection.scope ?? "folder";
-    if (!["linux", "macos", "windows"].includes(platform) ||
-        !["user", "workspace", "folder", "default", "profile", "machine"].includes(scope))
-      throw new TypeError("Unsupported VS Code platform or scope");
-    path = release + "/" + platform + "/" + scope + (strict ? ".strict" : "") + ".schema.json";
-  } else if (editor === "zed") {
-    const scope = selection.scope ?? "settings";
-    if (platform !== "linux" || strict || !["settings", "project"].includes(scope))
-      throw new TypeError("Zed currently supports native Linux settings/project schemas");
-    path = "zed/" + release + "/" + scope + ".schema.json";
-  } else {
-    throw new TypeError("Unknown editor: " + editor);
-  }
+  const { editor = "vscode", version = "latest", lean = false } = selection;
+  if (!own(SCOPES, editor)) throw new TypeError("Unknown editor: " + editor);
+  const scope = selection.scope ?? SCOPES[editor];
+  if (!/^[a-z-]+$/.test(scope)) throw new TypeError("Invalid scope: " + scope);
+  if (!/^[0-9A-Za-z][0-9A-Za-z.-]*$/.test(version)) throw new TypeError("Expected latest or a tagged version");
   const base = new URL(baseURL);
   if (!base.pathname.endsWith("/") || base.search || base.hash)
     throw new TypeError("baseURL must be a directory URL ending in /");
-  return new URL(path, base);
+  const file = scope + (lean ? ".lean" : "") + ".schema.json";
+  // Versions are tags beside the main branch, each holding only its own schema files.
+  return new URL(version === "latest" ? editor + "/schemas/" + file : "../refs/tags/" + editor + "/" + version + "/" + file, base);
 }
 
 async function readJSON(url) {

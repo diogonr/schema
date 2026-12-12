@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { editorSchemaURL, bundleEditorSchema, foldAlternatives, fromJSONSchema, withValidation, loadStandardJSONSchema, loadStandardSchema } from "../standard/index.mjs";
+import { editorSchemaURL, bundleEditorSchema, foldAlternatives, fromJSONSchema, withValidation, loadStandardJSONSchema, loadStandardSchema } from "./index.mjs";
 const draft = "http://json-schema.org/draft-07/schema#";
 const source = { $schema: draft, type: "object", properties: { x: { $ref: "dep.schema.json#/$defs/thing" } } };
 const dependency = { $schema: draft, $defs: { thing: { type: "object", properties: { next: { $ref: "#/$defs/thing" }, root: { $ref: "root.schema.json#" } } } } };
@@ -50,32 +50,26 @@ test("runtime validator returns Standard Schema issues without transforming data
   assert.deepEqual(adapter.validate({ x: "true" }), { issues: [{ message: "must be boolean", path: ["x"] }] });
 });
 
-test("URL selectors reject invalid scope, platform and version", () => {
-  assert.match(editorSchemaURL({ editor: "zed", scope: "project", version: "1.32.0" }).href, /zed\/versions\/1\.32\.0\/project\.schema\.json$/);
-  assert.match(editorSchemaURL({ platform: "macos", strict: true }).href, /latest\/macos\/folder\.strict\.schema\.json$/);
+test("URL selectors name branch and tag files, and reject invalid input", () => {
+  assert.match(editorSchemaURL({ editor: "zed", scope: "keymap" }).href, /\/main\/zed\/schemas\/keymap\.schema\.json$/);
+  assert.match(editorSchemaURL({ editor: "brave", version: "v1.101.65", lean: true }).href,
+    /vscode-settings-schema\/refs\/tags\/brave\/v1\.101\.65\/policies\.lean\.schema\.json$/);
   assert.throws(() => editorSchemaURL({ version: "../latest" }));
-  assert.throws(() => editorSchemaURL({ editor: "zed", platform: "windows" }));
+  assert.throws(() => editorSchemaURL({ scope: "../x" }));
+  assert.throws(() => editorSchemaURL({ editor: "emacs" }));
 });
 
-test("published snapshots load with native dialects", async () => {
-  const baseURL = new URL("../schemas/", import.meta.url);
-  const vscode = await loadStandardJSONSchema({ version: "1.150.0", platform: "linux", scope: "folder" }, { baseURL });
-  const json = vscode["~standard"].jsonSchema.input({ target: "draft-07" });
-  assert.equal(json.properties["editor.formatOnSave"].type, "boolean");
-  const zed = await loadStandardJSONSchema({ editor: "zed", version: "1.32.0" }, { baseURL });
-  assert.ok(zed["~standard"].jsonSchema.output({ target: "draft-2019-09" }).properties.tab_size);
-});
+const baseURL = new URL("../", import.meta.url);
 
-test("Ajv compiles the published VS Code folder snapshot", async () => {
-  const baseURL = new URL("../schemas/", import.meta.url);
-  const vscode = (await loadStandardSchema({ version: "1.150.0", platform: "linux", scope: "folder" }, { baseURL }))["~standard"];
+test("Ajv compiles the committed VS Code user schema", async () => {
+  const vscode = (await loadStandardSchema({}, { baseURL }))["~standard"];
   assert.equal(vscode.validate({ "editor.formatOnSave": true }).issues, undefined);
   assert.ok(vscode.validate({ "editor.formatOnSave": "yes" }).issues.length);
 });
 
-test("Ajv compiles the published Zed user snapshot", async () => {
-  const baseURL = new URL("../schemas/", import.meta.url);
-  const zed = (await loadStandardSchema({ editor: "zed", version: "1.32.0" }, { baseURL }))["~standard"];
+test("Ajv compiles the committed Zed settings schema, in its native dialect", async () => {
+  const zed = (await loadStandardSchema({ editor: "zed" }, { baseURL }))["~standard"];
+  assert.ok(zed.jsonSchema.output({ target: "draft-2019-09" }).properties.tab_size);
   assert.equal(zed.validate({ tab_size: 4 }).issues, undefined);
   assert.ok(zed.validate({ tab_size: "four" }).issues.length);
 });

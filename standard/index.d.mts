@@ -22,9 +22,14 @@ export interface StandardSchema extends StandardJSONSchema {
     readonly validate: (value: unknown, options?: { readonly libraryOptions?: Record<string, unknown> }) => Result<unknown>;
   };
 }
-export type Selection =
-  | { editor?: "vscode"; platform?: "linux" | "macos" | "windows"; scope?: "user" | "workspace" | "folder" | "default" | "profile" | "machine"; version?: string; strict?: boolean }
-  | { editor: "zed"; platform?: "linux"; scope?: "settings" | "project"; version?: string; strict?: false };
+export type Selection = {
+  editor?: "vscode" | "zed" | "chromium" | "brave" | "ghostty" | "topgrade" | "containers" | "goland" | "idea";
+  /** Schema name within the app, such as "user", "keymap" or "policies". */
+  scope?: string;
+  /** "latest", or the version of an APP/VERSION tag. */
+  version?: string;
+  lean?: boolean;
+};
 export interface Validator {
   (value: unknown): boolean;
   errors?: readonly { instancePath?: string; keyword?: string; message?: string; params?: Record<string, unknown> }[] | null;

@@ -9,7 +9,6 @@ const { execFileSync } = require('node:child_process');
 
 const DIST = path.join(__dirname, 'dist');
 const DAYS = 31;
-// Zed exports from the installed app, so it is built only when asked for.
 const APPS = ['vscode', 'chromium', 'brave', 'ghostty', 'topgrade', 'containers', 'goland', 'idea', 'zed'];
 
 const git = (args, env) => execFileSync('git', args, { cwd: __dirname, encoding: 'utf8', env: { ...process.env, ...env } }).trim();
@@ -55,7 +54,9 @@ async function versions(app, since) {
     containers: async () => [{ version: await release('containers/container-libs', { prefix: 'common/v', prerelease: true }), prerelease: false }],
     goland: () => require('./jetbrains/generate.cjs').recent('GO', since),
     idea: () => require('./jetbrains/generate.cjs').recent('IIU', since),
-    zed: async () => [{ version: undefined, prerelease: false }],
+    // Elsewhere than Linux, Zed exports from the installed app, whatever its version.
+    zed: async () => process.platform !== 'linux' ? [{ version: undefined, prerelease: false }]
+      : (await fromGithub('zed-industries/zed')).map(({ version, prerelease }) => ({ version: version.replace(/^v/, ''), prerelease })),
   })[app]();
   if (!list.length) {
     const repository = { ghostty: 'ghostty-org/ghostty', topgrade: 'topgrade-rs/topgrade' }[app];
@@ -72,7 +73,7 @@ async function build(apps) {
   const since = Date.now() - DAYS * 86_400_000;
   const tagged = new Set(git(['tag', '--list']).split('\n'));
   const failed = [];
-  for (const app of apps.length ? apps : APPS.filter(app => app !== 'zed')) {
+  for (const app of apps.length ? apps : APPS.filter(app => app !== 'zed' || process.platform === 'linux')) {
     if (!APPS.includes(app)) throw new Error(`Unknown app: ${app}`);
     let found;
     try { found = await versions(app, since); } catch (error) { failed.push(`${app}: ${error.message}`); continue; }
