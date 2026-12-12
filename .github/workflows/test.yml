@@ -17,4 +17,5 @@ jobs:
         with:
           node-version: 26
       - run: npm ci --ignore-scripts
+      - run: npx biome ci .
       - run: npm test

@@ -24,8 +24,11 @@ async function main(version, out = path.join(__dirname, '../brave')) {
     fs.rmSync(work, { recursive: true, force: true });
   }
   const { policies, common } = await templates(chromium);
-  publish(out, convert({ ...policies, ...own }, common, 'Brave policies'),
-    { version, chromium, source: `https://github.com/brave/brave-core/tree/${version}/${OWN}` });
+  publish(out, convert({ ...policies, ...own }, common, 'Brave policies'), {
+    version,
+    chromium,
+    source: `https://github.com/brave/brave-core/tree/${version}/${OWN}`,
+  });
 }
 module.exports = { main };
 if (require.main === module) main(process.argv[2]);

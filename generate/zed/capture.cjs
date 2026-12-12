@@ -7,8 +7,11 @@ const { createMessageConnection, StreamMessageReader, StreamMessageWriter } = re
 const out = process.env.SCHEMA_OUTPUT;
 const seen = new Set();
 let waiting = 0;
-const log = message => fs.appendFileSync(path.join(out, 'capture.log'), message + '\n');
-const connection = createMessageConnection(new StreamMessageReader(process.stdin), new StreamMessageWriter(process.stdout));
+const log = message => fs.appendFileSync(path.join(out, 'capture.log'), `${message}\n`);
+const connection = createMessageConnection(
+  new StreamMessageReader(process.stdin),
+  new StreamMessageWriter(process.stdout),
+);
 
 async function fetchSchema(url) {
   seen.add(url);
@@ -16,7 +19,7 @@ async function fetchSchema(url) {
   try {
     const result = await connection.sendRequest('vscode/content', url);
     const schema = typeof result === 'string' ? JSON.parse(result) : result;
-    fs.writeFileSync(path.join(out, encodeURIComponent(url) + '.json'), JSON.stringify(schema));
+    fs.writeFileSync(path.join(out, `${encodeURIComponent(url)}.json`), JSON.stringify(schema));
     log(`saved ${url}`);
     scan(schema);
   } catch (error) {
@@ -25,12 +28,13 @@ async function fetchSchema(url) {
   if (!--waiting) fs.writeFileSync(path.join(out, 'idle'), '');
 }
 function scan(value) {
-  if (typeof value === 'string') { if (value.startsWith('zed://schemas/') && !seen.has(value)) fetchSchema(value); }
-  else if (value && typeof value === 'object') Object.values(value).forEach(scan);
+  if (typeof value === 'string') {
+    if (value.startsWith('zed://schemas/') && !seen.has(value)) fetchSchema(value);
+  } else if (value && typeof value === 'object') Object.values(value).forEach(scan);
 }
 connection.onRequest((method, params) => {
   scan(params);
   return method === 'initialize' ? { capabilities: {} } : null;
 });
-connection.onNotification((method, params) => scan(params));
+connection.onNotification((_method, params) => scan(params));
 connection.listen();

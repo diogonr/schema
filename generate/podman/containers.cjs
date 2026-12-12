@@ -24,14 +24,22 @@ const table = () => ({ type: 'object', properties: {} });
 
 function convert(text, title) {
   const root = table();
-  let current = root, docs = [];
+  let current = root,
+    docs = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const header = lines[i].match(/^\[([\w.-]+)\]\s*$/) || lines[i].match(/^#\s?\[([\w-]+\.[\w.-]+)\]\s*$/);
     if (header) {
-      current = header[1].split('.').reduce((parent, key) => parent.properties?.[key]?.properties
-        ? parent.properties[key]
-        : (parent.properties ||= {})[key] = { ...table(), ...(parent.properties?.[key]?.description && { description: parent.properties[key].description }) }, root);
+      current = header[1].split('.').reduce(
+        (parent, key) =>
+          parent.properties?.[key]?.properties
+            ? parent.properties[key]
+            : ((parent.properties ||= {})[key] = {
+                ...table(),
+                ...(parent.properties?.[key]?.description && { description: parent.properties[key].description }),
+              }),
+        root,
+      );
       if (docs.length) current.description = docs.join('\n').trim();
       docs = [];
       continue;
@@ -40,11 +48,13 @@ function convert(text, title) {
     if (option) {
       let [, key, value] = option;
       // A list may continue over several commented lines.
-      while (value.startsWith('[') && !/\]\s*$/.test(value) && i + 1 < lines.length) value += '\n' + lines[++i].replace(/^#?\s*/, '');
+      while (value.startsWith('[') && !/\]\s*$/.test(value) && i + 1 < lines.length)
+        value += `\n${lines[++i].replace(/^#?\s*/, '')}`;
       const schema = valueType(value.trim());
       if (schema) {
         const known = current.properties[key];
-        if (!known) current.properties[key] = { ...schema, ...(docs.length && { description: docs.join('\n').trim() }) };
+        if (!known)
+          current.properties[key] = { ...schema, ...(docs.length && { description: docs.join('\n').trim() }) };
         else if (known.type !== schema.type && !known.properties) delete known.type; // Upstream shows two kinds of value.
         docs = [];
         continue;
@@ -59,14 +69,24 @@ function convert(text, title) {
 async function main(commit, out = path.join(__dirname, '../../podman/containers')) {
   // The two files live in one repository that tags its modules apart; `common/` releases carry both.
   commit ||= await release('containers/container-libs', { prefix: 'common/v' });
-    const files = [];
-  for (const [name, source, expected] of [['containers', 'common/pkg/config/containers.conf', 'engine'], ['storage', 'storage/storage.conf', 'storage']]) {
-    const schema = convert(await download(`https://raw.githubusercontent.com/containers/container-libs/${commit}/${source}`), `${name}.conf`);
+  const files = [];
+  for (const [name, source, expected] of [
+    ['containers', 'common/pkg/config/containers.conf', 'engine'],
+    ['storage', 'storage/storage.conf', 'storage'],
+  ]) {
+    const schema = convert(
+      await download(`https://raw.githubusercontent.com/containers/container-libs/${commit}/${source}`),
+      `${name}.conf`,
+    );
     const count = Object.keys(schema.properties[expected]?.properties || {}).length;
     if (count < 8) throw new Error(`Incomplete ${name}.conf parse: ${count} keys in [${expected}]`);
     files.push(...write(out, name, new Map([[name, schema]])));
   }
-  metadata(out, { version: commit, source: `https://github.com/containers/container-libs/tree/${commit}`, files: files.sort() });
+  metadata(out, {
+    version: commit,
+    source: `https://github.com/containers/container-libs/tree/${commit}`,
+    files: files.sort(),
+  });
   console.log(`containers ${commit}: ${files.length} schemas`);
 }
 module.exports = { convert, main };

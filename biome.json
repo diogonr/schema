@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.schema.json",
+      "!**/metadata.json",
+      "!**/changes.json",
+      "!index.json",
+      "!catalog.json",
+      "!package-lock.json"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "single", "arrowParentheses": "asNeeded" } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "suspicious": {
+        "noAssignInExpressions": "off",
+        "noTemplateCurlyInString": "off",
+        "noShadowRestrictedNames": "off",
+        "noSparseArray": "off",
+        "useIterableCallbackReturn": "off"
+      }
+    }
+  }
+}

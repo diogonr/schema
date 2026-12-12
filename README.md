@@ -4,46 +4,46 @@
 
 Unofficial JSON Schemas for applications that publish none you can download.
 
-| Schemas in | Describe | Generated from |
-| --- | --- | --- |
-| `vscode/` `user`, `workspace`, `profile`, `machine` | VS Code `settings.json`; `user` also covers default settings, `workspace` also folder ones | The settings registry of a clean stable VS Code |
-| `zed/` `settings`, `project-settings`, `keymap`, `tasks`, `debug` | `~/.config/zed/*.json`, `.zed/settings.json` | What the installed Zed gives its JSON language server |
-| `chromium/` `policies` | Chromium managed policy JSON | Policy definitions of the stable Chromium |
-| `brave/` `policies` | Brave managed policy JSON | Chromium's definitions and Brave's own, for the stable Brave |
-| `jetbrains/goland/`, `jetbrains/idea/` `registry`, `advanced-settings` | JetBrains registry keys and advanced settings, as a JSON object | The IDE's jars |
-| `jetbrains/goland/`, `jetbrains/idea/` `options` | The XML files under `options/` and `.idea/`, as `{file: {component: {option: value}}}` | The state classes, read by running the IDE |
-| `jetbrains/goland/`, `jetbrains/idea/` `idea-properties` | `idea.properties`, as a JSON object | `bin/idea.properties` and the JetBrains reference page |
-| the same, `qodana`, `http-client-env`, `http-client-private-env` | `qodana.yaml`, `http-client.env.json` | Schemas the IDE ships |
-| `systemd/` `service`, `timer`, `path`, `socket`, `mount`, `resolved`, `journald` | Unit and daemon ini files, as `{Section: {Key: value}}` | systemd's gperf tables and manuals |
-| `podman/quadlet/` `container`, `network`, `volume`, `image`, `build`, `pod`, `kube`, `artifact` | Podman Quadlet files | `quadlet.go` |
-| `sysctl/` `sysctl` | `sysctl.d` keys | Linux documentation |
-| `openssh/` `sshd_config`, `ssh_config` | Their keywords | OpenSSH's parsers and manuals |
-| `tmux/` `options` | `tmux.conf` options | `options-table.c` |
-| `git/` `config` | git config keys | git's documentation |
-| `readline/` `inputrc` | `inputrc` variables | `bind.c` and the manual |
-| `sanoid/` `sanoid` | `sanoid.conf` | `sanoid.defaults.conf` |
-| `kde/` `kwinrc`, `kdeglobals`, `dolphinrc`, `kscreenlockerrc`, `kwalletrc` | KDE config files | KConfigXT files |
-| `grafana/mimir/` `mimir` | Mimir YAML | Its config descriptor |
-| `ghostty/` `config` | `ghostty/config` keys and values | `Config.zig` |
-| `topgrade/` `topgrade` | `topgrade.toml` | `config.rs` and `step.rs` |
-| `podman/containers/` `containers`, `storage` | `containers.conf`, `storage.conf` | The annotated files upstream ships |
-| `apple/profiles/` `mobileconfig`, `declaration` | Configuration profiles and declarative management, as JSON | [apple/device-management](https://github.com/apple/device-management) |
-| `apple/profiles/` `launchd` | `launchd.plist`, as JSON | The launchd.plist(5) manual of open-source launchd |
-| `apple/macos/` `defaults` | macOS `defaults` domains, as `{domain: {key: value}}` | [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager) options, [apple/device-management](https://github.com/apple/device-management) payloads |
-| `firefox/` `prefs`, `policies` | `user.js` prefs as a JSON object, `policies.json` | `StaticPrefList.yaml`, `all.js`, `firefox.js`, `policies-schema.json` |
-| `neovim/` `options` | Neovim options (`vim.o`, `vim.opt`), as a JSON object | `src/nvim/options.lua` |
-| `kitty/` `config` | `kitty.conf` options | `kitty/options/definition.py` |
-| `rabbitmq/` `rabbitmq` | `rabbitmq.conf` keys, as a JSON object | The server's cuttlefish schemas |
-| `litellm/` `config` | LiteLLM proxy `config.yaml` | Its Python classes and signatures |
-| `clickhouse/` `server`, `users` | `config.d` and `users.d`, as YAML or XML as JSON | The settings tables and users parser |
-| `grafana/grafana/` `grafana`, `datasources`, `dashboards` | `grafana.ini` as `{section: {key: value}}`, data source and dashboard provisioning | `conf/defaults.ini`, provisioning structs and samples |
-| `nats/server/` `server` | `nats-server.conf` as a JSON object | `server/opts.go` |
-| `nats/jetstream/` `stream`, `consumer` | JetStream stream and consumer configs | [jsm.go](https://github.com/nats-io/jsm.go)'s schemas |
-| `postgres/` `postgresql` | `postgresql.conf` parameters, as a JSON object | `guc_parameters.dat`, or `guc_tables.c` before 19 |
-| `temporal/` `dynamicconfig` | Temporal server dynamic config | `common/dynamicconfig/constants.go` |
-| `valkey/` `valkey` | `valkey.conf` directives, as a JSON object | `src/config.c` and the annotated `valkey.conf` |
-| `freedesktop/` `desktop`, `mimeapps`, `basedir`, `user-dirs`, `icon-theme`, `sound-theme` | `.desktop` files, `mimeapps.list`, XDG variables, `user-dirs.dirs`, theme indexes | The freedesktop.org specifications |
-| `systemd/` `network`, `netdev`, `link`, `nspawn`, `system`, `logind` and other daemon files | networkd, nspawn and daemon ini files | systemd's parser tables and manuals |
+| Schemas in                                                                                      | Describe                                                                                   | Generated from                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vscode/` `user`, `workspace`, `profile`, `machine`                                             | VS Code `settings.json`; `user` also covers default settings, `workspace` also folder ones | The settings registry of a clean stable VS Code                                                                                                                                                                  |
+| `zed/` `settings`, `project-settings`, `keymap`, `tasks`, `debug`                               | `~/.config/zed/*.json`, `.zed/settings.json`                                               | What the installed Zed gives its JSON language server                                                                                                                                                            |
+| `chromium/` `policies`                                                                          | Chromium managed policy JSON                                                               | Policy definitions of the stable Chromium                                                                                                                                                                        |
+| `brave/` `policies`                                                                             | Brave managed policy JSON                                                                  | Chromium's definitions and Brave's own, for the stable Brave                                                                                                                                                     |
+| `jetbrains/goland/`, `jetbrains/idea/` `registry`, `advanced-settings`                          | JetBrains registry keys and advanced settings, as a JSON object                            | The IDE's jars                                                                                                                                                                                                   |
+| `jetbrains/goland/`, `jetbrains/idea/` `options`                                                | The XML files under `options/` and `.idea/`, as `{file: {component: {option: value}}}`     | The state classes, read by running the IDE                                                                                                                                                                       |
+| `jetbrains/goland/`, `jetbrains/idea/` `idea-properties`                                        | `idea.properties`, as a JSON object                                                        | `bin/idea.properties` and the JetBrains reference page                                                                                                                                                           |
+| the same, `qodana`, `http-client-env`, `http-client-private-env`                                | `qodana.yaml`, `http-client.env.json`                                                      | Schemas the IDE ships                                                                                                                                                                                            |
+| `systemd/` `service`, `timer`, `path`, `socket`, `mount`, `resolved`, `journald`                | Unit and daemon ini files, as `{Section: {Key: value}}`                                    | systemd's gperf tables and manuals                                                                                                                                                                               |
+| `podman/quadlet/` `container`, `network`, `volume`, `image`, `build`, `pod`, `kube`, `artifact` | Podman Quadlet files                                                                       | `quadlet.go`                                                                                                                                                                                                     |
+| `sysctl/` `sysctl`                                                                              | `sysctl.d` keys                                                                            | Linux documentation                                                                                                                                                                                              |
+| `openssh/` `sshd_config`, `ssh_config`                                                          | Their keywords                                                                             | OpenSSH's parsers and manuals                                                                                                                                                                                    |
+| `tmux/` `options`                                                                               | `tmux.conf` options                                                                        | `options-table.c`                                                                                                                                                                                                |
+| `git/` `config`                                                                                 | git config keys                                                                            | git's documentation                                                                                                                                                                                              |
+| `readline/` `inputrc`                                                                           | `inputrc` variables                                                                        | `bind.c` and the manual                                                                                                                                                                                          |
+| `sanoid/` `sanoid`                                                                              | `sanoid.conf`                                                                              | `sanoid.defaults.conf`                                                                                                                                                                                           |
+| `kde/` `kwinrc`, `kdeglobals`, `dolphinrc`, `kscreenlockerrc`, `kwalletrc`                      | KDE config files                                                                           | KConfigXT files                                                                                                                                                                                                  |
+| `grafana/mimir/` `mimir`                                                                        | Mimir YAML                                                                                 | Its config descriptor                                                                                                                                                                                            |
+| `ghostty/` `config`                                                                             | `ghostty/config` keys and values                                                           | `Config.zig`                                                                                                                                                                                                     |
+| `topgrade/` `topgrade`                                                                          | `topgrade.toml`                                                                            | `config.rs` and `step.rs`                                                                                                                                                                                        |
+| `podman/containers/` `containers`, `storage`                                                    | `containers.conf`, `storage.conf`                                                          | The annotated files upstream ships                                                                                                                                                                               |
+| `apple/profiles/` `mobileconfig`, `declaration`                                                 | Configuration profiles and declarative management, as JSON                                 | [apple/device-management](https://github.com/apple/device-management)                                                                                                                                            |
+| `apple/profiles/` `launchd`                                                                     | `launchd.plist`, as JSON                                                                   | The launchd.plist(5) manual of open-source launchd                                                                                                                                                               |
+| `apple/macos/` `defaults`                                                                       | macOS `defaults` domains, as `{domain: {key: value}}`                                      | [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager) options, [apple/device-management](https://github.com/apple/device-management) payloads |
+| `firefox/` `prefs`, `policies`                                                                  | `user.js` prefs as a JSON object, `policies.json`                                          | `StaticPrefList.yaml`, `all.js`, `firefox.js`, `policies-schema.json`                                                                                                                                            |
+| `neovim/` `options`                                                                             | Neovim options (`vim.o`, `vim.opt`), as a JSON object                                      | `src/nvim/options.lua`                                                                                                                                                                                           |
+| `kitty/` `config`                                                                               | `kitty.conf` options                                                                       | `kitty/options/definition.py`                                                                                                                                                                                    |
+| `rabbitmq/` `rabbitmq`                                                                          | `rabbitmq.conf` keys, as a JSON object                                                     | The server's cuttlefish schemas                                                                                                                                                                                  |
+| `litellm/` `config`                                                                             | LiteLLM proxy `config.yaml`                                                                | Its Python classes and signatures                                                                                                                                                                                |
+| `clickhouse/` `server`, `users`                                                                 | `config.d` and `users.d`, as YAML or XML as JSON                                           | The settings tables and users parser                                                                                                                                                                             |
+| `grafana/grafana/` `grafana`, `datasources`, `dashboards`                                       | `grafana.ini` as `{section: {key: value}}`, data source and dashboard provisioning         | `conf/defaults.ini`, provisioning structs and samples                                                                                                                                                            |
+| `nats/server/` `server`                                                                         | `nats-server.conf` as a JSON object                                                        | `server/opts.go`                                                                                                                                                                                                 |
+| `nats/jetstream/` `stream`, `consumer`                                                          | JetStream stream and consumer configs                                                      | [jsm.go](https://github.com/nats-io/jsm.go)'s schemas                                                                                                                                                            |
+| `postgres/` `postgresql`                                                                        | `postgresql.conf` parameters, as a JSON object                                             | `guc_parameters.dat`, or `guc_tables.c` before 19                                                                                                                                                                |
+| `temporal/` `dynamicconfig`                                                                     | Temporal server dynamic config                                                             | `common/dynamicconfig/constants.go`                                                                                                                                                                              |
+| `valkey/` `valkey`                                                                              | `valkey.conf` directives, as a JSON object                                                 | `src/config.c` and the annotated `valkey.conf`                                                                                                                                                                   |
+| `freedesktop/` `desktop`, `mimeapps`, `basedir`, `user-dirs`, `icon-theme`, `sound-theme`       | `.desktop` files, `mimeapps.list`, XDG variables, `user-dirs.dirs`, theme indexes          | The freedesktop.org specifications                                                                                                                                                                               |
+| `systemd/` `network`, `netdev`, `link`, `nspawn`, `system`, `logind` and other daemon files     | networkd, nspawn and daemon ini files                                                      | systemd's parser tables and manuals                                                                                                                                                                              |
 
 Each name is two files: `NAME.schema.json` with descriptions, and the smaller `NAME.lean.schema.json`, which only
 validates. `metadata.json` records the version and source.
@@ -68,12 +68,18 @@ and the nested schema says which key each value is (descriptions left out):
 
 ```json
 {
-  "color": { "type": "object", "properties": {
-    "advice": { "type": "object", "properties": {
-      "_": { "type": ["boolean", "string"], "x-path": "color.advice" },
-      "hint": { "x-path": "color.advice.hint" }
-    } }
-  } }
+  "color": {
+    "type": "object",
+    "properties": {
+      "advice": {
+        "type": "object",
+        "properties": {
+          "_": { "type": ["boolean", "string"], "x-path": "color.advice" },
+          "hint": { "x-path": "color.advice.hint" }
+        }
+      }
+    }
+  }
 }
 ```
 
@@ -122,19 +128,20 @@ Every app is one command, `node generate/APP.cjs [VERSION]`, taking the latest s
 npm ci --ignore-scripts
 node generate/brave.cjs
 npm test
+npm run format                          # Biome: format and lint (npm run lint only checks)
 node publish.cjs build brave topgrade   # missing versions into dist/
 node publish.cjs tag                    # tag them; --push sends the tags
 node publish.cjs index                  # index.json and catalog.json from the tags
 node publish.cjs verify                 # download what the index and catalog name, and compare
 ```
 
-| App | Also needs |
-| --- | --- |
-| `chromium`, `brave` | `tar` and [mikefarah's `yq`](https://github.com/mikefarah/yq) |
-| `apple/profiles` | `tar` and `yq` |
-| `vscode` | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable |
-| `jetbrains/goland`, `jetbrains/idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`) |
-| `zed` | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
+| App                                  | Also needs                                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `chromium`, `brave`                  | `tar` and [mikefarah's `yq`](https://github.com/mikefarah/yq)                                                             |
+| `apple/profiles`                     | `tar` and `yq`                                                                                                            |
+| `vscode`                             | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable                                   |
+| `jetbrains/goland`, `jetbrains/idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`)                            |
+| `zed`                                | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
 
 `vscode` and `zed` open a window with a throwaway profile for a few seconds on macOS. A daily workflow publishes everything. `GITHUB_TOKEN` avoids GitHub's low anonymous rate limit.
 

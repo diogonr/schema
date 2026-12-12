@@ -10,8 +10,14 @@ const SOURCES = ['server/opts.go', 'server/ocsp_peer.go', 'server/ocsp_responsec
 
 // Go source with comments removed. A copy with the insides of literals blanked keeps brace counting honest.
 function prepare(source) {
-  const code = source.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`)|\/\/.*|\/\*[\s\S]*?\*\//g, (_, literal) => literal || ' ');
-  const mask = code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`/g, text => text[0] + '_'.repeat(text.length - 2) + text[0]);
+  const code = source.replace(
+    /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`)|\/\/.*|\/\*[\s\S]*?\*\//g,
+    (_, literal) => literal || ' ',
+  );
+  const mask = code.replace(
+    /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`/g,
+    text => text[0] + '_'.repeat(text.length - 2) + text[0],
+  );
   return { code, mask };
 }
 // The end of the block whose `{` is at or after `from`.
@@ -25,7 +31,8 @@ function close(mask, from) {
 const slice = ({ code, mask }, start, end) => ({ code: code.slice(start, end), mask: mask.slice(start, end) });
 
 function functions(source) {
-  const all = prepare(source), found = new Map();
+  const all = prepare(source),
+    found = new Map();
   for (const match of all.mask.matchAll(/^func (?:\([^)]*\) )?(\w+)\(/gm)) {
     // The body opens with the brace that ends a line; `interface{}` in the signature does not.
     const open = match.index + all.mask.slice(match.index).search(/\{[ \t]*\n/);
@@ -45,29 +52,62 @@ function switches(body) {
     for (const token of inner.mask.matchAll(/[{}]|^[ \t]*(?:case ((?:"_*"(?:,\s*)?)+)|default):/gm)) {
       if (token[0] === '{') depth++;
       else if (token[0] === '}') depth--;
-      else if (!depth) labels.push({ start: token.index, body: token.index + token[0].length, names: token[1] &&
-        [...inner.code.slice(token.index, token.index + token[0].length).matchAll(/"([^"]*)"/g)].map(m => m[1]) });
+      else if (!depth)
+        labels.push({
+          start: token.index,
+          body: token.index + token[0].length,
+          names:
+            token[1] &&
+            [...inner.code.slice(token.index, token.index + token[0].length).matchAll(/"([^"]*)"/g)].map(m => m[1]),
+        });
     }
-    const cases = labels.map((label, i) => ({ names: label.names, ...slice(inner, label.body, labels[i + 1]?.start ?? inner.code.length) }));
-    if (cases.some(c => c.names)) found.push({ insensitive: match[1].startsWith('strings.'), cases, start: match.index });
+    const cases = labels.map((label, i) => ({
+      names: label.names,
+      ...slice(inner, label.body, labels[i + 1]?.start ?? inner.code.length),
+    }));
+    if (cases.some(c => c.names))
+      found.push({ insensitive: match[1].startsWith('strings.'), cases, start: match.index });
   }
   return found;
 }
 // The key switch of a function: the one with the most cases.
 const main_ = body => switches(body).sort((a, b) => b.cases.length - a.cases.length)[0];
 
-const string = { type: 'string' }, boolean = { type: 'boolean' }, integer = { type: 'integer' };
+const string = { type: 'string' },
+  boolean = { type: 'boolean' },
+  _integer = { type: 'integer' };
 const strings = { type: 'array', items: string };
 const oneOrMore = { anyOf: [string, strings] };
-const duration = { type: ['string', 'integer'], description: 'A Go duration such as "2m"; a bare number is seconds (deprecated).' };
+const duration = {
+  type: ['string', 'integer'],
+  description: 'A Go duration such as "2m"; a bare number is seconds (deprecated).',
+};
 const listen = { type: ['integer', 'string'], description: 'A port, or "host:port".' };
-const size = { type: ['integer', 'string'], pattern: '^(-?[0-9]+[KMGT])?$', description: 'Bytes, or a string ending in K, M, G or T.' };
+const size = {
+  type: ['integer', 'string'],
+  pattern: '^(-?[0-9]+[KMGT])?$',
+  description: 'Bytes, or a string ending in K, M, G or T.',
+};
 const enabled = { type: 'string', pattern: '^([Ee][Nn][Aa][Bb][Ll][Ee][Dd]?|[Dd][Ii][Ss][Aa][Bb][Ll][Ee][Dd]?)$' };
-const TYPES = { int64: 'integer', float64: 'number', string: 'string', bool: 'boolean', '[]any': 'array', '[]string': 'array', 'map[string]any': 'object' };
+const TYPES = {
+  int64: 'integer',
+  float64: 'number',
+  string: 'string',
+  bool: 'boolean',
+  '[]any': 'array',
+  '[]string': 'array',
+  'map[string]any': 'object',
+};
 // Read before the switch, so their case asserts nothing.
 const VALUES = { system: { type: 'string' }, system_account: { type: 'string' } };
 // Maps whose keys are the user's own, by the key that holds them.
-const MAPS = { server_metadata: string, feature_flags: boolean, default_js_domain: string, resolver_preload: string, headers: string };
+const MAPS = {
+  server_metadata: string,
+  feature_flags: boolean,
+  default_js_domain: string,
+  resolver_preload: string,
+  headers: string,
+};
 
 const insensitive = name => name.replace(/[a-z]/g, c => `[${c.toUpperCase()}${c}]`);
 
@@ -80,10 +120,14 @@ function server(sources) {
   };
   // The object a key switch reads. Unknown keys are refused only where its `default` refuses them.
   function object(found) {
-    const properties = {}, names = [];
+    const properties = {},
+      names = [];
     let fallback = '';
     for (const item of found.cases) {
-      if (!item.names) { fallback = item.code; continue; }
+      if (!item.names) {
+        fallback = item.code;
+        continue;
+      }
       const [first, ...others] = item.names;
       const value = properties[first] || infer(item, first);
       for (const name of item.names) {
@@ -97,9 +141,15 @@ function server(sources) {
     if (closed) {
       // The parser folds case, and lets an unknown key pass when it is a variable used elsewhere.
       if (found.insensitive) patterns[`^(${names.map(insensitive).join('|')})$`] = {};
-      if (fallback.includes('IsUsedVariable')) patterns['^[A-Z_][A-Z0-9_]*$'] = { description: 'A variable, referenced elsewhere as $NAME.' };
+      if (fallback.includes('IsUsedVariable'))
+        patterns['^[A-Z_][A-Z0-9_]*$'] = { description: 'A variable, referenced elsewhere as $NAME.' };
     }
-    return { type: 'object', properties, ...(Object.keys(patterns).length && { patternProperties: patterns }), ...(closed && { additionalProperties: false }) };
+    return {
+      type: 'object',
+      properties,
+      ...(Object.keys(patterns).length && { patternProperties: patterns }),
+      ...(closed && { additionalProperties: false }),
+    };
   }
   const block = name => {
     if (!(name in definitions)) {
@@ -115,10 +165,28 @@ function server(sources) {
   const map = values => ({ type: 'object', additionalProperties: values });
   // What each block parser accepts.
   const PARSERS = {
-    ...Object.fromEntries(['parseCluster', 'parseGateway', 'parseLeafNodes', 'parseLeafAuthorization', 'parseAuthorization',
-      'parseJetStreamLimits', 'parseJetStreamLimitsBatch', 'parseJetStreamTPM', 'parseWebsocket', 'parseMQTT', 'parseSimpleAuth',
-      'parseAuthCallout', 'parseUserPermissions', 'parseAccountLimits', 'parseProxies', 'parseAccount', 'parseOCSPResponseCache',
-      'parseOCSPPeer'].map(name => [name, () => block(name)])),
+    ...Object.fromEntries(
+      [
+        'parseCluster',
+        'parseGateway',
+        'parseLeafNodes',
+        'parseLeafAuthorization',
+        'parseAuthorization',
+        'parseJetStreamLimits',
+        'parseJetStreamLimitsBatch',
+        'parseJetStreamTPM',
+        'parseWebsocket',
+        'parseMQTT',
+        'parseSimpleAuth',
+        'parseAuthCallout',
+        'parseUserPermissions',
+        'parseAccountLimits',
+        'parseProxies',
+        'parseAccount',
+        'parseOCSPResponseCache',
+        'parseOCSPPeer',
+      ].map(name => [name, () => block(name)]),
+    ),
     getTLSConfig: () => block('parseTLS'),
     parseTLS: () => block('parseTLS'),
     parseUsers: () => list(block('parseUsers')),
@@ -148,23 +216,35 @@ function server(sources) {
     parseDuration: () => duration,
     parseListen: () => listen,
     getStorageSize: () => size,
-    parseWriteDeadlinePolicy: () => ({ type: 'string', enum: [...body('parseWriteDeadlinePolicy').code.matchAll(/case "(\w+)":/g)].map(m => m[1]) }),
+    parseWriteDeadlinePolicy: () => ({
+      type: 'string',
+      enum: [...body('parseWriteDeadlinePolicy').code.matchAll(/case "(\w+)":/g)].map(m => m[1]),
+    }),
   };
   // `parseURL` and `parseCipher` check a string the case asserts itself.
   const CHECKS = ['parseURL', 'parseCipher', 'parseCurvePreferences', 'parseInt'];
   // Keys that are looked up by name, not switched over: every value is optional and nothing is refused.
   function lookups(code) {
     const found = [...code.matchAll(/\b\w+, ok :?= \w+\["(\w+)"\]|\bv, ok :?= \w+\["(\w+)"\]/g)];
-    return found.length && { type: 'object', properties: Object.fromEntries(found.map((match, i) => {
-      const name = match[1] || match[2];
-      const part = code.slice(match.index, found[i + 1]?.index);
-      const asserted = part.match(/\.\((int64|string|bool)\)/);
-      return [name, part.includes('parseDuration') ? duration : asserted ? { type: TYPES[asserted[1]] } : {}];
-    })) };
+    return (
+      found.length && {
+        type: 'object',
+        properties: Object.fromEntries(
+          found.map((match, i) => {
+            const name = match[1] || match[2];
+            const part = code.slice(match.index, found[i + 1]?.index);
+            const asserted = part.match(/\.\((int64|string|bool)\)/);
+            return [name, part.includes('parseDuration') ? duration : asserted ? { type: TYPES[asserted[1]] } : {}];
+          }),
+        ),
+      }
+    );
   }
   function infer(item, key) {
     const { code, mask } = item;
-    const called = [...mask.matchAll(/(?<![.\w])((?:parse|getTLS|getStorage)\w*)\(/g)].map(m => m[1]).filter(name => !CHECKS.includes(name));
+    const called = [...mask.matchAll(/(?<![.\w])((?:parse|getTLS|getStorage)\w*)\(/g)]
+      .map(m => m[1])
+      .filter(name => !CHECKS.includes(name));
     const unknown = called.find(name => !PARSERS[name]);
     if (unknown) throw new Error(`Unknown parser ${unknown} of "${key}"`);
     if (MAPS[key]) return map(MAPS[key]);
@@ -177,8 +257,11 @@ function server(sources) {
     if (types) {
       const end = close(mask, types.index);
       const text = code.slice(types.index, end);
+      // biome-ignore lint/correctness/noEmptyCharacterClassInRegex: `[^]` is any character, newlines included
       if (!/default:[^]*?(configErr|Errorf)/.test(text)) return {};
-      const cases = [...new Set([...text.matchAll(/case ([^:"]+):/g)].flatMap(m => m[1].split(', ')).filter(t => TYPES[t]))];
+      const cases = [
+        ...new Set([...text.matchAll(/case ([^:"]+):/g)].flatMap(m => m[1].split(', ')).filter(t => TYPES[t])),
+      ];
       const union = [...new Set(cases.map(t => TYPES[t]))].map(type => {
         if (type === 'array') return /\.\(string\)|parseURLs|\[\]string/.test(text) ? strings : { type };
         if (type !== 'object') return { type };
@@ -193,7 +276,13 @@ function server(sources) {
     if (called.length) return PARSERS[called[0]]();
     if (/time\.ParseDuration/.test(code)) return { type: 'string', description: 'A Go duration such as "2m".' };
     if (/setJetStreamEkCipher/.test(code)) return string;
-    const asserted = [...new Set([...mask.matchAll(/\b(?:v|mv|dmv|pv|r|iv|uv)\.\((int64|string|bool|\[\]any|map\[string\]any)\)/g)].map(m => m[1]))];
+    const asserted = [
+      ...new Set(
+        [...mask.matchAll(/\b(?:v|mv|dmv|pv|r|iv|uv)\.\((int64|string|bool|\[\]any|map\[string\]any)\)/g)].map(
+          m => m[1],
+        ),
+      ),
+    ];
     // The mask blanks literals only, so type names read the same there.
     if (asserted.includes('[]any')) return /\.\(string\)/.test(code) ? strings : { type: 'array' };
     if (asserted.length !== 1) return {};
@@ -207,7 +296,13 @@ function server(sources) {
   // Latency is read by lookups, and its subject is required.
   definitions.latency = { ...lookups(body('parseServiceLatency').code), required: ['subject'] };
   const root = object(main_(body('processConfigFileLine')));
-  return { $schema: DIALECT, title: 'nats-server.conf', description: 'The nats-server configuration as a JSON object, blocks as objects, variables resolved.', ...root, definitions };
+  return {
+    $schema: DIALECT,
+    title: 'nats-server.conf',
+    description: 'The nats-server configuration as a JSON object, blocks as objects, variables resolved.',
+    ...root,
+    definitions,
+  };
 }
 
 const convert = sources => new Map([['server', server(sources)]]);
@@ -216,7 +311,11 @@ const convert = sources => new Map([['server', server(sources)]]);
 async function releases() {
   return (await github(`${REPOSITORY}/releases?per_page=100`))
     .filter(item => !item.draft && semver.valid(item.tag_name))
-    .map(item => ({ version: item.tag_name, prerelease: item.prerelease || !!semver.prerelease(item.tag_name), published: Date.parse(item.published_at) }))
+    .map(item => ({
+      version: item.tag_name,
+      prerelease: item.prerelease || !!semver.prerelease(item.tag_name),
+      published: Date.parse(item.published_at),
+    }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
 async function recent(since) {
@@ -234,7 +333,8 @@ async function main(version, out = path.join(__dirname, '../../nats/server')) {
   const documents = convert(await Promise.all(SOURCES.map(file => download(raw(REPOSITORY, version, file)))));
   const root = documents.get('server').properties;
   const count = Object.keys(root).length;
-  if (count < 90 || !['port', 'jetstream', 'accounts', 'authorization', 'tls'].every(key => root[key])) throw new Error(`Incomplete parse: ${count} keys`);
+  if (count < 90 || !['port', 'jetstream', 'accounts', 'authorization', 'tls'].every(key => root[key]))
+    throw new Error(`Incomplete parse: ${count} keys`);
   const license = `${REPOSITORY} ${version}\n\n${await download(raw(REPOSITORY, version, 'LICENSE'))}`;
   fs.rmSync(out, { recursive: true, force: true });
   const files = [...documents].flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));

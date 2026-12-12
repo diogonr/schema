@@ -9,8 +9,12 @@ const FILES = /^deps\/[^/]+\/priv\/schema\/[^/]+\.(schema|partial)$/;
 
 // Just enough of Erlang's term syntax for mappings. Comments are matched with literals, so neither is read inside the other.
 const TOKEN = /\s+|(%[^\n]*)|("(?:\\[\s\S]|[^"\\])*")|('(?:\\[\s\S]|[^'\\])*')|(<<|>>|[{}[\],])|([^\s{}[\],"'%<>]+)/y;
-const unquote = text => text.slice(1, -1).replace(/\\(\d{1,3}|[\s\S])/g,
-  (_, c) => /^\d/.test(c) ? String.fromCharCode(parseInt(c, 8)) : ({ n: '\n', t: '\t' })[c] ?? c);
+const unquote = text =>
+  text
+    .slice(1, -1)
+    .replace(/\\(\d{1,3}|[\s\S])/g, (_, c) =>
+      /^\d/.test(c) ? String.fromCharCode(parseInt(c, 8)) : ({ n: '\n', t: '\t' }[c] ?? c),
+    );
 function read(text, at) {
   const next = () => {
     for (;;) {
@@ -25,9 +29,14 @@ function read(text, at) {
     if (string) return { string: unquote(string) };
     if (quoted) return unquote(quoted);
     if (word) return /^-?\d+(\.\d+)?$/.test(word) ? Number(word) : word;
-    if (punctuation === '<<') { const inner = term(next()); next(); return inner; }
+    if (punctuation === '<<') {
+      const inner = term(next());
+      next();
+      return inner;
+    }
     if (punctuation !== '{' && punctuation !== '[') throw new Error(`Unexpected ${punctuation}`);
-    const close = punctuation === '{' ? '}' : ']', items = [];
+    const close = punctuation === '{' ? '}' : ']',
+      items = [];
     for (let token = next(); token[4] !== close; token = next()) if (token[4] !== ',') items.push(term(token));
     return punctuation === '{' ? { tuple: items } : items;
   };
@@ -38,13 +47,20 @@ function read(text, at) {
 // and a section banner say nothing about the one key below them.
 function comment(before) {
   const block = before.match(/(?:^%.*\n)*(?![\s\S])/m)[0];
-  let lines = block.split('\n').filter(Boolean).map(line => line.replace(/^%+ ?/, ''));
+  let lines = block
+    .split('\n')
+    .filter(Boolean)
+    .map(line => line.replace(/^%+ ?/, ''));
   const doc = lines.findIndex(line => line.startsWith('@doc'));
   if (doc >= 0) lines = lines.slice(doc);
-  else if (block.length === before.length || lines.some(line => /^\s*([=-]{3,}|vim:|-\*-)|Mozilla Public/.test(line))) return '';
+  else if (block.length === before.length || lines.some(line => /^\s*([=-]{3,}|vim:|-\*-)|Mozilla Public/.test(line)))
+    return '';
   const example = lines.findIndex(line => /^\s*[{[]/.test(line));
   if (example >= 0) lines = lines.slice(0, example);
-  return lines.map(line => line.replace(/^@doc\s*/, '').replace(/^@see\s+/, 'See ')).join('\n').trim();
+  return lines
+    .map(line => line.replace(/^@doc\s*/, '').replace(/^@see\s+/, 'See '))
+    .join('\n')
+    .trim();
 }
 
 // The mappings of one file, with the partials it includes.
@@ -58,12 +74,23 @@ function mappings(text, partials) {
       found.push({ key: key.string, options, description: comment(text.slice(0, start)) });
       continue;
     }
-    const [{ tuple: [, name] }, list] = rest;
+    const [
+      {
+        tuple: [, name],
+      },
+      list,
+    ] = rest;
     const settings = Object.fromEntries(list.map(({ tuple: [option, value] }) => [option, value.string ?? value]));
     const partial = partials.get(name.string);
     if (!partial) throw new Error(`Unknown partial: ${name.string}`);
-    if (settings.disable_with) found.push({ key: settings.prefix, options: [{ tuple: ['datatype', { tuple: ['enum', [settings.disable_with]] }] }], description: '' });
-    for (const mapping of mappings(partial, partials)) found.push({ ...mapping, key: `${settings.prefix}.${mapping.key}` });
+    if (settings.disable_with)
+      found.push({
+        key: settings.prefix,
+        options: [{ tuple: ['datatype', { tuple: ['enum', [settings.disable_with]] }] }],
+        description: '',
+      });
+    for (const mapping of mappings(partial, partials))
+      found.push({ ...mapping, key: `${settings.prefix}.${mapping.key}` });
   }
   return found;
 }
@@ -72,12 +99,15 @@ const BOUNDS = { min: 'minimum', max: 'maximum', gt: 'exclusiveMinimum', lt: 'ex
 function bounds(constraints) {
   if (constraints === 'positive') return { minimum: 1 };
   if (constraints === 'non_negative') return { minimum: 0 };
-  return Object.assign({}, ...constraints.map(constraint => {
-    if (constraint === 'positive' || constraint === 'non_negative') return bounds(constraint);
-    const [name, value] = constraint.tuple || [];
-    if (!BOUNDS[name]) throw new Error(`Unknown constraint: ${name ?? constraint}`);
-    return { [BOUNDS[name]]: value };
-  }));
+  return Object.assign(
+    {},
+    ...constraints.map(constraint => {
+      if (constraint === 'positive' || constraint === 'non_negative') return bounds(constraint);
+      const [name, value] = constraint.tuple || [];
+      if (!BOUNDS[name]) throw new Error(`Unknown constraint: ${name ?? constraint}`);
+      return { [BOUNDS[name]]: value };
+    }),
+  );
 }
 function datatype(type) {
   if (typeof type === 'string') {
@@ -89,14 +119,18 @@ function datatype(type) {
     if (type === 'bytesize') return { type: ['integer', 'string'] };
     // `true` and `false` are atoms like any other.
     if (type === 'atom') return { type: ['string', 'boolean'] };
-    if (['string', 'binary', 'file', 'ip', 'domain_socket', 'tagged_string', 'tagged_binary'].includes(type)) return { type: 'string' };
+    if (['string', 'binary', 'file', 'ip', 'domain_socket', 'tagged_string', 'tagged_binary'].includes(type))
+      return { type: 'string' };
     throw new Error(`Unknown datatype: ${type}`);
   }
   const [kind, argument] = type.tuple;
   if (kind === 'enum') {
     const values = argument.map(String);
     return values.includes('true') || values.includes('false')
-      ? { type: ['string', 'boolean'], enum: [...values, ...values.filter(v => v === 'true' || v === 'false').map(v => v === 'true')] }
+      ? {
+          type: ['string', 'boolean'],
+          enum: [...values, ...values.filter(v => v === 'true' || v === 'false').map(v => v === 'true')],
+        }
       : { type: 'string', enum: values };
   }
   if (kind === 'atom') return { type: 'string', enum: [argument] };
@@ -137,12 +171,23 @@ function property({ options, description }) {
   const [type] = option('datatype');
   // Without a datatype cuttlefish takes a string.
   const types = type === undefined ? ['string'] : [type].flat();
-  const limits = Object.assign({}, ...option('validators').flat().map(name => VALIDATORS[name.string]));
+  const limits = Object.assign(
+    {},
+    ...option('validators')
+      .flat()
+      .map(name => VALIDATORS[name.string]),
+  );
   const apply = schema => ({ ...schema, ...limits });
-  const schema = union(types.map(datatype).map(s => s.enum ? s : apply(s)));
+  const schema = union(types.map(datatype).map(s => (s.enum ? s : apply(s))));
   let [value] = option('default');
   if (value !== undefined) {
-    value = value.string ?? (Array.isArray(value) ? value.every(v => v.string !== undefined) && value.length === 1 ? value[0].string : undefined : value);
+    value =
+      value.string ??
+      (Array.isArray(value)
+        ? value.every(v => v.string !== undefined) && value.length === 1
+          ? value[0].string
+          : undefined
+        : value);
     const names = [schema, ...(schema.anyOf || [])].flatMap(s => s.type);
     if ((value === 'true' || value === 'false') && names.includes('boolean')) value = value === 'true';
   }
@@ -153,7 +198,8 @@ const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // One part of a key, where `\.` is a dot inside a name.
 const PART = '(?:[^.\\\\]|\\\\.)+';
 function convert(sources) {
-  const partials = new Map(), schemas = [];
+  const partials = new Map(),
+    schemas = [];
   for (const [file, text] of [...sources].sort()) {
     if (file.endsWith('.partial')) partials.set(path.basename(file, '.partial'), text);
     else schemas.push(text);
@@ -167,20 +213,36 @@ function convert(sources) {
   const variable = key => key.split('.').some(part => part.startsWith('$'));
   const literals = keys.filter(key => !variable(key));
   const properties = Object.fromEntries(literals.map(key => [key, all.get(key)]));
-  const patternProperties = Object.fromEntries(keys.filter(variable).map(key => {
-    const pattern = `^${key.split('.').map(part => part.startsWith('$') ? PART : escape(part)).join('\\.')}$`;
-    // A key with its own mapping is not also one of the named ones.
-    const own = literals.filter(literal => new RegExp(pattern).test(literal));
-    return [own.length ? `^(?!(?:${own.map(escape).join('|')})$)${pattern.slice(1)}` : pattern, all.get(key)];
-  }));
-  return { $schema: DIALECT, title: 'rabbitmq.conf', type: 'object', properties, patternProperties, additionalProperties: false };
+  const patternProperties = Object.fromEntries(
+    keys.filter(variable).map(key => {
+      const pattern = `^${key
+        .split('.')
+        .map(part => (part.startsWith('$') ? PART : escape(part)))
+        .join('\\.')}$`;
+      // A key with its own mapping is not also one of the named ones.
+      const own = literals.filter(literal => new RegExp(pattern).test(literal));
+      return [own.length ? `^(?!(?:${own.map(escape).join('|')})$)${pattern.slice(1)}` : pattern, all.get(key)];
+    }),
+  );
+  return {
+    $schema: DIALECT,
+    title: 'rabbitmq.conf',
+    type: 'object',
+    properties,
+    patternProperties,
+    additionalProperties: false,
+  };
 }
 
 // Releases, newest version first.
 async function releases() {
   return (await github(`${REPOSITORY}/releases?per_page=100`))
     .filter(release => !release.draft && semver.valid(release.tag_name))
-    .map(release => ({ version: release.tag_name, prerelease: release.prerelease || !!semver.prerelease(release.tag_name), published: Date.parse(release.published_at) }))
+    .map(release => ({
+      version: release.tag_name,
+      prerelease: release.prerelease || !!semver.prerelease(release.tag_name),
+      published: Date.parse(release.published_at),
+    }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
 async function recent(since) {
@@ -201,10 +263,13 @@ async function main(version, out = path.join(__dirname, '../rabbitmq')) {
     sources.set(file, await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`));
   }
   const schema = convert(sources);
-  const count = Object.keys(schema.properties).length, patterns = Object.keys(schema.patternProperties).length;
+  const count = Object.keys(schema.properties).length,
+    patterns = Object.keys(schema.patternProperties).length;
   const expected = ['listeners.tcp.default', 'default_user', 'ssl_options.verify', 'management.tcp.port'];
-  const accepts = key => key in schema.properties || Object.keys(schema.patternProperties).some(pattern => new RegExp(pattern).test(key));
-  if (count < 400 || patterns < 60 || !expected.every(accepts)) throw new Error(`Incomplete cuttlefish parse: ${count} keys, ${patterns} patterns`);
+  const accepts = key =>
+    key in schema.properties || Object.keys(schema.patternProperties).some(pattern => new RegExp(pattern).test(key));
+  if (count < 400 || patterns < 60 || !expected.every(accepts))
+    throw new Error(`Incomplete cuttlefish parse: ${count} keys, ${patterns} patterns`);
   fs.rmSync(out, { recursive: true, force: true });
   const files = write(out, 'rabbitmq', new Map([['rabbitmq', schema]]));
   metadata(out, { version, source: `https://github.com/${REPOSITORY}/tree/${version}/deps`, files });

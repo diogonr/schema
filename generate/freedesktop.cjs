@@ -12,27 +12,40 @@ const SOUNDS = `${GITLAB}/xdg/sound-theme-spec/-/raw/master/spec/sound-theme-spe
 const DIRS = `${GITLAB}/xdg/xdg-user-dirs/-/raw/master/data/user-dirs.defaults`;
 
 const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", nbsp: ' ', mdash: '-', ndash: '-', hellip: '...' };
-const plain = text => text.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '')
-  .replace(/&#(x?)([0-9a-fA-F]+);/g, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
-  .replace(/&(\w+);/g, (all, name) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim();
+const plain = text =>
+  text
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#(x?)([0-9a-fA-F]+);/g, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
+    .replace(/&(\w+);/g, (all, name) => ENTITIES[name] ?? all)
+    .replace(/\s+/g, ' ')
+    .trim();
 
 // DocBook and HTML key tables: [key, description, value type, …]. Tables are told apart by their fifth heading.
 function tables(source) {
-  return [...source.matchAll(/<(tgroup|table)\b[\s\S]*?<\/\1>/g)].map(([table]) =>
-    [...table.matchAll(/<(row|tr)\b[^>]*>([\s\S]*?)<\/\1>/g)]
-      .map(([, , row]) => [...row.matchAll(/<(entry|td|th)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(cell => plain(cell[2]))))
+  return [...source.matchAll(/<(tgroup|table)\b[\s\S]*?<\/\1>/g)]
+    .map(([table]) =>
+      [...table.matchAll(/<(row|tr)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, , row]) =>
+        [...row.matchAll(/<(entry|td|th)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(cell => plain(cell[2])),
+      ),
+    )
     .filter(rows => rows[0]?.[0] === 'Key' && rows[0][2] === 'Value Type');
 }
 
 function typed(kind) {
   const many = /\(s\)$|s$/.test(kind) && kind !== 'numeric';
-  const one = { type: kind === 'boolean' ? 'boolean' : /^integers?$/.test(kind) ? 'integer' : kind === 'numeric' ? 'number' : 'string' };
+  const one = {
+    type:
+      kind === 'boolean' ? 'boolean' : /^integers?$/.test(kind) ? 'integer' : kind === 'numeric' ? 'number' : 'string',
+  };
   return many ? { anyOf: [one, { type: 'array', items: one }] } : one;
 }
 
 // One group from table rows. Localized keys are written `Key[locale]`.
 function group(rows, more = {}) {
-  const properties = {}, localized = [], required = [];
+  const properties = {},
+    localized = [],
+    required = [];
   // The fifth column names the entry types a key is for: one that is not for all cannot be required of all.
   for (const [keys, description, kind, needed, types] of rows.slice(1)) {
     // One row may describe two keys.
@@ -44,13 +57,21 @@ function group(rows, more = {}) {
   }
   for (const [key, schema] of Object.entries(more)) properties[key] ||= schema;
   return {
-    type: 'object', additionalProperties: false, ...(required.length && { required }), properties,
-    patternProperties: { '^X-': {}, ...(localized.length && { [`^(${localized.join('|')})\\[[^\\]]+\\]$`]: { type: 'string' } }) },
+    type: 'object',
+    additionalProperties: false,
+    ...(required.length && { required }),
+    properties,
+    patternProperties: {
+      '^X-': {},
+      ...(localized.length && { [`^(${localized.join('|')})\\[[^\\]]+\\]$`]: { type: 'string' } }),
+    },
   };
 }
 
 const appendix = (xml, id) => xml.match(new RegExp(`<appendix id="${id}"[\\s\\S]*?</appendix>`))?.[0] || '';
-const names = xml => [...new Set([...xml.matchAll(/<(?:varname|literal)>([A-Z][A-Za-z]+)<\/(?:varname|literal)>/g)].map(match => match[1]))];
+const names = xml => [
+  ...new Set([...xml.matchAll(/<(?:varname|literal)>([A-Z][A-Za-z]+)<\/(?:varname|literal)>/g)].map(match => match[1])),
+];
 
 function desktop(xml) {
   // The main group's table, then the one of the actions.
@@ -62,7 +83,11 @@ function desktop(xml) {
     ...names(appendix(xml, 'deprecated-items')).map(key => [key, { description: 'Deprecated.', deprecated: true }]),
   ]);
   return {
-    $schema: DIALECT, title: '*.desktop', type: 'object', required: ['Desktop Entry'], additionalProperties: false,
+    $schema: DIALECT,
+    title: '*.desktop',
+    type: 'object',
+    required: ['Desktop Entry'],
+    additionalProperties: false,
     properties: { 'Desktop Entry': group(main, old) },
     patternProperties: { '^Desktop Action [A-Za-z0-9-]+$': group(actions), '^X-': { type: 'object' } },
   };
@@ -74,7 +99,10 @@ function theme(source, title, heading) {
   if (!main || !directory) throw new Error(`No key tables in ${heading}`);
   const icons = tables(source)[2];
   return {
-    $schema: DIALECT, title, type: 'object', required: [heading],
+    $schema: DIALECT,
+    title,
+    type: 'object',
+    required: [heading],
     properties: { [heading]: group(main) },
     patternProperties: { '^X-': { type: 'object' } },
     additionalProperties: group(directory),
@@ -88,10 +116,20 @@ function mimeapps(xml) {
   if (groups.length < 3) throw new Error('No mimeapps.list groups');
   const paragraphs = [...xml.matchAll(/<para>([\s\S]*?)<\/para>/g)].map(match => plain(match[1]));
   return {
-    $schema: DIALECT, title: 'mimeapps.list', type: 'object', additionalProperties: false,
-    properties: Object.fromEntries(groups.map(name => [name, {
-      type: 'object', additionalProperties: value, description: paragraphs.find(text => text.startsWith(`The [${name}] group`)),
-    }])),
+    $schema: DIALECT,
+    title: 'mimeapps.list',
+    type: 'object',
+    additionalProperties: false,
+    properties: Object.fromEntries(
+      groups.map(name => [
+        name,
+        {
+          type: 'object',
+          additionalProperties: value,
+          description: paragraphs.find(text => text.startsWith(`The [${name}] group`)),
+        },
+      ]),
+    ),
   };
 }
 
@@ -102,25 +140,31 @@ function environment(xml) {
   for (const text of paragraphs) {
     const name = text.match(/^(?:If )?\$(XDG_[A-Z_]+)/)?.[1];
     if (!name) continue;
-    const known = properties[name] ||= { type: 'string', description: text };
+    const known = (properties[name] ||= { type: 'string', description: text });
     if (known.description !== text) known.description += `\n\n${text}`;
     const fallback = text.match(/a (?:default|value) equal to (\S+) should be used/)?.[1];
     if (fallback) known.default = fallback;
   }
-  if (Object.keys(properties).length < 6) throw new Error(`Incomplete base directory parse: ${Object.keys(properties)}`);
+  if (Object.keys(properties).length < 6)
+    throw new Error(`Incomplete base directory parse: ${Object.keys(properties)}`);
   return { $schema: DIALECT, title: 'XDG base directories', type: 'object', properties };
 }
 
 function userDirs(defaults) {
-  const properties = Object.fromEntries([...defaults.matchAll(/^([A-Z]+)=(.+)$/gm)]
-    .map(([, name, directory]) => [`XDG_${name}_DIR`, { type: 'string', default: `$HOME/${directory}` }]));
+  const properties = Object.fromEntries(
+    [...defaults.matchAll(/^([A-Z]+)=(.+)$/gm)].map(([, name, directory]) => [
+      `XDG_${name}_DIR`,
+      { type: 'string', default: `$HOME/${directory}` },
+    ]),
+  );
   if (Object.keys(properties).length < 8) throw new Error('Incomplete user-dirs.defaults');
   return { $schema: DIALECT, title: 'user-dirs.dirs', type: 'object', properties };
 }
 
 async function latest() {
   const tags = JSON.parse(await download(`${GITLAB}/api/v4/projects/xdg%2Fxdg-specs/repository/tags?per_page=50`))
-    .map(tag => tag.name).filter(name => /^v\d+\.\d+$/.test(name))
+    .map(tag => tag.name)
+    .filter(name => /^v\d+\.\d+$/.test(name))
     .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
   if (!tags.length) throw new Error('No xdg-specs tag');
   return tags[0];
@@ -142,8 +186,19 @@ async function main(version, out = path.join(__dirname, '../freedesktop')) {
   if (keys < 30) throw new Error(`Incomplete desktop entry parse: ${keys} keys`);
   fs.rmSync(out, { recursive: true, force: true });
   const files = Object.entries(schemas).flatMap(([name, schema]) => write(out, name, new Map([[name, schema]])));
-  metadata(out, { version, source: `${GITLAB}/xdg/xdg-specs/-/tree/${version}`, unversioned: [ICONS, SOUNDS, DIRS], files: files.sort() });
-  console.log(`freedesktop ${version}: ${keys} desktop entry keys, ${Object.keys(schemas.basedir.properties).length} variables, ${Object.keys(schemas['user-dirs'].properties).length} user directories`);
+  metadata(out, {
+    version,
+    source: `${GITLAB}/xdg/xdg-specs/-/tree/${version}`,
+    unversioned: [ICONS, SOUNDS, DIRS],
+    files: files.sort(),
+  });
+  console.log(
+    `freedesktop ${version}: ${keys} desktop entry keys, ${Object.keys(schemas.basedir.properties).length} variables, ${Object.keys(schemas['user-dirs'].properties).length} user directories`,
+  );
 }
 module.exports = { convert: desktop, main, recent, mimeapps, environment, userDirs, theme };
-if (require.main === module) main(process.argv[2]).catch(error => { console.error(error); process.exitCode = 1; });
+if (require.main === module)
+  main(process.argv[2]).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });

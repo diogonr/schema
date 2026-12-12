@@ -15,7 +15,9 @@ async function main(version, out = path.join(__dirname, '../vscode')) {
     if (executable) {
       version = execFileSync(process.env.VSCODE_CLI || 'code', ['--version'], { encoding: 'utf8' }).split('\n')[0];
     } else {
-      version ||= JSON.parse(await download('https://update.code.visualstudio.com/api/releases/stable?released=true'))[0];
+      version ||= JSON.parse(
+        await download('https://update.code.visualstudio.com/api/releases/stable?released=true'),
+      )[0];
       executable = await downloadAndUnzipVSCode({ version, cachePath: at('download'), timeout: 600_000 });
     }
     fs.mkdirSync(at('workspace'));
@@ -24,12 +26,20 @@ async function main(version, out = path.join(__dirname, '../vscode')) {
       vscodeExecutablePath: executable,
       extensionDevelopmentPath: extension,
       extensionTestsPath: path.join(extension, 'index.cjs'),
-      launchArgs: [at('workspace'), `--user-data-dir=${at('user-data')}`, `--extensions-dir=${at('extensions')}`, '--disable-gpu'],
+      launchArgs: [
+        at('workspace'),
+        `--user-data-dir=${at('user-data')}`,
+        `--extensions-dir=${at('extensions')}`,
+        '--disable-gpu',
+      ],
       extensionTestsEnv: { VSCODE_VERSION: version, SCHEMA_OUTPUT: at('out') },
     });
     if (!fs.existsSync(at('out', 'metadata.json'))) throw new Error('VS Code wrote no schemas');
     const ref = version.endsWith('-insider') ? 'main' : version;
-    fs.writeFileSync(at('out', 'UPSTREAM-LICENSE.txt'), await download(`https://raw.githubusercontent.com/microsoft/vscode/${ref}/LICENSE.txt`));
+    fs.writeFileSync(
+      at('out', 'UPSTREAM-LICENSE.txt'),
+      await download(`https://raw.githubusercontent.com/microsoft/vscode/${ref}/LICENSE.txt`),
+    );
     fs.rmSync(out, { recursive: true, force: true });
     fs.cpSync(at('out'), out, { recursive: true });
   } finally {

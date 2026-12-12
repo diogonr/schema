@@ -17,7 +17,23 @@ function visit(schema, callback) {
   for (const key of ['properties', 'patternProperties', 'definitions', '$defs', 'dependentSchemas', 'dependencies']) {
     for (const value of Object.values(schema[key] || {})) visit(value, callback);
   }
-  for (const key of ['items', 'additionalItems', 'additionalProperties', 'unevaluatedItems', 'unevaluatedProperties', 'contains', 'propertyNames', 'not', 'if', 'then', 'else', 'allOf', 'anyOf', 'oneOf', 'prefixItems']) {
+  for (const key of [
+    'items',
+    'additionalItems',
+    'additionalProperties',
+    'unevaluatedItems',
+    'unevaluatedProperties',
+    'contains',
+    'propertyNames',
+    'not',
+    'if',
+    'then',
+    'else',
+    'allOf',
+    'anyOf',
+    'oneOf',
+    'prefixItems',
+  ]) {
     const value = schema[key];
     if (Array.isArray(value)) value.forEach(x => visit(x, callback));
     else visit(value, callback);
@@ -35,11 +51,12 @@ async function bundle(read) {
         const [target, ...fragment] = node[key].split('#');
         if (!target.startsWith(PREFIX)) throw new Error(`Unsupported internal reference: ${target}`);
         pending.add(target);
-        node[key] = filename(target) + (fragment.length ? '#' + fragment.join('#') : '');
+        node[key] = filename(target) + (fragment.length ? `#${fragment.join('#')}` : '');
       }
       for (const key of ['id', '$id']) {
         if (typeof node[key] === 'string' && node[key].startsWith('vscode:')) {
-          if (node !== schema || node[key] !== uri) throw new Error(`Unsupported nested internal schema ID: ${node[key]}`);
+          if (node !== schema || node[key] !== uri)
+            throw new Error(`Unsupported nested internal schema ID: ${node[key]}`);
           delete node[key]; // Relative refs now resolve against the published URL.
         }
       }
@@ -58,7 +75,8 @@ async function bundle(read) {
 
 // These enums list what is installed in the exporting VS Code. An extension may add any other value,
 // so the known ones stay as completions beside free text.
-const INSTALLED = /^(editor\.defaultFormatter|workbench\.(colorTheme|preferred\w*ColorTheme|iconTheme|productIconTheme))$/;
+const INSTALLED =
+  /^(editor\.defaultFormatter|workbench\.(colorTheme|preferred\w*ColorTheme|iconTheme|productIconTheme))$/;
 function openInstalled(files) {
   for (const root of files.values()) {
     visit(root, node => {
@@ -67,12 +85,19 @@ function openInstalled(files) {
         let target = property;
         if (typeof property.$ref === 'string') {
           const [name, pointer = ''] = property.$ref.split('#');
-          target = pointer.split('/').slice(1).reduce((at, part) => at[part], name ? files.get(name) : root);
+          target = pointer
+            .split('/')
+            .slice(1)
+            .reduce((at, part) => at[part], name ? files.get(name) : root);
         }
         if (!target.enum) continue;
         const { type, enum: values, enumDescriptions, markdownEnumDescriptions, enumItemLabels } = target;
-        const known = { enum: values, ...(enumDescriptions && { enumDescriptions }),
-          ...(markdownEnumDescriptions && { markdownEnumDescriptions }), ...(enumItemLabels && { enumItemLabels }) };
+        const known = {
+          enum: values,
+          ...(enumDescriptions && { enumDescriptions }),
+          ...(markdownEnumDescriptions && { markdownEnumDescriptions }),
+          ...(enumItemLabels && { enumItemLabels }),
+        };
         for (const keyword of Object.keys(known)) delete target[keyword];
         delete target.type;
         target.anyOf = [known, { type: type || (values.includes(null) ? ['string', 'null'] : 'string') }];
@@ -100,16 +125,31 @@ async function run() {
         if (!(key in user)) throw new Error(`Missing expected setting: ${key}`);
       }
       const serialized = JSON.stringify([...candidate]);
-      if (serialized === previous) { result = candidate; break; }
+      if (serialized === previous) {
+        result = candidate;
+        break;
+      }
       previous = serialized;
-    } catch (error) { previous = undefined; lastError = error; }
+    } catch (error) {
+      previous = undefined;
+      lastError = error;
+    }
     await sleep(2000);
   }
   if (!result) throw new Error('Schemas did not stabilize', { cause: lastError });
   openInstalled(result);
   // `default` repeats `user`, and `folder` repeats `workspace`.
-  const files = ['user', 'workspace', 'profile', 'machine'].flatMap(scope => write(output, scope, result, `${scope}.schema.json`));
-  metadata(output, { version: vscode.version, platform: process.platform, arch: process.arch, thirdPartyExtensions: false, source: `https://github.com/microsoft/vscode/tree/${vscode.version}`, files: files.sort() });
+  const files = ['user', 'workspace', 'profile', 'machine'].flatMap(scope =>
+    write(output, scope, result, `${scope}.schema.json`),
+  );
+  metadata(output, {
+    version: vscode.version,
+    platform: process.platform,
+    arch: process.arch,
+    thirdPartyExtensions: false,
+    source: `https://github.com/microsoft/vscode/tree/${vscode.version}`,
+    files: files.sort(),
+  });
   console.log(`Exported ${files.length} schemas for ${vscode.version}`);
 }
 module.exports = { activate() {}, run, bundle, openInstalled, roots, visit };
