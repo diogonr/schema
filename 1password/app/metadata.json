@@ -12,7 +12,8 @@
     ]
   },
   "generator": {
-    "revision": "fc9fc5926e0a42d782c1ced6c77b2cceb9cb6c604a8b53133c65cb428fea8a14"
+    "revision": "ee90550b278158d08f825e76a72df54af1f0a3beec250acc978dad2674c44276",
+    "method": "ADMX template, MDM article and documentation"
   },
   "sources": [
     {
@@ -22,10 +23,6 @@
     {
       "url": "https://raw.githubusercontent.com/1Password/agent-hooks/b5cc50468e89b0bacdda74568ecf56b84a997df6/hooks/1password-validate-mounted-env-files/hook.sh",
       "sha256": "5829971b515cdfd718fd53275c6e45236cdd2adcb7ffc8df3891d88035ee0f9f"
-    },
-    {
-      "url": "https://releases.1password.com/windows/stable/index.xml",
-      "sha256": "1f05a118f642f66ec6e22f72411f97ed0016efce914fc9378f0a9201657e9b6c"
     },
     {
       "url": "https://support.1password.com/mobile-device-management/",
@@ -82,5 +79,35 @@
     "settings.nested.schema.json",
     "settings.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/versions.json"
+  "prerelease": false,
+  "app": "1password",
+  "schemas": {
+    "agent": {
+      "format": "toml",
+      "filenames": [
+        "**/1Password/ssh/agent.toml",
+        "**/1Password/config/ssh/agent.toml"
+      ]
+    },
+    "environments": {
+      "format": "toml",
+      "filenames": [
+        "**/.1password/environments.toml"
+      ]
+    },
+    "policies": {
+      "format": "plist",
+      "filenames": [
+        "**/Managed Preferences/com.1password.1password.plist"
+      ],
+      "view": "{key: value}: the managed preferences, or the registry values on Windows"
+    },
+    "settings": {
+      "format": "json",
+      "filenames": [
+        "**/1Password/settings/settings.json",
+        "**/1Password/Data/settings/settings.json"
+      ]
+    }
+  }
 }
