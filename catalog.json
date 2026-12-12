@@ -657,7 +657,7 @@
       "description": "Unofficial: KDE dolphinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/dolphinrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/dolphinrc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/dolphinrc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/dolphinrc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/dolphinrc.schema.json"
       }
@@ -667,7 +667,7 @@
       "description": "Unofficial: KDE kcminputrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kcminputrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kcminputrc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kcminputrc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kcminputrc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kcminputrc.schema.json"
       }
@@ -677,7 +677,7 @@
       "description": "Unofficial: KDE kded5rc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kded5rc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kded5rc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kded5rc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kded5rc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kded5rc.schema.json"
       }
@@ -687,7 +687,7 @@
       "description": "Unofficial: KDE kdeglobals as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kdeglobals.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kdeglobals.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kdeglobals.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kdeglobals.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kdeglobals.schema.json"
       }
@@ -697,7 +697,7 @@
       "description": "Unofficial: KDE kglobalshortcutsrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kglobalshortcutsrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kglobalshortcutsrc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kglobalshortcutsrc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kglobalshortcutsrc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kglobalshortcutsrc.schema.json"
       }
@@ -707,7 +707,7 @@
       "description": "Unofficial: KDE kicker-extra-favoritesrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kicker-extra-favoritesrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kicker-extra-favoritesrc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kicker-extra-favoritesrc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kicker-extra-favoritesrc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kicker-extra-favoritesrc.schema.json"
       }
@@ -717,7 +717,7 @@
       "description": "Unofficial: KDE kscreenlockerrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kscreenlockerrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kscreenlockerrc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kscreenlockerrc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kscreenlockerrc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kscreenlockerrc.schema.json"
       }
@@ -727,7 +727,7 @@
       "description": "Unofficial: KDE kwalletrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwalletrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kwalletrc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kwalletrc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kwalletrc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwalletrc.schema.json"
       }
@@ -737,7 +737,7 @@
       "description": "Unofficial: KDE kwinrc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/kwinrc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/kwinrc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/kwinrc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/kwinrc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/kwinrc.schema.json"
       }
@@ -747,7 +747,7 @@
       "description": "Unofficial: KDE plasma-localerc as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/plasma-localerc.schema.json",
       "versions": {
-        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/0e4f9ace71042c363712038f3f9130044a7ec08e45897b074d64b2c39c25f4c4/plasma-localerc.schema.json",
+        "v6.8.4": "https://raw.githubusercontent.com/diogonr/schemas/ae6676698bf287386cfb96348b912541d9615c7d6a43360c2efc63855be40a98/plasma-localerc.schema.json",
         "v6.8.4-r2": "https://raw.githubusercontent.com/diogonr/schemas/e39778a60e93a8347da4a126de430d012266503427790f8c7a75ec6dacec2bc8/plasma-localerc.schema.json",
         "v6.8.4-r3": "https://raw.githubusercontent.com/diogonr/schemas/8fee93dd1d3340b04b2152ec9bab6667702bbcb0ff87729ae69e5730ccaa0876/plasma-localerc.schema.json"
       }
