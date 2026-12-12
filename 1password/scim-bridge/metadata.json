@@ -3,7 +3,8 @@
   "version": "2.11.14",
   "source": "https://github.com/1Password/op-scim-helm/tree/op-scim-bridge-2.11.14/charts/op-scim-bridge",
   "generator": {
-    "revision": "ee90550b278158d08f825e76a72df54af1f0a3beec250acc978dad2674c44276"
+    "revision": "92c75f0bfe60448a6b5ce627bf18466821070fe405eb9132782a96691d077108",
+    "method": "Helm chart values.yaml"
   },
   "sources": [
     {
@@ -28,5 +29,12 @@
     "values.lean.schema.json",
     "values.schema.json"
   ],
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/scim-bridge/versions.json"
+  "prerelease": false,
+  "app": "1password-scim-bridge",
+  "schemas": {
+    "values": {
+      "format": "yaml",
+      "filenames": []
+    }
+  }
 }
