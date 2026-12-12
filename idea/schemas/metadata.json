@@ -10,10 +10,11 @@
     "http-client-env.schema.json",
     "http-client-private-env.lean.schema.json",
     "http-client-private-env.schema.json",
+    "idea-properties.lean.schema.json",
+    "idea-properties.schema.json",
     "qodana.lean.schema.json",
     "qodana.schema.json",
     "registry.lean.schema.json",
     "registry.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

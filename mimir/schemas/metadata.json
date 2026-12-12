@@ -4,6 +4,5 @@
   "files": [
     "mimir.schema.json",
     "mimir.lean.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

@@ -4,6 +4,5 @@
   "files": [
     "topgrade.schema.json",
     "topgrade.lean.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

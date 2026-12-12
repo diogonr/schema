@@ -4,6 +4,5 @@
   "files": [
     "sanoid.schema.json",
     "sanoid.lean.schema.json"
-  ],
-  "prerelease": false
+  ]
 }

@@ -73,10 +73,31 @@ function convert(source, stepSource) {
   return { $schema: DIALECT, title: 'topgrade.toml', allOf: [{ $ref: '#/definitions/ConfigFile' }], definitions };
 }
 
+// The key descriptions are the comments in config.example.toml: a block above the (often commented out) assignment.
+function describe(schema, example) {
+  let section, comment = [];
+  for (const line of example.split(/\r?\n/)) {
+    const table = line.match(/^\[([\w.]+)\]/);
+    const entry = line.match(/^(?:# ?)?([a-z][\w-]*)\s*=\s*\S/);
+    if (table) { section = table[1]; comment = []; }
+    else if (entry) {
+      const reference = schema.definitions.ConfigFile.properties[section]?.$ref;
+      const property = schema.definitions[reference?.split('/').pop()]?.properties[entry[1]];
+      const inline = line.replace(/^#\s*/, '').match(/\s#\s*(.+)$/)?.[1];
+      const text = comment.join(' ') || inline;
+      if (property && !property.description && text) property.description = text;
+      comment = [];
+    } else if (line.startsWith('#')) comment.push(line.slice(1).trim());
+    else comment = [];
+  }
+  return schema;
+}
+
 async function main(version, out = path.join(__dirname, 'schemas')) {
   version ||= await release('topgrade-rs/topgrade');
   const base = `https://raw.githubusercontent.com/topgrade-rs/topgrade/${version}/src`;
-  const schema = convert(await download(`${base}/config.rs`), await download(`${base}/step.rs`));
+  const schema = describe(convert(await download(`${base}/config.rs`), await download(`${base}/step.rs`)),
+    await download(`https://raw.githubusercontent.com/topgrade-rs/topgrade/${version}/config.example.toml`));
   const { ConfigFile, Misc, Step } = schema.definitions;
   if (Object.keys(ConfigFile.properties).length < 30 || !Misc || Step?.enum.length < 100) throw new Error('Incomplete config.rs parse');
   // The root itself describes the file, so tools see its tables without following a reference.
@@ -84,5 +105,5 @@ async function main(version, out = path.join(__dirname, 'schemas')) {
     metadata(out, { version, source: `${base}/config.rs`, files: write(out, 'topgrade', new Map([['topgrade', root]])) });
   console.log(`topgrade ${version}: ${Object.keys(ConfigFile.properties).length} tables, ${Step.enum.length} steps`);
 }
-module.exports = { convert, main };
+module.exports = { convert, describe, main };
 if (require.main === module) main(process.argv[2]);

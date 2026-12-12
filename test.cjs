@@ -6,6 +6,8 @@ const ghostty = require('./ghostty/generate.cjs');
 const topgrade = require('./topgrade/generate.cjs');
 const containers = require('./containers/generate.cjs');
 const chromium = require('./chromium/generate.cjs');
+const { flag } = require('./lib/schema.cjs');
+const { describe: topgradeDescribe } = require('./topgrade/generate.cjs');
 const systemd = require('./systemd/generate.cjs');
 const quadlet = require('./quadlet/generate.cjs');
 const sysctl = require('./sysctl/generate.cjs');
@@ -362,4 +364,22 @@ test('mimir: nests the config descriptor and rejects unknown keys', () => {
   assert.deepEqual(out.properties.server.properties.timeout, { type: ['string', 'integer'], default: '1m30s' });
   assert.equal(out.properties.trackers.additionalProperties.properties.internal.type, 'boolean');
   assert.throws(() => mimir.convert(block('', [field('x', 'new type', null)])), /new type/);
+});
+test('jetbrains: reads idea.properties and the reference table', () => {
+  const rows = jetbrains.reference('<tr><td><p><code>idea.a.b</code></p></td><td><code>true</code></td><td>Does &amp; so.</td></tr>');
+  const { properties } = jetbrains.platform('# ----- \n# Size.\n# -----\nidea.max=10\n\n# idea.config.path=${user.home}/x\n', rows);
+  assert.deepEqual(properties['idea.a.b'], { type: 'boolean', default: true, description: 'Does & so.' });
+  assert.deepEqual(properties['idea.max'], { type: 'integer', default: 10, description: 'Size.' });
+  assert.deepEqual(properties['idea.config.path'], { type: 'string' });
+});
+test('write helpers: flag deprecation stated in upstream text', () => {
+  const schema = { properties: { a: { description: 'DEPRECATED: use b.' }, b: { description: 'This option is deprecated.' },
+    c: { markdownDeprecationMessage: 'Gone' }, d: { description: 'Removes deprecated entries.' } } };
+  flag(schema);
+  assert.deepEqual(Object.values(schema.properties).map(p => Boolean(p.deprecated)), [true, true, true, false]);
+});
+test('topgrade: describes keys from the example file', () => {
+  const schema = { definitions: { ConfigFile: { properties: { misc: { $ref: '#/definitions/Misc' } } }, Misc: { properties: { pre_sudo: {} } } } };
+  topgradeDescribe(schema, '[misc]\n# Cache credentials.\n# pre_sudo = false\n');
+  assert.equal(schema.definitions.Misc.properties.pre_sudo.description, 'Cache credentials.');
 });
