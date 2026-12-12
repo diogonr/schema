@@ -2,7 +2,7 @@
 // YAML (.teamcity.yml) and teamcity.toml.
 const path = require('node:path');
 const semver = require('semver');
-const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'JetBrains/teamcity-cli';
 const FILES = { pipeline: 'schemas/pipeline.json', teamcity: 'schemas/teamcity.toml.json' };
@@ -30,7 +30,7 @@ async function releases() {
 }
 const recent = async since => releasedSince(await releases(), since, 'teamcity-cli');
 
-async function main(version, out = path.join(__dirname, '../jetbrains/teamcity')) {
+async function main(version, out = path.join(__dirname, '../../jetbrains/teamcity')) {
   version ||= newestStable(await releases(), 'teamcity-cli');
   const raw = file => `https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`;
   const texts = {};
