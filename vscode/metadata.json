@@ -1,0 +1,81 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "app": "vscode",
+  "version": "1.150.0",
+  "prerelease": false,
+  "platform": "linux",
+  "arch": "x64",
+  "source": "https://github.com/microsoft/vscode/tree/1.150.0",
+  "details": {
+    "thirdPartyExtensions": false
+  },
+  "generator": {
+    "method": "settings registry of a running VS Code"
+  },
+  "coverage": {
+    "machine": {
+      "properties": 5776,
+      "untyped": 4,
+      "undescribed": 54,
+      "open": 53
+    },
+    "profile": {
+      "properties": 5770,
+      "untyped": 4,
+      "undescribed": 54,
+      "open": 53
+    },
+    "user": {
+      "properties": 6002,
+      "untyped": 4,
+      "undescribed": 56,
+      "open": 55
+    },
+    "workspace": {
+      "properties": 5744,
+      "untyped": 4,
+      "undescribed": 54,
+      "open": 52
+    }
+  },
+  "files": [
+    "machine.lean.schema.json",
+    "machine.nested.schema.json",
+    "machine.schema.json",
+    "profile.lean.schema.json",
+    "profile.nested.schema.json",
+    "profile.schema.json",
+    "user.lean.schema.json",
+    "user.nested.schema.json",
+    "user.schema.json",
+    "workspace.lean.schema.json",
+    "workspace.nested.schema.json",
+    "workspace.schema.json"
+  ],
+  "schemas": {
+    "machine": {
+      "format": "jsonc",
+      "filenames": [
+        "**/data/Machine/settings.json"
+      ]
+    },
+    "profile": {
+      "format": "jsonc",
+      "filenames": [
+        "**/Code/User/profiles/*/settings.json"
+      ]
+    },
+    "user": {
+      "format": "jsonc",
+      "filenames": [
+        "**/Code/User/settings.json"
+      ]
+    },
+    "workspace": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.vscode/settings.json"
+      ]
+    }
+  }
+}

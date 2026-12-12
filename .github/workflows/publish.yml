@@ -74,7 +74,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           before=$(git rev-parse HEAD)
           node publish.cjs tag --push
-          git add -- ':(glob)*/schemas/**' ':(glob)*/*/schemas/**'
+          git add -A # dist/ and node_modules/ are ignored
           git diff --cached --quiet || git commit -m 'Update schemas'
           git pull --rebase origin "$BRANCH" # a push may have landed meanwhile
           node publish.cjs index # refuses to drop or change a published file

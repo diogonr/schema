@@ -1,5 +1,5 @@
 // Public, dependency-free Standard JSON Schema adapter. Ajv is optional for validation.
-const BASE = "https://raw.githubusercontent.com/diogonr/schema/main/";
+const BASE = "https://raw.githubusercontent.com/diogonr/schemas/main/";
 const VENDOR = "editor-settings-schemas";
 const DIALECTS = new Map([
   ["http://json-schema.org/draft-07/schema", "draft-07"],
@@ -62,7 +62,7 @@ export function editorSchemaURL(selection = {}, baseURL = BASE) {
     throw new TypeError("baseURL must be a directory URL ending in /");
   const file = scope + (lean ? ".lean" : "") + ".schema.json";
   // Versions are tags beside the main branch, each holding only its own schema files.
-  return new URL(version === "latest" ? (FOLDERS[editor] ?? editor) + "/schemas/" + file : "../refs/tags/" + editor + "/" + version + "/" + file, base);
+  return new URL(version === "latest" ? (FOLDERS[editor] ?? editor) + "/" + file : "../refs/tags/" + editor + "/" + version + "/" + file, base);
 }
 
 async function readJSON(url) {

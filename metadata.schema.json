@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/diogonr/schema/main/metadata.schema.json",
+  "$id": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "title": "metadata.json of a schema release",
   "type": "object",
   "additionalProperties": false,

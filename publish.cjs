@@ -1,8 +1,8 @@
 // `node publish.cjs build [APP…]` generates the schemas of every upstream release of the last month, pre-releases
 // included, that has no `APP/VERSION` tag yet, into dist/APP/VERSION.
-// `--rebuild` generates the versions APP/schemas holds again, whether they are tagged or not.
+// `--rebuild` generates the versions the app folders hold again, whether they are tagged or not.
 // `node publish.cjs tag [--push]` tags each one as a commit of its own holding only those files, and copies the newest
-// stable one to the app's schemas folder. A tag is never moved: a version generated differently gets `APP/VERSION-r2`, then `-r3`.
+// stable one to the app's folder. A tag is never moved: a version generated differently gets `APP/VERSION-r2`, then `-r3`.
 // `node publish.cjs index` writes index.json and catalog.json; `verify [REV]` downloads what was indexed since REV.
 // It runs nothing that was downloaded and needs no packages.
 const fs = require('node:fs');
@@ -64,13 +64,13 @@ async function versions(app, since) {
     ghostty: () => fromGithub('ghostty-org/ghostty'),
     topgrade: () => fromGithub('topgrade-rs/topgrade'),
     containers: async () => [{ version: await release('containers/container-libs', { prefix: 'common/v', prerelease: true }), prerelease: false }],
-    goland: () => require('./jetbrains/generate.cjs').recent('GO', since),
-    idea: () => require('./jetbrains/generate.cjs').recent('IIU', since),
+    goland: () => require('./generate/jetbrains.cjs').recent('GO', since),
+    idea: () => require('./generate/jetbrains.cjs').recent('IIU', since),
     // Elsewhere than Linux, Zed exports from the installed app, whatever its version.
     zed: async () => process.platform !== 'linux' ? [{ version: undefined, prerelease: false }]
       : (await fromGithub('zed-industries/zed')).map(({ version, prerelease }) => ({ version: version.replace(/^v/, ''), prerelease })),
     // The other apps' generators list their own versions.
-  }[app] ?? (() => require(`./${folder(app)}/generate.cjs`).recent(since)))();
+  }[app] ?? (() => require(`./generate/${folder(app)}.cjs`).recent(since)))();
   if (!list.length) {
     const repository = { ghostty: 'ghostty-org/ghostty', topgrade: 'topgrade-rs/topgrade' }[app];
     if (repository) return [{ version: await release(repository), prerelease: false }];
@@ -90,7 +90,7 @@ async function build(apps, { rebuild = false } = {}) {
     if (!APPS.includes(app)) throw new Error(`Unknown app: ${app}`);
     let found;
     try {
-      const file = path.join(__dirname, folder(app), 'schemas', 'metadata.json');
+      const file = path.join(__dirname, folder(app), 'metadata.json');
       if (rebuild) {
         if (!fs.existsSync(file)) continue;
         const { version, prerelease = false } = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -103,7 +103,7 @@ async function build(apps, { rebuild = false } = {}) {
       fs.rmSync(staging, { recursive: true, force: true });
       try {
         require('./lib/schema.cjs').reset();
-        await require(`./${folder(app)}/generate.cjs`).main(version, staging);
+        await require(`./generate/${folder(app)}.cjs`).main(version, staging);
         const file = path.join(staging, 'metadata.json');
         const metadata = JSON.parse(fs.readFileSync(file, 'utf8'));
         fs.writeFileSync(file, JSON.stringify({ ...metadata, prerelease }, null, 2) + '\n');
@@ -197,7 +197,7 @@ function tag({ push = false, dist = DIST, root = __dirname, run = git } = {}) {
     }
     // What a tag already holds is left as main has it.
     if (!latest || latest.same) continue;
-    const current = path.join(root, folder(app), 'schemas');
+    const current = path.join(root, folder(app));
     const file = path.join(current, 'metadata.json');
     if (fs.existsSync(file) && newer(JSON.parse(fs.readFileSync(file, 'utf8')).version, latest.version)) continue;
     fs.rmSync(current, { recursive: true, force: true });

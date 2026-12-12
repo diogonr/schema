@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v6.2.1",
+  "source": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
+  "generator": {
+    "revision": "f3c0c042f9e6ec92a8ac22947686d11e1fe39691ee8ad5a73bc8d7d598c59759"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/docs/source/markdown/podman-systemd.unit.5.md",
+      "sha256": "0d35fd3358a5d052a2d13f1edff3cca39587103ead920cab35fe4a61115b7051"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
+      "sha256": "e65af8bd1dd78239d011c32ef5351c783b2fb777006fc27c5b95160b0c83ce39"
+    }
+  ],
+  "coverage": {
+    "artifact": {
+      "properties": 20,
+      "untyped": 0,
+      "undescribed": 5,
+      "open": 0
+    },
+    "build": {
+      "properties": 35,
+      "untyped": 0,
+      "undescribed": 5,
+      "open": 0
+    },
+    "container": {
+      "properties": 103,
+      "untyped": 0,
+      "undescribed": 7,
+      "open": 0
+    },
+    "image": {
+      "properties": 25,
+      "untyped": 0,
+      "undescribed": 5,
+      "open": 0
+    },
+    "kube": {
+      "properties": 26,
+      "untyped": 0,
+      "undescribed": 7,
+      "open": 0
+    },
+    "network": {
+      "properties": 25,
+      "untyped": 0,
+      "undescribed": 5,
+      "open": 0
+    },
+    "pod": {
+      "properties": 36,
+      "untyped": 0,
+      "undescribed": 6,
+      "open": 0
+    },
+    "volume": {
+      "properties": 23,
+      "untyped": 0,
+      "undescribed": 5,
+      "open": 0
+    }
+  },
+  "files": [
+    "artifact.lean.schema.json",
+    "artifact.schema.json",
+    "build.lean.schema.json",
+    "build.schema.json",
+    "container.lean.schema.json",
+    "container.schema.json",
+    "image.lean.schema.json",
+    "image.schema.json",
+    "kube.lean.schema.json",
+    "kube.schema.json",
+    "network.lean.schema.json",
+    "network.schema.json",
+    "pod.lean.schema.json",
+    "pod.schema.json",
+    "volume.lean.schema.json",
+    "volume.schema.json"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "app": "tmux",
+  "version": "3.8a",
+  "source": "https://raw.githubusercontent.com/tmux/tmux/3.8a/options-table.c",
+  "generator": {
+    "method": "options-table.c"
+  },
+  "coverage": {
+    "options": {
+      "properties": 279,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    }
+  },
+  "files": [
+    "options.schema.json",
+    "options.lean.schema.json"
+  ],
+  "schemas": {
+    "options": {
+      "format": "conf",
+      "filenames": [
+        "**/.tmux.conf",
+        "**/tmux.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
+}

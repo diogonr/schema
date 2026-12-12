@@ -1,25 +1,25 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { minimize, fold } = require('./lib/minimize.cjs');
-const { bundle, openInstalled, roots } = require('./vscode/extension/index.cjs');
-const ghostty = require('./ghostty/generate.cjs');
-const topgrade = require('./topgrade/generate.cjs');
-const containers = require('./podman/containers/generate.cjs');
-const chromium = require('./chromium/generate.cjs');
+const { bundle, openInstalled, roots } = require('./generate/vscode/extension/index.cjs');
+const ghostty = require('./generate/ghostty.cjs');
+const topgrade = require('./generate/topgrade.cjs');
+const containers = require('./generate/podman/containers.cjs');
+const chromium = require('./generate/chromium.cjs');
 const { flag } = require('./lib/schema.cjs');
-const { describe: topgradeDescribe } = require('./topgrade/generate.cjs');
-const systemd = require('./systemd/generate.cjs');
-const quadlet = require('./podman/quadlet/generate.cjs');
-const sysctl = require('./sysctl/generate.cjs');
-const openssh = require('./openssh/generate.cjs');
-const tmux = require('./tmux/generate.cjs');
-const gitConfig = require('./git/generate.cjs');
-const readline = require('./readline/generate.cjs');
-const sanoid = require('./sanoid/generate.cjs');
-const kde = require('./kde/generate.cjs');
-const mimir = require('./grafana/mimir/generate.cjs');
+const { describe: topgradeDescribe } = require('./generate/topgrade.cjs');
+const systemd = require('./generate/systemd.cjs');
+const quadlet = require('./generate/podman/quadlet.cjs');
+const sysctl = require('./generate/sysctl.cjs');
+const openssh = require('./generate/openssh.cjs');
+const tmux = require('./generate/tmux.cjs');
+const gitConfig = require('./generate/git.cjs');
+const readline = require('./generate/readline.cjs');
+const sanoid = require('./generate/sanoid.cjs');
+const kde = require('./generate/kde.cjs');
+const mimir = require('./generate/grafana/mimir.cjs');
 const { tag, tagName } = require('./publish.cjs');
-const jetbrains = require('./jetbrains/generate.cjs');
+const jetbrains = require('./generate/jetbrains.cjs');
 const { validate, equivalent, resolve } = require('./lib/verify.cjs');
 const { published } = require('./lib/corpus.cjs');
 const { APPS: CATALOG, DIRECT, catalog, describe } = require('./lib/catalog.cjs');
@@ -179,7 +179,7 @@ test('publish: tags each new version on its own and keeps the newest stable one 
   assert.deepEqual(made.sort(), ['brave/v1.10.0', 'brave/v1.11.0', 'brave/v1.9.0']);
   assert.match(commands.at(-1), /^push origin refs\/tags\/brave\//);
   assert.ok(!commands.some(command => /^(commit|checkout|add) /.test(command)), 'the branch is not touched');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'brave/schemas/metadata.json'))).version, 'v1.10.0');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'brave/metadata.json'))).version, 'v1.10.0');
   assert.equal(tagName('containers', 'common/v0.70.0'), 'containers/v0.70.0');
   fs.rmSync(root, { recursive: true, force: true });
 });
@@ -383,7 +383,7 @@ test('topgrade: describes keys from the example file', () => {
 test('openssh: keeps Ignore* keywords and both spellings of HostName', () => {
   const source = 'static struct {} keywords[] = {\n\t{ "ignorerhosts", sIgnoreRhosts },\n\t{ "gone", sIgnore },\n};\n'
     + 'process_server_config_line_depth(void)\n{\n\tswitch (opcode) {\n\tcase sIgnoreRhosts:\n\t\tintptr = 1;\n\tdefault:\n';
-  const schema = require('./openssh/generate.cjs').convert(source, '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n', 'x');
+  const schema = require('./generate/openssh.cjs').convert(source, '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n', 'x');
   assert.deepEqual(Object.keys(schema.properties), ['IgnoreRhosts']);
 });
 
@@ -396,7 +396,7 @@ test('nest: splits dotted keys and keeps a value that is also a parent under _',
 });
 
 test('apple: keys payloads by type and reads launchd items', () => {
-  const apple = require('./apple/profiles/generate.cjs');
+  const apple = require('./generate/apple/profiles.cjs');
   const doc = (payloadtype, payloadkeys) => ({ title: payloadtype, payload: { payloadtype }, payloadkeys });
   const schema = apple.profile([doc('TopLevel', [{ key: 'PayloadContent', type: '<array>' }]), doc('CommonPayloadKeys', [{ key: 'PayloadType', type: '<string>' }]),
     doc('com.apple.dock', [{ key: 'tilesize', type: '<integer>', range: { min: 16 } }])]);
@@ -407,20 +407,20 @@ test('apple: keys payloads by type and reads launchd items', () => {
 });
 
 test('jetbrains: views option components by the file that stores them', () => {
-  const { properties } = require('./jetbrains/generate.cjs').options([{ component: 'C', files: ['editor.xml'], options: { a: { type: 'boolean', default: false, deprecated: true } } }]);
+  const { properties } = require('./generate/jetbrains.cjs').options([{ component: 'C', files: ['editor.xml'], options: { a: { type: 'boolean', default: false, deprecated: true } } }]);
   assert.deepEqual(properties['editor.xml'].properties.C.properties.a, { type: 'boolean', deprecated: true, default: false });
 });
 
 test('macos: reads options per domain and leaves rewritten values untyped', () => {
   const file = `    system.defaults.dock.tilesize = mkOption {\n      type = types.nullOr (types.ints.between 16 128);\n      description = "Size.";\n    };\n`
     + `    system.defaults.dock.spacer = lib.mkOption {\n      type = types.nullOr types.bool;\n      apply = x: 1;\n    };\n`;
-  const { properties } = require('./apple/macos/generate.cjs').convert([file], 'userDefaultsToList "com.apple.dock" cfg.dock;');
+  const { properties } = require('./generate/apple/macos.cjs').convert([file], 'userDefaultsToList "com.apple.dock" cfg.dock;');
   assert.deepEqual(properties['com.apple.dock'].properties.tilesize, { type: 'integer', minimum: 16, maximum: 128, description: 'Size.' });
   assert.deepEqual(properties['com.apple.dock'].properties.spacer, {});
 });
 
 test('kitty: reads options, choices and deprecations from definition.py', () => {
-  const { properties } = require('./kitty/generate.cjs').convert(`opt('allow', 'no', choices=('no', 'yes'), long_text='''
+  const { properties } = require('./generate/kitty.cjs').convert(`opt('allow', 'no', choices=('no', 'yes'), long_text='''
 See :opt:\`size\`.
 ''')
 opt('size', '11.0', option_type='to_font_size')
@@ -434,7 +434,7 @@ definition.add_deprecation('deprecated_send_text', 'send_text')
 });
 
 test('rabbitmq: maps cuttlefish keys and placeholders', () => {
-  const out = require('./rabbitmq/generate.cjs').convert(new Map([['a.schema', '%% @doc Port.\n{mapping, "a.$name", "x.a", [{datatype, [{atom, infinity}, integer]}]}.\n{mapping, "a.b", "x.b", [{default, on}, {datatype, flag}]}.\n']]));
+  const out = require('./generate/rabbitmq.cjs').convert(new Map([['a.schema', '%% @doc Port.\n{mapping, "a.$name", "x.a", [{datatype, [{atom, infinity}, integer]}]}.\n{mapping, "a.b", "x.b", [{default, on}, {datatype, flag}]}.\n']]));
   assert.deepEqual(out.properties['a.b'], { type: 'string', enum: ['on', 'off'], default: 'on' });
   const [[pattern, value]] = Object.entries(out.patternProperties);
   assert.ok(new RegExp(pattern).test('a.c') && !new RegExp(pattern).test('a.b'));
@@ -442,7 +442,7 @@ test('rabbitmq: maps cuttlefish keys and placeholders', () => {
 });
 
 test('neovim: reads options.lua without running it', () => {
-  const { properties: p } = require('./neovim/generate.cjs').convert(`local options = {
+  const { properties: p } = require('./generate/neovim.cjs').convert(`local options = {
   options = {
     { abbreviation = 'cb', full_name = 'clipboard', list = 'onecomma', scope = { 'global' }, type = 'string',
       validation_cb = 'validate_str_generic', schema = { flags = { 'unnamed' } }, defaults = '' },
@@ -458,7 +458,7 @@ test('neovim: reads options.lua without running it', () => {
 test('firefox: keeps conditional defaults out', () => {
   const files = [['- name: c.d\n  type: int32_t\n#ifdef XP_WIN\n  value: 1\n#else\n  value: 2\n#endif\n', 'yaml'],
     ['pref("a.b", false);\n#ifdef X\npref("g.h", "x");\n#endif\n', 'js']];
-  const { prefs } = require('./firefox/generate.cjs').convert({ files, schema: '{"properties":{}}' });
+  const { prefs } = require('./generate/firefox.cjs').convert({ files, schema: '{"properties":{}}' });
   assert.equal(prefs.properties['a.b'].default, false);
   assert.equal('default' in prefs.properties['c.d'], false);
   assert.equal('default' in prefs.properties['g.h'], false);
@@ -471,7 +471,7 @@ test('nest: a closed schema with patterns is opened when they are dropped', () =
 });
 
 test('freedesktop: reads desktop entry tables and environment defaults', () => {
-  const freedesktop = require('./freedesktop/generate.cjs');
+  const freedesktop = require('./generate/freedesktop.cjs');
   const table = rows => `<tgroup><row><entry>Key</entry><entry>Description</entry><entry>Value Type</entry></row>${rows.map(([key, type]) =>
     `<row><entry><varname>${key}</varname></entry><entry>Text.</entry><entry>${type}</entry><entry>NO</entry></row>`).join('')}</tgroup>`;
   const schema = freedesktop.convert(table([['Exec', 'string'], ['Name', 'localestring'], ['OnlyShowIn, NotShowIn', 'string(s)']]) + table([['Exec', 'string']]));
@@ -497,25 +497,25 @@ func (o *Options) processConfigFileLine(k string, v any) {
 	}
 }
 `;
-  const schema = require('./nats/server/generate.cjs').convert([source]).get('server');
+  const schema = require('./generate/nats/server.cjs').convert([source]).get('server');
   assert.deepEqual(schema.properties.port, { type: 'integer' });
   assert.equal(schema.additionalProperties, false);
 });
 
 test('temporal: types a setting and keeps unknown keys', () => {
-  const validate = new Ajv({ strict: false }).compile(require('./temporal/generate.cjs').convert('A = NewNamespaceDurationSetting("a.b", time.Minute, `A`)'));
+  const validate = new Ajv({ strict: false }).compile(require('./generate/temporal.cjs').convert('A = NewNamespaceDurationSetting("a.b", time.Minute, `A`)'));
   assert.ok(validate({ 'a.b': [{ value: '1d', constraints: { Namespace: 'x' } }], other: [{ value: 1 }] }));
   assert.ok(!validate({ 'a.b': [{ value: true }] }));
 });
 
 test('valkey: booleans are yes/no or JSON booleans', () => {
-  const validate = new Ajv({ strict: false }).compile(require('./valkey/generate.cjs').convert('standardConfig static_configs[] = { createBoolConfig("appendonly", NULL, M, s.a, 0, NULL, NULL), {NULL}};'));
+  const validate = new Ajv({ strict: false }).compile(require('./generate/valkey.cjs').convert('standardConfig static_configs[] = { createBoolConfig("appendonly", NULL, M, s.a, 0, NULL, NULL), {NULL}};'));
   assert.ok(validate({ appendonly: false, 'module.x': 'y' }) && validate({ appendonly: 'YES' }));
   assert.ok(!validate({ appendonly: 'maybe' }));
 });
 
 test('postgres: units and names in any case', () => {
-  const schema = require('./postgres/generate.cjs').convert(new Map([['src/backend/utils/misc/guc.c', '{"kB", GUC_UNIT_KB, 1.0},'],
+  const schema = require('./generate/postgres.cjs').convert(new Map([['src/backend/utils/misc/guc.c', '{"kB", GUC_UNIT_KB, 1.0},'],
     ['src/backend/utils/misc/guc_parameters.dat', "{ name => 'work_mem', type => 'int', context => 'PGC_USERSET', flags => 'GUC_UNIT_KB', boot_val => '4096', min => '64', max => '99999' }, # x"]]));
   const validate = new Ajv({ strict: false }).compile(schema);
   assert.ok(validate({ Work_Mem: '64 kB', 'auto_explain.log_timing': 'off' }));
@@ -523,7 +523,7 @@ test('postgres: units and names in any case', () => {
 });
 
 test('systemd: reads C tables, section descriptions and repeatable sections', () => {
-  const out = require('./systemd/generate.cjs').convert({ network: 'Network.DNS, config_parse_dns, 0, 0\nRoute.Metric, config_parse_uint32, 0, 0\n', sleep: '{ "Sleep", "AllowSuspend", config_parse_tristate, 0, &x },\n' },
+  const out = require('./generate/systemd.cjs').convert({ network: 'Network.DNS, config_parse_dns, 0, 0\nRoute.Metric, config_parse_uint32, 0, 0\n', sleep: '{ "Sleep", "AllowSuspend", config_parse_tristate, 0, &x },\n' },
     { 'systemd.network': '<refsect1><title>[Route] Section Options</title><varlistentry><term><varname>Metric=</varname></term><listitem><para>Cost.</para></listitem></varlistentry></refsect1>' });
   const [one, many] = out.network.properties.Route.anyOf;
   assert.equal(one.properties.Metric.description, 'Cost.');
@@ -532,7 +532,7 @@ test('systemd: reads C tables, section descriptions and repeatable sections', ()
 });
 
 test('macos: later sources add domains and keys without replacing any', () => {
-  const macos = require('./apple/macos/generate.cjs');
+  const macos = require('./generate/apple/macos.cjs');
   const options = macos.home([`    "com.apple.Safari" = {\n      AutoFill = mkNullableEnableOption "autofill";\n    };\n`]);
   assert.deepEqual(options['com.apple.Safari'].AutoFill, { type: 'boolean', description: 'Whether to enable autofill.' });
   const schema = macos.extend({ properties: { d: { properties: { k: { type: 'integer' } } } } }, { d: { k: { type: 'string' }, n: {} }, e: {} });
@@ -541,7 +541,7 @@ test('macos: later sources add domains and keys without replacing any', () => {
 });
 
 test('macos: takes only keys and types from a preference manifest', () => {
-  const macos = require('./apple/macos/generate.cjs');
+  const macos = require('./generate/apple/macos.cjs');
   const parsed = macos.plist('<plist><dict><key>pfm_domain</key><string>d</string><key>pfm_subkeys</key><array>'
     + '<dict><key>pfm_name</key><string>A &amp; B</string><key>pfm_type</key><string>real</string><key>pfm_title</key><string>T</string></dict>'
     + '<dict><key>pfm_name</key><string>PayloadUUID</string></dict></array><key>x</key><false/></dict></plist>');
@@ -549,7 +549,7 @@ test('macos: takes only keys and types from a preference manifest', () => {
 });
 
 test('grafana: typed defaults, expansions, dynamic sections', () => {
-  const grafana = require('./grafana/grafana/generate.cjs');
+  const grafana = require('./generate/grafana/grafana.cjs');
   const s = name => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
   const schema = grafana.convert({ ini: '[server]\nhttp_port = 3000\n', datasourceSample: '', dashboardSample: '',
     datasourceTypes: s('upsertDataSourceFromConfigV1') + s('deleteDatasourceConfigV1'), dashboardTypes: s('configs') }).get('grafana');
@@ -559,7 +559,7 @@ test('grafana: typed defaults, expansions, dynamic sections', () => {
 });
 
 test('clickhouse: reads setting tables and enums', () => {
-  const { users } = require('./clickhouse/generate.cjs').convert({
+  const { users } = require('./generate/clickhouse.cjs').convert({
     settings: `DECLARE_WITH_ALIAS(Mode, mode, Mode::FAST, "Mode.", 0, speed)\n MAKE_OBSOLETE(M, Bool, old, true)`,
     enums: 'IMPLEMENT_SETTING_ENUM(Mode, X, {{"fast", Mode::FAST}, {"slow", Mode::SLOW}})',
   });
@@ -582,7 +582,7 @@ test('litellm: typed keys take os.environ references', () => {
     'litellm/router.py': 'def _router_init(self):\n    pass\n',
     'litellm/caching/caching.py': 'class Cache:\n    def __init__(\n        self,\n    ):\n        pass\n',
   };
-  const validate = new Ajv({ strict: false }).compile(require('./litellm/generate.cjs').convert(file => files[file]));
+  const validate = new Ajv({ strict: false }).compile(require('./generate/litellm.cjs').convert(file => files[file]));
   assert.ok(validate({ general_settings: { port: 'os.environ/PORT' } }));
   assert.ok(!validate({ general_settings: { port: 'eighty' } }));
 });
@@ -663,8 +663,8 @@ test('releases: a tag is never moved, other output gets a revision, and the inde
   assert.deepEqual(release('v1', { a: { type: 'integer' } }), ['brave/v1-r2']);
   assert.deepEqual(release('v2', { a: { type: 'integer' } }), ['brave/v2']);
 
-  const current = JSON.parse(fs.readFileSync(path.join(root, 'brave/schemas/policies.schema.json')));
-  assert.equal(current.$id, 'https://raw.githubusercontent.com/diogonr/schema/refs/tags/brave/v2/policies.schema.json');
+  const current = JSON.parse(fs.readFileSync(path.join(root, 'brave/policies.schema.json')));
+  assert.equal(current.$id, 'https://raw.githubusercontent.com/diogonr/schemas/refs/tags/brave/v2/policies.schema.json');
   assert.equal(JSON.parse(run(['show', 'brave/v2:changes.json'])).previous, 'brave/v1-r2');
 
   const entries = releases.index(root);
@@ -685,7 +685,7 @@ test('releases: a tag is never moved, other output gets a revision, and the inde
 
 test('catalog: describes every published schema and every app publishing runs', () => {
   for (const { app, name } of published(__dirname)) assert.ok(describe(app, name).format);
-  for (const app of fs.readdirSync(__dirname).filter(app => fs.existsSync(path.join(__dirname, app, 'schemas')))) assert.ok(CATALOG[app], app);
+  for (const app of fs.readdirSync(__dirname).filter(app => fs.existsSync(path.join(__dirname, app, 'metadata.json')))) assert.ok(CATALOG[app], app);
   for (const entry of catalog(published(__dirname), []).schemas) {
     if (entry.fileMatch) assert.ok(entry.description.includes(' file.'), entry.name);
   }
@@ -741,7 +741,7 @@ test('write: the same input in another order gives the same bytes, and annotatio
 test('metadata: every committed metadata.json follows metadata.schema.json', () => {
   const ajv = new Ajv({ strict: false });
   const check = ajv.compile(JSON.parse(fs.readFileSync(path.join(__dirname, 'metadata.schema.json'))));
-  for (const file of fs.globSync(['*/schemas/metadata.json', '*/*/schemas/metadata.json'], { cwd: __dirname })) {
+  for (const file of fs.globSync(['*/metadata.json', '*/*/metadata.json'], { cwd: __dirname, exclude: ['node_modules/**'] })) {
     assert.ok(check(JSON.parse(fs.readFileSync(path.join(__dirname, file)))), `${file}: ${ajv.errorsText(check.errors)}`);
   }
 });

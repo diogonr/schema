@@ -1,0 +1,411 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v2.56.1",
+  "source": "https://github.com/git/git/tree/v2.56.1/Documentation/config",
+  "generator": {
+    "revision": "f3c0c042f9e6ec92a8ac22947686d11e1fe39691ee8ad5a73bc8d7d598c59759"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/add.adoc",
+      "sha256": "580cff013d68cb8eb3be8ac80dc8ff07b04d679776ce91cdc1b0664bede9371d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/advice.adoc",
+      "sha256": "77588a16d19f703055d1479d6a3c20a33d2df7adb37c7f344b7083aee0140047"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/alias.adoc",
+      "sha256": "47855e0b39c386d853687083780f73bb744086be67f8eb551189b68abe43fa5d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/am.adoc",
+      "sha256": "be95cd387145d2e9edc3c36cf6f486a84017910e9f1c2f1d88c9b7bde30dd4db"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/apply.adoc",
+      "sha256": "eab7bcbb88e5a25ce221704f11175aced7396dfe6c569d0bdb2760a43186e199"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/attr.adoc",
+      "sha256": "d61c90324555dadb8bdb521b216fb51148760b7e91a0559b8cebcbe26b7965a6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/bitmap-pseudo-merge.adoc",
+      "sha256": "32eecbed90efc20de80969d900de66b2df6976f43860e8d581b5b85104cfc500"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/blame.adoc",
+      "sha256": "19fb7c97f75650263bc87bc41ef7a8d24225ab4960818d8d5ad5d66e16adbc02"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/branch.adoc",
+      "sha256": "206134d75ac6f41564fbb2754e490abda9047093acb4c4acbe510ee830698dc2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/browser.adoc",
+      "sha256": "7e4aca5f75cd12811ba09716b43f98732550054a3360cceaf161b1a9397e79fb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/bundle.adoc",
+      "sha256": "3c817153e6f4e66f4e90a2cfe72ce9cc9483e289e917908d087a040fc2dca8cc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/checkout.adoc",
+      "sha256": "4eed9ec7a0f79c558b8a7390349e62e327a7fa8b87d12c5aa7d277345af2c06c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/clean.adoc",
+      "sha256": "ec1e22f2a580f5ddbb19d49083ca347d35ca079d18a2fa3a8bf29ae539b26048"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/clone.adoc",
+      "sha256": "bfcf37f0b6312edcf116c6334fe8e74971afd0f3822533d5a9095333ae94fd15"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/color.adoc",
+      "sha256": "3aecc9fa8ea23894c48c338f6655a0447bbb7f899b7816113d0d056e8a76d9eb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/column.adoc",
+      "sha256": "e9d508e032868ba9505a43b648d02bf150e0e69820de4283993aa59bc0fce817"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/commit.adoc",
+      "sha256": "e8f697cbefb08b320bf86894be77d688158fd5b1b15d25a2c47de55d1b1ed64d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/commitgraph.adoc",
+      "sha256": "b4e51e08d996a5b4efcf94e372f7e71fa8b0afced8551f08660e3b4c2921a829"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/completion.adoc",
+      "sha256": "342bc3fa740a6c2eada7d1650c4d535d98140c273ad8f3a8272f4d2383369db3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/core.adoc",
+      "sha256": "aa6015220b25a284408fa5e03bba40b70fcc69fe1a03a60859e019a84a2c9f5d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/credential.adoc",
+      "sha256": "1782975705d737572806de8d065c1a7cf685efb4520fd1705d093a243414a178"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/diff.adoc",
+      "sha256": "3411990a03e807d5741c327f699a06b6e9ef5c1290cb1a67d1bb22d1e8a3eccc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/difftool.adoc",
+      "sha256": "74f6d07f3ad1f8c5a9ec2e7e5845bf0f5e8cb09b87d9d1f7ca3d3d34a4f7d729"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/extensions.adoc",
+      "sha256": "9729ce5168f8b2059c86fef0b44e26631b4ffd22ef378b08561a398fc42761bc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/fastimport.adoc",
+      "sha256": "68d1975fff5f371b201a3b44c6baff1d7cf89fc3b439129c906838bfdae03849"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/feature.adoc",
+      "sha256": "c8e4c5e17520de45a79324cde9724da17e28f1fced894b9360c7c897527cea5e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/fetch.adoc",
+      "sha256": "e9561869b36be2a1cf715253202f5dfc9fd73a20f33915a1adc212ffff213e0a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/filter.adoc",
+      "sha256": "489aa1192dc65cefd1277b944e8758bac4368140c6091a6c4587abb07eb73489"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/fmt-merge-msg.adoc",
+      "sha256": "7c17e70099c42de76659a6a3cbfe0cec94b625c0de65d91ac6a24889019b1bbc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/format.adoc",
+      "sha256": "f7945ef9609111f735922e743ae3a3174f576af8fe541abe7e1eb84548f7708e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/fsck.adoc",
+      "sha256": "f91c0d5661b7e721f678b88d616b1cf099c14fba2e4fcee2ba53dbe27b130ced"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/fsmonitor--daemon.adoc",
+      "sha256": "716ebcc3b34556e1654be5255ff9ce583f50b7c2609b8f50eee7ce510f41aa2e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/gc.adoc",
+      "sha256": "0ab75f6f40ebdbda26bd3f3a8982405d764c87f72e7fbfef878f3df82a042f1a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/gitcvs.adoc",
+      "sha256": "17ea43fcead87d7d4a153d76a71cdfe85c508ebaabfbf6ce654aea567cedf0f8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/gitweb.adoc",
+      "sha256": "621acd0735440d8b8a511ce9fe451bfe3c06d211d59429d4de9ecc3d9df0e1f8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/gpg.adoc",
+      "sha256": "03d5771f342cfdf403f54bf9b96b7df79ff16c3d6749b67907e5bcc8b5ae316b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/grep.adoc",
+      "sha256": "7dc63acc21d01969ea92f7b6fae02f31e8ce6707b17542d36437eef36ad74655"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/gui.adoc",
+      "sha256": "d8fd2e509c1df9bcb9c80431fe7899f96e1f5efcaef81c8769c7ee06ab558a6a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/guitool.adoc",
+      "sha256": "3dcb42d468de7d991a09f24b1592df5ca5b2bcd505c2545b8d7562ecc62ada96"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/help.adoc",
+      "sha256": "f9f93b2e852e02c625fca5efd52cdb5998705f41433dfc167a5b508d748d7a3b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/hook.adoc",
+      "sha256": "62b97b1334fbe79ad8c2d8a269d6490a6f1202255bd5b53b754a4496f904d390"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/http.adoc",
+      "sha256": "79fda56e679ba98d2d5036886e390530b10a577f8486130881fc225ce8ade818"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/i18n.adoc",
+      "sha256": "898b763c1ceeefaada6b67d5362326593805920122a51bd08ed25e4072ce3791"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/imap.adoc",
+      "sha256": "a7ee64551b7347b74cd9846b8a031d134aea2eb85c08399fa0386da4569a853a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/includeif.adoc",
+      "sha256": "641cde078121e9051501a9d7a09eed4146b56638dc27bba79e032fbabd9d5eac"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/index.adoc",
+      "sha256": "a9e2aceba1e8e7ddb5cac3d3a6794ed29b732fe34f909462c33fdae10339a044"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/init.adoc",
+      "sha256": "3693eb6a75c4340acb97fde59c093bccbad41a9800d3f093479ffac5d123312d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/instaweb.adoc",
+      "sha256": "8a5d39c357b8e2f66931d8752e9c45fdd8d1a8c69385fce93ef76b4464ae447b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/interactive.adoc",
+      "sha256": "17a96e3227b5d46fc2e8c92ee80c65be26c1ec489b01fc1dab8a899e1d35898c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/log.adoc",
+      "sha256": "65c2efa70f95cc4a6b4f5fa6f9aba3a5c8b24609230133af8ded72f1de3dfafc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/lsrefs.adoc",
+      "sha256": "b8a416fb5e047db9664e3d515db5bf5e2e614a92a110090fb075ae0df51d5351"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/mailinfo.adoc",
+      "sha256": "b2be6c007a2a65aa1a656e56fd718a58319ca927910e0ea2fa649aec63316f9f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/mailmap.adoc",
+      "sha256": "f6a18933912bf8b642b4bf1c39550be29cedd2fbee6354af45f36eab292dd333"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/maintenance.adoc",
+      "sha256": "b004ba7a478f7bec1c28ca7557bdfe2dbf72e940167848e3808ab96a2f487ca6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/man.adoc",
+      "sha256": "a3062c3da33151b0129940c1ae9afa5e96a8a1cb73a8583cb2bc92c197a41600"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/merge.adoc",
+      "sha256": "0cf0b12e876650fc7e09379fb800be04e31d6dbafc36028ff8707baebea9bf1a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/mergetool.adoc",
+      "sha256": "5715f8987a7c4c6c99a215eafc82a9b0e35be9d1e00a2a53cd4ea2193523b016"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/notes.adoc",
+      "sha256": "c5101fd735542a8eb8e9b43f0ce9fd2da0f91f4e5cf130928171a3ace58ffe14"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/pack.adoc",
+      "sha256": "c8f72f4e6e272fae315ad7b9775a434ce23636208ab72864e3a30d9ec375d1f3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/pager.adoc",
+      "sha256": "fcd2a311e6855ca51763604e9a68a0a659f898780c1536797583d1de2d1bd849"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/pretty.adoc",
+      "sha256": "a79c31b590cff4184c1ebbe30fb5b896e5e6a8fde92a65ae74ff8a8592d716bc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/promisor.adoc",
+      "sha256": "468672db0cc288f942a3c00dc5664fe077df164cd10f57341091b8ec62646c24"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/protocol.adoc",
+      "sha256": "b4001aa0e3692094503602a1507b9d9aaec906f429b51789faf293cbe83c7ff6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/pull.adoc",
+      "sha256": "2e03c484d0ec436a49d5a82480d82531a5cc06da402fa8db558b5daedd6517e4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/push.adoc",
+      "sha256": "c49eaf97bf31e149c911974f078b600c7dbb61fb02201215f79c3fce2e66c5b9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/rebase.adoc",
+      "sha256": "5ca90df1ebc37372afc7ac19af0bfb4363cbd385761b3194fed2f16f38dfb753"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/receive.adoc",
+      "sha256": "4c50a43076bf4bbaca5f0697b13c49487fe75687f786f88a7476d641405e3a40"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/reftable.adoc",
+      "sha256": "2eaf6bc101e4fb1e4e090d1f1e310726086dd81811b1da26864f889dca48ca81"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/remote.adoc",
+      "sha256": "f52705b3001bec2f77a33fd160422a6399e8cdb29be6988f5ad0e510704a513b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/remotes.adoc",
+      "sha256": "86376a6675de7f12d9739e2cd4af902f2b2684cb75d153979bb6825a18ac2068"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/repack.adoc",
+      "sha256": "945b71b5f3597eafcdd5e060c2608edf82549246f53e7d9a507df598a5e95c5e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/replay.adoc",
+      "sha256": "3d7b7f266c7fca1a78b4e21e663e5b1e341c4f939d7cd1c4fa97a992f4d5ea08"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/rerere.adoc",
+      "sha256": "c0a4955eb4b81e8701e98f862c37475c061071db72bb2b960f4dcdce231d5164"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/revert.adoc",
+      "sha256": "9f14cc117df810196a6c0006233163d166ccae9ca6417630b8d202c44cb0d5f1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/safe.adoc",
+      "sha256": "3f844636a02c843f2df42a6427bf49a957637f21d6b40712ce8f2ee0b3174844"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/sendemail.adoc",
+      "sha256": "31ac570c84e82fd126298b20474f196ac5f3d00e633805174d5e4cd55bfa8ff3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/sequencer.adoc",
+      "sha256": "d8501b06adf08e26f2cecd5a855d285819ea40402b0859743c7c06fad66656aa"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/showbranch.adoc",
+      "sha256": "b76fcd25d1c267a2ddfd89cface2c9e130a652939f14c5d077b34732ac6849dd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/sideband.adoc",
+      "sha256": "3eff0f6f583ce241633a4f6afb4f01ab32e19317f2645c4ca76f83f36e5406b2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/sparse.adoc",
+      "sha256": "375320863d38db03955441074f066ce0334bc8168920d90565141de14cc4def2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/splitindex.adoc",
+      "sha256": "1772bf9dd5489174b1d26fab55e101cbe77d13a013d8c9852d95a59bdc93a361"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/ssh.adoc",
+      "sha256": "32d0a0413f1de2620b7a2860f810d27578adb7b81445937c36280362deb0b0ae"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/stash.adoc",
+      "sha256": "d24c39928d07107243802c08811b9ccfc92c00f6d4f493f92084a1118068aa9a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/status.adoc",
+      "sha256": "7c4448504ba3a1feb632c96599528177bd94699dd2115eb184f8a9748f1a9b78"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/submodule.adoc",
+      "sha256": "9051303d7db708d1ae8bde0b352e4cc885d77a7ce8f571ae8b05025ea7b4bbc9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/tag.adoc",
+      "sha256": "e58f61177dc12a454d438d1a9dadd5772f0cd7d93775a47fc4a1ebae3db6d379"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/tar.adoc",
+      "sha256": "2c5d88fa8a6e8cde4b228e7e66f9d26cd5e7b3f5a45560e6973450d4c9184888"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/trace2.adoc",
+      "sha256": "2801ee2a61c1be9807c439e1d3e75d1586fc05b889f5dc6cb61e33056413435e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/trailer.adoc",
+      "sha256": "70ce9e01d08bd092047cc0fa7810f5dcd9873e829895feac0783325ce12662a3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/transfer.adoc",
+      "sha256": "41778b268e1f27f72aeba1035e14c8b42b8af84515e9d1f6da56a2744fcc8544"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/uploadarchive.adoc",
+      "sha256": "df3f45214f95306a98b38f2e954429da89ab972741221c22ad681eec51caf69c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/uploadpack.adoc",
+      "sha256": "66ae6a63da96ef5ab79c0f1dc158d563cd8e45fe2857929e6313ed43d363b18a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/url.adoc",
+      "sha256": "81d930103f13438235ec02b77cb568bb0b4f604297f7a88509bbb16b07391759"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/user.adoc",
+      "sha256": "ba51ddee03e2020062cde5739094fb330664af3ef7516b4f0d12c7fcfccf80cd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/versionsort.adoc",
+      "sha256": "78fc03588f2680f55a210db266f6824eb20b37910dd716594bf2457816e3e19f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/web.adoc",
+      "sha256": "ec379f3dd3b0e293a372ae40bc01c3a8b8754f5c571533816804349f2ea6d5d6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/worktree.adoc",
+      "sha256": "e5d0cce7c402c53cb224865f87b9cf9027a31cfd8d664bed32c6bb0e6a2e0729"
+    }
+  ],
+  "coverage": {
+    "config": {
+      "properties": 686,
+      "untyped": 577,
+      "undescribed": 0,
+      "open": 1
+    }
+  },
+  "files": [
+    "config.schema.json",
+    "config.lean.schema.json",
+    "config.nested.schema.json"
+  ]
+}
