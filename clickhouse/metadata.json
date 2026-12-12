@@ -44,5 +44,5 @@
       ]
     }
   },
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/clickhouse/versions.json"
 }

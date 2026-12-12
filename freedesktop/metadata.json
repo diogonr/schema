@@ -108,5 +108,5 @@
       "view": "{key: value}"
     }
   },
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/freedesktop/versions.json"
 }

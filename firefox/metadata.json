@@ -45,5 +45,5 @@
       "view": "{key: value}"
     }
   },
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/firefox/versions.json"
 }

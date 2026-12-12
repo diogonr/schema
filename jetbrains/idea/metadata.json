@@ -118,5 +118,5 @@
     }
   },
   "prerelease": false,
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/jetbrains/idea/versions.json"
 }

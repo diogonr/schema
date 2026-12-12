@@ -150,5 +150,5 @@
     "policies.schema.json",
     "policies.lean.schema.json"
   ],
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/brave/versions.json"
 }

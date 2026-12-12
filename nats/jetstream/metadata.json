@@ -39,5 +39,5 @@
     "consumer.schema.json",
     "consumer.lean.schema.json"
   ],
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/jetstream/versions.json"
 }

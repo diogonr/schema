@@ -408,5 +408,5 @@
     "config.lean.schema.json",
     "config.nested.schema.json"
   ],
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/git/versions.json"
 }

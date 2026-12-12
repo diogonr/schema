@@ -89,5 +89,5 @@
       ]
     }
   },
-  "versions": "versions.json"
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/zed/versions.json"
 }

@@ -318,7 +318,10 @@ function listVersions(app, entries, root) {
   );
   const list = { $schema: `${RAW}main/versions.schema.json`, versions };
   fs.writeFileSync(path.join(root, folder(app), 'versions.json'), `${JSON.stringify(list, null, 2)}\n`);
-  fs.writeFileSync(file, `${JSON.stringify({ ...metadata, versions: 'versions.json' }, null, 2)}\n`);
+  fs.writeFileSync(
+    file,
+    `${JSON.stringify({ ...metadata, versions: `${RAW}main/${folder(app)}/versions.json` }, null, 2)}\n`,
+  );
 }
 
 function writeIndex(root = __dirname) {

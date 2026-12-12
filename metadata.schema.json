@@ -136,7 +136,7 @@
     },
     "versions": {
       "type": "string",
-      "description": "The file beside this one that lists every published version; written when the releases are indexed."
+      "description": "URL of the list of every published version of this app; written when the releases are indexed."
     }
   }
 }
