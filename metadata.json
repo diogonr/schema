@@ -1,0 +1,78 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v27.2",
+  "source": "https://github.com/apple/device-management/tree/9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
+  "details": {
+    "launchd": "https://raw.githubusercontent.com/apple-oss-distributions/launchd/launchd-842.92.1/man/launchd.plist.5"
+  },
+  "generator": {
+    "revision": "d4211c81176b938a8abfc4bde096ebb98d596b880e68c1fb10d9a8345ddb06e1",
+    "method": "apple/device-management and the launchd manual"
+  },
+  "sources": [
+    {
+      "url": "https://codeload.github.com/apple/device-management/tar.gz/9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
+      "sha256": "25cb92ad26367f1f3efcf7bd9584f728c55d004b24ef451a5ee3540198c87fe1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apple-oss-distributions/launchd/launchd-842.92.1/man/launchd.plist.5",
+      "sha256": "a67e31ea0f2084b7cc431bb577de401400bf13f7e9d8610b891329703947a8b8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apple/device-management/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/LICENSE.txt",
+      "sha256": "1e6ac1c5ac496b8b6f87d8342640718513328f9fc4c2bdaf4154f133fe3bbe53"
+    }
+  ],
+  "coverage": {
+    "declaration": {
+      "properties": 842,
+      "untyped": 0,
+      "undescribed": 120,
+      "open": 313
+    },
+    "launchd": {
+      "properties": 66,
+      "untyped": 0,
+      "undescribed": 1,
+      "open": 6
+    },
+    "mobileconfig": {
+      "properties": 1772,
+      "untyped": 0,
+      "undescribed": 119,
+      "open": 365
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "declaration.lean.schema.json",
+    "declaration.schema.json",
+    "launchd.lean.schema.json",
+    "launchd.schema.json",
+    "mobileconfig.lean.schema.json",
+    "mobileconfig.schema.json"
+  ],
+  "prerelease": false,
+  "app": "apple",
+  "schemas": {
+    "declaration": {
+      "format": "json",
+      "filenames": []
+    },
+    "launchd": {
+      "format": "plist",
+      "filenames": [
+        "**/LaunchAgents/*.plist",
+        "**/LaunchDaemons/*.plist"
+      ],
+      "view": "the property list as JSON"
+    },
+    "mobileconfig": {
+      "format": "plist",
+      "filenames": [
+        "*.mobileconfig"
+      ],
+      "view": "the property list as JSON"
+    }
+  }
+}
