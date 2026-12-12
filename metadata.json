@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v1.8.0",
+  "source": "https://github.com/JetBrains/teamcity-cli/tree/v1.8.0/schemas",
+  "generator": {
+    "revision": "085b8bc4758946bd0f039109ead56295203b43757405bcf5a6e480e2c8f16e65",
+    "method": "teamcity-cli schemas"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/JetBrains/teamcity-cli/v1.8.0/LICENSE",
+      "sha256": "ee93db6a54c1b4d90da8daa81263888e2b9923dd17d525d1021275970f230a69"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/JetBrains/teamcity-cli/v1.8.0/schemas/pipeline.json",
+      "sha256": "5a0fdd6ec5a203d61d7afb9bdb74cccc5882a0b7cd77faf0bff535c21b6eede3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/JetBrains/teamcity-cli/v1.8.0/schemas/teamcity.toml.json",
+      "sha256": "24ed565c8d08a18d4ff708bf3ab5e17822c32390ddc2a63e50ca633b08cfe89c"
+    }
+  ],
+  "coverage": {
+    "pipeline": {
+      "properties": 56,
+      "untyped": 3,
+      "undescribed": 13,
+      "open": 4
+    },
+    "teamcity": {
+      "properties": 9,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 0
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "pipeline.lean.schema.json",
+    "pipeline.schema.json",
+    "teamcity.lean.schema.json",
+    "teamcity.schema.json"
+  ],
+  "prerelease": false,
+  "app": "teamcity",
+  "schemas": {
+    "pipeline": {
+      "format": "yaml",
+      "filenames": [
+        ".teamcity.yml",
+        ".teamcity.yaml"
+      ]
+    },
+    "teamcity": {
+      "format": "toml",
+      "filenames": [
+        "teamcity.toml"
+      ]
+    }
+  }
+}
