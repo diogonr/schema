@@ -1,0 +1,90 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v26.9.55.4-stable",
+  "source": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src",
+  "generator": {
+    "revision": "706d1747fd16ed37f99268054c6fc95533545680451624ba9c1083f97da1f73d",
+    "method": "settings tables and users parser"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/LICENSE",
+      "sha256": "af5d33e7f3dbbd25e889d8bdc61c83562c257d20c22386bb04106cd22937341a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Access/Common/QuotaDefs.cpp",
+      "sha256": "ea92281bb099d869da0307ccf07f88775ad3b2f60f4fc907d6c112884eb97d8e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Coordination/CoordinationSettings.cpp",
+      "sha256": "c80d946e4c29f09e3943b944ab4dab852f2ee038a7e4334bfaed3d2e0b3a7155"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Core/Defines.h",
+      "sha256": "c8959d240ce2650916903ee26443fe3f43894746bdc48274a9a67cd512f426ff"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Core/FormatFactorySettings.h",
+      "sha256": "64c22929f41973c4fcc38b19469d66715f9944fe9e4a41f5b40b5f414c875e88"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Core/ServerSettings.cpp",
+      "sha256": "a494a1ea7ffe6494e3b456cd3fdee4664dbf87de9301037fc3ae87d671fc22ef"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Core/Settings.cpp",
+      "sha256": "65d9a5f5dbc60b9fa0417e9e8278a5c88b06f29eb3a93d59d5b3e7cbaeacfab4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Core/SettingsEnums.cpp",
+      "sha256": "9ead01ebdcd896275d8e90e1742bf87b238499b9e7e9d1eac3298f4a4d436f7f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/IO/S3Defines.h",
+      "sha256": "049e6bfe6cd939b2d4ebfe4130fd811979e3ba454773263ab65b727184f26eb3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.9.55.4-stable/src/Storages/MergeTree/MergeTreeSettings.cpp",
+      "sha256": "b41899285e77b93e9e87a06e193d8fc33a01789cf8cc7bef3b37c646e07a7846"
+    }
+  ],
+  "coverage": {
+    "server": {
+      "properties": 963,
+      "untyped": 0,
+      "undescribed": 13,
+      "open": 17
+    },
+    "users": {
+      "properties": 1946,
+      "untyped": 7,
+      "undescribed": 20,
+      "open": 10
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "server.lean.schema.json",
+    "server.schema.json",
+    "users.lean.schema.json",
+    "users.schema.json"
+  ],
+  "prerelease": false,
+  "app": "clickhouse",
+  "schemas": {
+    "server": {
+      "format": "yaml",
+      "filenames": [
+        "**/clickhouse-server/config.yaml",
+        "**/clickhouse-server/config.d/*.yaml"
+      ]
+    },
+    "users": {
+      "format": "yaml",
+      "filenames": [
+        "**/clickhouse-server/users.yaml",
+        "**/clickhouse-server/users.d/*.yaml"
+      ]
+    }
+  }
+}
