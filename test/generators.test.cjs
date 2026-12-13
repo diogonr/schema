@@ -1072,3 +1072,19 @@ hosts:
   assert.ok(!manifest({ apiVersion: 'onepassword.com/v2', kind: 'OnePasswordItem' }));
   assert.ok(!manifest({ kind: 'OnePasswordItem' }));
 });
+
+test('OpenChamber: blank text is absent and a configured JEV needs a URL', () => {
+  const { convert } = require('../generate/openchamber.cjs');
+  const source = `const policyFileSchema = z.object({
+    enterpriseMode: z.boolean().optional(),
+    allowedExtensions: z.array(z.string().trim().min(1)).max(2).optional(),
+    jev: z.object({ url: optionalText, model: optionalText, apiKey: optionalText }).optional(),
+}).refine((policy) => !policy.jev || policy.jev.url || (!policy.jev.model && !policy.jev.apiKey));`;
+  const valid = new Ajv({ strict: false }).compile(convert(source));
+  assert.ok(valid({ enterpriseMode: true, allowedExtensions: [], jev: { model: ' ' } }));
+  assert.ok(valid({ jev: { url: 'https://example.org', model: 'small' } }));
+  assert.ok(!valid({ jev: { url: ' ', apiKey: 'key' } }));
+  assert.ok(!valid({ allowedExtensions: ['a', 'b', 'c'] }));
+  assert.ok(!valid({ allowedExtensions: [' '] }));
+  assert.throws(() => convert(source.replace('z.boolean()', 'z.any()')), /Unknown OpenChamber/);
+});
