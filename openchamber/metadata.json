@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v2.8.2",
+  "source": "https://raw.githubusercontent.com/openchamber/openchamber/v2.8.2/packages/web/server/lib/enterprise-mode.ts",
+  "generator": {
+    "revision": "0192eaa54ff4389f8e9b08a5cc574944c17032d7dbca988b6ede9dad93ff2750"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/openchamber/openchamber/v2.8.2/packages/web/server/lib/enterprise-mode.ts",
+      "sha256": "96c951f9797181ab0057ccb48380498b84f83c2750d03e5d9aa6e59554984392"
+    }
+  ],
+  "coverage": {
+    "policy": {
+      "properties": 15,
+      "untyped": 3,
+      "undescribed": 15,
+      "open": 3
+    }
+  },
+  "files": [
+    "policy.lean.schema.json",
+    "policy.schema.json"
+  ]
+}
