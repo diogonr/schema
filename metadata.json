@@ -1,0 +1,112 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v7.4-rc7",
+  "source": "https://github.com/torvalds/linux/tree/v7.4-rc7/Documentation",
+  "generator": {
+    "revision": "706d1747fd16ed37f99268054c6fc95533545680451624ba9c1083f97da1f73d",
+    "method": "Linux documentation"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/abi.rst",
+      "sha256": "bd8f2056a6e2b02bfa6880d6cd6628c78f6bde4370e1a5f3faa49dc107173be5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/crypto.rst",
+      "sha256": "62f01fb9a2fb359dad4ebca4a1a686dd57bcecb001c248f1fc7e9700d28f4b6e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/debug.rst",
+      "sha256": "702089b56607311486508bcd794a422a2acd534c77f5ae66eae287700e905d25"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/fs.rst",
+      "sha256": "41ea8d4ddf61c5e71275192707fdae81248e3cb2a2637a28870bdffeac6e2f8a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/kernel.rst",
+      "sha256": "61fa87f2214909caf68675429de8bc241efd5760c970625ad564570bfd479239"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/net.rst",
+      "sha256": "6000ad013b98b02af9572be5662d775abec5c621d0ae7d727ebb26c2b505526b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/sunrpc.rst",
+      "sha256": "944092bc5739bb22bb7acda3dd56ee34065ac67826079f3eb883a3949caed3cd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/user.rst",
+      "sha256": "2a83137d76138cd8355fa6d63d0200f8a92b01aa73880c6567f81b819eb7207a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/vm.rst",
+      "sha256": "afd8cb50208b6dc9482595c6d9184e579abdbf8bbc050ab02dd04feb293457dd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/admin-guide/sysctl/xen.rst",
+      "sha256": "b8b0866a81b23519c54f9683533fd308a5a90877f8024d1cb4a8aa7472971c69"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/ioam6-sysctl.rst",
+      "sha256": "c302f72b9ef4ef9820800c3cf987d60aa1c9f7e9ef516ab04618bf1ade3ad896"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/ip-sysctl.rst",
+      "sha256": "2b4819e589ab0e18a478e5736320aebb284024b6e2eb2ed509c39c91af6a8472"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/ipvs-sysctl.rst",
+      "sha256": "ec2442a24960ef768bcdb4c3d68eaca6489222f8fa5b51381fc25f7306ec145a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/mpls-sysctl.rst",
+      "sha256": "00885c3a81a1ebd6f5d3e094008ed2d5232cc6f56a3604dd07499549945e9ce0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/mptcp-sysctl.rst",
+      "sha256": "03e59c9ba9b55ca95d082ad3ea23d0fcea14a4288aca210a4e9a6049b59e3890"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/netfilter-sysctl.rst",
+      "sha256": "6b3c4ea3af35683f5db1a9d1f32a24b730db50051f16de64c0e32d38a456b69f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/nf_conntrack-sysctl.rst",
+      "sha256": "fd56e7342ab8e485b5c1db2b439a7edaf1c08cd5dbb44603e922e049e3b6d0d7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/seg6-sysctl.rst",
+      "sha256": "30115083233691d61d1cadd5f2d047dc074d8459fa35098a89a0a1383ff165cc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc7/Documentation/networking/smc-sysctl.rst",
+      "sha256": "0ce0a4e90f11c0f6be4bba865583d4928379e450cfe50c74fe17ddf5a37620a3"
+    }
+  ],
+  "coverage": {
+    "sysctl": {
+      "properties": 604,
+      "untyped": 236,
+      "undescribed": 0,
+      "open": 1
+    }
+  },
+  "files": [
+    "sysctl.lean.schema.json",
+    "sysctl.nested.schema.json",
+    "sysctl.schema.json"
+  ],
+  "prerelease": true,
+  "app": "sysctl",
+  "schemas": {
+    "sysctl": {
+      "format": "conf",
+      "filenames": [
+        "**/sysctl.conf",
+        "**/sysctl.d/*.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
+}
