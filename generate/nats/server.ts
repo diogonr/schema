@@ -1,14 +1,24 @@
 // NATS publishes no schema of nats-server.conf: its keys are read from the parser, the `switch` statements of
 // server/opts.go.
-const path = require('node:path');
-const semver = require('semver');
-const { DIALECT, emit } = require('../../lib/emit.ts');
-const { download, github } = require('../../lib/upstream.ts');
-const { choose } = require('../../lib/versions.ts');
-const { parse, matches, string: literal } = require('../../lib/source.ts');
+import type { Schema } from '../../lib/emit.ts';
+import { cli, defineGenerator } from '../../lib/generator.ts';
+import { choice, document, many } from '../../lib/shape.ts';
+import { string as literal, matches, type Node, parse } from '../../lib/source.ts';
+import { githubReleases, semverVersioning } from '../../lib/versions.ts';
 
 const REPOSITORY = 'nats-io/nats-server';
-const SOURCES = ['server/opts.go', 'server/ocsp_peer.go', 'server/ocsp_responsecache.go'];
+
+// The nodes of a case of a key switch, and the keys it is for: undefined for `default`.
+interface Case {
+  names?: string[];
+  nodes: Node[];
+}
+
+// A `switch` over a key, and whether the parser folds the key's case.
+interface KeySwitch {
+  insensitive: boolean;
+  cases: Case[];
+}
 
 // Function and method declarations: the name and the body.
 const FUNCTION = `
@@ -16,16 +26,16 @@ const FUNCTION = `
   (method_declaration name: (field_identifier) @name body: (block) @body)`;
 
 // Function name to its body. A later file declares a name over an earlier one.
-function functions(roots) {
-  const found = new Map();
+function functions(roots: Node[]): Map<string, Node> {
+  const found = new Map<string, Node>();
   for (const root of roots) for (const { name, body } of matches(root, FUNCTION)) found.set(name.text, body);
   return found;
 }
 
 // The matches of a query under each of `nodes`, in order.
-const within = (nodes, query) => nodes.flatMap(node => matches(node, query));
+const within = (nodes: Node[], query: string) => nodes.flatMap(node => matches(node, query));
 // Whether a pattern matches under any of `nodes`.
-const has = (nodes, query) => within(nodes, query).length > 0;
+const has = (nodes: Node[], query: string) => within(nodes, query).length > 0;
 
 // `switch k {` or `switch strings.ToLower(mk) {`; a type switch is another node.
 const KEY_SWITCH = `
@@ -36,28 +46,28 @@ const KEY_SWITCH = `
         field: (field_identifier) @lower (#eq? @lower "ToLower"))
       arguments: (argument_list . (identifier) .)) @subject) @switch`;
 
-// The cases of a switch body: { names, nodes } with `names` undefined for `default`. Only a case of string literals is
-// a label: another case, such as `case x:`, is read as part of the case before it.
-function caseBodies(node) {
-  const cases = [];
-  for (const child of node.namedChildren) {
+// The cases of a switch body. Only a case of string literals is a label: another case, such as `case x:`, is read as
+// part of the case before it.
+function caseBodies(node: Node): Case[] {
+  const cases: Case[] = [];
+  for (const child of node.namedChildren as Node[]) {
     if (child.type === 'default_case') {
-      cases.push({ names: undefined, nodes: child.namedChildren });
+      cases.push({ nodes: child.namedChildren as Node[] });
       continue;
     }
     if (child.type !== 'expression_case') continue;
-    const values = child.childForFieldName('value').namedChildren;
-    const statements = child.namedChildren.filter(part => part.type !== 'expression_list');
+    const values = (child.childForFieldName('value') as Node).namedChildren as Node[];
+    const statements = (child.namedChildren as Node[]).filter(part => part.type !== 'expression_list');
     if (values.every(value => value.type === 'interpreted_string_literal'))
-      cases.push({ names: values.map(literal), nodes: statements });
+      cases.push({ names: values.map(value => literal(value)), nodes: statements });
     else cases.at(-1)?.nodes.push(child);
   }
   return cases;
 }
 
 // The `switch` statements over a key under `nodes`, each with its cases.
-function switches(nodes) {
-  const found = [];
+function switches(nodes: Node[]): KeySwitch[] {
+  const found: KeySwitch[] = [];
   for (const { switch: statement, subject } of within(nodes, KEY_SWITCH)) {
     if (statement.childForFieldName('initializer')) continue;
     const cases = caseBodies(statement);
@@ -67,25 +77,28 @@ function switches(nodes) {
 }
 
 // The key switch of a function: the one with the most cases.
-const keySwitch = body => switches([body]).sort((a, b) => b.cases.length - a.cases.length)[0];
+const keySwitch = (body: Node): KeySwitch | undefined =>
+  switches([body]).sort((a, b) => b.cases.length - a.cases.length)[0];
 
-const string = { type: 'string' },
-  boolean = { type: 'boolean' },
-  _integer = { type: 'integer' };
-const strings = { type: 'array', items: string };
-const oneOrMore = { anyOf: [string, strings] };
-const duration = {
+const string: Schema = { type: 'string' },
+  boolean: Schema = { type: 'boolean' };
+const strings: Schema = { type: 'array', items: string };
+const oneOrMore = many(string);
+const duration: Schema = {
   type: ['string', 'integer'],
   description: 'A Go duration such as "2m"; a bare number is seconds (deprecated).',
 };
-const listen = { type: ['integer', 'string'], description: 'A port, or "host:port".' };
-const size = {
+const listen: Schema = { type: ['integer', 'string'], description: 'A port, or "host:port".' };
+const size: Schema = {
   type: ['integer', 'string'],
   pattern: '^(-?[0-9]+[KMGT])?$',
   description: 'Bytes, or a string ending in K, M, G or T.',
 };
-const enabled = { type: 'string', pattern: '^([Ee][Nn][Aa][Bb][Ll][Ee][Dd]?|[Dd][Ii][Ss][Aa][Bb][Ll][Ee][Dd]?)$' };
-const TYPES = {
+const enabled: Schema = {
+  type: 'string',
+  pattern: '^([Ee][Nn][Aa][Bb][Ll][Ee][Dd]?|[Dd][Ii][Ss][Aa][Bb][Ll][Ee][Dd]?)$',
+};
+const TYPES: Record<string, string> = {
   int64: 'integer',
   float64: 'number',
   string: 'string',
@@ -95,9 +108,9 @@ const TYPES = {
   'map[string]any': 'object',
 };
 // Read before the switch, so their case asserts nothing.
-const VALUES = { system: { type: 'string' }, system_account: { type: 'string' } };
+const VALUES: Record<string, Schema> = { system: { type: 'string' }, system_account: { type: 'string' } };
 // Maps whose keys are the user's own, by the key that holds them.
-const MAPS = {
+const MAPS: Record<string, Schema> = {
   server_metadata: string,
   feature_flags: boolean,
   default_js_domain: string,
@@ -105,12 +118,12 @@ const MAPS = {
   headers: string,
 };
 
-// `port` as a pattern that accepts any case: `[Pp][Oo][Rr][Tt]`.
-const insensitive = name => name.replace(/[a-z]/g, c => `[${c.toUpperCase()}${c}]`);
+// `port` as a pattern that accepts any case: `[Pp][Oo][Rr][Tt]`. Not shape.anyCase, which writes `[pP]`.
+const insensitive = (name: string) => name.replace(/[a-z]/g, c => `[${c.toUpperCase()}${c}]`);
 
-const list = items => ({ type: 'array', items });
-const either = (...anyOf) => ({ anyOf });
-const map = values => ({ type: 'object', additionalProperties: values });
+const list = (items: Schema): Schema => ({ type: 'array', items });
+const either = (...anyOf: Schema[]): Schema => ({ anyOf });
+const map = (values: Schema): Schema => ({ type: 'object', additionalProperties: values });
 
 // What a `default` case does when it refuses unknown keys, such as `err := &unknownConfigFieldErr{` or
 // `return &configErr{tk, "unsupported field"}`: the type it makes, a return of `&configErr{…}`, or what it says.
@@ -124,9 +137,9 @@ const USED_VARIABLE = `(call_expression
   function: (selector_expression field: (field_identifier) @name (#eq? @name "IsUsedVariable")))`;
 
 // Whether unknown keys are refused, and the patterns that still let some through.
-function strictness(found, fallback, names) {
+function strictness(found: KeySwitch, fallback: Node[], names: string[]) {
   const closed = has(fallback, REFUSES_UNKNOWN);
-  const patterns = {};
+  const patterns: Record<string, Schema> = {};
   if (closed) {
     // The parser folds case, and lets an unknown key pass when it is a variable used elsewhere.
     if (found.insensitive) patterns[`^(${names.map(insensitive).join('|')})$`] = {};
@@ -149,8 +162,8 @@ const ASSERTION = '(type_assertion_expression operand: (_) @operand type: (_) @t
 const NAME = '[(identifier) (field_identifier)] @name';
 
 // The value of a looked-up key, from the code between its lookup and the next one: the nodes that start there.
-function lookedUpValue(nodes, from, to) {
-  const inside = node => node.startIndex >= from && node.startIndex < to;
+function lookedUpValue(nodes: Node[], from: number, to: number): Schema {
+  const inside = (node: Node) => node.startIndex >= from && node.startIndex < to;
   if (within(nodes, NAME).some(({ name }) => inside(name) && name.text === 'parseDuration')) return duration;
   const asserted = within(nodes, ASSERTION)
     .filter(({ assertion, type }) => inside(assertion) && ['int64', 'string', 'bool'].includes(type.text))
@@ -159,9 +172,9 @@ function lookedUpValue(nodes, from, to) {
 }
 
 // Keys that are looked up by name, not switched over: every value is optional and nothing is refused.
-function lookups(nodes) {
+function lookups(nodes: Node[]): Schema | undefined {
   const found = within(nodes, LOOKUP).filter(({ name }) => /^\w+$/.test(literal(name)));
-  if (!found.length) return found.length;
+  if (!found.length) return;
   const properties = found.map(({ lookup, name }, i) => [
     literal(name),
     lookedUpValue(nodes, lookup.startIndex, found[i + 1]?.lookup.startIndex ?? Number.POSITIVE_INFINITY),
@@ -180,13 +193,13 @@ const PARSER = /^(parse|getTLS|getStorage)/;
 const CHECKS = ['parseURL', 'parseCipher', 'parseCurvePreferences', 'parseInt'];
 
 // The functions called under `nodes`, by name, in order.
-const calls = nodes => within(nodes, CALL).map(({ name }) => name.text);
+const calls = (nodes: Node[]) => within(nodes, CALL).map(({ name }) => name.text);
 // Whether `nodes` call `operand.name(`, or `name(` of any operand.
-const callsMethod = (nodes, name, operand) =>
+const callsMethod = (nodes: Node[], name: string, operand?: string) =>
   within(nodes, QUALIFIED_CALL).some(found => found.name.text === name && (!operand || found.operand.text === operand));
 
 // The parsers a case calls that decide what its value may be.
-const calledParsers = nodes => calls(nodes).filter(name => PARSER.test(name) && !CHECKS.includes(name));
+const calledParsers = (nodes: Node[]) => calls(nodes).filter(name => PARSER.test(name) && !CHECKS.includes(name));
 
 // `switch v := v.(type) {`, over a value rather than a key.
 const TYPE_SWITCH = '(type_switch_statement value: (identifier) @value (#match? @value "^(v|mv|dmv)$")) @switch';
@@ -197,32 +210,31 @@ const REPORTS = `
   ((field_identifier) @name (#eq? @name "Errorf"))`;
 
 // The JSON types named by the cases of a type switch, in order and without repeats.
-function switchedTypes(statement) {
-  const goTypes = statement.namedChildren
+function switchedTypes(statement: Node): string[] {
+  const goTypes = (statement.namedChildren as Node[])
     .filter(child => child.type === 'type_case')
-    .flatMap(child => child.childrenForFieldName('type').map(type => type.text))
+    .flatMap(child => child.childrenForFieldName('type').map(type => (type as Node).text))
     .filter(type => TYPES[type]);
-  const known = [...new Set(goTypes)];
-  return [...new Set(known.map(type => TYPES[type]))];
+  return [...new Set(goTypes.map(type => TYPES[type]))];
 }
 
 // An assertion such as `v.(string)` or `mv.(map[string]any)` on a value being read.
 const ASSERTED = ['v', 'mv', 'dmv', 'pv', 'r', 'iv', 'uv'];
 const ASSERTED_TYPES = ['int64', 'string', 'bool', '[]any', 'map[string]any'];
 // The types the values under `nodes` are asserted to be, in order.
-const assertions = nodes =>
+const assertions = (nodes: Node[]) =>
   within(nodes, ASSERTION)
     .filter(({ operand, type }) => ASSERTED.includes(operand.text) && ASSERTED_TYPES.includes(type.text))
     .map(({ type }) => type.text);
 // Whether anything under `nodes` is asserted to be `type`.
-const asserts = (nodes, type) => within(nodes, ASSERTION).some(found => found.type.text === type);
+const asserts = (nodes: Node[], type: string) => within(nodes, ASSERTION).some(found => found.type.text === type);
 
 // A comparison `x > limit`: the left side and the limit.
 const GREATER = '(binary_expression left: (_) @left operator: ">" right: (_) @right)';
 
 // The range a case checks a number against.
-function bounds(nodes) {
-  const range = {};
+function bounds(nodes: Node[]): Schema {
+  const range: Schema = {};
   for (const { left, right } of within(nodes, GREATER)) {
     if (right.text === '1<<31-1') range.maximum = 2147483647;
     if (left.text === 'n' && right.text === 'math.MaxUint8') Object.assign(range, { minimum: 1, maximum: 255 });
@@ -232,27 +244,50 @@ function bounds(nodes) {
 }
 
 // The value of a case that calls no parser: its type assertions say what it takes.
-function assertedValue(nodes) {
+function assertedValue(nodes: Node[]): Schema {
   const asserted = [...new Set(assertions(nodes))];
   if (asserted.includes('[]any')) return asserts(nodes, 'string') ? strings : { type: 'array' };
   if (asserted.length !== 1) return {};
   return { type: TYPES[asserted[0]], ...bounds(nodes) };
 }
 
-function server(roots) {
-  const all = functions(roots);
-  const definitions = {};
+// Parsers whose block has the name of the function.
+const BLOCKS = [
+  'parseCluster',
+  'parseGateway',
+  'parseLeafNodes',
+  'parseLeafAuthorization',
+  'parseAuthorization',
+  'parseJetStreamLimits',
+  'parseJetStreamLimitsBatch',
+  'parseJetStreamTPM',
+  'parseWebsocket',
+  'parseMQTT',
+  'parseSimpleAuth',
+  'parseAuthCallout',
+  'parseUserPermissions',
+  'parseAccountLimits',
+  'parseProxies',
+  'parseAccount',
+  'parseOCSPResponseCache',
+  'parseOCSPPeer',
+];
 
-  const body = name => {
-    if (!all.has(name)) throw new Error(`No func ${name}`);
-    return all.get(name);
+function server(roots: Node[]): Schema {
+  const all = functions(roots);
+  const definitions: Record<string, Schema> = {};
+
+  const body = (name: string): Node => {
+    const found = all.get(name);
+    if (!found) throw new Error(`No func ${name}`);
+    return found;
   };
 
   // The object a key switch reads. Unknown keys are refused only where its `default` refuses them.
-  function object(found) {
-    const properties = {};
-    const names = [];
-    let fallback = [];
+  function object(found: KeySwitch): Schema {
+    const properties: Record<string, Schema> = {};
+    const names: string[] = [];
+    let fallback: Node[] = [];
     for (const item of found.cases) {
       if (!item.names) {
         fallback = item.nodes;
@@ -276,7 +311,7 @@ function server(roots) {
   }
 
   // A reference to the definition of a block parser, read on first use.
-  const block = name => {
+  const block = (name: string): Schema => {
     if (!(name in definitions)) {
       // Taken before reading, so that a parser that reaches itself does not recurse.
       definitions[name] = {};
@@ -287,45 +322,23 @@ function server(roots) {
     return { $ref: `#/definitions/${name}` };
   };
 
-  // Parsers whose block has the name of the function.
-  const BLOCKS = [
-    'parseCluster',
-    'parseGateway',
-    'parseLeafNodes',
-    'parseLeafAuthorization',
-    'parseAuthorization',
-    'parseJetStreamLimits',
-    'parseJetStreamLimitsBatch',
-    'parseJetStreamTPM',
-    'parseWebsocket',
-    'parseMQTT',
-    'parseSimpleAuth',
-    'parseAuthCallout',
-    'parseUserPermissions',
-    'parseAccountLimits',
-    'parseProxies',
-    'parseAccount',
-    'parseOCSPResponseCache',
-    'parseOCSPPeer',
-  ];
-
-  const writeDeadlinePolicy = () => {
+  const writeDeadlinePolicy = (): Schema => {
     const values = matches(
       body('parseWriteDeadlinePolicy'),
       '(expression_case value: (expression_list . (interpreted_string_literal) @value .))',
     )
       .map(({ value }) => literal(value))
       .filter(value => /^\w+$/.test(value));
-    return { type: 'string', enum: values };
+    return choice(values);
   };
 
-  const accountMappings = () => {
+  const accountMappings = (): Schema => {
     const destination = block('parseAccountMapDest');
     return map(either(string, destination, list(destination)));
   };
 
   // What each block parser accepts.
-  const PARSERS = {
+  const PARSERS: Record<string, () => Schema> = {
     ...Object.fromEntries(BLOCKS.map(name => [name, () => block(name)])),
     getTLSConfig: () => block('parseTLS'),
     parseTLS: () => block('parseTLS'),
@@ -357,12 +370,12 @@ function server(roots) {
   };
 
   // The value of a case with a type switch. `nested` is the key switch inside it, if any.
-  function typeSwitched(statement, called, nested) {
+  function typeSwitched(statement: Node, called: string[], nested: KeySwitch | undefined): Schema {
     // A type switch is exhaustive only when its `default` reports the other types.
     const fallback = matches(statement, '(default_case) @fallback')[0]?.fallback;
     if (!fallback || !matches(statement, REPORTS).some(({ name }) => name.startIndex > fallback.startIndex)) return {};
 
-    const branch = type => {
+    const branch = (type: string): Schema => {
       if (type === 'array') {
         const ofStrings =
           asserts([statement], 'string') ||
@@ -381,7 +394,7 @@ function server(roots) {
   }
 
   // The schema of the value one case of a key switch reads.
-  function infer(item, key) {
+  function infer(item: Case, key: string): Schema {
     const { nodes } = item;
     const called = calledParsers(nodes);
     const unknown = called.find(name => !PARSERS[name]);
@@ -398,7 +411,7 @@ function server(roots) {
       const isList = asserts(nodes, '[]any');
       return isList ? list(object(nested)) : object(nested);
     }
-    if (called.includes('parseURLs') && called.includes('parseURL')) return either(string, strings);
+    if (called.includes('parseURLs') && called.includes('parseURL')) return oneOrMore;
     if (called.length) return PARSERS[called[0]]();
     if (callsMethod(nodes, 'ParseDuration', 'time'))
       return { type: 'string', description: 'A Go duration such as "2m".' };
@@ -408,44 +421,39 @@ function server(roots) {
 
   // Latency is read by lookups, and its subject is required.
   definitions.latency = { ...lookups([body('parseServiceLatency')]), required: ['subject'] };
-  const root = object(keySwitch(body('processConfigFileLine')));
-  return {
-    $schema: DIALECT,
+  const root = object(keySwitch(body('processConfigFileLine')) as KeySwitch);
+  return document({
     title: 'nats-server.conf',
     description: 'The nats-server configuration as a JSON object, blocks as objects, variables resolved.',
     ...root,
     definitions,
-  };
+  });
 }
 
-const convert = async sources =>
-  new Map([['server', server(await Promise.all(sources.map(source => parse('go', source))))]]);
-
-// Releases, newest version first.
-async function releases() {
-  return (await github(`${REPOSITORY}/releases?per_page=100`))
-    .filter(item => !item.draft && semver.valid(item.tag_name))
-    .map(item => ({
-      version: item.tag_name,
-      prerelease: item.prerelease || !!semver.prerelease(item.tag_name),
-      published: Date.parse(item.published_at),
-    }))
-    .sort((a, b) => semver.rcompare(a.version, b.version));
+export async function convert(sources: string[]): Promise<Schema> {
+  return server(await Promise.all(sources.map(source => parse('go', source))));
 }
-const recent = async since => choose(await releases(), since, 'nats-server');
 
-async function main(version, out = path.join(__dirname, '../../nats/server')) {
-  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'nats-server')[0].version;
-  const raw = (repository, tag, file) => `https://raw.githubusercontent.com/${repository}/${tag}/${file}`;
-  const sources = await Promise.all(SOURCES.map(file => download(raw(REPOSITORY, version, file))));
-  const documents = await convert(sources);
-  const root = documents.get('server').properties;
-  const count = Object.keys(root).length;
-  const expected = ['port', 'jetstream', 'accounts', 'authorization', 'tls'];
-  if (count < 90 || !expected.every(key => root[key])) throw new Error(`Incomplete parse: ${count} keys`);
-  const license = `${REPOSITORY} ${version}\n\n${await download(raw(REPOSITORY, version, 'LICENSE'))}`;
-  emit(out, { schemas: Object.fromEntries(documents), license, version, source: raw(REPOSITORY, version, SOURCES[0]) });
-  console.log(`nats-server ${version}: ${count} keys`);
-}
-module.exports = { convert, main, recent };
-if (require.main === module) main(process.argv[2]);
+const generator = defineGenerator({
+  app: 'nats',
+  repository: REPOSITORY,
+  versions: githubReleases(REPOSITORY, { versioning: semverVersioning, pages: 1 }),
+  // A later file declares a name over an earlier one.
+  sources: {
+    options: 'server/opts.go',
+    peer: 'server/ocsp_peer.go',
+    responses: 'server/ocsp_responsecache.go',
+    license: 'LICENSE',
+  },
+  convert: async ({ options, peer, responses, license }, { release }) => ({
+    schemas: { server: await convert([options, peer, responses]) },
+    // The licence names the repository and release it belongs to.
+    // shared: Output has no `license`; `details` reaches emit all the same.
+    details: { license: `${REPOSITORY} ${release.version}\n\n${license}` },
+  }),
+  expect: { server: { keys: 90, has: ['port', 'jetstream', 'accounts', 'authorization', 'tls'] } },
+  source: 'options',
+});
+
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);
