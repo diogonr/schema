@@ -28,6 +28,95 @@ const WIDTHS = {
   safe_atou64: { minimum: 0 },
 };
 
+// The JSON types behind the labels of unit_dump_config_items(), systemd's own table of what a parser reads. A label
+// that is missing here fails the run; one without a type also takes a boolean, so it narrows nothing.
+const LABELS = {
+  BOOLEAN: 'boolean',
+  INTEGER: 'integer',
+  LONG: 'integer',
+  UNSIGNED: 'integer',
+  // Text that may be written as a bare number.
+  ...Object.fromEntries(
+    [
+      'CPUAFFINITY',
+      'ERRNO',
+      'LIMIT',
+      'MODE',
+      'NANOSECONDS',
+      'SECONDS',
+      'SIGNAL',
+      'SIZE',
+      'SOCKET [...]',
+      'STATUS',
+      'STRING',
+      'STRING [...]',
+      'TIMER',
+      'TOS',
+    ].map(label => [label, ['string', 'number']]),
+  ),
+  ...Object.fromEntries(
+    [
+      'ACCESS',
+      'ACTION',
+      'ARCHS',
+      'BOUNDINGSET',
+      'BPF_DELEGATE_ATTACHMENTS',
+      'BPF_DELEGATE_COMMANDS',
+      'BPF_DELEGATE_MAPS',
+      'BPF_DELEGATE_PROGRAMS',
+      'CPUSCHEDPOLICY',
+      'CPUSCHEDPRIO',
+      'CPUWEIGHT',
+      'DEVICE',
+      'DEVICELATENCY',
+      'DEVICEWEIGHT',
+      'ENVIRON',
+      'FACILITY',
+      'FAMILIES',
+      'FILE',
+      'FILESYSTEMS',
+      'INPUT',
+      'IOCLASS',
+      'IOPRIORITY',
+      'KILLMODE',
+      'LABEL',
+      'LEVEL',
+      'MOUNTFLAG',
+      'NETWORKINTERFACE',
+      'NICE',
+      'NODE',
+      'OOMSCOREADJUST',
+      'OUTPUT',
+      'PATH',
+      'PATH [...]',
+      'PATH [ARGUMENT [...]]',
+      'PATH[:PATH[:OPTIONS]] [...]',
+      'PERSONALITY',
+      'POLICY',
+      'REGEX',
+      'SECUREBITS',
+      'SERVICE',
+      'SERVICEEXITTYPE',
+      'SERVICERESTART',
+      'SERVICERESTARTMODE',
+      'SERVICETYPE',
+      'SLICE',
+      'SOCKETBIND',
+      'SOCKETS',
+      'SYSCALLS',
+      'TIMEOUTMODE',
+      'UNIT',
+      'UNIT [...]',
+      'URL',
+      'WEIGHT',
+    ].map(label => [label, 'string']),
+  ),
+  CONDITION: undefined,
+  NAMESPACES: undefined,
+  NOTSUPPORTED: undefined,
+  OTHER: undefined,
+};
+
 const DEFINITION = /^[A-Za-z_][\w \t*]*?[ \t*\n](\w+)\s*\(([^;{}()]*(?:\([^()]*\)[^;{}()]*)*)\)\s*(?:_\w+_\s*)?\{/gm;
 const CONFIG_PARSE =
   /^(?:static )?DEFINE_(?:CONFIG_PARSE(_ENUM_FULL|_ENUM_WITH_DEFAULT|_ENUMV|_ENUM|_PTR)?|SETTER)\(\s*(\w+)\s*,\s*(\w+)/gm;
@@ -292,6 +381,21 @@ function reader(files) {
     return found.every(Boolean) ? found.reduce(union) : undefined;
   }
 
+  // Parser to the type systemd itself gives it.
+  function labels() {
+    const found = source.functions.get('unit_dump_config_items')?.[0];
+    if (!found) return new Map();
+    used.add(found.file);
+    const entries = [...found.code().matchAll(/\{\s*(config_parse_\w+),\s*"([^"]*)"\s*\}/g)];
+    return new Map(
+      entries.map(([, parser, label]) => {
+        if (!Object.hasOwn(LABELS, label)) throw new Error(`Unknown label of ${parser}: ${label}`);
+        return [parser, LABELS[label]];
+      }),
+    );
+  }
+  const labelled = labels();
+
   // The schema of a parser's value, or undefined when it cannot be told.
   function parserSchema(parser) {
     const defined = pick(source.parsers, parser);
@@ -308,7 +412,9 @@ function reader(files) {
       found = accepts(name, 0, file);
       if (found && kind === '_ENUM_WITH_DEFAULT') found = union(found, accepted({ words: [''] }));
     }
-    return found && schema(found);
+    if (found) return schema(found);
+    const type = labelled.get(parser);
+    return type && { type };
   }
   // `used` lists the files the answers so far came from.
   return Object.assign(parserSchema, { used });

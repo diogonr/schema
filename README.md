@@ -195,7 +195,7 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
   them. Enum settings give only their default. Options of `.idea/*.xml`, inspections and `.editorconfig` `ij_*` keys
   are not covered.
 - **ini, sysctl, ssh and tmux files** are not JSON: their schemas describe a JSON view of them.
-- **systemd**: booleans, enum choices and number ranges come from the parsers' C source, and a value is narrowed only where every use of it is understood. Time spans, sizes, lists, paths and other keys take text, a number or a boolean. Numbers written in hexadecimal are not accepted where a key is an integer.
+- **systemd**: booleans, enum choices and number ranges come from the parsers' C source and systemd's own table of parser types, and a value is narrowed only where every use of it is understood. Time spans, sizes, lists, paths and other keys take text, a number or a boolean. Numbers written in hexadecimal are not accepted where a key is an integer.
 - **quadlet**: a type is narrowed only where the parser makes it certain; every other key takes text, a number or a boolean.
 - **sysctl**: only the networking documents state types. **git**: most keys are untyped. Both allow unknown keys.
 - **openssh**: `Host` and `Match` blocks cannot be expressed.

@@ -302,6 +302,13 @@ function manPages(spec, section) {
   return spec.page ? [spec.page, ...(spec.also?.[section] || [])] : [];
 }
 
+// SchemaStore's label for a key no man page names. One that is only named elsewhere, under another section's title,
+// is left without a description.
+const undocumented = (key, pages) =>
+  [...pages.values()].some(page => [...page.keys()].some(id => id === key || id.endsWith(`.${key}`)))
+    ? undefined
+    : 'UNDOCUMENTED.';
+
 // `found` is Key to parser for the section, `pages` page name to its descriptions.
 function sectionSchema(spec, name, found, pages, read) {
   const names = manPages(spec, name);
@@ -314,7 +321,9 @@ function sectionSchema(spec, name, found, pages, read) {
     type: 'object',
     additionalProperties: false,
     patternProperties: EXTENSION,
-    properties: Object.fromEntries([...found].map(([key, entry]) => [key, property(entry, description(key), read)])),
+    properties: Object.fromEntries(
+      [...found].map(([key, entry]) => [key, property(entry, description(key) || undocumented(key, pages), read)]),
+    ),
   };
   return REPEATABLE.has(name) ? { anyOf: [object, { type: 'array', items: object }] } : object;
 }
@@ -426,7 +435,7 @@ function checkComplete(file, spec, sections) {
     ? Object.entries(sections).filter(([name]) => name !== 'Install')
     : [[spec.main, Object.values(sections).flat()]];
   for (const [name, properties] of checked) {
-    const described = properties.filter(p => p.description).length;
+    const described = properties.filter(p => p.description !== 'UNDOCUMENTED.').length;
     if (described < properties.length / 2) throw new Error(`Incomplete man parse for ${file} [${name}]`);
   }
 }
@@ -460,6 +469,7 @@ function checkTyped(service) {
     Nice: found => found.anyOf?.[0].minimum === -20,
     OOMScoreAdjust: found => found.anyOf?.[0].maximum === 1000,
     CPUWeight: found => found.anyOf?.[1].enum.includes('idle'),
+    ExecStart: found => found.type === 'string',
   };
   for (const [key, holds] of Object.entries(expected))
     if (!holds(value(key) || {})) throw new Error(`Incomplete parser parse: ${key}`);

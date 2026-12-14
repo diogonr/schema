@@ -1215,8 +1215,25 @@ int parse_sec(const char *t, usec_t *usec) {
   assert.equal(read('config_parse_span'), undefined);
   assert.throws(() => read('config_parse_gone'), /Unknown parser/);
 
+  // systemd's own labels type what the analysis leaves open.
+  const dump = label =>
+    reader({
+      'src/core/load-fragment.c': `void unit_dump_config_items(FILE *f) {
+        { config_parse_x, "${label}" },
+}
+int config_parse_x(const char *rvalue) {
+        return 0;
+}
+`,
+    })('config_parse_x');
+  assert.deepEqual(dump('PATH'), { type: 'string' });
+  assert.deepEqual(dump('SECONDS'), { type: ['string', 'number'] });
+  assert.equal(dump('CONDITION'), undefined);
+  assert.throws(() => dump('NEW'), /Unknown label/);
+
   const { service } = systemd.convert('Service.Nice, config_parse_nice, 0, 0\n', {}, read);
   assert.equal(service.properties.Service.properties.Nice.anyOf[0].anyOf[0].minimum, -20);
+  assert.equal(service.properties.Service.properties.Nice.description, 'UNDOCUMENTED.');
 
   const enumOf = table => reader({ 'src/a.c': `DEFINE_CONFIG_PARSE_ENUM(config_parse_x, x, X);\n${table}` });
   assert.throws(() => enumOf('')('config_parse_x'), /Unknown enum/);
