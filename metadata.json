@@ -3,7 +3,7 @@
   "version": "V_10_6_P2",
   "source": "https://github.com/openssh/openssh-portable/tree/V_10_6_P2",
   "generator": {
-    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
+    "revision": "ef1e0a3e5e3ebc939c9cc40a990cd579ad4901786eca019194440638804bc725",
     "method": "parsers and manuals"
   },
   "sources": [
