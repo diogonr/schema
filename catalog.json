@@ -1030,7 +1030,8 @@
         "v4.0.7": "https://raw.githubusercontent.com/diogonr/schemas/e44a21d9653aacd8ae384ab332cf8698cac684b58fc6d88c10a4596cbdc1a89a/rabbitmq.schema.json",
         "v4.3.8": "https://raw.githubusercontent.com/diogonr/schemas/bd5f07aec6255e9f4977dd138430f5e74a35752396f64f5e24d3b1e616f54f1d/rabbitmq.schema.json",
         "v4.3.9": "https://raw.githubusercontent.com/diogonr/schemas/9a3c93287a553d1df4b50890123e7a368c356b7bf636e1b84eb7d69d18e84a68/rabbitmq.schema.json",
-        "v4.4.1": "https://raw.githubusercontent.com/diogonr/schemas/eaffb435b4f81d3df63c44f8da0493fdacc466e9084abaff8621fb3cca810fe2/rabbitmq.schema.json"
+        "v4.4.1": "https://raw.githubusercontent.com/diogonr/schemas/eaffb435b4f81d3df63c44f8da0493fdacc466e9084abaff8621fb3cca810fe2/rabbitmq.schema.json",
+        "v4.4.2": "https://raw.githubusercontent.com/diogonr/schemas/4b9f98933cf1cc118b5271823bb4e847c8c5f95bc598db7ed00121f84b2706d0/rabbitmq.schema.json"
       }
     },
     {
