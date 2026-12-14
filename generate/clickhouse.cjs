@@ -2,7 +2,7 @@
 // Both schemas describe the configuration as YAML, or XML turned into JSON: elements are keys, attributes `@name`.
 const path = require('node:path');
 const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
-const { parse, matches, match } = require('../lib/source.cjs');
+const { parse, matches, match } = require('../lib/source.ts');
 
 const REPOSITORY = 'ClickHouse/ClickHouse';
 const SOURCES = {

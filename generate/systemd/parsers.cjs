@@ -2,7 +2,7 @@
 // spellings and the range checks of numbers. A value is only narrowed when every use of it is understood, so a parser
 // that reads it any other way (a time span, a size, a list, a path) stays untyped.
 const { Parser } = require('web-tree-sitter');
-const { grammar, matches, match, string } = require('../../lib/source.cjs');
+const { grammar, matches, match, string } = require('../../lib/source.ts');
 
 // Constants of libc and the kernel's headers, which the tree does not carry.
 const EXTERNAL = {

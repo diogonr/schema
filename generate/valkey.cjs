@@ -3,7 +3,7 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
-const { parse, matches, match, string } = require('../lib/source.cjs');
+const { parse, matches, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'valkey-io/valkey';
 

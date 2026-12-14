@@ -182,6 +182,14 @@ test('publish: every app it runs has a generator where the build looks for one',
   // The build takes these from an editor or an IDE, through generators of other names.
   const shared = { goland: 'jetbrains/goland', idea: 'jetbrains/idea' };
   for (const app of APPS) {
+    // A declared generator (generate/APP.ts), or one still written as `main` and `recent`.
+    const declared = path.join(ROOT, 'generate', `${folder(app)}.ts`);
+    if (fs.existsSync(declared)) {
+      const { default: generator } = require(declared);
+      assert.equal(generator.app, app, `${declared} declares ${generator.app}`);
+      assert.equal(typeof generator.versions, 'function', `${app}: no versions`);
+      continue;
+    }
     const file = path.join(ROOT, 'generate', `${shared[app] ?? folder(app)}.cjs`);
     assert.ok(fs.existsSync(file), `${app}: no ${file}`);
     assert.equal(typeof require(file).main, 'function', `${app}: no main`);

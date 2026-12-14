@@ -1,7 +1,7 @@
 // Ghostty publishes no schema. Its options are the fields of `Config` in Config.zig, with their docs.
 const path = require('node:path');
 const { DIALECT, download, release, emit } = require('../lib/schema.cjs');
-const { parse, matches, string } = require('../lib/source.cjs');
+const { parse, matches, string } = require('../lib/source.ts');
 
 const SCALAR = ['string', 'number', 'boolean'];
 

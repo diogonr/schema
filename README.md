@@ -170,7 +170,7 @@ validate the file itself (JSON, JSONC, YAML, TOML). For other formats the schema
 
 ## Generate
 
-Every app is one command, `node generate/APP.cjs [VERSION]`, taking the latest stable version by default. Needs Node 26. Related apps share a vendor folder (`jetbrains/`, `grafana/`, `podman/`, `apple/`, `nats/`, `1password/`); there, use `VENDOR/APP`. Version tags keep the app's name (`idea/VERSION`).
+Every app is one command, `node generate/APP.cjs [VERSION]` (or `generate/APP.ts`, for the generators [declared](#generators) with `defineGenerator`), taking the latest stable version by default. Needs Node 26. Related apps share a vendor folder (`jetbrains/`, `grafana/`, `podman/`, `apple/`, `nats/`, `1password/`); there, use `VENDOR/APP`. Version tags keep the app's name (`idea/VERSION`).
 
 ```sh
 npm ci --ignore-scripts
@@ -192,6 +192,16 @@ node publish.cjs verify                 # download what the index and catalog na
 | `zed`                                 | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
 
 `vscode` and `zed` open a window with a throwaway profile for a few seconds on macOS. A daily workflow publishes everything except `goland`, `idea` and `zed`, which download a whole IDE or editor: build those by naming them. `GITHUB_TOKEN` avoids GitHub's low anonymous rate limit.
+
+### Generators
+
+A generator in TypeScript declares only what is specific to its app with `defineGenerator`
+([`lib/generator.ts`](lib/generator.ts)): its `versions`, the upstream `sources` to read, how to `convert` them, and
+what a complete result has (`expect`: a key count, keys that must be there, the share described). The runner chooses the
+versions (those published in the last 31 days, else the newest stable one), downloads and records the sources, checks
+the result, and writes the release. Shared release lists are in [`lib/versions.ts`](lib/versions.ts). Node 26 runs the
+TypeScript as it is, so only syntax it can strip is allowed (`erasableSyntaxOnly`); `npm run lint` also runs `tsc`.
+Generators still written as `generate/APP.cjs` export `main(version, out)` and `recent(since)` and move over in turn.
 
 [`lib/minimize.cjs`](lib/minimize.cjs) keeps the output small: one self-contained file, no indentation, repeated
 subschemas shared, union branches that differ only in values merged, and registry bookkeeping dropped. A `$ref` with

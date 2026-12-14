@@ -3,7 +3,7 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, download, github, emit, newestStable } = require('../../lib/schema.cjs');
-const { parse } = require('../../lib/source.cjs');
+const { parse } = require('../../lib/source.ts');
 const go = require('../../lib/go.cjs');
 
 const REPOSITORY = 'grafana/grafana';

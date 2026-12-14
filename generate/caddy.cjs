@@ -7,7 +7,7 @@ const semver = require('semver');
 const JSZip = require('jszip');
 const { DIALECT, bytes, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
 const go = require('./caddy/go.cjs');
-const { matches, string: literal } = require('../lib/source.cjs');
+const { matches, string: literal } = require('../lib/source.ts');
 
 const REPOSITORY = 'caddyserver/caddy';
 const MODULE = 'github.com/caddyserver/caddy/v2';

@@ -1,6 +1,6 @@
 # Grammars built here
 
-Tree-sitter grammars that no npm release ships as WebAssembly, built from a pinned upstream commit. `lib/source.cjs`
+Tree-sitter grammars that no npm release ships as WebAssembly, built from a pinned upstream commit. `lib/source.ts`
 loads them.
 
 ## tree-sitter-nix.wasm

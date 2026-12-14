@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, save, emit, github } = require('../lib/schema.cjs');
-const { parse, matches, match, string, firstBranches, declared } = require('../lib/source.cjs');
+const { parse, matches, match, string, firstBranches, declared } = require('../lib/source.ts');
 const others = require('./postgres/files.cjs');
 
 const REPOSITORY = 'postgres/postgres';

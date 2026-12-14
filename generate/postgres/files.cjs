@@ -2,7 +2,7 @@
 // pg_service.conf, read by libpq (fe-connect.c). Names and options come from the parsers, texts from the manual.
 // biome-ignore-all lint/suspicious/noThenProperty: `then` is a keyword of JSON Schema.
 const { DIALECT } = require('../../lib/schema.cjs');
-const { parse, matches, match, string, functions, firstBranches } = require('../../lib/source.cjs');
+const { parse, matches, match, string, functions, firstBranches } = require('../../lib/source.ts');
 
 // Markup that holds no running text.
 const UNREAD = /<!--[\s\S]*?-->|<(indexterm|footnote)\b[\s\S]*?<\/\1>/g;
