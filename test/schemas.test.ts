@@ -1,4 +1,3 @@
-// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,7 +6,7 @@ import { test } from 'node:test';
 import { Ajv } from 'ajv';
 import { published } from '../lib/corpus.ts';
 import { regressions } from '../lib/coverage.ts';
-import { flag, metadata, nest, write } from '../lib/emit.ts';
+import { flag, metadata, nest, type Schema, write } from '../lib/emit.ts';
 import { lenient } from '../lib/lenient.ts';
 import { fold, minimize } from '../lib/minimize.ts';
 import { strict } from '../lib/strict.ts';
@@ -90,7 +89,7 @@ test('minimize: folds value-only branches, but not overlapping oneOf ones', () =
 });
 
 test('write helpers: flag deprecation stated in upstream text', () => {
-  const schema = {
+  const schema: Schema = {
     properties: {
       a: { description: 'DEPRECATED: use b.' },
       b: { description: 'This option is deprecated.' },
@@ -100,7 +99,7 @@ test('write helpers: flag deprecation stated in upstream text', () => {
   };
   flag(schema);
   assert.deepEqual(
-    Object.values(schema.properties).map(p => Boolean(p.deprecated)),
+    Object.values<Schema>(schema.properties).map(p => Boolean(p.deprecated)),
     [true, true, true, false],
   );
 });
@@ -110,7 +109,7 @@ test('nest: splits dotted keys and keeps a value that is also a parent under _',
     additionalProperties: false,
     properties: { 'a.b': { type: 'boolean' }, 'a.b.c': { type: 'string' } },
   });
-  const b = nested.properties.a.properties.b;
+  const b = nested?.properties.a.properties.b;
   assert.deepEqual(b.properties._, { type: 'boolean', $comment: 'a.b' });
   assert.deepEqual(b.properties.c, { type: 'string', $comment: 'a.b.c' });
 });
@@ -122,7 +121,7 @@ test('nest: a closed schema with patterns is opened when they are dropped', () =
     patternProperties: { '^a\\.x': {} },
     properties: { 'a.b': { type: 'boolean' }, 'a.c': { type: 'boolean' } },
   });
-  assert.equal(nested.additionalProperties, true);
+  assert.equal(nested?.additionalProperties, true);
 });
 
 test('lenient: marks the fallbacks it adds, in both variants and in their branch, and no other', () => {
@@ -209,7 +208,7 @@ test('published schemas: valid offline, and each lean variant accepts what its f
   const all = published(ROOT);
   assert.ok(all.length > 50);
   for (const { app, name, variants } of all) {
-    const load = variant => JSON.parse(fs.readFileSync(variants[variant], 'utf8'));
+    const load = (variant: string): Schema => JSON.parse(fs.readFileSync(variants[variant], 'utf8'));
     // Both variants as `write` makes them from the full schema now, so a file published before a change of the build
     // is checked as its next build will be.
     const url = `file:///${name}`;
@@ -227,39 +226,45 @@ test('published schemas: valid offline, and each lean variant accepts what its f
         const raw =
           loaded.properties || loaded.allOf
             ? loaded
-            : loaded.anyOf?.find(branch => branch.type === 'object' && (branch.properties || branch.allOf)) || loaded;
+            : loaded.anyOf?.find((branch: Schema) => branch.type === 'object' && (branch.properties || branch.allOf)) ||
+              loaded;
         // Properties past a few hundred are split into groups under `allOf`.
         const full = {
           ...loaded,
-          properties: Object.assign({}, raw.properties, ...(raw.allOf || []).map(branch => branch.properties)),
+          properties: Object.assign(
+            {},
+            raw.properties,
+            ...(raw.allOf || []).map((branch: Schema) => branch.properties),
+          ),
         };
         // Each leaf names its key in `$comment`, or in `x-path` in files built before.
-        const keyOf = node => node.$comment ?? node['x-path'];
+        const keyOf = (node: Schema) => node.$comment ?? node['x-path'];
         // git's keys are listed a second time in lower case.
-        const members = node => {
+        const members = (node: Schema): Schema[] => {
           const names = Object.keys(node.properties || {});
-          return Object.entries(node.properties || {}).flatMap(([name, value]) =>
+          return Object.entries<Schema>(node.properties || {}).flatMap(([name, value]) =>
             app === 'git' && names.some(other => other !== name && other.toLowerCase() === name) ? [] : [value],
           );
         };
-        const walk = node => {
+        const walk = (node: Schema) => {
           if (keyOf(node) !== undefined) {
             const value = resolve(
               full,
               `#/properties/${encodeURIComponent(keyOf(node).replace(/~/g, '~0').replace(/\//g, '~1'))}`,
-            );
+            ) as Schema;
             const { $comment, 'x-path': path, ...rest } = node;
             assert.deepEqual(rest, value.$ref ? { allOf: [value] } : value, keyOf(node));
           } else for (const child of members(node)) walk(child);
         };
-        const paths = [];
-        const collect = node => (keyOf(node) !== undefined ? paths.push(keyOf(node)) : members(node).forEach(collect));
+        const paths: string[] = [];
+        const collect = (node: Schema) =>
+          keyOf(node) !== undefined ? paths.push(keyOf(node)) : members(node).forEach(collect);
         walk(load('nested'));
         collect(load('nested'));
         assert.deepEqual(paths.sort(), Object.keys(full.properties).sort());
       }
     } catch (error) {
-      error.message = `${app}/${name}: ${error.message}`;
+      if (error instanceof Error) error.message = `${app}/${name}: ${error.message}`;
       throw error;
     }
   }
@@ -272,12 +277,14 @@ test('nest: every key is reachable by its x-path, prefixes, `_` segments, slashe
     additionalProperties: false,
     properties: Object.fromEntries(keys.map(key => [key, { const: key }])),
   });
-  const found = {};
-  const walk = node =>
-    node.$comment !== undefined ? (found[node.$comment] = node.const) : Object.values(node.properties).forEach(walk);
-  walk(nested);
+  const found: Record<string, unknown> = {};
+  const walk = (node: Schema): unknown =>
+    node.$comment !== undefined
+      ? (found[node.$comment] = node.const)
+      : Object.values<Schema>(node.properties).forEach(walk);
+  walk(nested ?? {});
   assert.deepEqual(found, Object.fromEntries(keys.map(key => [key, key])));
-  assert.equal(nested.properties.a.properties.___.$comment, 'a');
+  assert.equal(nested?.properties.a.properties.___.$comment, 'a');
 });
 
 test('write: the same input in another order gives the same bytes, and annotations survive', () => {
@@ -290,7 +297,7 @@ test('write: the same input in another order gives the same bytes, and annotatio
     minimum: 0,
     maximum: 9,
   };
-  const make = keys =>
+  const make = (keys: string[]) =>
     new Map([
       [
         'r',
@@ -311,7 +318,7 @@ test('write: the same input in another order gives the same bytes, and annotatio
       file,
     );
   }
-  const load = file => JSON.parse(fs.readFileSync(path.join(root, 'x', file)));
+  const load = (file: string): Schema => JSON.parse(fs.readFileSync(path.join(root, 'x', file), 'utf8'));
   assert.deepEqual(load('r.schema.json').properties['a.b'], { ...property, title: 'a.b' });
   assert.deepEqual(resolve(load('r.lean.schema.json'), load('r.lean.schema.json').properties['a.b'].$ref), {
     deprecated: true,
@@ -321,9 +328,12 @@ test('write: the same input in another order gives the same bytes, and annotatio
   });
   metadata(path.join(root, 'x'), { version: '1', source: 's', release: 'r', files: [] });
   const written = load('metadata.json');
-  validate(JSON.parse(fs.readFileSync(path.join(ROOT, 'metadata.schema.json'))));
+  validate(JSON.parse(fs.readFileSync(path.join(ROOT, 'metadata.schema.json'), 'utf8')));
   assert.ok(
-    new Ajv({ strict: false }).validate(JSON.parse(fs.readFileSync(path.join(ROOT, 'metadata.schema.json'))), written),
+    new Ajv({ strict: false }).validate(
+      JSON.parse(fs.readFileSync(path.join(ROOT, 'metadata.schema.json'), 'utf8')),
+      written,
+    ),
   );
   assert.deepEqual(written.details, { release: 'r' });
   assert.equal(written.coverage.r.properties, 2);
@@ -331,7 +341,9 @@ test('write: the same input in another order gives the same bytes, and annotatio
 });
 
 test('coverage: a share that rises fails, unless the property count explains it', () => {
-  const of = (properties, untyped, undescribed) => ({ config: { properties, untyped, undescribed, open: 0 } });
+  const of = (properties: number, untyped: number, undescribed: number) => ({
+    config: { properties, untyped, undescribed, open: 0 },
+  });
   const before = of(200, 20, 40);
   assert.deepEqual(regressions(before, of(200, 23, 43)), [
     'config: untyped rose from 20 of 200 (10.0%) to 23 of 200 (11.5%)',
@@ -349,7 +361,7 @@ test('coverage: a share that rises fails, unless the property count explains it'
 
 test('minimize: definitions of two schemas have different names', () => {
   const shared = { type: 'object', properties: { key: { type: 'string', description: 'x'.repeat(100) } } };
-  const names = prefix => {
+  const names = (prefix: string) => {
     const documents = new Map([['a', { properties: { one: shared, two: shared } }]]);
     const { definitions, properties } = minimize(documents, 'a', { prefix });
     const found = Object.keys(definitions);
@@ -407,10 +419,10 @@ test('strict: what SchemaStore refuses is rewritten, and SchemaStore validates t
   // The required name stays beside `required`; the rest go in groups of 500.
   assert.deepEqual(Object.keys(out.properties), ['k7']);
   assert.deepEqual(
-    out.allOf.map(group => Object.keys(group.properties).length),
+    out.allOf.map((group: Schema) => Object.keys(group.properties).length),
     [500, 500, 204],
   );
-  const property = name => out.allOf.find(group => group.properties[name]).properties[name];
+  const property = (name: string) => out.allOf.find((group: Schema) => group.properties[name]).properties[name];
   assert.deepEqual(property('union'), { anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }] });
   assert.deepEqual(property('old'), {
     type: 'string',

@@ -1,8 +1,7 @@
-// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Ajv } from 'ajv';
-import { nest } from '../lib/emit.ts';
+import { nest, type Schema } from '../lib/emit.ts';
 import { minimize } from '../lib/minimize.ts';
 import { generator } from './load.ts';
 
@@ -49,7 +48,7 @@ const jetbrains = await generator('jetbrains');
 const internal = 'vscode://schemas/settings/resourceLanguage';
 const data = Object.fromEntries(Array.from({ length: 105 }, (_, i) => [`setting.${i}`, { type: 'string' }]));
 test('vscode: bundles every scope, rewrites references, and preserves default data', async () => {
-  const files = await bundle(async uri =>
+  const files = await bundle(async (uri: string) =>
     JSON.stringify(
       roots.has(uri)
         ? {
@@ -82,7 +81,7 @@ test('vscode: rejects incomplete schemas and unresolvable dependencies', async (
     /Incomplete/,
   );
   await assert.rejects(
-    bundle(async uri => {
+    bundle(async (uri: string) => {
       if (uri === internal) throw new Error('missing');
       return JSON.stringify({ properties: { ...data, example: { $ref: internal } } });
     }),
@@ -407,7 +406,7 @@ help.autoCorrect::
     ],
     delta,
   );
-  const nested = nest(schema, gitConfig.nesting(schema));
+  const nested = nest(schema, gitConfig.nesting(schema)) ?? {};
   const accepts = new Ajv({ strict: false }).compile(nested);
   assert.equal(
     accepts({
@@ -518,14 +517,14 @@ test('kde: reads groups and keys from kcfg files', () => {
   assert.deepEqual(kwinrc.properties.Windows.properties.Level, { type: 'integer', minimum: 0, maximum: 4, default: 1 });
 });
 test('mimir: nests the config descriptor and rejects unknown keys', () => {
-  const field = (name, fieldType, fieldDefaultValue) => ({
+  const field = (name: string, fieldType: string, fieldDefaultValue: unknown) => ({
     kind: 'field',
     name,
     fieldType,
     fieldDefaultValue,
     desc: '',
   });
-  const block = (name, blockEntries, kind = 'block') => ({ kind, name, blockEntries, desc: '' });
+  const block = (name: string, blockEntries: unknown[], kind = 'block') => ({ kind, name, blockEntries, desc: '' });
   const out = mimir.convert(
     block('', [
       block('server', [field('timeout', 'duration', 90e9)]),
@@ -555,7 +554,7 @@ test('jetbrains: reads idea.properties and the reference table', () => {
   assert.deepEqual(properties['idea.config.path'], { type: 'string' });
 });
 test('topgrade: describes keys from the example file', () => {
-  const schema = {
+  const schema: Schema = {
     definitions: {
       ConfigFile: { properties: { misc: { $ref: '#/definitions/Misc' } } },
       Misc: { properties: { pre_sudo: {} } },
@@ -575,7 +574,11 @@ test('openssh: keeps Ignore* keywords and both spellings of HostName', async () 
 
 test('apple: keys payloads by type and reads launchd items', () => {
   const apple = appleProfiles;
-  const doc = (payloadtype, payloadkeys) => ({ title: payloadtype, payload: { payloadtype }, payloadkeys });
+  const doc = (payloadtype: string, payloadkeys: { key: string; type: string; range?: { min: number } }[]) => ({
+    title: payloadtype,
+    payload: { payloadtype },
+    payloadkeys,
+  });
   const schema = apple.profile([
     doc('TopLevel', [{ key: 'PayloadContent', type: '<array>' }]),
     doc('CommonPayloadKeys', [{ key: 'PayloadType', type: '<string>' }]),
@@ -643,7 +646,7 @@ test('rabbitmq: maps cuttlefish keys and placeholders', async () => {
     ]),
   );
   assert.deepEqual(out.properties['a.b'], { type: 'string', enum: ['on', 'off'], default: 'on' });
-  const [[pattern, value]] = Object.entries(out.patternProperties);
+  const [[pattern, value]] = Object.entries<Schema>(out.patternProperties);
   assert.ok(new RegExp(pattern).test('a.c') && !new RegExp(pattern).test('a.b'));
   assert.equal(value.description, 'Port.');
 });
@@ -674,7 +677,7 @@ test('firefox: keeps conditional defaults out', () => {
 });
 
 test('freedesktop: reads desktop entry tables and environment defaults', () => {
-  const table = rows =>
+  const table = (rows: [string, string][]) =>
     `<tgroup><row><entry>Key</entry><entry>Description</entry><entry>Value Type</entry></row>${rows
       .map(
         ([key, type]) =>
@@ -806,7 +809,7 @@ test('macos: takes only keys and types from a preference manifest', () => {
 
 test('grafana: typed defaults, expansions, dynamic sections', async () => {
   const grafana = grafanaGrafana;
-  const s = name => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
+  const s = (name: string) => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
   const { grafana: schema } = await grafana.convert({
     ini: '[server]\nhttp_port = 3000\n',
     datasourceSample: '',
@@ -833,8 +836,8 @@ test('clickhouse: reads setting tables and enums', async () => {
 });
 
 test('litellm: typed keys take os.environ references', async () => {
-  const stub = (name, body = 'x: int') => `class ${name}:\n    ${body}\n`;
-  const files = {
+  const stub = (name: string, body = 'x: int') => `class ${name}:\n    ${body}\n`;
+  const files: Record<string, string> = {
     'litellm/proxy/proxy_server.py': '\n',
     'litellm/__init__.py': '\n',
     'litellm/proxy/_types.py': stub('ConfigGeneralSettings', 'port: int'),
@@ -852,27 +855,27 @@ test('litellm: typed keys take os.environ references', async () => {
     'litellm/router.py': 'def _router_init(self):\n    pass\n',
     'litellm/caching/caching.py': 'class Cache:\n    def __init__(\n        self,\n    ):\n        pass\n',
   };
-  const validate = new Ajv({ strict: false }).compile(await litellm.convert(file => files[file]));
+  const validate = new Ajv({ strict: false }).compile(await litellm.convert((file: string) => files[file]));
   assert.ok(validate({ general_settings: { port: 'os.environ/PORT' } }));
   assert.ok(!validate({ general_settings: { port: 'eighty' } }));
 });
 
 test('kde: nests groups, adds hand-read keys and takes a one-value list', () => {
-  const source = text => ({ file: 'kwin/src/kwin.kcfg', text: `<kcfg><kcfgfile arg="true"/>${text}</kcfg>` });
+  const source = (text: string) => ({ file: 'kwin/src/kwin.kcfg', text: `<kcfg><kcfgfile arg="true"/>${text}</kcfg>` });
   const found = kde.convert([
     source(
       '<group name="Effect-overview"><entry name="BorderActivate" type="IntList"><default>7</default></entry></group>',
     ),
     source('<group name="a" parentGroupName="b"><entry name="c" type="Bool"/></group>'),
   ]);
-  const schemas = kde.declare(found, file =>
+  const schemas = kde.declare(found, (file: string) =>
     file.endsWith('main.xml')
       ? '<kcfg><entry name="Image" type="String"/></kcfg>'
       : file.endsWith('device.cpp')
         ? 'ConfigData<bool>>(QByteArrayLiteral("NaturalScroll") ConfigData<QString>>(QByteArrayLiteral("PointerAcceleration")'
         : '"Show Inline Previews" "Show hidden files" "Sort by" "Sort directories first" "View Style" "Show Speedbar" "Places Icons Auto-resize" "Places Icons Static Size" "BrowserApplication" "MenuBar" "LayoutName" "autoload" "next activity" "previous activity" "IgnoreDefaults" "Prepend" "Append"',
   );
-  const valid = (name, value) => new Ajv({ strict: false }).validate(schemas[name], value);
+  const valid = (name: string, value: unknown) => new Ajv({ strict: false }).validate(schemas[name], value);
   assert.ok(schemas.kwinrc.properties.b.properties.a.properties.c);
   assert.ok(valid('kwinrc', { 'Effect-overview': { BorderActivate: 9 } }));
   assert.ok(!valid('kwinrc', { 'Effect-overview': { BorderActivate: 'x' } }));
@@ -939,7 +942,8 @@ parse_hba_auth_opt(char *name)
 	}
 }
 `;
-  const entry = name => `<term><literal>${name}</literal></term><listitem><para>About ${name}.</para></listitem>`;
+  const entry = (name: string) =>
+    `<term><literal>${name}</literal></term><listitem><para>About ${name}.</para></listitem>`;
   const auth = `<sect1 id="auth-pg-hba-conf">${entry('trust')}
 <para>a method-independent authentication option <literal>clientcert</literal></para>
 <para>the <literal>clientname</literal> option</para>
@@ -1008,7 +1012,7 @@ static const struct CfKey bouncer_params [] = {
 	{NULL}
 };
 `;
-  const parser = (name, key) => `bool ${name}(void *base)
+  const parser = (name: string, key: string) => `bool ${name}(void *base)
 {
 	if (strcmp("${key}", key) == 0) {
 		port = atoi(val);
@@ -1030,7 +1034,7 @@ static const struct CfKey bouncer_params [] = {
 
 test('1password: types policies from the ADMX template and settings.json only where certain', () => {
   const op = onePasswordApp;
-  const switchPolicy = name =>
+  const switchPolicy = (name: string) =>
     `<policy name="${name}" class="Both" displayName="$(string.t)" explainText="$(string.e)" key="K" valueName="${name}"><enabledValue><decimal value="1"/></enabledValue><disabledValue><decimal value="0"/></disabledValue></policy>`;
   const definitions = `<policies>${switchPolicy('security.revealPasswords')}
 <policy name="security.autolock.minutes" class="Both" displayName="$(string.m)" explainText="$(string.e)" key="K" presentation="p"><elements><decimal id="m" valueName="security.autolock.minutes" required="false" minValue="1" maxValue="1440"/></elements></policy>
@@ -1041,10 +1045,11 @@ test('1password: types policies from the ADMX template and settings.json only wh
     '<resources><string id="t">Reveal</string><string id="m">Minutes</string><string id="u">Channel</string><string id="v">Vault</string><string id="i">Install</string><string id="b">Beta</string><string id="e">For information about this setting, visit https://x\n\nReference: k</string></resources>';
   const template = op.admx(definitions, resources);
   assert.deepEqual(
-    template.map(p => p.kind),
+    template.map((p: Schema) => p.kind),
     ['boolean', 'integer', 'enum', 'string', 'enum'],
   );
-  const row = (title, key, type) => `<tr><th>${title}</th><td><code>${key}</code></td><td>${type}</td></tr>`;
+  const row = (title: string, key: string, type: string) =>
+    `<tr><th>${title}</th><td><code>${key}</code></td><td>${type}</td></tr>`;
   const html = Array.from({ length: 20 }, (_, i) => row(`S${i}`, `x.k${i}`, 'Boolean')).join('');
   const article = op.mdm(
     `<h2 id=security-opi8>Security</h2><table><tbody>${row('Auto-lock†', 'security.autolock.minutes', 'Integer')}${html}</tbody></table><p class=note>†&#8201;You can choose a number from <code>0</code> to <code>480</code>.</p>`,
@@ -1160,7 +1165,7 @@ static struct ctl_table x_table[] = {
 };
 static void init(void) { register_sysctl("kernel/x", x_table); }`,
   });
-  const entry = name => {
+  const entry = (name: string) => {
     const { file, ...schema } = keys.get(`kernel.x.${name}`);
     return schema;
   };
@@ -1223,11 +1228,11 @@ static struct ctl_table x_table[] = {
 };
 static void init(void) { register_net_sysctl(&init_net, "net/x", x_table); }`,
   });
-  const entry = name => {
+  const entry = (name: string) => {
     const { file, ...schema } = keys.get(`net.x.${name}`);
     return schema;
   };
-  const vector = (count, signed) => {
+  const vector = (count: number, signed: boolean) => {
     const number = signed ? '-?\\d+' : '\\d+';
     return `^\\s*${number}(?:\\s+${number}){0,${count - 1}}\\s*$`;
   };
@@ -1363,7 +1368,7 @@ int parse_sec(const char *t, usec_t *usec) {
   assert.throws(() => read('config_parse_gone'), /Unknown parser/);
 
   // systemd's own labels type what the analysis leaves open.
-  const dump = async label =>
+  const dump = async (label: string) =>
     (
       await reader({
         'src/core/load-fragment.c': `void unit_dump_config_items(FILE *f) {
@@ -1389,7 +1394,7 @@ int config_parse_x(const char *rvalue) {
   assert.equal(service.properties.Service.properties.Nice.anyOf[0].anyOf[0].minimum, -20);
   assert.equal(service.properties.Service.properties.Nice.description, 'UNDOCUMENTED.');
 
-  const enumOf = table => reader({ 'src/a.c': `DEFINE_CONFIG_PARSE_ENUM(config_parse_x, x, X);\n${table}` });
+  const enumOf = (table: string) => reader({ 'src/a.c': `DEFINE_CONFIG_PARSE_ENUM(config_parse_x, x, X);\n${table}` });
   const empty = await enumOf('');
   assert.throws(() => empty('config_parse_x'), /Unknown enum/);
   const computed = await enumOf(
@@ -1523,7 +1528,7 @@ gui.editor::
     {},
     source,
   );
-  const schema = key => {
+  const schema = (key: string) => {
     const { description, 'x-origin': origin, ...rest } = properties[key] || patternProperties[key];
     return rest;
   };
