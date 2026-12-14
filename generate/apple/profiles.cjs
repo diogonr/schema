@@ -1,9 +1,10 @@
 // Apple publishes YAML schemas of configuration profiles and declarative management (apple/device-management), and the
-// source of the launchd.plist(5) manual. Schemas describe the JSON view of a property list. Needs `tar` and mikefarah's `yq`.
+// source of the launchd.plist(5) manual. Schemas describe the JSON view of a property list. Needs `tar`.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { isAlias, isMap, isSeq, parseDocument } = require('yaml');
 const { DIALECT, download, github, emit, save } = require('../../lib/schema.cjs');
 
 const REPOSITORY = 'apple/device-management';
@@ -271,20 +272,55 @@ async function recent(since) {
   return (found.length ? found : all.slice(0, 1)).map(({ version }) => ({ version, prerelease: false }));
 }
 
+// The value of a YAML node with every alias replaced by a copy of what it names, as yq's `explode` does it. Apple's
+// profiles describe recursive structures (an icon holds pages, pages hold icons) with aliases that refer back to an
+// enclosing anchor. Reading in order, an alias to a finished anchor is a copy of its value; an alias inside the anchor
+// it names is expanded once more, and a second one inside that is an empty collection. `<<` merge keys are not used
+// upstream and not supported.
+function expand(root, document) {
+  const finished = new Map();
+  const open = new Map();
+  function value(node) {
+    if (isAlias(node)) {
+      const target = node.resolve(document);
+      const name = node.source;
+      if (finished.has(name)) return structuredClone(finished.get(name));
+      if ((open.get(name) ?? 0) >= 2) return isSeq(target) ? [] : {};
+      return value(target);
+    }
+    const name = node?.anchor;
+    if (name) open.set(name, (open.get(name) ?? 0) + 1);
+    const result = content(node);
+    if (name) {
+      open.set(name, open.get(name) - 1);
+      finished.set(name, result);
+    }
+    return result;
+  }
+  function content(node) {
+    if (isSeq(node)) return node.items.map(value);
+    if (!isMap(node)) return node?.value ?? null;
+    return Object.fromEntries(
+      node.items.map(pair => {
+        if (pair.key.value === '<<') throw new Error('Merge keys are not supported');
+        return [pair.key.value, value(pair.value)];
+      }),
+    );
+  }
+  return value(root);
+}
+
 // Every YAML file under `directory`, aliases expanded.
 function documents(directory) {
   return fs
     .readdirSync(directory, { recursive: true })
     .filter(file => file.endsWith('.yaml'))
     .sort()
-    .map(file =>
-      JSON.parse(
-        execFileSync('yq', ['-o=json', 'explode(.)', path.join(directory, file)], {
-          encoding: 'utf8',
-          maxBuffer: 1 << 26,
-        }),
-      ),
-    );
+    .map(file => {
+      const document = parseDocument(fs.readFileSync(path.join(directory, file), 'utf8'));
+      if (document.errors.length) throw document.errors[0];
+      return expand(document.contents, document);
+    });
 }
 
 async function main(version, out = path.join(__dirname, '../../apple/profiles')) {

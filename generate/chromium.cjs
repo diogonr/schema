@@ -1,28 +1,43 @@
 // Chromium's managed policies, the JSON files it reads from policies/managed (or recommended).
-// Each policy is one YAML file with the schema of its value. Needs `tar` and mikefarah's `yq`.
+// Each policy is one YAML file with the schema of its value. Needs `tar`.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { parseDocument } = require('yaml');
 const { DIALECT, download, bytes, write, metadata } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'https://chromium.googlesource.com/chromium/src';
 const TEMPLATES = 'components/policy/resources/templates';
 
-// Every YAML file under `directory`, as {file name without extension: document}. yq, not an npm parser: a few
-// upstream files wrap quoted strings onto unindented lines, which only lenient parsers accept.
+// A few upstream files wrap a quoted string onto lines that are not indented, which YAML forbids. Each unterminated
+// quote the parser reports is repaired by indenting the line it continues on, which does not change the value: a
+// flow scalar's line breaks fold away their surrounding blanks.
+function document(text) {
+  const lines = text.split('\n');
+  for (;;) {
+    const parsed = parseDocument(lines.join('\n'), { uniqueKeys: false });
+    const open = parsed.errors.find(error => error.code === 'MISSING_CHAR' && /closing "?quote/i.test(error.message));
+    if (!open) {
+      if (parsed.errors.length) throw parsed.errors[0];
+      return parsed.toJS();
+    }
+    // The continuation must sit deeper than the key it belongs to.
+    const next = open.linePos[0].line;
+    const indent = lines[next - 1].match(/^[\s-]*/)[0].length + 1;
+    if (next >= lines.length || /^\s/.test(lines[next])) throw open;
+    lines[next] = ' '.repeat(indent) + lines[next];
+  }
+}
+
+// Every YAML file under `directory`, as {file name without extension: document}.
 function read(directory) {
   const files = fs
     .readdirSync(directory, { recursive: true })
     .filter(file => file.endsWith('.yaml') && !path.basename(file).startsWith('.'));
-  const paths = files.map(file => path.join(directory, file));
-  // One JSON line per file: [its name, its document].
-  const output = execFileSync('yq', ['-o=json', '-I=0', '[filename, .]', ...paths], {
-    encoding: 'utf8',
-    maxBuffer: 1 << 28,
-  });
-  const lines = output.split('\n').filter(Boolean);
-  return Object.fromEntries(lines.map(JSON.parse).map(([file, document]) => [path.basename(file, '.yaml'), document]));
+  return Object.fromEntries(
+    files.map(file => [path.basename(file, '.yaml'), document(fs.readFileSync(path.join(directory, file), 'utf8'))]),
+  );
 }
 
 async function templates(version) {

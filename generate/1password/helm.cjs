@@ -1,9 +1,9 @@
 // What the 1Password Helm chart and operator generators share. A chart that publishes no values.schema.json is
-// described from its values.yaml: the comment above each key, and a type from its default. Needs mikefarah's `yq`.
-const { execFileSync } = require('node:child_process');
+// described from its values.yaml: the comment above each key, and a type from its default.
+const { LineCounter, isMap, parse, parseDocument } = require('yaml');
 const { github } = require('../../lib/schema.cjs');
 
-const yaml = text => JSON.parse(execFileSync('yq', ['-o=json', '.'], { input: text, encoding: 'utf8' }) || 'null');
+const yaml = text => parse(text, { maxAliasCount: -1, merge: true, uniqueKeys: false }) ?? null;
 
 // Values Helm hands to Kubernetes as they are: their defaults are examples of a Kubernetes type, so only their
 // container is typed. A resource quantity default of "125m" must not reject `cpu: 1`.
@@ -11,34 +11,27 @@ const PASSTHROUGH =
   /^(resources|\w*[sS]ecurityContext|affinity|tolerations|nodeSelector|\w*[aA]nnotations|\w*[lL]abels|\w*[pP]robes?|\w*[eE]nv(Vars|From)?|volumes|volumeMounts|imagePullSecrets|topologySpreadConstraints)$/;
 
 // The comment lines right above each key of values.yaml, by path. helm-docs writes them as `# -- text`, and may name
-// a type as `# -- (string) text`. Keys inside list items are not followed.
-function comments(source) {
+// a type as `# -- (string) text`. The parser finds the keys; comments are not part of a document's data, so the lines
+// above each key are read from the text: the block ends at a blank line or a commented-out key or list item, and only
+// lines at the key's own indentation count. Keys inside list items are not followed.
+function comments(source, document, counter) {
+  const lines = source.split('\n');
   const found = new Map();
-  const stack = [];
-  let lines = [];
-  for (const line of source.split('\n')) {
-    const comment = line.match(/^(\s*)#\s?(.*)$/);
-    if (comment) {
-      // A commented-out key or list item ends the text above it: it is an example, not documentation.
-      if (/^\s*(- |[\w-]+:(\s|$))/.test(comment[2])) lines = [];
-      else lines.push({ indent: comment[1].length, text: comment[2] });
-      continue;
+  const walk = (map, path) => {
+    for (const pair of map.items) {
+      const here = [...path, String(pair.key.value)];
+      const { line, col } = counter.linePos(pair.key.range[0]);
+      const above = [];
+      for (let index = line - 2; index >= 0; index--) {
+        const comment = lines[index].match(/^(\s*)#\s?(.*)$/);
+        if (!comment || /^(- |[\w-]+:(\s|$))/.test(comment[2])) break;
+        if (comment[1].length === col - 1) above.unshift(comment[2]);
+      }
+      if (above.length) found.set(here.join('\0'), above);
+      if (isMap(pair.value)) walk(pair.value, here);
     }
-    const key = line.match(/^(\s*)(- )?(['"]?)([^\s'"#:][^'"#:]*?)\3:(\s|$)/);
-    if (!key) {
-      if (!line.trim()) lines = [];
-      continue;
-    }
-    const indent = key[1].length;
-    while (stack.length && stack.at(-1).indent >= indent) stack.pop();
-    // A list item, or a key inside one, has no path of its own.
-    const inList = key[2] || stack.some(entry => entry.list);
-    stack.push({ indent, key: key[4], list: Boolean(key[2]) });
-    // Only comments at the key's own indentation describe it.
-    const own = lines.filter(comment => comment.indent === indent).map(comment => comment.text);
-    if (!inList && own.length) found.set(stack.map(entry => entry.key).join('\0'), own);
-    lines = [];
-  }
+  };
+  if (isMap(document.contents)) walk(document.contents, []);
   return found;
 }
 
@@ -89,7 +82,8 @@ function node(value, path, docs) {
 // The values of a chart. Every object stays open: charts pass values on to templates and subcharts.
 function values(source, title) {
   const tree = yaml(source) || {};
-  const docs = comments(source);
+  const counter = new LineCounter();
+  const docs = comments(source, parseDocument(source, { lineCounter: counter, uniqueKeys: false }), counter);
   const root = node(tree, [], docs);
   return { $schema: 'http://json-schema.org/draft-07/schema#', title, type: 'object', properties: root.properties };
 }
