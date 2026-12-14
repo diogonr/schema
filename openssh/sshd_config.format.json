@@ -1,0 +1,696 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "openssh",
+  "upstream": {
+    "url": "https://github.com/openssh/openssh-portable/tree/V_10_6_P2",
+    "version": "V_10_6_P2"
+  },
+  "keys": {
+    "AcceptEnv": {
+      "repeat": "append",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AcceptEnv"
+    },
+    "AddressFamily": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#AddressFamily"
+    },
+    "AgentSocketPath": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AgentSocketPath"
+    },
+    "AllowAgentForwarding": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AllowAgentForwarding"
+    },
+    "AllowGroups": {
+      "repeat": "append",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AllowGroups"
+    },
+    "AllowStreamLocalForwarding": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AllowStreamLocalForwarding"
+    },
+    "AllowTcpForwarding": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AllowTcpForwarding"
+    },
+    "AllowUsers": {
+      "repeat": "append",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AllowUsers"
+    },
+    "AuthenticationMethods": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-docs": "sshd_config(5)#AuthenticationMethods"
+    },
+    "AuthorizedKeysCommand": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-value": "command",
+      "x-docs": "sshd_config(5)#AuthorizedKeysCommand"
+    },
+    "AuthorizedKeysCommandUser": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AuthorizedKeysCommandUser"
+    },
+    "AuthorizedKeysFile": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#AuthorizedKeysFile"
+    },
+    "AuthorizedPrincipalsCommand": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-value": "command",
+      "x-docs": "sshd_config(5)#AuthorizedPrincipalsCommand"
+    },
+    "AuthorizedPrincipalsCommandUser": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#AuthorizedPrincipalsCommandUser"
+    },
+    "AuthorizedPrincipalsFile": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#AuthorizedPrincipalsFile"
+    },
+    "Banner": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#Banner"
+    },
+    "CASignatureAlgorithms": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#CASignatureAlgorithms"
+    },
+    "ChallengeResponseAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ]
+    },
+    "ChannelTimeout": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-docs": "sshd_config(5)#ChannelTimeout"
+    },
+    "ChrootDirectory": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#ChrootDirectory"
+    },
+    "Ciphers": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#Ciphers"
+    },
+    "ClientAliveCountMax": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#ClientAliveCountMax"
+    },
+    "ClientAliveInterval": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#ClientAliveInterval"
+    },
+    "Compression": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#Compression"
+    },
+    "DSAAuthentication": {
+      "repeat": "first-wins"
+    },
+    "DenyGroups": {
+      "repeat": "append",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#DenyGroups"
+    },
+    "DenyUsers": {
+      "repeat": "append",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#DenyUsers"
+    },
+    "DisableForwarding": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#DisableForwarding"
+    },
+    "ExposeAuthInfo": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#ExposeAuthInfo"
+    },
+    "FingerprintHash": {
+      "repeat": "last-wins",
+      "x-docs": "sshd_config(5)#FingerprintHash"
+    },
+    "ForceCommand": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-value": "command",
+      "x-docs": "sshd_config(5)#ForceCommand"
+    },
+    "GSSAPIAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#GSSAPIAuthentication"
+    },
+    "GSSAPICleanupCredentials": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#GSSAPICleanupCredentials"
+    },
+    "GSSAPIDelegateCredentials": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#GSSAPIDelegateCredentials"
+    },
+    "GSSAPIStrictAcceptorCheck": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#GSSAPIStrictAcceptorCheck"
+    },
+    "GatewayPorts": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#GatewayPorts"
+    },
+    "HostBasedAcceptedKeyTypes": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ]
+    },
+    "HostCertificate": {
+      "repeat": "append",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#HostCertificate"
+    },
+    "HostDSAKey": {
+      "repeat": "append",
+      "x-value": "path"
+    },
+    "HostKey": {
+      "repeat": "append",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#HostKey"
+    },
+    "HostKeyAgent": {
+      "repeat": "first-wins",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#HostKeyAgent"
+    },
+    "HostKeyAlgorithms": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#HostKeyAlgorithms"
+    },
+    "HostbasedAcceptedAlgorithms": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#HostbasedAcceptedAlgorithms"
+    },
+    "HostbasedAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#HostbasedAuthentication"
+    },
+    "HostbasedUsesNameFromPacketOnly": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#HostbasedUsesNameFromPacketOnly"
+    },
+    "IPQoS": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#IPQoS"
+    },
+    "IgnoreRhosts": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#IgnoreRhosts"
+    },
+    "IgnoreUserKnownHosts": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#IgnoreUserKnownHosts"
+    },
+    "Include": {
+      "repeat": "append",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#Include"
+    },
+    "KbdInteractiveAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#KbdInteractiveAuthentication"
+    },
+    "KeepAlive": {
+      "repeat": "first-wins"
+    },
+    "KerberosAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#KerberosAuthentication"
+    },
+    "KerberosGetAFSToken": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#KerberosGetAFSToken"
+    },
+    "KerberosOrLocalPasswd": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#KerberosOrLocalPasswd"
+    },
+    "KerberosTicketCleanup": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#KerberosTicketCleanup"
+    },
+    "KexAlgorithms": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#KexAlgorithms"
+    },
+    "ListenAddress": {
+      "repeat": "append",
+      "x-docs": "sshd_config(5)#ListenAddress"
+    },
+    "LogLevel": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#LogLevel"
+    },
+    "LogVerbose": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-docs": "sshd_config(5)#LogVerbose"
+    },
+    "LoginGraceTime": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#LoginGraceTime"
+    },
+    "MACs": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#MACs"
+    },
+    "Match": {
+      "repeat": "append",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#Match"
+    },
+    "MaxAuthTries": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#MaxAuthTries"
+    },
+    "MaxSessions": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#MaxSessions"
+    },
+    "MaxStartups": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#MaxStartups"
+    },
+    "ModuliFile": {
+      "repeat": "first-wins",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#ModuliFile"
+    },
+    "PAMServiceName": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PAMServiceName"
+    },
+    "PasswordAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PasswordAuthentication"
+    },
+    "PerSourceMaxStartups": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#PerSourceMaxStartups"
+    },
+    "PerSourceNetBlockSize": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#PerSourceNetBlockSize"
+    },
+    "PerSourcePenalties": {
+      "repeat": "append",
+      "x-docs": "sshd_config(5)#PerSourcePenalties"
+    },
+    "PerSourcePenaltyExemptList": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#PerSourcePenaltyExemptList"
+    },
+    "PermitEmptyPasswords": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PermitEmptyPasswords"
+    },
+    "PermitListen": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-docs": "sshd_config(5)#PermitListen"
+    },
+    "PermitOpen": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-docs": "sshd_config(5)#PermitOpen"
+    },
+    "PermitRootLogin": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PermitRootLogin"
+    },
+    "PermitTTY": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PermitTTY"
+    },
+    "PermitTunnel": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PermitTunnel"
+    },
+    "PermitUserEnvironment": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#PermitUserEnvironment"
+    },
+    "PermitUserRC": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PermitUserRC"
+    },
+    "PidFile": {
+      "repeat": "first-wins",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#PidFile"
+    },
+    "Port": {
+      "repeat": "append",
+      "x-docs": "sshd_config(5)#Port"
+    },
+    "PrintLastLog": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#PrintLastLog"
+    },
+    "PrintMotd": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#PrintMotd"
+    },
+    "PubkeyAcceptedAlgorithms": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PubkeyAcceptedAlgorithms"
+    },
+    "PubkeyAcceptedKeyTypes": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ]
+    },
+    "PubkeyAuthOptions": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-docs": "sshd_config(5)#PubkeyAuthOptions"
+    },
+    "PubkeyAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#PubkeyAuthentication"
+    },
+    "RDomain": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#RDomain"
+    },
+    "RefuseConnection": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#RefuseConnection"
+    },
+    "RekeyLimit": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#RekeyLimit"
+    },
+    "RequiredRSASize": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#RequiredRSASize"
+    },
+    "RevokedKeys": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#RevokedKeys"
+    },
+    "SKeyAuthentication": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ]
+    },
+    "SecurityKeyProvider": {
+      "repeat": "first-wins",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#SecurityKeyProvider"
+    },
+    "SetEnv": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "join": " ",
+      "x-docs": "sshd_config(5)#SetEnv"
+    },
+    "SshdAuthPath": {
+      "repeat": "first-wins",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#SshdAuthPath"
+    },
+    "SshdSessionPath": {
+      "repeat": "first-wins",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#SshdSessionPath"
+    },
+    "StreamLocalBindMask": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#StreamLocalBindMask"
+    },
+    "StreamLocalBindUnlink": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#StreamLocalBindUnlink"
+    },
+    "StrictModes": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#StrictModes"
+    },
+    "Subsystem": {
+      "repeat": "keyed-first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#Subsystem"
+    },
+    "SyslogFacility": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#SyslogFacility"
+    },
+    "TCPKeepAlive": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#TCPKeepAlive"
+    },
+    "TrustedUserCAKeys": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#TrustedUserCAKeys"
+    },
+    "UnusedConnectionTimeout": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#UnusedConnectionTimeout"
+    },
+    "UseDNS": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#UseDNS"
+    },
+    "UsePAM": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#UsePAM"
+    },
+    "VersionAddendum": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#VersionAddendum"
+    },
+    "WarnWeakCrypto": {
+      "repeat": "first-wins",
+      "x-docs": "sshd_config(5)#WarnWeakCrypto"
+    },
+    "X11DisplayOffset": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#X11DisplayOffset"
+    },
+    "X11Forwarding": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#X11Forwarding"
+    },
+    "X11UseLocalhost": {
+      "repeat": "first-wins",
+      "scope": [
+        "Match"
+      ],
+      "x-docs": "sshd_config(5)#X11UseLocalhost"
+    },
+    "XAuthLocation": {
+      "repeat": "first-wins",
+      "x-value": "path",
+      "x-docs": "sshd_config(5)#XAuthLocation"
+    }
+  }
+}

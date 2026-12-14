@@ -75,32 +75,44 @@ function rowComment(row) {
   return next?.type === 'comment' && next.startPosition.row === row.endPosition.row ? next.text : '';
 }
 
-// Keyword to opcode. Newer sshd builds its table from the macros in servconf.h.
+// The flags of a keyword, such as `SSHCFG_ALL`, among a macro's arguments or a row's values.
+const FLAGS = /\bSSHCFG_(?:GLOBAL|MATCH|ALL)\b/;
+
+// Keyword to opcode, and to the flags that say where it may stand. Newer sshd builds its table from the macros in
+// servconf.h.
 async function keywords(root, header) {
   const table = match(root, KEYWORD_TABLE)?.table;
   if (!table) throw new Error('No keyword table');
   const found = new Map(),
     aliases = new Set(),
-    spelling = new Map();
-  const add = (name, opcode) => {
+    spelling = new Map(),
+    flags = new Map();
+  const add = (name, opcode, flag = '') => {
     const lower = name.toLowerCase();
-    if (!DEAD.test(opcode) && !found.has(lower)) found.set(lower, opcode);
+    if (DEAD.test(opcode) || found.has(lower)) return;
+    found.set(lower, opcode);
+    flags.set(lower, flag);
   };
   // The macro stands where rows would, so the grammar sees it as a stray name.
   if (match(table, '((identifier) @entries (#eq? @entries "SSHD_CONFIG_ENTRIES"))')) {
     for (const { macro, args } of await configMacros(header)) {
       const { name, opcode } = macroKeyword(macro, args);
-      add(name, opcode);
+      add(
+        name,
+        opcode,
+        args.find(arg => FLAGS.test(arg)),
+      );
       spelling.set(name.toLowerCase(), name);
       if (macro === 'ALIAS') aliases.add(name.toLowerCase());
     }
   }
   for (const { name, opcode } of matches(table, TABLE_ROW)) {
     const keyword = string(name);
-    add(keyword, opcode.text);
-    if (/alias|obsolete/.test(rowComment(name.parent))) aliases.add(keyword);
+    const row = name.parent;
+    add(keyword, opcode.text, row.namedChildren.slice(2).find(value => FLAGS.test(value.text))?.text);
+    if (/alias|obsolete/.test(rowComment(row))) aliases.add(keyword);
   }
-  return { found, aliases, spelling };
+  return { found, aliases, spelling, flags };
 }
 
 // `switch (opcode) { … }` in the function that parses a line.
@@ -179,11 +191,19 @@ const FACTS = `
   (assignment_expression left: (identifier) @pointer (#eq? @pointer "multistate_ptr") right: (identifier) @list)
   (subscript_expression argument: (field_expression field: (field_identifier) @indexed))
   (field_identifier) @field
+  (assignment_expression right: (identifier) @taken (#eq? @taken "strs"))
   (while_statement condition: (parenthesized_expression (binary_expression left: (parenthesized_expression
     (assignment_expression left: (identifier) @argument (#match? @argument "^arg2?$")
       right: (call_expression function: (identifier) @next (#eq? @next "argv_next")))))))`;
 function facts(code) {
-  const out = { goto: new Set(), label: new Set(), call: new Set(), indexed: new Set(), field: new Set() };
+  const out = {
+    goto: new Set(),
+    label: new Set(),
+    call: new Set(),
+    indexed: new Set(),
+    field: new Set(),
+    taken: new Set(),
+  };
   for (const node of code) {
     for (const found of matches(node, FACTS)) {
       for (const kind of Object.keys(out)) if (found[kind]) out[kind].add(found[kind].text);
@@ -216,13 +236,89 @@ function typed(code, states) {
   if (seen.parses('parse_int')) return { type: 'integer', minimum: 0 };
   const number = seen.parses('parse_time') || [...seen.call].some(call => READS_NUMBER.includes(call));
   const scalar = { type: number ? ['string', 'integer'] : 'string' };
-  const list =
-    [...seen.goto].some(label => LIST_PARSERS.test(label)) ||
-    seen.loops ||
+  return takesMany(seen) ? { anyOf: [scalar, { type: 'array', items: scalar }] } : scalar;
+}
+
+// Whether a keyword takes several values, on one line or over several.
+const takesMany = seen =>
+  [...seen.goto].some(label => LIST_PARSERS.test(label)) ||
+  seen.loops ||
+  [...seen.call].some(call => APPENDS.test(call)) ||
+  seen.indexed.has('ports') ||
+  seen.field.has('subsystem_name');
+
+// Label to the statements from it to the end of its case: what a `goto` runs.
+function labelled(handlers) {
+  const out = new Map();
+  for (const code of handlers.values()) {
+    code.forEach((statement, at) => {
+      if (statement.type !== 'labeled_statement') return;
+      out.set(statement.childForFieldName('label').text, code.slice(at));
+    });
+  }
+  return out;
+}
+
+// A case's statements and those of every label it jumps to.
+function reached(code, labels) {
+  const out = [...code];
+  const seen = new Set();
+  for (let at = 0; at < out.length; at++) {
+    for (const { goto } of matches(out[at], '(goto_statement label: (statement_identifier) @goto)')) {
+      if (seen.has(goto.text) || !labels.has(goto.text)) continue;
+      seen.add(goto.text);
+      out.push(...labels.get(goto.text));
+    }
+  }
+  return out;
+}
+
+// Calls that make a path of the value, and calls that keep it as a host key or certificate file.
+const PATH_CALLS = /^(derelativise_path|tilde_expand_filename|servconf_add_host(key|cert))$/;
+// Where a case stores the value: `if (*activep …) target = …;`. The condition tells whether a later line may replace it.
+const STORE = `(if_statement
+  condition: (parenthesized_expression) @condition (#match? @condition "activep")
+  consequence: (_) @then)`;
+const TARGET = `(assignment_expression left: [(field_expression) (pointer_expression)] @target)`;
+// The loop over a line's arguments.
+const ARGUMENT_LOOP = `(while_statement condition: (parenthesized_expression (binary_expression left: (parenthesized_expression
+  (assignment_expression right: (call_expression function: (identifier) @next (#eq? @next "argv_next"))))))) @loop`;
+
+// The opcodes of keywords that structure the file rather than set an option.
+const BLOCKS = ['sMatch', 'sInclude'];
+
+// How lines that repeat a keyword combine, and what its value is, from what its case and the labels it jumps to do.
+function rule(code, labels) {
+  const all = reached(code, labels);
+  const seen = facts(all);
+  const stores = all.flatMap(node => matches(node, STORE)).filter(({ then }) => match(then, TARGET));
+  // `if (*activep)` alone stores every line's value; a condition that the option is still unset keeps the first.
+  const bare = stores.some(({ condition }) => condition.text.replace(/\s/g, '') === '(*activep)');
+  const guarded = stores.some(({ condition }) => condition.text.replace(/\s/g, '') !== '(*activep)');
+  // A store inside the loop over the arguments takes each value on its own, so each line adds its values.
+  const loops = all.flatMap(node => matches(node, ARGUMENT_LOOP)).map(({ loop }) => loop);
+  const storesEach = stores.some(({ then }) =>
+    loops.some(loop => then.startIndex >= loop.startIndex && then.endIndex <= loop.endIndex),
+  );
+  let repeat = 'first-wins';
+  // Subsystem keeps the first line of each subsystem name.
+  if (seen.field.has('subsystem_name')) repeat = 'keyed-first-wins';
+  // A list read into `strs` is kept only when the option has none yet: the first line wins.
+  else if (seen.taken.has('strs')) repeat = 'first-wins';
+  else if (
     [...seen.call].some(call => APPENDS.test(call)) ||
     seen.indexed.has('ports') ||
-    seen.field.has('subsystem_name');
-  return list ? { anyOf: [scalar, { type: 'array', items: scalar }] } : scalar;
+    [...seen.goto].some(label => LIST_PARSERS.test(label)) ||
+    storesEach
+  )
+    repeat = 'append';
+  else if (bare && !guarded) repeat = 'last-wins';
+  const out = { repeat };
+  if ([...seen.call].some(call => PATH_CALLS.test(call))) out['x-value'] = 'path';
+  // The field the value goes in names it a command, as `authorized_keys_command`. Subsystem's value starts with a name.
+  else if (repeat !== 'keyed-first-wins' && [...seen.field].some(field => /_command$/.test(field)))
+    out['x-value'] = 'command';
+  return out;
 }
 
 // The arguments of `.It Cm`, as in `.It Cm Host , Cm Match`.
@@ -323,12 +419,19 @@ function describeKeyword(lower, opcode, { found, aliases }, documented) {
 
 // `source` is servconf.c or readconf.c, `page` its manual, `header` servconf.h where the table lives there.
 async function convert(source, page, title, header = '') {
+  return (await read(source, page, title, header)).schema;
+}
+
+// The schema, and per keyword how repeated lines combine, where it may stand and what its value is.
+async function read(source, page, title, header = '') {
   const root = await parse('c', source);
   const table = await keywords(root, header);
   const handlers = cases(root),
     states = multistates(root),
-    documented = manual(page);
+    documented = manual(page),
+    labels = labelled(handlers);
   const properties = {};
+  const keys = {};
   const unnamed = [];
   for (const [lower, opcode] of table.found) {
     // The tables are lowercase: the spelling comes from the manual, the macros or ALIASES.
@@ -346,13 +449,26 @@ async function convert(source, page, title, header = '') {
       ...(description && { description }),
       ...(table.aliases.has(lower) && { deprecated: true }),
     };
+    // Each Match line opens a block and each Include line reads files: every line counts.
+    const { repeat, ...value } = BLOCKS.includes(opcode) ? { repeat: 'append' } : rule(code, labels);
+    keys[name] = {
+      repeat,
+      ...(/\bSSHCFG_(MATCH|ALL)\b/.test(table.flags.get(lower)) && { scope: ['Match'] }),
+      // An array of a keyword whose lines do not add up is the values of one line, separated by spaces.
+      ...(properties[name].anyOf && ['first-wins', 'last-wins'].includes(repeat) && { join: ' ' }),
+      ...value,
+      ...(documented.has(lower) && { 'x-docs': `${title}(5)#${documented.get(lower).name}` }),
+    };
   }
   // A keyword nothing spells would be rejected as unknown.
   if (unnamed.length > 3) throw new Error(`Undocumented keywords: ${unnamed.join(', ')}`);
   // The manual writes `Hostname`; most configurations write `HostName`.
-  if (properties.Hostname) properties.HostName = properties.Hostname;
+  if (properties.Hostname) {
+    properties.HostName = properties.Hostname;
+    keys.HostName = keys.Hostname;
+  }
   const sorted = Object.fromEntries(Object.entries(properties).sort(([a], [b]) => (a < b ? -1 : 1)));
-  return { $schema: DIALECT, title, type: 'object', additionalProperties: false, properties: sorted };
+  return { schema: { $schema: DIALECT, title, type: 'object', additionalProperties: false, properties: sorted }, keys };
 }
 
 // A release tag such as `V_9_9_P1`.
@@ -395,7 +511,9 @@ async function main(version, out = path.join(__dirname, '../openssh')) {
   version ||= (await tags())[0];
   const get = file => download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`);
   const schemas = {};
+  const formats = {};
   const summaries = [];
+  const upstream = `https://github.com/${REPOSITORY}/tree/${version}`;
   for (const [name, source] of [
     ['sshd_config', 'servconf.c'],
     ['ssh_config', 'readconf.c'],
@@ -403,12 +521,14 @@ async function main(version, out = path.join(__dirname, '../openssh')) {
     const code = await get(source);
     // sshd's table may be built from servconf.h's macros.
     const header = source === 'servconf.c' ? await get('servconf.h') : '';
-    const schema = await convert(code, await get(`${name}.5`), name, header);
+    const { schema, keys } = await read(code, await get(`${name}.5`), name, header);
     summaries.push(`${name} ${summarise(name, schema)}`);
     schemas[name] = schema;
+    // sshd -T checks sshd's rules; ssh_config's wait for an oracle of their own.
+    if (name === 'sshd_config') formats[name] = { syntax: 'openssh', upstream: { url: upstream, version }, keys };
   }
-  emit(out, { schemas, version, source: `https://github.com/${REPOSITORY}/tree/${version}` });
+  emit(out, { schemas, formats, version, source: upstream });
   console.log(`openssh ${version}: ${summaries.join(', ')}`);
 }
-module.exports = { convert, main, recent };
+module.exports = { convert, read, main, recent };
 if (require.main === module) main(process.argv[2]);
