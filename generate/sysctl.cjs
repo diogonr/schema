@@ -217,7 +217,8 @@ function convert(documents, code = new Map(), others = []) {
     keys.set(key, {
       ...(documented?.type && { type: documented.type }),
       ...declared,
-      ...(description && { description }),
+      // SchemaStore labels what upstream does not document.
+      description: description || 'UNDOCUMENTED.',
       'x-origin': entry ? 'source' : 'documentation',
     });
   }
@@ -350,7 +351,7 @@ async function main(version, out = path.join(__dirname, '../sysctl')) {
   const count = test => all.filter(([, value]) => test(value)).length;
   const counts = {
     source: count(value => value['x-origin'] === 'source'),
-    documented: count(value => value.description),
+    documented: count(value => value.description !== 'UNDOCUMENTED.'),
     typed: count(value => value.type),
     ranged: count(value => value.minimum !== undefined || value.maximum !== undefined),
   };

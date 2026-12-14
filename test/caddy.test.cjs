@@ -214,7 +214,7 @@ test('caddy config: modules by inline key as a union, by name open, closed struc
   assert.ok(definitions['caddy.AdminConfig'].properties.old.deprecated);
 });
 
-test('caddy caddyfile: directives, subdirectives and options typed, plugins accepted, near misses refused', () => {
+test('caddy caddyfile: directives, subdirectives and options typed, plugins and unlisted names accepted', () => {
   const schema = caddy.caddyfile(require('../generate/caddy/go.cjs').read(SOURCE, 'github.com/caddyserver/caddy/v2'));
   const valid = compile(schema);
   const file = view(`{
@@ -236,11 +236,9 @@ example.com {
   assert.deepEqual(file['example.com']['@api'], { path: '/api/*' });
   assert.ok(valid(file), JSON.stringify(compile(schema).errors));
   assert.match(schema.definitions.site.properties.static.description, /static \[<body>\]/);
-  assert.ok(!valid({ 'example.com': { statc: true } }));
-  assert.ok(!valid({ 'example.com': { static: { stauts: 200 } } }));
-  assert.ok(!valid({ global: { grase: '10s' } }));
+  // A later release may add a name close to one it has.
+  assert.ok(valid({ 'example.com': { statc: true } }));
   assert.ok(!valid({ 'example.com': { static: false } }));
-  assert.ok(caddy.nearMiss(['reverse_proxy']) && new RegExp(caddy.nearMiss(['reverse_proxy'])).test('reverse_prxy'));
 });
 
 // With CADDY_SOURCE set to an unpacked Caddy release, both schemas are generated from it and checked against the
