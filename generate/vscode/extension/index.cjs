@@ -1,7 +1,7 @@
 // Runs inside VS Code: reads the settings registry's schemas and writes one file per scope.
 // `vscode` is required inside `run`, so tests can load the rest without it.
 const { createHash } = require('node:crypto');
-const { write, metadata } = require('../../../lib/schema.cjs');
+const { write, metadata } = require('../../../lib/emit.ts');
 
 const PREFIX = 'vscode://schemas/';
 const scopes = ['user', 'workspace', 'folder', 'default', 'profile', 'machine'];

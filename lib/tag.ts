@@ -1,21 +1,20 @@
 // Tags each generated release as a commit of its own, and keeps the newest stable one in the app folder.
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { isDeepStrictEqual } = require('node:util');
-const { RAW, APPS: CATALOG, describe, folder } = require('./catalog.cjs');
-const releases_ = require('./index.cjs');
-const { diff } = require('./diff.cjs');
-const { git } = require('./git.cjs');
-const { load } = require('./json.cjs');
-const ROOT = path.join(__dirname, '..');
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { APPS as CATALOG, describe, folder, RAW } from './catalog.ts';
+import { diff } from './diff.ts';
+import type { Schema } from './emit.ts';
+import { order, parseTag } from './index.ts';
+import { git, load, ROOT } from './repo.ts';
 
-const tagName = (app, version) => `${app}/${version.replace(/^.*\//, '')}`;
-const newer = (a, b) => a.localeCompare(b, undefined, { numeric: true }) > 0;
+export const tagName = (app: string, version: string) => `${app}/${version.replace(/^.*\//, '')}`;
+const newer = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true }) > 0;
 
 const SCHEMA = /\.schema\.json$/;
-const unnamed = ({ $id, ...schema }) => schema;
-const schemaFiles = directory =>
+const unnamed = ({ $id, ...schema }: Schema): Schema => schema;
+const schemaFiles = (directory: string) =>
   fs
     .readdirSync(directory)
     .filter(file => SCHEMA.test(file))
@@ -25,7 +24,10 @@ const schemaFiles = directory =>
 const PUBLISHED = /\.(schema|format)\.json$/;
 
 // Whether a tag holds the schemas and format files of `directory`, their `$id` aside.
-function holds(tag, directory, run) {
+// `run` is git, replaceable in tests.
+type Git = (args: string[], env?: NodeJS.ProcessEnv) => string;
+
+export function holds(tag: string, directory: string, run: Git): boolean {
   const files = fs
     .readdirSync(directory)
     .filter(file => PUBLISHED.test(file))
@@ -46,12 +48,12 @@ function holds(tag, directory, run) {
 }
 
 // changes.json against the newest tag of an older version, with sizes that grew by a quarter and more than 4 KB.
-function changes(app, version, tags, directory, run) {
+export function changes(app: string, version: string, tags: Set<string>, directory: string, run: Git) {
   const older = [...tags]
     .filter(tag => tag.startsWith(`${app}/`))
-    .map(tag => ({ tag, ...releases_.parseTag(tag) }))
-    .filter(release => releases_.order(release.version, version) < 0)
-    .sort((a, b) => releases_.order(a.version, b.version))
+    .map(tag => ({ tag, ...parseTag(tag) }))
+    .filter(release => order(release.version, version) < 0)
+    .sort((a, b) => order(a.version, b.version))
     .at(-1);
   if (!older) return;
   const before = new Set(
@@ -59,7 +61,12 @@ function changes(app, version, tags, directory, run) {
       .split('\n')
       .filter(file => SCHEMA.test(file)),
   );
-  const out = { previous: older.tag, schemas: {}, grown: [] };
+  const out: {
+    previous: string;
+    schemas: Record<string, ReturnType<typeof diff>>;
+    grown: { file: string; before: number; after: number }[];
+    removedSchemas?: string[];
+  } = { previous: older.tag, schemas: {}, grown: [] };
   for (const file of schemaFiles(directory)) {
     if (!before.delete(file)) continue;
     const text = run(['show', `${older.tag}:${file}`]);
@@ -76,7 +83,7 @@ function changes(app, version, tags, directory, run) {
 }
 
 // Names the release in each schema and in metadata.json.
-function stamp(app, tag, directory) {
+export function stamp(app: string, tag: string, directory: string): void {
   for (const file of schemaFiles(directory)) {
     const { $id, ...schema } = load(path.join(directory, file));
     fs.writeFileSync(
@@ -97,12 +104,22 @@ function stamp(app, tag, directory) {
 }
 
 // `run` is git, replaceable in tests.
-function tag({ push = false, dist = path.join(ROOT, 'dist'), root = ROOT, run = git } = {}) {
+export function tag({
+  push = false,
+  dist = path.join(ROOT, 'dist'),
+  root = ROOT,
+  run = git,
+}: {
+  push?: boolean;
+  dist?: string;
+  root?: string;
+  run?: Git;
+} = {}): string[] {
   const tagged = new Set(run(['tag', '--list']).split('\n'));
   const made = [];
   const index = path.join(os.tmpdir(), `schema-index-${process.pid}`);
   for (const app of fs.existsSync(dist) ? fs.readdirSync(dist) : []) {
-    let latest;
+    let latest: { version: string; directory: string; same: boolean } | undefined;
     for (const version of fs.readdirSync(path.join(dist, app)).filter(name => !name.startsWith('.'))) {
       const directory = path.join(dist, app, version);
       const metadata = JSON.parse(fs.readFileSync(path.join(directory, 'metadata.json'), 'utf8'));
@@ -142,5 +159,3 @@ function tag({ push = false, dist = path.join(ROOT, 'dist'), root = ROOT, run = 
   console.log(`${made.length} tags written`);
   return made;
 }
-
-module.exports = { tagName, holds, changes, stamp, tag };

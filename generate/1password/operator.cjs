@@ -1,7 +1,8 @@
 // The 1Password Kubernetes operator publishes its custom resources only as CRDs. Each kind becomes the schema of a
 // manifest of it, from the CRDs under config/crd/bases at a release tag.
 const path = require('node:path');
-const { download, github, emit } = require('../../lib/schema.cjs');
+const { emit } = require('../../lib/emit.ts');
+const { download, github } = require('../../lib/upstream.ts');
 const helm = require('./helm.cjs');
 
 const REPOSITORY = '1Password/onepassword-operator';

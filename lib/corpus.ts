@@ -1,15 +1,15 @@
 // The published schemas of a tree: every APP or VENDOR/APP folder with a metadata.json, one entry per name with its variants.
-const fs = require('node:fs');
-const path = require('node:path');
-const { DIRS, folder } = require('./catalog.cjs');
+import fs from 'node:fs';
+import path from 'node:path';
+import { DIRS, folder } from './catalog.ts';
 
-const FILE = /^(.+?)(?:\.(lean|nested))?\.schema\.json$/;
+export const FILE = /^(.+?)(?:\.(lean|nested))?\.schema\.json$/;
 
 // [{ app, name, variants: { full, lean, nested } }] with file paths.
-function published(root) {
+export function published(root: string): { app: string; name: string; variants: Record<string, string> }[] {
   const out = [];
   const named = new Map(Object.keys(DIRS).map(app => [folder(app), app]));
-  const list = parent =>
+  const list = (parent: string) =>
     fs
       .readdirSync(path.join(root, parent), { withFileTypes: true })
       .filter(entry => entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules')
@@ -28,5 +28,3 @@ function published(root) {
   }
   return out;
 }
-
-module.exports = { published, FILE };

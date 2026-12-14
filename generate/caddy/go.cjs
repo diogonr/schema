@@ -1,7 +1,7 @@
 // A reader of a Go module that is enough for Caddy's generator: packages, imports, type declarations with their doc
 // comments, and the bodies of functions and methods, as syntax trees. Nothing is built or run.
 const { parse, matches, string } = require('../../lib/source.ts');
-const go = require('../../lib/go.cjs');
+const go = require('../../lib/go.ts');
 
 // A type node as { kind, … }: name (pkg, name), ptr, slice, array, map, struct (fields), interface, func, chan.
 function type(node) {

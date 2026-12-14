@@ -7,12 +7,23 @@ const DIRECT = new Set(['json', 'jsonc', 'yaml', 'toml']);
 
 const INI = '{section: {key: value}}';
 const KEYS = '{key: value}';
-const at = (format, filenames, view) => ({ format, filenames, ...(view && { view }) });
-const each = (names, entry) => Object.fromEntries(names.map(name => [name, entry(name)]));
-const policies = browser =>
+// A schema of an app: the format of the files it is for, their names, and how a file that is not JSON is laid out.
+export interface Entry {
+  format: string;
+  filenames: string[];
+  view?: string;
+}
+const at = (format: string, filenames: string[], view?: string): Entry => ({
+  format,
+  filenames,
+  ...(view && { view }),
+});
+const each = (names: string[], entry: (name: string) => Entry) =>
+  Object.fromEntries(names.map(name => [name, entry(name)]));
+const policies = (browser: string) =>
   at('json', [`**/etc/${browser}/policies/managed/*.json`, `**/etc/${browser}/policies/recommended/*.json`]);
-const unit = name => at('ini', [`*.${name}`], INI);
-const daemon = name => at('ini', [`**/systemd/${name}.conf`, `**/systemd/${name}.conf.d/*.conf`], INI);
+const unit = (name: string) => at('ini', [`*.${name}`], INI);
+const daemon = (name: string) => at('ini', [`**/systemd/${name}.conf`, `**/systemd/${name}.conf.d/*.conf`], INI);
 const jetbrains = {
   registry: at('xml', ['**/options/ide.general.xml'], KEYS),
   'advanced-settings': at('xml', ['**/options/advancedSettings.xml'], KEYS),
@@ -22,10 +33,10 @@ const jetbrains = {
   'http-client-env': at('json', ['http-client.env.json']),
   'http-client-private-env': at('json', ['http-client.private.env.json']),
 };
-const zed = name => at('jsonc', [`**/.config/zed/${name}.json`, `**/.zed/${name}.json`]);
+const zed = (name: string) => at('jsonc', [`**/.config/zed/${name}.json`, `**/.zed/${name}.json`]);
 
 // Where an app lives, when it shares a vendor's folder. Its name, and so its tags, stay the app's own.
-const DIRS = {
+const DIRS: Record<string, string> = {
   idea: 'jetbrains/idea',
   goland: 'jetbrains/goland',
   grafana: 'grafana/grafana',
@@ -40,9 +51,9 @@ const DIRS = {
   '1password-scim-bridge': '1password/scim-bridge',
   '1password-operator': '1password/operator',
 };
-const folder = app => DIRS[app] ?? app;
+const folder = (app: string) => DIRS[app] ?? app;
 
-const APPS = {
+const APPS: Record<string, { title: string; method: string; schemas: Record<string, Entry> }> = {
   '1password': {
     title: '1Password',
     method: 'ADMX template, MDM article and documentation',
@@ -333,14 +344,14 @@ const APPS = {
 };
 
 // Dropped for publishing their own schemas upstream. Their release tags stay, so the index still describes them.
-const RETIRED = {
+const RETIRED: Record<string, Record<string, Entry>> = {
   jetstream: { stream: at('json', []), consumer: at('json', []) },
   teamcity: { pipeline: at('yaml', []), teamcity: at('toml', []) },
 };
 
-function describe(app, name) {
+function describe(app: string, name: string): Entry {
   const entry = (APPS[app]?.schemas ?? RETIRED[app])?.[name];
-  if (!entry) throw new Error(`lib/catalog.cjs does not describe ${app}/${name}`);
+  if (!entry) throw new Error(`lib/catalog.ts does not describe ${app}/${name}`);
   return entry;
 }
 
@@ -349,7 +360,10 @@ function describe(app, name) {
 // patterns it already has an entry for.
 const TAKEN = ['qodana.yaml', 'qodana.yml'];
 
-function catalog(current, entries) {
+function catalog(
+  current: { app: string; name: string }[],
+  entries: { app: string; scope: string; variant: string; version: string; url: string }[],
+) {
   // A pattern two apps share, such as the JetBrains HTTP client files, goes to the first.
   const claimed = new Set(TAKEN);
   return {
@@ -373,4 +387,4 @@ function catalog(current, entries) {
   };
 }
 
-module.exports = { APPS, DIRECT, DIRS, RAW, describe, catalog, folder };
+export { APPS, catalog, DIRECT, DIRS, describe, folder, RAW };

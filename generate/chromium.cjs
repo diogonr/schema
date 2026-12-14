@@ -5,7 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { parseDocument } = require('yaml');
-const { DIALECT, download, bytes, write, metadata } = require('../lib/schema.cjs');
+const { DIALECT, write, metadata } = require('../lib/emit.ts');
+const { download, bytes } = require('../lib/upstream.ts');
 
 const REPOSITORY = 'https://chromium.googlesource.com/chromium/src';
 const TEMPLATES = 'components/policy/resources/templates';

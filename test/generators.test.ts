@@ -1,23 +1,50 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { bundle, openInstalled, roots } = require('../generate/vscode/extension/index.cjs');
-const ghostty = require('../generate/ghostty.cjs');
-const topgrade = require('../generate/topgrade.cjs');
-const containers = require('../generate/podman/containers.cjs');
-const chromium = require('../generate/chromium.cjs');
-const { describe: topgradeDescribe } = require('../generate/topgrade.cjs');
-const systemd = require('../generate/systemd.cjs');
-const quadlet = require('../generate/podman/quadlet.ts');
-const sysctl = require('../generate/sysctl.cjs');
-const openssh = require('../generate/openssh.cjs');
-const tmux = require('../generate/tmux.ts');
-const gitConfig = require('../generate/git.cjs');
-const readline = require('../generate/readline.cjs');
-const sanoid = require('../generate/sanoid.ts');
-const kde = require('../generate/kde.cjs');
-const mimir = require('../generate/grafana/mimir.cjs');
-const jetbrains = require('../generate/jetbrains.cjs');
-const Ajv = require('ajv');
+// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Ajv } from 'ajv';
+import { nest } from '../lib/emit.ts';
+import { minimize } from '../lib/minimize.ts';
+import { generator } from './load.ts';
+
+const appleMacos = await generator('apple/macos');
+const kitty = await generator('kitty');
+const rabbitmq = await generator('rabbitmq');
+const neovim = await generator('neovim');
+const firefox = await generator('firefox');
+const natsServer = await generator('nats/server');
+const temporal = await generator('temporal');
+const valkey = await generator('valkey');
+const postgres = await generator('postgres');
+const clickhouse = await generator('clickhouse');
+const litellm = await generator('litellm');
+const postgresFiles = await generator('postgres/files');
+const pgbouncerGenerator = await generator('pgbouncer');
+const appleProfiles = await generator('apple/profiles');
+const freedesktop = await generator('freedesktop');
+const systemdParsers = await generator('systemd/parsers');
+const grafanaGrafana = await generator('grafana/grafana');
+const onePasswordApp = await generator('1password/app');
+const onePasswordHelm = await generator('1password/helm');
+const sysctlCtlTable = await generator('sysctl/ctl-table');
+const gitSource = await generator('git/source');
+
+const { bundle, openInstalled, roots } = await generator('vscode/extension/index');
+const ghostty = await generator('ghostty');
+const topgrade = await generator('topgrade');
+const containers = await generator('podman/containers');
+const chromium = await generator('chromium');
+const { describe: topgradeDescribe } = await generator('topgrade');
+const systemd = await generator('systemd');
+const quadlet = await generator('podman/quadlet');
+const sysctl = await generator('sysctl');
+const openssh = await generator('openssh');
+const tmux = await generator('tmux');
+const gitConfig = await generator('git');
+const readline = await generator('readline');
+const sanoid = await generator('sanoid');
+const kde = await generator('kde');
+const mimir = await generator('grafana/mimir');
+const jetbrains = await generator('jetbrains');
 
 const internal = 'vscode://schemas/settings/resourceLanguage';
 const data = Object.fromEntries(Array.from({ length: 105 }, (_, i) => [`setting.${i}`, { type: 'string' }]));
@@ -380,7 +407,7 @@ help.autoCorrect::
     ],
     delta,
   );
-  const nested = require('../lib/schema.cjs').nest(schema, gitConfig.nesting(schema));
+  const nested = nest(schema, gitConfig.nesting(schema));
   const accepts = new Ajv({ strict: false }).compile(nested);
   assert.equal(
     accepts({
@@ -542,16 +569,12 @@ test('openssh: keeps Ignore* keywords and both spellings of HostName', async () 
   const source =
     'static struct { const char *name; int opcode; } keywords[] = {\n\t{ "ignorerhosts", sIgnoreRhosts },\n\t{ "gone", sIgnore },\n};\n' +
     'static int\nprocess_server_config_line_depth(void)\n{\n\tswitch (opcode) {\n\tcase sIgnoreRhosts:\n\t\tintptr = 1;\n\tdefault:\n\t\tbreak;\n\t}\n}\n';
-  const schema = await require('../generate/openssh.cjs').convert(
-    source,
-    '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n',
-    'x',
-  );
+  const schema = await openssh.convert(source, '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n', 'x');
   assert.deepEqual(Object.keys(schema.properties), ['IgnoreRhosts']);
 });
 
 test('apple: keys payloads by type and reads launchd items', () => {
-  const apple = require('../generate/apple/profiles.cjs');
+  const apple = appleProfiles;
   const doc = (payloadtype, payloadkeys) => ({ title: payloadtype, payload: { payloadtype }, payloadkeys });
   const schema = apple.profile([
     doc('TopLevel', [{ key: 'PayloadContent', type: '<array>' }]),
@@ -567,7 +590,7 @@ test('apple: keys payloads by type and reads launchd items', () => {
 });
 
 test('jetbrains: views option components by the file that stores them', () => {
-  const { properties } = require('../generate/jetbrains.cjs').options([
+  const { properties } = jetbrains.options([
     { component: 'C', files: ['editor.xml'], options: { a: { type: 'boolean', default: false, deprecated: true } } },
   ]);
   assert.deepEqual(properties['editor.xml'].properties.C.properties.a, {
@@ -583,10 +606,7 @@ test('macos: reads options per domain and leaves rewritten values untyped', asyn
     `    system.defaults.dock.tilesize = mkOption {\n      type = types.nullOr (types.ints.between 16 128);\n      description = "Size.";\n    };\n` +
     `    system.defaults.dock.spacer = lib.mkOption {\n      type = types.nullOr types.bool;\n      apply = x: 1;\n    };\n` +
     `  };\n}\n`;
-  const { properties } = await require('../generate/apple/macos.cjs').convert(
-    [file],
-    '{ dock = userDefaultsToList "com.apple.dock" cfg.dock; }',
-  );
+  const { properties } = await appleMacos.convert([file], '{ dock = userDefaultsToList "com.apple.dock" cfg.dock; }');
   assert.deepEqual(properties['com.apple.dock'].properties.tilesize, {
     type: 'integer',
     minimum: 16,
@@ -597,7 +617,7 @@ test('macos: reads options per domain and leaves rewritten values untyped', asyn
 });
 
 test('kitty: reads options, choices and deprecations from definition.py', async () => {
-  const { properties } = await require('../generate/kitty.cjs').convert(
+  const { properties } = await kitty.convert(
     `opt('allow', 'no', choices=('no', 'yes'), long_text='''
 See :opt:\`size\`.
 ''')
@@ -614,7 +634,7 @@ definition.add_deprecation('deprecated_send_text', 'send_text')
 });
 
 test('rabbitmq: maps cuttlefish keys and placeholders', async () => {
-  const out = await require('../generate/rabbitmq.cjs').convert(
+  const out = await rabbitmq.convert(
     new Map([
       [
         'a.schema',
@@ -629,7 +649,7 @@ test('rabbitmq: maps cuttlefish keys and placeholders', async () => {
 });
 
 test('neovim: reads options.lua without running it', async () => {
-  const { properties: p } = await require('../generate/neovim.cjs').convert(`local options = {
+  const { properties: p } = await neovim.convert(`local options = {
   options = {
     { abbreviation = 'cb', full_name = 'clipboard', list = 'onecomma', scope = { 'global' }, type = 'string',
       validation_cb = 'validate_str_generic', schema = { flags = { 'unnamed' } }, defaults = '' },
@@ -647,14 +667,13 @@ test('firefox: keeps conditional defaults out', () => {
     ['- name: c.d\n  type: int32_t\n#ifdef XP_WIN\n  value: 1\n#else\n  value: 2\n#endif\n', 'yaml'],
     ['pref("a.b", false);\n#ifdef X\npref("g.h", "x");\n#endif\n', 'js'],
   ];
-  const { prefs } = require('../generate/firefox.cjs').convert({ files, schema: '{"properties":{}}' });
+  const { prefs } = firefox.convert({ files, schema: '{"properties":{}}' });
   assert.equal(prefs.properties['a.b'].default, false);
   assert.equal('default' in prefs.properties['c.d'], false);
   assert.equal('default' in prefs.properties['g.h'], false);
 });
 
 test('freedesktop: reads desktop entry tables and environment defaults', () => {
-  const freedesktop = require('../generate/freedesktop.cjs');
   const table = rows =>
     `<tgroup><row><entry>Key</entry><entry>Description</entry><entry>Value Type</entry></row>${rows
       .map(
@@ -699,14 +718,14 @@ func (o *Options) processConfigFileLine(k string, v any) {
 	}
 }
 `;
-  const schema = (await require('../generate/nats/server.cjs').convert([source])).get('server');
+  const schema = (await natsServer.convert([source])).get('server');
   assert.deepEqual(schema.properties.port, { type: 'integer' });
   assert.equal(schema.additionalProperties, false);
 });
 
 test('temporal: types a setting and keeps unknown keys', async () => {
   const validate = new Ajv({ strict: false }).compile(
-    await require('../generate/temporal.cjs').convert('A = NewNamespaceDurationSetting("a.b", time.Minute, `A`)'),
+    await temporal.convert('A = NewNamespaceDurationSetting("a.b", time.Minute, `A`)'),
   );
   assert.ok(validate({ 'a.b': [{ value: '1d', constraints: { Namespace: 'x' } }], other: [{ value: 1 }] }));
   assert.ok(!validate({ 'a.b': [{ value: true }] }));
@@ -714,7 +733,7 @@ test('temporal: types a setting and keeps unknown keys', async () => {
 
 test('valkey: booleans are yes/no or JSON booleans', async () => {
   const validate = new Ajv({ strict: false }).compile(
-    await require('../generate/valkey.cjs').convert(
+    await valkey.convert(
       'standardConfig static_configs[] = { createBoolConfig("appendonly", NULL, M, s.a, 0, NULL, NULL), {NULL}};',
     ),
   );
@@ -723,7 +742,7 @@ test('valkey: booleans are yes/no or JSON booleans', async () => {
 });
 
 test('postgres: units and names in any case', async () => {
-  const schema = await require('../generate/postgres.cjs').convert(
+  const schema = await postgres.convert(
     new Map([
       ['src/backend/utils/misc/guc.c', 'static const unit_conversion memory[] = {\n\t{"kB", GUC_UNIT_KB, 1.0},\n};'],
       [
@@ -738,8 +757,8 @@ test('postgres: units and names in any case', async () => {
 });
 
 test('systemd: reads C tables, section descriptions and repeatable sections', async () => {
-  const { tableItems } = require('../generate/systemd/parsers.cjs');
-  const out = require('../generate/systemd.cjs').convert(
+  const { tableItems } = systemdParsers;
+  const out = systemd.convert(
     {
       network: 'Network.DNS, config_parse_dns, 0, 0\nRoute.Metric, config_parse_uint32, 0, 0\n',
       sleep: await tableItems(`static const ConfigTableItem items[] = {
@@ -759,7 +778,7 @@ test('systemd: reads C tables, section descriptions and repeatable sections', as
 });
 
 test('macos: later sources add domains and keys without replacing any', async () => {
-  const macos = require('../generate/apple/macos.cjs');
+  const macos = appleMacos;
   const options = await macos.home([
     `{\n  options = {\n    "com.apple.Safari" = {\n      AutoFill = mkNullableEnableOption "autofill";\n    };\n  };\n}\n`,
   ]);
@@ -776,7 +795,7 @@ test('macos: later sources add domains and keys without replacing any', async ()
 });
 
 test('macos: takes only keys and types from a preference manifest', () => {
-  const macos = require('../generate/apple/macos.cjs');
+  const macos = appleMacos;
   const parsed = macos.plist(
     '<plist><dict><key>pfm_domain</key><string>d</string><key>pfm_subkeys</key><array>' +
       '<dict><key>pfm_name</key><string>A &amp; B</string><key>pfm_type</key><string>real</string><key>pfm_title</key><string>T</string></dict>' +
@@ -786,7 +805,7 @@ test('macos: takes only keys and types from a preference manifest', () => {
 });
 
 test('grafana: typed defaults, expansions, dynamic sections', async () => {
-  const grafana = require('../generate/grafana/grafana.cjs');
+  const grafana = grafanaGrafana;
   const s = name => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
   const schema = (
     await grafana.convert({
@@ -803,7 +822,7 @@ test('grafana: typed defaults, expansions, dynamic sections', async () => {
 });
 
 test('clickhouse: reads setting tables and enums', async () => {
-  const { users } = await require('../generate/clickhouse.cjs').convert({
+  const { users } = await clickhouse.convert({
     settings: `DECLARE_WITH_ALIAS(Mode, mode, Mode::FAST, "Mode.", 0, speed)\n MAKE_OBSOLETE(M, Bool, old, true)`,
     enums: 'IMPLEMENT_SETTING_ENUM(Mode, X, {{"fast", Mode::FAST}, {"slow", Mode::SLOW}})',
   });
@@ -835,9 +854,7 @@ test('litellm: typed keys take os.environ references', async () => {
     'litellm/router.py': 'def _router_init(self):\n    pass\n',
     'litellm/caching/caching.py': 'class Cache:\n    def __init__(\n        self,\n    ):\n        pass\n',
   };
-  const validate = new Ajv({ strict: false }).compile(
-    await require('../generate/litellm.cjs').convert(file => files[file]),
-  );
+  const validate = new Ajv({ strict: false }).compile(await litellm.convert(file => files[file]));
   assert.ok(validate({ general_settings: { port: 'os.environ/PORT' } }));
   assert.ok(!validate({ general_settings: { port: 'eighty' } }));
 });
@@ -870,7 +887,6 @@ test('kde: nests groups, adds hand-read keys and takes a one-value list', () => 
 });
 
 test('minimize: drops a default its schema rejects, keeps null, and writes portable patterns', () => {
-  const { minimize } = require('../lib/minimize.cjs');
   const out = minimize(
     new Map([
       [
@@ -968,7 +984,7 @@ pg_sockaddr_cidr_mask(void)
 		return -1;
 }
 `;
-  const schemas = await require('../generate/postgres/files.cjs').convert({ hba, ifaddr, libpq, auth, manual });
+  const schemas = await postgresFiles.convert({ hba, ifaddr, libpq, auth, manual });
   const ajv = new Ajv({ strict: false });
   const record = { type: 'local', database: ['a', 'b'], user: 'all', method: 'peer', options: { map: 'm' } };
   const rules = ajv.compile(schemas.pg_hba);
@@ -1003,7 +1019,7 @@ static const struct CfKey bouncer_params [] = {
 `;
   const loader = parser('parse_database', 'port') + parser('parse_user', 'pool_size') + parser('parse_peer', 'host');
   const markdown = '## Generic settings\n\n### listen_port\n\nThe [port](#x).\n';
-  const schema = await require('../generate/pgbouncer.cjs').convert({ main, loader, markdown });
+  const schema = await pgbouncerGenerator.convert({ main, loader, markdown });
   const { pgbouncer } = schema.properties;
   assert.equal(pgbouncer.properties.listen_port.description, 'The port.');
   assert.equal(pgbouncer.properties.listen_port.default, 6432);
@@ -1015,7 +1031,7 @@ static const struct CfKey bouncer_params [] = {
 });
 
 test('1password: types policies from the ADMX template and settings.json only where certain', () => {
-  const op = require('../generate/1password/app.cjs');
+  const op = onePasswordApp;
   const switchPolicy = name =>
     `<policy name="${name}" class="Both" displayName="$(string.t)" explainText="$(string.e)" key="K" valueName="${name}"><enabledValue><decimal value="1"/></enabledValue><disabledValue><decimal value="0"/></disabledValue></policy>`;
   const definitions = `<policies>${switchPolicy('security.revealPasswords')}
@@ -1054,7 +1070,7 @@ test('1password: types policies from the ADMX template and settings.json only wh
 });
 
 test('1password: agent.toml entries take only the documented keys', () => {
-  const op = require('../generate/1password/app.cjs');
+  const op = onePasswordApp;
   const page = '`[[ssh-keys]]` Keys must be lowercase and can be one or more of `item`, `vault`, or `account`. Values';
   const accepts = new Ajv({ strict: false }).compile(op.agent(page));
   assert.ok(accepts({ 'ssh-keys': [{ item: 'Git', vault: 'Work' }, { account: 'my.1password.com' }] }));
@@ -1067,7 +1083,7 @@ test('1password: agent.toml entries take only the documented keys', () => {
 });
 
 test('1password: chart values from comments and defaults, CRDs as manifests', () => {
-  const helm = require('../generate/1password/helm.cjs');
+  const helm = onePasswordHelm;
   const source = `# -- The port
 port: 443
 image:
@@ -1126,7 +1142,7 @@ hosts:
   assert.ok(!manifest({ kind: 'OnePasswordItem' }));
 });
 test('sysctl: takes types, limits and modes from ctl_table entries', async () => {
-  const { read } = require('../generate/sysctl/ctl-table.cjs');
+  const { read } = sysctlCtlTable;
   const keys = await read({
     'security/x.c': `static int max_scope = 3;
 static int three[3];
@@ -1160,7 +1176,7 @@ static void init(void) { register_sysctl("kernel/x", x_table); }`,
   assert.deepEqual(entry('max_things'), { type: 'integer', minimum: 0 });
 });
 test('sysctl: types vectors of numbers by the count .maxlen gives', async () => {
-  const { read } = require('../generate/sysctl/ctl-table.cjs');
+  const { read } = sysctlCtlTable;
   const keys = await read({
     'include/net/x.h': `struct netns_x { int rmem[3]; int threshold[2]; };
 extern long x_mem[3];`,
@@ -1250,7 +1266,7 @@ test('sysctl: marks where each key comes from and describes source keys from oth
 });
 
 test('systemd: takes enum choices and ranges from the parsers, and leaves the rest untyped', async () => {
-  const { reader } = require('../generate/systemd/parsers.cjs');
+  const { reader } = systemdParsers;
   const files = {
     'src/basic/parse-util.c': `int parse_boolean(const char *v) {
         if (STRCASE_IN_SET(v, "1", "yes"))
@@ -1385,7 +1401,7 @@ int config_parse_x(const char *rvalue) {
 });
 
 test('git: takes types, values and ranges from the C source', async () => {
-  const { read } = require('../generate/git/source.cjs');
+  const { read } = gitSource;
   const source = await read({
     'x.c': `#define BEST 9
 static enum mode parse_mode(const char *value)

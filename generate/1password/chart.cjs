@@ -1,5 +1,6 @@
 // The generator of a 1Password Helm chart that publishes no values.schema.json, from its values.yaml at a release tag.
-const { download, emit } = require('../../lib/schema.cjs');
+const { emit } = require('../../lib/emit.ts');
+const { download } = require('../../lib/upstream.ts');
 const helm = require('./helm.cjs');
 
 function chart({ repository, directory, prefix, title, out }) {

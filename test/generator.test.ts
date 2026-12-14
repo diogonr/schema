@@ -3,43 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { type Context, check, choose, defineGenerator, generate, type Release } from '../lib/generator.ts';
-
-const DAY = 86_400_000;
-const listing = (releases: Release[]) =>
-  defineGenerator({
-    app: 'tmux',
-    versions: async () => releases,
-    sources: {},
-    convert: () => ({ schemas: {} }),
-    expect: {},
-  });
-
-test('generator: builds what was published since, each version once and stable first', async () => {
-  const now = Date.now();
-  const found = await choose(
-    listing([
-      { version: '2', prerelease: true, published: now },
-      { version: '2', prerelease: false, published: now },
-      { version: '1', prerelease: false, published: now - 40 * DAY },
-    ]),
-    now - 31 * DAY,
-  );
-  assert.deepEqual(found, [{ version: '2', prerelease: false, published: now }]);
-});
-
-test('generator: with nothing recent, builds the first stable release in the generator’s order', async () => {
-  const found = await choose(
-    listing([
-      { version: '3-rc1', prerelease: true, published: 2 },
-      { version: '2', prerelease: false, published: 1 },
-      { version: '1', prerelease: false },
-    ]),
-    Date.now(),
-  );
-  assert.deepEqual(found, [{ version: '2', prerelease: false, published: 1 }]);
-  await assert.rejects(choose(listing([{ version: '1-rc1', prerelease: true }]), 0), /No tmux release/);
-});
+import { type Context, check, defineGenerator, generate } from '../lib/generator.ts';
+import type { Release } from '../lib/versions.ts';
 
 test('generator: names everything a result lacks', () => {
   const schemas = {
@@ -109,4 +74,53 @@ test('generator: downloads the sources at the ref, converts, checks and writes t
     generate({ ...generator, expect: { options: { keys: 4 } } }, '1.0', out),
     /^Error: Incomplete tmux 1\.0 parse: options: 3 keys, fewer than 4$/,
   );
+});
+
+test('generator: gives convert a folder of its own that is gone after the run, and the repository at the ref', async t => {
+  const asked: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    asked.push(url);
+    if (url.includes('/git/trees/'))
+      return Response.json({ truncated: false, tree: [{ path: 'a.txt', type: 'blob' }] });
+    if (url.includes('/contents/')) return Response.json([{ name: 'a.txt', path: 'dir/a.txt', type: 'file' }]);
+    return new Response('text');
+  });
+  t.mock.method(console, 'log', () => {});
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'generator-'));
+  t.after(() => fs.rmSync(out, { recursive: true, force: true }));
+  let work = '';
+  const generator = defineGenerator({
+    app: 'tmux',
+    repository: 'owner/name',
+    versions: async (): Promise<Release[]> => [],
+    sources: { words: 'words.txt' },
+    async convert(_, context) {
+      work = context.work;
+      assert.ok(fs.statSync(work).isDirectory());
+      assert.deepEqual([...(await context.tree(/\.txt$/))], [['a.txt', 'text']]);
+      assert.deepEqual(await context.listing('dir'), [{ name: 'a.txt', path: 'dir/a.txt', type: 'file' }]);
+      assert.equal((await context.bytes('https://example.com/x')).toString(), 'text');
+      return { schemas: { options: { type: 'object', properties: { a: {} } } } };
+    },
+    expect: { options: { keys: 1 } },
+  });
+  await generate(generator, '1.0', out);
+  assert.ok(!fs.existsSync(work), 'the folder is removed');
+  assert.ok(asked.includes('https://api.github.com/repos/owner/name/git/trees/1.0?recursive=1'));
+  assert.ok(asked.includes('https://api.github.com/repos/owner/name/contents/dir?ref=1.0'));
+  const metadata = JSON.parse(fs.readFileSync(path.join(out, 'metadata.json'), 'utf8'));
+  assert.deepEqual(
+    metadata.sources.map((source: { url: string }) => source.url),
+    [
+      'https://example.com/x',
+      'https://raw.githubusercontent.com/owner/name/1.0/a.txt',
+      'https://raw.githubusercontent.com/owner/name/1.0/words.txt',
+    ],
+  );
+
+  await assert.rejects(
+    generate({ ...generator, expect: { options: { keys: 2 } } }, '1.0', out),
+    /Incomplete tmux 1\.0 parse/,
+  );
+  assert.ok(!fs.existsSync(work), 'and after a failed one');
 });

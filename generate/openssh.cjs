@@ -2,7 +2,8 @@
 // what its switch does with the argument, and their descriptions from the manual pages.
 const path = require('node:path');
 const oracle = require('./openssh/oracle.cjs');
-const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { github, download } = require('../lib/upstream.ts');
 const { parse, matches, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'openssh/openssh-portable';

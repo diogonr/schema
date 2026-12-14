@@ -1,7 +1,7 @@
 // What the 1Password Helm chart and operator generators share. A chart that publishes no values.schema.json is
 // described from its values.yaml: the comment above each key, and a type from its default.
 const { LineCounter, isMap, parse, parseDocument } = require('yaml');
-const { github } = require('../../lib/schema.cjs');
+const { github } = require('../../lib/upstream.ts');
 
 const yaml = text => parse(text, { maxAliasCount: -1, merge: true, uniqueKeys: false }) ?? null;
 

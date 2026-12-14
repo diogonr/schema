@@ -1,17 +1,25 @@
 // A generator declares what is specific to its app: where its versions come from, which upstream files to read,
 // how to convert them and how many keys a complete result has. The runner does the rest the same way for every app:
 // it chooses versions, downloads and records the sources, checks the result and writes the release.
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { folder } from './catalog.cjs';
-import { download, emit, github, reset } from './schema.cjs';
-import type { Release } from './versions.ts';
-
-export type { Release };
-
-// A JSON schema, as generators build it.
-export interface Schema {
-  [keyword: string]: unknown;
-}
+import { folder } from './catalog.ts';
+import { emit, type Nesting, type Published, type Schema } from './emit.ts';
+import { ROOT } from './repo.ts';
+import {
+  bytes,
+  download,
+  type Entry,
+  github,
+  type Include,
+  listing,
+  reset,
+  save,
+  type TreeOptions,
+  tree,
+} from './upstream.ts';
+import { choose, type Release } from './versions.ts';
 
 // What the generator may use while converting. Downloads through it are recorded in metadata.json.
 export interface Context<R extends Release = Release> {
@@ -22,15 +30,24 @@ export interface Context<R extends Release = Release> {
   // The URL of a file of `repository` at `ref`.
   raw(file: string): string;
   download(url: string): Promise<string>;
-  github(route: string): Promise<unknown>;
+  bytes(url: string): Promise<Buffer>;
+  // For files too large to hold in memory.
+  save(url: string, file: string): Promise<void>;
+  github<T = unknown>(route: string): Promise<T>;
+  // The files of `repository` that `include` accepts, by path, at the ref or the one given (see `tree` of upstream).
+  tree(include: Include, options?: TreeOptions & { ref?: string }): Promise<Map<string, string>>;
+  // The entries of a directory of `repository` at the ref.
+  listing(dir: string): Promise<Entry[]>;
+  // An empty folder for this run's temporary files, removed when it ends.
+  work: string;
 }
 
 export interface Output {
   schemas: Record<string, Schema>;
-  // The format file of a schema, by schema (see lib/format.cjs).
-  formats?: Record<string, Schema>;
+  // The format file of a schema, by schema (see lib/format.ts).
+  formats?: Published['formats'];
   // Options of the nested view, by schema.
-  nesting?: Record<string, unknown>;
+  nesting?: Record<string, Nesting>;
   // Schemas whose definitions keep the names the generator gave them.
   named?: string[];
   // Fields of metadata.json only this app has.
@@ -52,7 +69,7 @@ export interface Expectation {
 }
 
 export interface Generator<R extends Release = Release, S extends string = string> {
-  // The app's name in lib/build.cjs APPS.
+  // The app's name in lib/build.ts APPS.
   app: string;
   // `owner/name` on GitHub: source paths are files of it.
   repository?: string;
@@ -76,32 +93,32 @@ export interface Generator<R extends Release = Release, S extends string = strin
 // Gives a generator its types.
 export const defineGenerator = <R extends Release, S extends string>(generator: Generator<R, S>) => generator;
 
-// The releases to build: those published since `since`, else the first stable one. A version listed twice, as in two
-// channels, keeps its stable entry.
-export async function choose<R extends Release>(generator: Generator<R>, since: number): Promise<R[]> {
-  const all = await generator.versions(since);
-  const recent = all.filter(release => release.published !== undefined && release.published >= since);
-  if (!recent.length) {
-    const stable = all.find(release => !release.prerelease);
-    if (!stable) throw new Error(`No ${generator.app} release`);
-    return [stable];
-  }
-  const unique = new Map<string, R>();
-  for (const release of recent)
-    if (!unique.has(release.version) || !release.prerelease) unique.set(release.version, release);
-  return [...unique.values()];
-}
-
 const isUrl = (text: string) => /^https?:\/\//.test(text);
 
-function context<R extends Release>(generator: Generator<R>, release: R): Context<R> {
+function context<R extends Release>(generator: Generator<R>, release: R, work: string): Context<R> {
   const ref = generator.ref?.(release) ?? release.ref ?? release.version;
   const raw = (file: string) => {
     if (isUrl(file)) return file;
     if (!generator.repository) throw new Error(`${generator.app}: ${file} is no URL, and there is no repository`);
     return `https://raw.githubusercontent.com/${generator.repository}/${ref}/${file}`;
   };
-  return { app: generator.app, release, ref, raw, download, github };
+  const at = (repository: string | undefined) => {
+    if (!repository) throw new Error(`${generator.app}: no repository`);
+    return repository;
+  };
+  return {
+    app: generator.app,
+    release,
+    ref,
+    raw,
+    download,
+    bytes,
+    save,
+    github,
+    tree: (include, options = {}) => tree(at(generator.repository), options.ref ?? ref, include, options),
+    listing: dir => listing(at(generator.repository), ref, dir),
+    work,
+  };
 }
 
 // A JSON pointer into a schema.
@@ -144,8 +161,6 @@ export function check(expect: Generator['expect'], output: Output): { problems: 
   return { problems, counts };
 }
 
-const ROOT = path.join(import.meta.dirname, '..');
-
 // Writes the release of `version` to `out`: the schemas, the upstream licence and metadata.json.
 export async function generate<R extends Release, S extends string>(
   generator: Generator<R, S>,
@@ -157,40 +172,50 @@ export async function generate<R extends Release, S extends string>(
     typeof version !== 'string'
       ? version
       : ((await generator.release?.(version)) ?? ({ version, prerelease: false } as R));
-  const at = context(generator, release);
-  const sources = typeof generator.sources === 'function' ? generator.sources(at) : generator.sources;
-  const urls = Object.entries<string>(sources).map(([name, file]) => [name, at.raw(file)] as const);
-  const files = Object.fromEntries(
-    await Promise.all(urls.map(async ([name, url]) => [name, await download(url)] as const)),
-  ) as Record<S, string>;
-  const output = await generator.convert(files, at);
-  const { problems, counts } = check(generator.expect, output);
-  if (problems.length) throw new Error(`Incomplete ${generator.app} ${release.version} parse: ${problems.join('; ')}`);
-  const urlOf = new Map(urls);
-  const source =
-    typeof generator.source === 'function'
-      ? generator.source(at)
-      : generator.source
-        ? urlOf.get(generator.source)
-        : `https://github.com/${generator.repository}/tree/${at.ref}`;
-  emit(out, {
-    schemas: output.schemas,
-    formats: output.formats,
-    nesting: output.nesting,
-    named: output.named,
-    ...(generator.license && { license: await download(at.raw(generator.license)) }),
-    version: release.version,
-    source,
-    ...output.details,
-  });
-  const summary = counts.map(({ name, keys, described }) => `${name} ${keys} keys (${described} described)`);
-  console.log(`${generator.app} ${release.version}: ${summary.join(', ') || 'done'}`);
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), `${generator.app}-`));
+  try {
+    const at = context(generator, release, work);
+    const sources = typeof generator.sources === 'function' ? generator.sources(at) : generator.sources;
+    const urls = Object.entries<string>(sources).map(([name, file]) => [name, at.raw(file)] as const);
+    const files = Object.fromEntries(
+      await Promise.all(urls.map(async ([name, url]) => [name, await download(url)] as const)),
+    ) as Record<S, string>;
+    const output = await generator.convert(files, at);
+    const { problems, counts } = check(generator.expect, output);
+    if (problems.length)
+      throw new Error(`Incomplete ${generator.app} ${release.version} parse: ${problems.join('; ')}`);
+    const urlOf = new Map(urls);
+    const source =
+      typeof generator.source === 'function'
+        ? generator.source(at)
+        : generator.source
+          ? urlOf.get(generator.source)
+          : `https://github.com/${generator.repository}/tree/${at.ref}`;
+    emit(out, {
+      schemas: output.schemas,
+      formats: output.formats,
+      nesting: output.nesting,
+      named: output.named,
+      ...(generator.license && { license: await download(at.raw(generator.license)) }),
+      version: release.version,
+      source,
+      ...output.details,
+    });
+    const summary = counts.map(({ name, keys, described }) => `${name} ${keys} keys (${described} described)`);
+    console.log(`${generator.app} ${release.version}: ${summary.join(', ') || 'done'}`);
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
 }
 
 // `node generate/APP.ts [VERSION]`: that version, or the newest stable one, into the app's folder.
 export async function cli<R extends Release, S extends string>(generator: Generator<R, S>, version?: string) {
   try {
-    await generate(generator, version || (await choose(generator, Number.POSITIVE_INFINITY))[0]);
+    const first = () =>
+      generator
+        .versions(Number.POSITIVE_INFINITY)
+        .then(list => choose(list, Number.POSITIVE_INFINITY, generator.app)[0]);
+    await generate(generator, version || (await first()));
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

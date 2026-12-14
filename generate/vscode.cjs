@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { downloadAndUnzipVSCode, runTests } = require('@vscode/test-electron');
-const { download } = require('../lib/schema.cjs');
+const { download } = require('../lib/upstream.ts');
 
 async function main(version, out = path.join(__dirname, '../vscode')) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-'));

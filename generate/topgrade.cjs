@@ -1,6 +1,8 @@
 // topgrade publishes no schema. topgrade.toml is read into the serde structs of config.rs.
 const path = require('node:path');
-const { DIALECT, download, release, emit } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download } = require('../lib/upstream.ts');
+const { newestTag } = require('../lib/versions.ts');
 const { parse, matches, string } = require('../lib/source.ts');
 
 // serde's renaming of an enum variant, `GitRepos` by each rule.
@@ -161,7 +163,7 @@ function describe(schema, example) {
 }
 
 async function main(version, out = path.join(__dirname, '../topgrade')) {
-  version ||= await release('topgrade-rs/topgrade');
+  version ||= await newestTag('topgrade-rs/topgrade');
   const base = `https://raw.githubusercontent.com/topgrade-rs/topgrade/${version}/src`;
   const schema = describe(
     await convert(await download(`${base}/config.rs`), await download(`${base}/step.rs`)),

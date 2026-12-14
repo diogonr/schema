@@ -5,7 +5,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, download, github, release, record, emit } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download, github, record } = require('../lib/upstream.ts');
+const { newestTag } = require('../lib/versions.ts');
 const { parse, matches, match, string } = require('../lib/source.ts');
 const { read: readSource, schemaOf } = require('./git/source.cjs');
 
@@ -413,7 +415,7 @@ async function main(version, out = path.join(__dirname, '../git')) {
     `https://raw.githubusercontent.com/${REPOSITORY}/${version}/Documentation/gitattributes.adoc`,
   );
   if (attributes.includes('diff.<name>.algorithm')) texts.push(DRIVER_ALGORITHM);
-  const delta = await release(DELTA, { prefix: '' });
+  const delta = await newestTag(DELTA, { prefix: '' });
   const deltaSource = file => download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
   const options = await deltaOptions(await deltaSource('cli.rs'), await deltaSource('options/set.rs'));
   const { commit, files } = checkout(version);

@@ -10,7 +10,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ["**.cjs", "test/check_schemas.py", "package-lock.json", ".github/workflows/publish.yml"]
+    paths: ["**.cjs", "**.ts", "test/check_schemas.py", "package-lock.json", ".github/workflows/publish.yml"]
 permissions:
   contents: read
 concurrency:
@@ -36,7 +36,7 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y xvfb xauth dbus-x11 mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libxcb-xkb1 libasound2t64 libsecret-1-0
-      - run: xvfb-run -a dbus-run-session -- node publish.cjs build ${REBUILD:+--rebuild}
+      - run: xvfb-run -a dbus-run-session -- node publish.ts build ${REBUILD:+--rebuild}
         env:
           REBUILD: ${{ inputs.rebuild == true && '1' || '' }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -82,12 +82,12 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           before=$(git rev-parse HEAD)
-          node publish.cjs tag --push
+          node publish.ts tag --push
           git add -A # dist/ and node_modules/ are ignored
           git diff --cached --quiet || git commit -m 'Update schemas'
           git pull --rebase origin "$BRANCH" # a push may have landed meanwhile
-          node publish.cjs index # refuses to drop or change a published file
+          node publish.ts index # refuses to drop or change a published file
           git add -A # the index, the catalog and each metadata.json
           git diff --cached --quiet || git commit -m 'Update index'
           git push origin "HEAD:$BRANCH"
-          node publish.cjs verify "$before"
+          node publish.ts verify "$before"

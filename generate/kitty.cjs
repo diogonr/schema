@@ -1,6 +1,8 @@
 // kitty publishes no schema. definition.py declares its options, read here as a syntax tree: nothing of kitty's is run.
 const path = require('node:path');
-const { DIALECT, github, newestStable, releasedSince, download, emit } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { github, download } = require('../lib/upstream.ts');
+const { choose } = require('../lib/versions.ts');
 const { parse, matches, match } = require('../lib/source.ts');
 
 const REPOSITORY = 'kovidgoyal/kitty';
@@ -327,10 +329,10 @@ async function releases() {
     }))
     .sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
 }
-const recent = async since => releasedSince(await releases(), since, 'kitty');
+const recent = async since => choose(await releases(), since, 'kitty');
 
 async function main(version, out = path.join(__dirname, '../kitty')) {
-  version ||= newestStable(await releases(), 'kitty');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'kitty')[0].version;
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/kitty/`;
   const source = `${raw}options/definition.py`;
   const [definition, utils, loader] = await Promise.all(

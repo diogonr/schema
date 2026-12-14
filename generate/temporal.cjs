@@ -1,7 +1,9 @@
 // Temporal publishes no schema. common/dynamicconfig/constants.go declares the server's dynamic config settings.
 const path = require('node:path');
 const semver = require('semver');
-const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { github, download } = require('../lib/upstream.ts');
+const { choose } = require('../lib/versions.ts');
 const { parse, matches, string: literal } = require('../lib/source.ts');
 
 const REPOSITORY = 'temporalio/temporal';
@@ -248,10 +250,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-const recent = async since => releasedSince(await releases(), since, 'Temporal');
+const recent = async since => choose(await releases(), since, 'Temporal');
 
 async function main(version, out = path.join(__dirname, '../temporal')) {
-  version ||= newestStable(await releases(), 'Temporal');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'Temporal')[0].version;
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const source = `${raw}/common/dynamicconfig/constants.go`;
   const schema = await convert(await download(source));

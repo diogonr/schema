@@ -1,20 +1,21 @@
 // index.json: every file of every release tag, by immutable URL (the tag's commit) with its size and digest.
 // Reads git only and needs no packages.
-const { createHash } = require('node:crypto');
-const { execFileSync } = require('node:child_process');
-const { FILE } = require('./corpus.cjs');
-const { RAW, describe } = require('./catalog.cjs');
 
-const order = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { describe, RAW } from './catalog.ts';
+import { FILE } from './corpus.ts';
+
+export const order = (a: string, b: string): number => a.localeCompare(b, 'en', { numeric: true });
 
 // The app and version a tag `APP/VERSION` names.
-function parseTag(tag) {
+export function parseTag(tag: string): { app: string; version: string } {
   const [app, ...rest] = tag.split('/');
   return { app, version: rest.join('/') };
 }
 
 // The bytes of each blob, in the order asked for.
-function blobs(root, ids) {
+function blobs(root: string, ids: string[]): Buffer[] {
   const out = execFileSync('git', ['cat-file', '--batch'], {
     cwd: root,
     input: `${ids.join('\n')}\n`,
@@ -30,14 +31,28 @@ function blobs(root, ids) {
   });
 }
 
-function index(root) {
-  const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
+// A file of a release, as index.json lists it.
+export interface Entry {
+  app: string;
+  version: string;
+  prerelease: boolean;
+  platform: string | null;
+  scope: string;
+  variant: string;
+  format: string;
+  url: string;
+  size: number;
+  sha256: string;
+}
+
+export function index(root: string): Entry[] {
+  const git = (args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
   const lines = git(['for-each-ref', '--format=%(refname:strip=2) %(objectname)', 'refs/tags'])
     .split('\n')
     .filter(Boolean)
     .map(line => line.split(' '));
-  const entries = [];
-  const digests = new Map();
+  const entries: Entry[] = [];
+  const digests = new Map<string, { size: number; sha256: string }>();
   for (const [tag, commit] of lines) {
     const release = parseTag(tag);
     const files = git(['ls-tree', commit])
@@ -49,7 +64,7 @@ function index(root) {
       digests.set(missing[i], { size: content.length, sha256: createHash('sha256').update(content).digest('hex') }),
     );
     const meta = files.find(f => f.file === 'metadata.json');
-    const metadata = meta ? JSON.parse(blobs(root, [meta.id])[0]) : {};
+    const metadata = meta ? JSON.parse(blobs(root, [meta.id])[0].toString()) : {};
     for (const { id, file } of files) {
       const [, scope, variant = 'full'] = file.match(FILE) || [];
       if (!scope) continue;
@@ -62,7 +77,7 @@ function index(root) {
         variant,
         format: describe(release.app, scope).format,
         url: `${RAW}${commit}/${file}`,
-        ...digests.get(id),
+        ...(digests.get(id) as { size: number; sha256: string }),
       });
     }
   }
@@ -72,21 +87,25 @@ function index(root) {
   );
 }
 
-const key = e => `${e.app}/${e.version} ${e.scope} ${e.variant}`;
+const key = (e: Entry) => `${e.app}/${e.version} ${e.scope} ${e.variant}`;
 
 // Nothing published goes away. A version generated again replaces its entry, and the commit the old one named stays
 // an ancestor of the tag, so its URL still serves it.
-function preserved(before, after) {
+export function preserved(before: Entry[], after: Entry[]): void {
   const now = new Set(after.map(key));
   const gone = before.filter(e => !now.has(key(e)));
   if (gone.length) throw new Error(`Published releases vanished:\n${gone.slice(0, 20).map(key).join('\n')}`);
 }
 
-const serialize = entries => `{"version":1,"files":[\n${entries.map(e => JSON.stringify(e)).join(',\n')}\n]}\n`;
+export const serialize = (entries: Entry[]) =>
+  `{"version":1,"files":[\n${entries.map(e => JSON.stringify(e)).join(',\n')}\n]}\n`;
 
 // Downloads each entry and compares what is served with what the index says.
-async function verify(entries, get = url => fetch(url)) {
-  const failed = [];
+export async function verify(
+  entries: { url: string; size: number; sha256?: string }[],
+  get: (url: string) => Promise<Response> = url => fetch(url),
+): Promise<void> {
+  const failed: string[] = [];
   for (let start = 0; start < entries.length; start += 8) {
     await Promise.all(
       entries.slice(start, start + 8).map(async entry => {
@@ -98,10 +117,10 @@ async function verify(entries, get = url => fetch(url)) {
             if (content.length !== entry.size) throw new Error(`size ${content.length}, not ${entry.size}`);
             if (entry.sha256 && createHash('sha256').update(content).digest('hex') !== entry.sha256)
               throw new Error('wrong digest');
-            JSON.parse(content);
+            JSON.parse(content.toString());
             return;
           } catch (error) {
-            if (attempt === 3) return failed.push(`${entry.url}: ${error.message}`);
+            if (attempt === 3) return failed.push(`${entry.url}: ${error instanceof Error ? error.message : error}`);
             await new Promise(resolve => setTimeout(resolve, 2000 * attempt));
           }
         }
@@ -110,5 +129,3 @@ async function verify(entries, get = url => fetch(url)) {
   }
   if (failed.length) throw new Error(`Published files do not match the index:\n${failed.join('\n')}`);
 }
-
-module.exports = { index, parseTag, preserved, serialize, verify, order };

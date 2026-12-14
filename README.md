@@ -166,7 +166,7 @@ unions are read as the union of their branches.
 variant, format, URL pinned to its commit, size and SHA-256. [`catalog.json`](catalog.json) follows the
 [SchemaStore catalog](https://json.schemastore.org/schema-catalog.json) format, with file matches where an editor can
 validate the file itself (JSON, JSONC, YAML, TOML). For other formats the schema describes a JSON view, set out in
-[`lib/catalog.cjs`](lib/catalog.cjs) with the file names of each format.
+[`lib/catalog.ts`](lib/catalog.ts) with the file names of each format.
 
 ## Generate
 
@@ -178,10 +178,10 @@ node generate/brave.cjs
 npm test
 uv run --with-requirements test/requirements.txt python test/check_schemas.py   # a second validator
 npm run format                          # Biome: format and lint (npm run lint only checks)
-node publish.cjs build brave topgrade   # missing versions into dist/
-node publish.cjs tag                    # tag them; --push sends the tags
-node publish.cjs index                  # index.json and catalog.json from the tags
-node publish.cjs verify                 # download what the index and catalog name, and compare
+node publish.ts build brave topgrade   # missing versions into dist/
+node publish.ts tag                    # tag them; --push sends the tags
+node publish.ts index                  # index.json and catalog.json from the tags
+node publish.ts verify                 # download what the index and catalog name, and compare
 ```
 
 | App                                   | Also needs                                                                                                                |
@@ -203,7 +203,7 @@ the result, and writes the release. Shared release lists are in [`lib/versions.t
 TypeScript as it is, so only syntax it can strip is allowed (`erasableSyntaxOnly`); `npm run lint` also runs `tsc`.
 Generators still written as `generate/APP.cjs` export `main(version, out)` and `recent(since)` and move over in turn.
 
-[`lib/minimize.cjs`](lib/minimize.cjs) keeps the output small: one self-contained file, no indentation, repeated
+[`lib/minimize.ts`](lib/minimize.ts) keeps the output small: one self-contained file, no indentation, repeated
 subschemas shared, union branches that differ only in values merged, and registry bookkeeping dropped. A `$ref` with
 sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code does.
 

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { verifyFormat } = require('../lib/format.cjs');
+const { verifyFormat } = require('../lib/format.ts');
 const oracle = require('../generate/systemd/oracle.cjs');
 const systemd = require('../generate/systemd.cjs');
 

@@ -1,9 +1,14 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const Ajv = require('ajv');
-const caddy = require('../generate/caddy.cjs');
+// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { Ajv } from 'ajv';
+import { generator } from './load.ts';
+
+const caddyGo = await generator('caddy/go');
+
+const caddy = await generator('caddy');
 
 // A Caddyfile in the nested-object view the `caddyfile` schema describes. Tests only: it knows tokens, blocks,
 // heredocs and comments, not imports or environment variables.
@@ -68,7 +73,7 @@ const one = args => (args.length === 0 ? true : args.length === 1 ? args[0] : ar
 function block(list) {
   const values = new Map();
   for (const [name, args, children] of list) {
-    let value;
+    let value: unknown;
     if (name.startsWith('@') && !children && args.length > 1) value = block([[args[0], args.slice(1)]]);
     else if (name.startsWith('@') && !children) value = args[0];
     else if (children) value = { ...(args.length && { args: one(args) }), ...block(children) };
@@ -215,9 +220,7 @@ test('caddy config: modules by inline key as a union, by name open, closed struc
 });
 
 test('caddy caddyfile: directives, subdirectives and options typed, plugins and unlisted names accepted', async () => {
-  const schema = caddy.caddyfile(
-    await require('../generate/caddy/go.cjs').read(SOURCE, 'github.com/caddyserver/caddy/v2'),
-  );
+  const schema = caddy.caddyfile(await caddyGo.read(SOURCE, 'github.com/caddyserver/caddy/v2'));
   const valid = compile(schema);
   const file = view(`{
 	grace 10s

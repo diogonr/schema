@@ -1,8 +1,14 @@
 // Turns a set of linked draft-07 schemas into small self-contained documents, without changing what they accept.
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { Schema } from './emit.ts';
 
 // External references are resolved from these copies, so that every output validates offline.
-// Loaded on use: publishing reads this module where no packages are installed.
-const KNOWN = { 'http://json-schema.org/draft-07/schema': () => require('ajv/dist/refs/json-schema-draft-07.json') };
+// Read on use: publishing reads this module where no packages are installed.
+const KNOWN: Record<string, () => Schema> = {
+  'http://json-schema.org/draft-07/schema': () =>
+    JSON.parse(fs.readFileSync(fileURLToPath(import.meta.resolve('ajv/dist/refs/json-schema-draft-07.json')), 'utf8')),
+};
 
 // Registry bookkeeping that neither a validator nor a JSON language server reads.
 const DROP = new Set([
@@ -34,14 +40,14 @@ const DROP = new Set([
   'deprecationMessageShowInSettings',
 ]);
 // Markdown twins replace the plain keyword, so each text is written once.
-const TWINS = {
+const TWINS: Record<string, string> = {
   markdownDescription: 'description',
   markdownEnumDescriptions: 'enumDescriptions',
   markdownDeprecationMessage: 'deprecationMessage',
 };
-const MAPS = new Set(['properties', 'patternProperties', 'dependentSchemas', 'dependencies']);
-const LISTS = new Set(['allOf', 'anyOf', 'oneOf', 'prefixItems']);
-const SINGLE = new Set([
+const MAPS = new Set<string>(['properties', 'patternProperties', 'dependentSchemas', 'dependencies']);
+const LISTS = new Set<string>(['allOf', 'anyOf', 'oneOf', 'prefixItems']);
+const SINGLE = new Set<string>([
   'items',
   'additionalItems',
   'additionalProperties',
@@ -55,15 +61,16 @@ const SINGLE = new Set([
   'else',
 ]);
 
-const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const sorted = object =>
+const isObject = (value: unknown): value is Schema =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+const sorted = (object: Schema): Schema =>
   Object.fromEntries(
     Object.keys(object)
       .sort()
       .map(key => [key, object[key]]),
   );
 // Annotations such as `default` are data: copied as they are, with stable key order.
-const stable = value =>
+const stable = (value: unknown): unknown =>
   Array.isArray(value)
     ? value.map(stable)
     : isObject(value)
@@ -71,12 +78,12 @@ const stable = value =>
       : value;
 
 // Union branches that differ only in the values they allow become one branch.
-function fold(branches, exclusive) {
-  const out = [];
-  const seen = new Set();
+function fold(branches: Schema[], exclusive: boolean): Schema[] {
+  const out: { node: Schema; key: string | null; values: unknown[] }[] = [];
+  const seen = new Set<string>();
   for (const branch of branches) {
     // A branch with both `const` and `enum` accepts their intersection: left as it is.
-    const values =
+    const values: unknown[] | false =
       isObject(branch) &&
       !('const' in branch && 'enum' in branch) &&
       ('const' in branch ? [branch.const] : branch.enum);
@@ -84,14 +91,15 @@ function fold(branches, exclusive) {
     const key = rest && JSON.stringify(branch.type ?? null);
     const same = rest && out.find(o => o.key === key);
     // In `oneOf` a value in two branches is rejected, so overlapping values must stay apart.
-    if (same && !(exclusive && values.some(v => seen.has(JSON.stringify(v))))) {
+    const list = values || [];
+    if (same && !(exclusive && list.some(v => seen.has(JSON.stringify(v))))) {
       same.node = {
         ...(same.node.type ? { type: same.node.type } : {}),
-        enum: [...new Map([...same.values, ...values].map(v => [JSON.stringify(v), v])).values()],
+        enum: [...new Map([...same.values, ...list].map(v => [JSON.stringify(v), v])).values()],
       };
       same.values = same.node.enum;
-    } else out.push({ node: branch, key: key || null, values: values || [] });
-    if (rest) values.forEach(v => seen.add(JSON.stringify(v)));
+    } else out.push({ node: branch, key: key || null, values: list });
+    if (rest) for (const v of list) seen.add(JSON.stringify(v));
   }
   return out.map(o => o.node);
 }
@@ -114,9 +122,10 @@ const DOCS = new Set([
 
 // Named groups are spelled `(?<name>…)` in ECMAScript only, and Python validators refuse the whole schema over one.
 // Without a backreference a plain group matches the same.
-const portable = pattern => (pattern.includes('\\k<') ? pattern : pattern.replace(/\(\?<(?![=!])\w+>/g, '(?:'));
+const portable = (pattern: string): string =>
+  pattern.includes('\\k<') ? pattern : pattern.replace(/\(\?<(?![=!])\w+>/g, '(?:');
 
-const TYPED = {
+const TYPED: Record<string, (value: unknown) => boolean> = {
   null: value => value === null,
   boolean: value => typeof value === 'boolean',
   integer: Number.isInteger,
@@ -127,52 +136,56 @@ const TYPED = {
 };
 // Whether `value` passes the schema's own type, enum and bounds. Upstreams state defaults that do not. A null default
 // says the setting is unset, whatever its type.
-function fits(schema, value) {
+function fits(schema: unknown, value: unknown): boolean {
   if (!isObject(schema) || value === null) return true;
-  const types = [].concat(schema.type ?? []);
+  const types: string[] = [schema.type ?? []].flat();
   if (types.length && !types.some(type => TYPED[type]?.(value))) return false;
-  if (schema.enum && !schema.enum.some(item => JSON.stringify(item) === JSON.stringify(value))) return false;
+  if (schema.enum && !schema.enum.some((item: unknown) => JSON.stringify(item) === JSON.stringify(value))) return false;
   if (typeof value === 'number' && (value < schema.minimum || value > schema.maximum)) return false;
-  return !Array.isArray(value) || value.every(item => fits(schema.items, item));
+  return !Array.isArray(value) || value.every((item: unknown) => fits(schema.items, item));
 }
 
 // A value listed twice adds nothing, and metaschemas reject it. Labels are positional, so they go with it.
-function unrepeat(schema) {
-  const values = schema.enum.map(value => JSON.stringify(value));
+function unrepeat(schema: Schema): void {
+  const values: string[] = schema.enum.map((value: unknown) => JSON.stringify(value));
   const kept = values.map((value, index) => values.indexOf(value) === index);
   if (kept.every(Boolean)) return;
   for (const key of ['enum', 'enumDescriptions', 'enumItemLabels']) {
-    if (Array.isArray(schema[key])) schema[key] = schema[key].filter((_, index) => kept[index]);
+    if (Array.isArray(schema[key])) schema[key] = schema[key].filter((_: unknown, index: number) => kept[index]);
   }
 }
 
 // `documents` maps file name to schema; refs between them are `name#/pointer`. With `names`, every definition of the
 // root document that is still reached keeps its own name, the first of those that came to the same schema, so that code
 // generators name their types after it; other shared subtrees are numbered as usual.
-function minimize(documents, root, { docs = true, prefix = '', names: named = false } = {}) {
-  const dropped = key => DROP.has(key) || (!docs && DOCS.has(key));
-  const nodes = []; // interned schema nodes: children are {$node: id}
-  const ids = new Map(); // canonical text -> id
-  const targets = new Map(); // "file#pointer" -> id, or null while being built
-  const recursive = new Map(); // "file#pointer" -> placeholder id of a cycle
+function minimize(
+  documents: Map<string, Schema>,
+  root: string,
+  { docs = true, prefix = '', names: named = false } = {},
+): Schema {
+  const dropped = (key: string) => DROP.has(key) || (!docs && DOCS.has(key));
+  const nodes: Schema[] = []; // interned schema nodes: children are {$node: id}
+  const ids = new Map<string, number>(); // canonical text -> id
+  const targets = new Map<string, number | null>(); // "file#pointer" -> id, or null while being built
+  const recursive = new Map<string, number>(); // "file#pointer" -> placeholder id of a cycle
 
-  const intern = node => {
+  const intern = (node: unknown): number => {
     const key = JSON.stringify(node);
     if (!ids.has(key)) {
       ids.set(key, nodes.length);
-      nodes.push(node);
+      nodes.push(node as Schema);
     }
-    return ids.get(key);
+    return ids.get(key) as number;
   };
-  function target(file, pointer) {
+  function target(file: string, pointer: string): number {
     const key = `${file}#${pointer}`;
     if (targets.get(key) === null) {
-      if (!recursive.has(key)) recursive.set(key, nodes.push(undefined) - 1);
-      return recursive.get(key);
+      if (!recursive.has(key)) recursive.set(key, nodes.push(undefined as never) - 1);
+      return recursive.get(key) as number;
     }
-    if (targets.has(key)) return targets.get(key);
+    if (targets.has(key)) return targets.get(key) as number;
     if (pointer && !pointer.startsWith('/')) throw new Error(`Anchor references are not supported: ${key}`);
-    let schema = documents.get(file) ?? KNOWN[file]?.();
+    let schema: Schema | undefined = documents.get(file) ?? KNOWN[file]?.();
     for (const part of pointer.split('/').slice(1)) {
       schema = schema?.[decodeURIComponent(part).replace(/~1/g, '/').replace(/~0/g, '~')];
     }
@@ -180,16 +193,16 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
     targets.set(key, null);
     let id = build(schema, file);
     if (recursive.has(key)) {
-      nodes[recursive.get(key)] = { alias: id };
-      id = recursive.get(key);
+      nodes[recursive.get(key) as number] = { alias: id };
+      id = recursive.get(key) as number;
     }
     targets.set(key, id);
     return id;
   }
-  function build(schema, file) {
+  function build(schema: unknown, file: string): number {
     if (!isObject(schema)) return intern(schema);
-    const out = {};
-    let ref;
+    const out: Schema = {};
+    let ref: number | undefined;
     for (const [key, value] of Object.entries(schema)) {
       // `lenient` marks the fallbacks it adds; other comments are bookkeeping.
       if ((dropped(key) && !(key === '$comment' && value === 'lenient')) || Object.hasOwn(TWINS, key)) continue;
@@ -213,7 +226,7 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
         );
       } else if (LISTS.has(key) || (key === 'items' && Array.isArray(value))) {
         const branches = key === 'anyOf' || key === 'oneOf' ? fold(value, key === 'oneOf') : value;
-        out[key] = branches.map(child => ({ $node: build(child, file) }));
+        out[key] = branches.map((child: unknown) => ({ $node: build(child, file) }));
       } else if (SINGLE.has(key)) out[key] = { $node: build(value, file) };
       else if (key === 'required' && Array.isArray(value)) out[key] = [...new Set(value)];
       else out[key] = stable(value);
@@ -236,11 +249,11 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
   }
 
   const top = build(documents.get(root), root);
-  const resolve = id => {
+  const resolve = (id: number): number => {
     while (nodes[id]?.alias !== undefined) id = nodes[id].alias;
     return id;
   };
-  const children = node =>
+  const children = (node: unknown): number[] =>
     !isObject(node)
       ? []
       : Object.entries(node)
@@ -252,7 +265,7 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
           .map(child => resolve(child.$node));
 
   // Count uses in the graph, so a repeated subtree counts its own children once.
-  const uses = new Map();
+  const uses = new Map<number, number>();
   const cyclic = new Set([...recursive.values()].map(resolve));
   const queue = [resolve(top)];
   for (const id of queue) {
@@ -261,8 +274,8 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
       uses.set(child, (uses.get(child) || 0) + 1);
     }
   }
-  const sizes = new Map();
-  const size = id => {
+  const sizes = new Map<number, number>();
+  const size = (id: number): number => {
     if (!sizes.has(id)) {
       sizes.set(id, 20); // What a cycle costs: one reference.
       sizes.set(
@@ -270,17 +283,17 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
         JSON.stringify(nodes[id]).length + children(nodes[id]).reduce((sum, child) => sum + size(child), 0),
       );
     }
-    return sizes.get(id);
+    return sizes.get(id) as number;
   };
   // Definitions named by the root document, by the schema they came to. One that holds only documentation says
   // nothing of its own, and would lend its name to every other schema like it.
-  const kept = new Map();
+  const kept = new Map<number, string>();
   if (named) {
     const reached = new Set(queue);
-    for (const name of Object.keys(documents.get(root).definitions || {})) {
+    for (const name of Object.keys(documents.get(root)?.definitions || {})) {
       const key = `${root}#/definitions/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`;
       if (!targets.has(key)) continue;
-      const id = resolve(targets.get(key));
+      const id = resolve(targets.get(key) as number);
       const node = nodes[id];
       if (id === resolve(top) || kept.has(id) || !reached.has(id) || !isObject(node)) continue;
       if (Object.keys(node).every(k => DOCS.has(k) || k === 'deprecated')) continue;
@@ -291,25 +304,28 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
   // stays in its branch, where consumers look for it.
   const shared = [...queue]
     .filter(id => id !== resolve(top) && !kept.has(id) && nodes[id]?.$comment !== 'lenient')
-    .filter(id => cyclic.has(id) || (uses.get(id) > 1 && (uses.get(id) - 1) * size(id) > uses.get(id) * 20 + 10))
-    .sort((a, b) => uses.get(b) - uses.get(a)); // The most used get the shortest names.
+    .filter(id => {
+      const count = uses.get(id) as number;
+      return cyclic.has(id) || (count > 1 && (count - 1) * size(id) > count * 20 + 10);
+    })
+    .sort((a, b) => (uses.get(b) as number) - (uses.get(a) as number)); // The most used get the shortest names.
   // Code generators export a type per definition, so two schemas must not both have a `0`.
   const start = prefix && `${prefix.replace(/[^A-Za-z0-9]+/g, '_')}_`;
   const taken = new Set(kept.values());
   let next = 0;
   const number = () => {
-    let name;
+    let name: string;
     do name = start + (next++).toString(36);
     while (taken.has(name));
     return name;
   };
-  const names = new Map([...kept, ...shared.map(id => [id, number()])]);
+  const names = new Map<number, string>([...kept, ...shared.map((id): [number, string] => [id, number()])]);
 
-  const write = (id, define) => {
+  const write = (id: number, define?: boolean): Schema => {
     id = resolve(id);
     if (id === resolve(top) && !define) return { $ref: '#' };
     if (names.has(id) && !define)
-      return { $ref: `#/definitions/${names.get(id).replace(/~/g, '~0').replace(/\//g, '~1')}` };
+      return { $ref: `#/definitions/${(names.get(id) as string).replace(/~/g, '~0').replace(/\//g, '~1')}` };
     const node = nodes[id];
     if (!isObject(node)) return node;
     return Object.fromEntries(
@@ -317,17 +333,20 @@ function minimize(documents, root, { docs = true, prefix = '', names: named = fa
         if (MAPS.has(key))
           return [
             key,
-            Object.fromEntries(Object.entries(value).map(([n, v]) => [n, Array.isArray(v) ? v : write(v.$node)])),
+            Object.fromEntries(
+              Object.entries(value).map(([n, v]) => [n, Array.isArray(v) ? v : write((v as Schema).$node)]),
+            ),
           ];
-        if (Array.isArray(value) && (LISTS.has(key) || key === 'items')) return [key, value.map(v => write(v.$node))];
+        if (Array.isArray(value) && (LISTS.has(key) || key === 'items'))
+          return [key, value.map((v: Schema) => write(v.$node))];
         return [key, SINGLE.has(key) ? write(value.$node) : value];
       }),
     );
   };
   const result = write(top, true);
-  result.$schema = documents.get(root).$schema || 'http://json-schema.org/draft-07/schema#';
+  result.$schema = documents.get(root)?.$schema || 'http://json-schema.org/draft-07/schema#';
   if (names.size) result.definitions = Object.fromEntries([...names].map(([id, name]) => [name, write(id, true)]));
   return result;
 }
 
-module.exports = { minimize, fits, portable, fold, isObject, DOCS, MAPS, LISTS, SINGLE };
+export { DOCS, fits, fold, isObject, LISTS, MAPS, minimize, portable, SINGLE };

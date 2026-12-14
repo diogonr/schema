@@ -2,8 +2,9 @@
 // most groups and keys; the rest are read by hand in C++, and listed below with the file that reads them. Applications
 // write more than that, so unknown ones are allowed. A group `[A][B]` is the object `A.B`.
 const path = require('node:path');
-const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
-const { parse } = require('../lib/xml.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { github, download } = require('../lib/upstream.ts');
+const { parse } = require('../lib/xml.ts');
 
 // The smallest number of keys a complete parse of each file yields; kwalletrc has a kcfg only in newer releases.
 const FILES = { kwinrc: 150, kdeglobals: 25, kscreenlockerrc: 4, kwalletrc: 8, dolphinrc: 60, 'plasma-localerc': 8 };
