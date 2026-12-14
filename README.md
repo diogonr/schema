@@ -105,6 +105,15 @@ file names of each schema, the generator's commit and method, the SHA-256 of eve
 which counts properties left untyped or without a description and objects that accept unknown keys. It does not list
 upstream settings a generator skipped.
 
+## Format files
+
+A schema checks the JSON view of a file, not how that view is written back as the file, and SchemaStore's validator
+refuses keywords it does not know. So `NAME.format.json`, beside the schema and listed in `metadata.json`, says per
+key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `append-empty-resets` or
+`keyed-first-wins`), the blocks it may stand in (`scope`), what its value is (`x-value`: `path`, `unit`, `image` or
+`command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). So far
+`openssh/sshd_config` has one, read from `servconf.c`; `node test/oracle/sshd.cjs` checks it against `sshd -T`.
+
 ## Caddyfile view
 
 `caddy/caddyfile` describes a Caddyfile as nested objects: `global` is the global options block, `(name)` a snippet,

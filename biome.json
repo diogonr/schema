@@ -5,6 +5,7 @@
     "includes": [
       "**",
       "!**/*.schema.json",
+      "!**/*.format.json",
       "!**/metadata.json",
       "!**/changes.json",
       "!**/versions.json",

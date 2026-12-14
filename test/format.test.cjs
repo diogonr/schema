@@ -1,0 +1,217 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { verifyFormat } = require('../lib/format.cjs');
+const { emit } = require('../lib/schema.cjs');
+const openssh = require('../generate/openssh.cjs');
+
+const ROOT = path.join(__dirname, '..');
+const load = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+
+test('format: every format file follows format.schema.json and names only keys its schema has', () => {
+  const files = fs.globSync(['*/*.format.json', '*/*/*.format.json'], { cwd: ROOT, exclude: ['node_modules/**'] });
+  assert.ok(files.includes('openssh/sshd_config.format.json'));
+  for (const file of files) {
+    const schema = load(path.join(ROOT, file.replace(/\.format\.json$/, '.schema.json')));
+    verifyFormat(load(path.join(ROOT, file)), schema, file);
+    // The release lists it.
+    assert.ok(load(path.join(ROOT, path.dirname(file), 'metadata.json')).files.includes(path.basename(file)), file);
+  }
+});
+
+test('format: refuses an unknown word and a key the schema does not have', () => {
+  const schema = { type: 'object', properties: { Port: {} }, patternProperties: { '^X-': {} } };
+  const format = keys => ({ $schema: 's', syntax: 'openssh', origin: { url: 'u', version: 'v' }, keys });
+  verifyFormat(format({ Port: { repeat: 'append' }, 'X-a': { repeat: 'last-wins' } }), schema);
+  assert.throws(() => verifyFormat(format({ Port: { repeat: 'append', 'x-value': 'socket' } }), schema), /x-value/);
+  assert.throws(() => verifyFormat(format({ Port: { repeat: 'sometimes' } }), schema), /repeat/);
+  assert.throws(() => verifyFormat(format({ Gone: { repeat: 'append' } }), schema), /Gone/);
+});
+
+test('format: emit writes the format file beside its schema and lists it', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'format-'));
+  const schemas = { x: { $schema: 'http://json-schema.org/draft-07/schema#', type: 'object', properties: { A: {} } } };
+  const origin = { url: 'u', version: '1' };
+  emit(out, { schemas, formats: { x: { syntax: 's', origin, keys: { A: { repeat: 'append' } } } }, version: '1' });
+  assert.deepEqual(load(path.join(out, 'x.format.json')).keys, { A: { repeat: 'append' } });
+  assert.ok(load(path.join(out, 'metadata.json')).files.includes('x.format.json'));
+  assert.throws(
+    () => emit(out, { schemas, formats: { x: { syntax: 's', origin, keys: { B: { repeat: 'append' } } } } }),
+    /B/,
+  );
+  fs.rmSync(out, { recursive: true, force: true });
+});
+
+// A servconf.c in small: each way a case stores its value.
+const SERVCONF = `static struct {
+	const char *name;
+	ServerOpCodes opcode;
+	u_int flags;
+} keywords[] = {
+	{ "allowusers", sAllowUsers, SSHCFG_ALL },
+	{ "authenticationmethods", sAuthenticationMethods, SSHCFG_ALL },
+	{ "authorizedkeysfile", sAuthorizedKeysFile, SSHCFG_ALL },
+	{ "revokedkeys", sRevokedKeys, SSHCFG_ALL },
+	{ "subsystem", sSubsystem, SSHCFG_ALL },
+	{ "pidfile", sPidFile, SSHCFG_GLOBAL },
+	{ "forcecommand", sForceCommand, SSHCFG_ALL },
+	{ "fingerprinthash", sFingerprintHash, SSHCFG_GLOBAL },
+	{ "pubkeyauthoptions", sPubkeyAuthOptions, SSHCFG_ALL },
+	{ "match", sMatch, SSHCFG_ALL },
+};
+static int
+process_server_config_line_depth(void)
+{
+	switch (opcode) {
+	case sAllowUsers:
+		while ((arg = argv_next(&ac, &av)) != NULL) {
+			opt_array_append(filename, linenum, keyword, &options->allow_users, &options->num_allow_users, arg);
+		}
+		break;
+	case sAuthenticationMethods:
+		found = options->num_auth_methods == 0;
+		while ((arg = argv_next(&ac, &av)) != NULL)
+			opt_array_append(filename, linenum, keyword, &strs, &nstrs, arg);
+		if (found && *activep) {
+			options->auth_methods = strs;
+			strs = NULL;
+		}
+		break;
+	case sAuthorizedKeysFile:
+		chararrayptr = &options->authorized_keys_files;
+ parse_filenames:
+		found = *uintptr == 0;
+		while ((arg = argv_next(&ac, &av)) != NULL) {
+			arg2 = tilde_expand_filename(arg, getuid());
+			opt_array_append(filename, linenum, keyword, &strs, &nstrs, arg2);
+		}
+		if (found && *activep) {
+			*chararrayptr = strs;
+			strs = NULL;
+		}
+		break;
+	case sRevokedKeys:
+		chararrayptr = &options->revoked_keys_files;
+		goto parse_filenames;
+	case sSubsystem:
+		options->subsystem_name[options->num_subsystems] = xstrdup(arg);
+		options->subsystem_command[options->num_subsystems] = xstrdup(arg2);
+		break;
+	case sPidFile:
+		charptr = &options->pid_file;
+		arg = argv_next(&ac, &av);
+		if (*activep && *charptr == NULL)
+			*charptr = derelativise_path(arg);
+		break;
+	case sForceCommand:
+		if (*activep && options->adm_forced_command == NULL)
+			options->adm_forced_command = xstrdup(str + len);
+		break;
+	case sFingerprintHash:
+		arg = argv_next(&ac, &av);
+		if (*activep)
+			options->fingerprint_hash = value;
+		break;
+	case sPubkeyAuthOptions:
+		while ((arg = argv_next(&ac, &av)) != NULL) {
+			value |= 1;
+		}
+		if (*activep && options->pubkey_auth_options == -1)
+			options->pubkey_auth_options = value;
+		break;
+	case sMatch:
+		break;
+	default:
+		break;
+	}
+}
+`;
+const PAGE = `.Nm sshd_config\n.Bl -tag\n${[
+  'AllowUsers',
+  'AuthenticationMethods',
+  'AuthorizedKeysFile',
+  'RevokedKeys',
+  'Subsystem',
+  'PidFile',
+  'ForceCommand',
+  'FingerprintHash',
+  'PubkeyAuthOptions',
+  'Match',
+]
+  .map(name => `.It Cm ${name}\nText.\n`)
+  .join('')}.El\n`;
+
+test('openssh: reads how repeated lines combine, where keywords may stand and what values are', async () => {
+  const { keys, schema } = await openssh.read(SERVCONF, PAGE, 'sshd_config');
+  const repeat = Object.fromEntries(Object.entries(keys).map(([name, rule]) => [name, rule.repeat]));
+  assert.deepEqual(repeat, {
+    AllowUsers: 'append',
+    // Several values on a line, but only the first line counts.
+    AuthenticationMethods: 'first-wins',
+    AuthorizedKeysFile: 'first-wins',
+    RevokedKeys: 'first-wins',
+    Subsystem: 'keyed-first-wins',
+    PidFile: 'first-wins',
+    ForceCommand: 'first-wins',
+    FingerprintHash: 'last-wins',
+    PubkeyAuthOptions: 'first-wins',
+    Match: 'append',
+  });
+  assert.deepEqual(keys.AllowUsers.scope, ['Match']);
+  assert.equal(keys.PidFile.scope, undefined);
+  assert.equal(keys.PidFile['x-value'], 'path');
+  assert.equal(keys.RevokedKeys['x-value'], 'path');
+  assert.equal(keys.ForceCommand['x-value'], 'command');
+  assert.equal(keys.Subsystem['x-value'], undefined);
+  assert.equal(keys.AllowUsers['x-value'], undefined);
+  assert.equal(keys.PidFile['x-docs'], 'sshd_config(5)#PidFile');
+  assert.deepEqual(Object.keys(keys).sort(), Object.keys(schema.properties).sort());
+});
+
+test('openssh: reads where keywords may stand from the macros of servconf.h', async () => {
+  const source = `static struct { const char *name; ServerOpCodes opcode; u_int flags; } keywords[] = {
+	SSHD_CONFIG_ENTRIES
+};
+static int
+process_server_config_line_depth(void)
+{
+	switch (opcode) {
+	case sPidFile:
+		if (*activep && options->pid_file == NULL)
+			options->pid_file = derelativise_path(arg);
+		break;
+	case sAllowUsers:
+		while ((arg = argv_next(&ac, &av)) != NULL)
+			opt_array_append(filename, linenum, keyword, &options->allow_users, &options->num_allow_users, arg);
+		break;
+	default:
+		break;
+	}
+}
+`;
+  const header = `#define SSHD_CONFIG_ENTRIES \\
+SSHCONF_STRING(pid_file, PidFile, SSHCFG_GLOBAL, SSHCFG_COPY_NONE) \\
+SSHCONF_STRARRAY(allow_users, num_allow_users, AllowUsers, SSHCFG_ALL, SSHCFG_COPY_MATCH)
+`;
+  const { keys } = await openssh.read(source, PAGE, 'sshd_config', header);
+  assert.deepEqual(keys.PidFile, { repeat: 'first-wins', 'x-value': 'path', 'x-docs': 'sshd_config(5)#PidFile' });
+  assert.deepEqual(keys.AllowUsers, { repeat: 'append', scope: ['Match'], 'x-docs': 'sshd_config(5)#AllowUsers' });
+});
+
+test('format: a release whose format file changed is not the one its tag holds', () => {
+  const { holds } = require('../lib/tag.cjs');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'holds-'));
+  const files = { 'x.schema.json': '{"type":"object"}', 'x.format.json': '{"keys":{"A":{"repeat":"append"}}}' };
+  for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(directory, file), text);
+  const tagged = { ...files };
+  const run = ([command, ...args]) =>
+    command === 'ls-tree' ? Object.keys(tagged).join('\n') : tagged[args[0].slice(args[0].indexOf(':') + 1)];
+  assert.ok(holds('app/1', directory, run));
+  tagged['x.format.json'] = '{"keys":{"A":{"repeat":"first-wins"}}}';
+  assert.ok(!holds('app/1', directory, run));
+  delete tagged['x.format.json'];
+  assert.ok(!holds('app/1', directory, run));
+  fs.rmSync(directory, { recursive: true, force: true });
+});
