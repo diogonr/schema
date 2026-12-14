@@ -3,7 +3,7 @@
   "version": "3.8a",
   "source": "https://raw.githubusercontent.com/tmux/tmux/3.8a/options-table.c",
   "generator": {
-    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
+    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
     "method": "options-table.c"
   },
   "sources": [
@@ -35,6 +35,5 @@
       ],
       "view": "{key: value}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/tmux/versions.json"
+  }
 }

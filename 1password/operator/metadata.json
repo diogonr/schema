@@ -3,7 +3,7 @@
   "version": "1.12.1",
   "source": "https://github.com/1Password/onepassword-operator/tree/v1.12.1/config/crd/bases",
   "generator": {
-    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
+    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
     "method": "CustomResourceDefinitions"
   },
   "sources": [
@@ -36,6 +36,5 @@
       "format": "yaml",
       "filenames": []
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/operator/versions.json"
+  }
 }
