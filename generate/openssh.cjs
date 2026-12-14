@@ -453,6 +453,8 @@ async function read(source, page, title, header = '') {
     const { repeat, ...value } = BLOCKS.includes(opcode) ? { repeat: 'append' } : rule(code, labels);
     keys[name] = {
       repeat,
+      // Read from servconf.c; test/oracle/sshd.cjs checks them against `sshd -T`, but not as part of the build.
+      'x-source': 'source',
       ...(/\bSSHCFG_(MATCH|ALL)\b/.test(table.flags.get(lower)) && { scope: ['Match'] }),
       // An array of a keyword whose lines do not add up is the values of one line, separated by spaces.
       ...(properties[name].anyOf && ['first-wins', 'last-wins'].includes(repeat) && { join: ' ' }),

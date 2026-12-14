@@ -27,7 +27,8 @@ test('systemd oracle: tells the rules apart by what systemctl shows', () => {
   assert.deepEqual(oracle.classify(boolean, { valid: true }), { repeat: 'last-wins' });
   assert.deepEqual(oracle.classify({ ...boolean, ab: 'A' }, { valid: true }), { repeat: 'first-wins' });
 
-  assert.equal(oracle.rule({ repeat: 'append', resets: true, keyed: 'last-wins' }), 'append-empty-resets');
+  assert.equal(oracle.rule({ repeat: 'append', resets: true, keyed: 'last-wins' }), 'keyed-last-wins');
+  assert.equal(oracle.rule({ repeat: 'append', keyed: 'last-wins' }), 'append');
   assert.equal(oracle.rule({ repeat: 'append', keyed: 'first-wins' }), 'keyed-first-wins');
   assert.equal(oracle.rule({ repeat: 'append' }), 'append');
   assert.equal(oracle.rule({ repeat: 'last-wins' }), 'last-wins');
@@ -111,7 +112,7 @@ test('systemd: writes a format file per unit type from what systemd showed, else
     source: 'append-empty-resets',
   });
   assert.equal(decided['Unit.After'].decided, 'systemd');
-  assert.equal(decided['Service.IOReadBandwidthMax'].rule, 'append-empty-resets');
+  assert.equal(decided['Service.IOReadBandwidthMax'].rule, 'keyed-last-wins');
 
   const property = { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] };
   const section = keys => ({ type: 'object', properties: Object.fromEntries(keys.map(key => [key, property])) });
@@ -137,6 +138,7 @@ test('systemd: writes a format file per unit type from what systemd showed, else
   assert.deepEqual(service.upstream, { url: 'https://github.com/systemd/systemd/tree/v262.2', version: 'v262.2' });
   assert.deepEqual(service.keys.After, {
     repeat: 'append-empty-resets',
+    'x-source': 'observed',
     scope: ['Unit'],
     'x-value': 'unit',
     'x-docs': 'systemd.unit(5)#After=',
@@ -147,6 +149,8 @@ test('systemd: writes a format file per unit type from what systemd showed, else
   assert.equal(service.keys.WantedBy['x-value'], 'unit');
   assert.equal(service.keys.Description['x-value'], undefined);
   assert.equal(service.keys.IOReadBandwidthMax['x-docs'], 'systemd.resource-control(5)#IOReadBandwidthMax=');
+  assert.equal(service.keys.IOReadBandwidthMax.repeat, 'keyed-last-wins');
+  assert.equal(service.keys.WantedBy['x-source'], 'source');
   verifyFormat({ $schema: 's', ...service, keys: service.keys }, schemas.service, 'service.format.json');
 });
 
