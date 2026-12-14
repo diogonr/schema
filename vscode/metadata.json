@@ -78,5 +78,6 @@
         "**/.vscode/settings.json"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/vscode/versions.json"
 }
