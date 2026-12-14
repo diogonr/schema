@@ -1,6 +1,8 @@
 // Everything a generator reads from upstream goes through here, so metadata.json can list each source with its hash.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebBody } from 'node:stream/web';
@@ -86,7 +88,8 @@ export type Include = RegExp | ((file: string) => boolean);
 const wanted = (include: Include, file: string) => (include instanceof RegExp ? include.test(file) : include(file));
 
 // A tar stream's regular files, as [path, content]: the first folder of each path is left out, as GitHub's archives
-// wrap everything in one. Only the files `include` accepts are read into memory.
+// wrap everything in one. Only the files `include` accepts are read into memory. A symbolic link that points inside the
+// archive gives the files it leads to a second path, if `include` accepts that one too.
 async function untar(source: AsyncIterable<Buffer>, include: Include): Promise<Map<string, string>> {
   const found = new Map<string, string>();
   const queue: Buffer[] = [];
@@ -102,9 +105,10 @@ async function untar(source: AsyncIterable<Buffer>, include: Include): Promise<M
   const text = (block: Buffer, from: number, length: number) =>
     block.toString('utf8', from, from + length).replace(/\0.*$/s, '');
   // The header being read: what it says of the body that follows.
-  let header: { name: string; size: number; padded: number; kind: string } | undefined;
+  let header: { name: string; link: string; size: number; padded: number; kind: string } | undefined;
   // A name that a pax or GNU long-name header gives the next entry.
   let named: string | undefined;
+  const links = new Map<string, string>();
   for await (const chunk of source) {
     queue.push(chunk);
     queued += chunk.length;
@@ -118,6 +122,7 @@ async function untar(source: AsyncIterable<Buffer>, include: Include): Promise<M
         const size = Number.parseInt(text(block, 124, 12).trim() || '0', 8);
         header = {
           name: named ?? (prefix ? `${prefix}/${text(block, 0, 100)}` : text(block, 0, 100)),
+          link: text(block, 157, 100),
           size,
           padded: Math.ceil(size / 512) * 512,
           kind: String.fromCharCode(block[156]),
@@ -126,19 +131,31 @@ async function untar(source: AsyncIterable<Buffer>, include: Include): Promise<M
       }
       const body = take(header.padded);
       if (!body) break;
-      const { name, size, kind } = header;
+      const { name, link, size, kind } = header;
       header = undefined;
       if (kind === 'L') named = text(body, 0, size);
       else if (kind === 'x') {
         // `27 path=a/b\n`: length, key and value.
         const path = body.toString('utf8', 0, size).match(/^\d+ path=(.*)$/m)?.[1];
         if (path) named = path;
+      } else if (kind === '2') {
+        const file = name.slice(name.indexOf('/') + 1);
+        const target = path.posix.join(path.posix.dirname(file), link);
+        // A link out of the archive leads nowhere that is read.
+        if (!target.startsWith('..')) links.set(file, target);
       } else if (kind === '0' || kind === '\0') {
         const file = name.slice(name.indexOf('/') + 1);
         if (wanted(include, file)) found.set(file, body.toString('utf8', 0, size));
       }
     }
   }
+  // The links may come before or after what they lead to, so they are followed once everything is read.
+  for (const [file, content] of [...found])
+    for (const [link, target] of links) {
+      if (file !== target && !file.startsWith(`${target}/`)) continue;
+      const through = link + file.slice(target.length);
+      if (!found.has(through) && wanted(include, through)) found.set(through, content);
+    }
   return found;
 }
 
@@ -193,4 +210,56 @@ export async function tree(
       }),
     );
   return new Map(files.map(file => [file, found.get(file) as string]));
+}
+
+export interface Checkout {
+  // The commit the ref points at.
+  commit: string;
+  // The text of the files whose path `include` accepts, by path in order.
+  files(include: Include): Map<string, string>;
+  // Lists a file as a source, with the hash of what was read: only those a generator found it used.
+  record(file: string): void;
+}
+
+// A shallow clone of a repository at a tag or branch into `work`, which must be empty: only the `paths` are checked out,
+// as sparse-checkout patterns (`/src/`, `!/t/`), and file contents are fetched then. Cheaper than the contents API for
+// many files, and than `tree` with an archive for part of a big repository.
+export function checkout(repository: string, ref: string, paths: string[], work: string): Checkout {
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-c', 'advice.detachedHead=false', ...args], {
+      cwd: work,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+  git(
+    'clone',
+    '-q',
+    '--depth=1',
+    '--filter=blob:none',
+    '--no-checkout',
+    `--branch=${ref}`,
+    `https://github.com/${repository}.git`,
+    '.',
+  );
+  git('sparse-checkout', 'set', '--no-cone', ...paths);
+  git('checkout', '-q');
+  const read = new Map<string, string>();
+  return {
+    commit: git('rev-parse', 'HEAD').trim(),
+    files(include) {
+      const found = fs
+        .readdirSync(work, { recursive: true, withFileTypes: true })
+        .filter(entry => entry.isFile())
+        .map(entry => path.relative(work, path.join(entry.parentPath, entry.name)))
+        .filter(file => !file.startsWith('.git/') && wanted(include, file))
+        .sort();
+      for (const file of found) read.set(file, fs.readFileSync(path.join(work, file), 'utf8'));
+      return new Map(found.map(file => [file, read.get(file) as string]));
+    },
+    record(file) {
+      const content = read.get(file);
+      if (content === undefined) throw new Error(`${file} was not read from the checkout of ${repository}`);
+      sources.set(`https://raw.githubusercontent.com/${repository}/${ref}/${file}`, digest(content));
+    },
+  };
 }

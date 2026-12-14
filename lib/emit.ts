@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RAW } from './catalog.ts';
 import { coverage } from './coverage.ts';
-import { formatDocument, verifyFormat } from './format.ts';
+import { type Format, formatDocument, verifyFormat } from './format.ts';
 import { lenient } from './lenient.ts';
 import { minimize } from './minimize.ts';
 import { git } from './repo.ts';
@@ -227,7 +227,7 @@ export function metadata(directory: string, fields: Record<string, unknown>): vo
 export interface Published {
   schemas: Record<string, Schema>;
   // The format file of each schema, by schema (see lib/format.ts).
-  formats?: Record<string, Parameters<typeof formatDocument>[0]>;
+  formats?: Record<string, Format>;
   license?: string;
   // Options of the nested view, by schema.
   nesting?: Record<string, Nesting>;

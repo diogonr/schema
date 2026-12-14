@@ -6,7 +6,7 @@ import type { Schema } from '../../lib/emit.ts';
 import { cli, defineGenerator } from '../../lib/generator.ts';
 import { document, sorted } from '../../lib/shape.ts';
 import { matches, type Node, parse, string } from '../../lib/source.ts';
-import { github, tree } from '../../lib/upstream.ts';
+import { github } from '../../lib/upstream.ts';
 import { type Element, parse as parseXml } from '../../lib/xml.ts';
 import { documents, profile, releases } from './profiles.ts';
 
@@ -368,35 +368,26 @@ const nixFiles = (files: Map<string, string>, directory: string): string[] =>
 const keysOf = (schema: Schema): Schema[] =>
   Object.values<Schema>(schema.properties).flatMap(domain => Object.values<Schema>(domain.properties));
 
-// Fails when a source gave fewer than it should: the final check sees only the sources together.
-// shared: a completeness check of one source of several
-function atLeast(count: number, minimum: number, what: string): void {
-  if (count < minimum) throw new Error(`Incomplete ${what}: ${count}, fewer than ${minimum}`);
-}
+// The fewest each source gives. The final check sees the sources together, so each is counted on its own.
+const MINIMUMS = { 'nix-darwin keys': 150, 'Home Manager domains': 3, 'ProfileManifests read': 200 };
 
 // nix-darwin's options of a checkout.
-async function nixDarwin(files: Map<string, string>): Promise<Schema> {
-  const schema = await convert(nixFiles(files, DEFAULTS), files.get('modules/system/defaults-write.nix') as string);
-  atLeast(keysOf(schema).length, 150, 'nix-darwin parse');
-  return schema;
-}
+const nixDarwin = (files: Map<string, string>): Promise<Schema> =>
+  convert(nixFiles(files, DEFAULTS), files.get('modules/system/defaults-write.nix') as string);
 
 // Home Manager's options of a checkout.
-async function homeManager(files: Map<string, string>): Promise<Record<string, Record<string, Schema>>> {
-  const options = await home(nixFiles(files, `${DARWIN}/user-defaults`));
-  atLeast(Object.keys(options).length, 3, 'Home Manager parse');
-  return options;
-}
+const homeManager = (files: Map<string, string>): Promise<Record<string, Record<string, Schema>>> =>
+  home(nixFiles(files, `${DARWIN}/user-defaults`));
 
 // Adds what the manifests of a checkout declare, in the order of their paths.
-function addManifests(schema: Schema, files: Map<string, string>): void {
+function addManifests(schema: Schema, files: Map<string, string>): number {
   let count = 0;
   for (const file of [...files.keys()].sort()) {
     const found = manifest(plist(files.get(file) as string) || {});
     count += Object.keys(found).length;
     extend(schema, found);
   }
-  atLeast(count, 200, 'ProfileManifests read');
+  return count;
 }
 
 const generator = defineGenerator({
@@ -419,25 +410,32 @@ const generator = defineGenerator({
       { archive: 'tar.gz' },
     );
     const schema = await nixDarwin(nix);
-    const manager = await tree(HOME, hm, file => file === 'LICENSE' || direct(`${DARWIN}/user-defaults`)(file), {
+    const counts = { 'nix-darwin keys': keysOf(schema).length, 'Home Manager domains': 0, 'ProfileManifests read': 0 };
+    const manager = await context.tree(file => file === 'LICENSE' || direct(`${DARWIN}/user-defaults`)(file), {
+      repository: HOME,
+      ref: hm,
       archive: 'tar.gz',
     });
-    extend(schema, await homeManager(manager));
-    const device = await tree(
-      'apple/device-management',
-      apple.sha,
-      file => file === 'LICENSE.txt' || /^mdm\/profiles\/.*\.yaml$/.test(file),
-      { archive: 'tar.gz' },
-    );
+    const options = await homeManager(manager);
+    counts['Home Manager domains'] = Object.keys(options).length;
+    extend(schema, options);
+    const device = await context.tree(file => file === 'LICENSE.txt' || /^mdm\/profiles\/.*\.yaml$/.test(file), {
+      repository: 'apple/device-management',
+      ref: apple.sha,
+      archive: 'tar.gz',
+    });
     extend(schema, profiles(profile(documents(device, 'mdm/profiles'))));
-    const manifests = await tree(MANIFESTS, community, file => /^Manifests\/.*\.plist$/.test(file), {
+    const manifests = await context.tree(file => /^Manifests\/.*\.plist$/.test(file), {
+      repository: MANIFESTS,
+      ref: community,
       archive: 'tar.gz',
     });
-    addManifests(schema, manifests);
+    counts['ProfileManifests read'] = addManifests(schema, manifests);
     return {
       schemas: { defaults: schema },
+      counts,
+      license: [nix.get('LICENSE'), manager.get('LICENSE'), device.get('LICENSE.txt')].join('\n\n'),
       details: {
-        license: [nix.get('LICENSE'), manager.get('LICENSE'), device.get('LICENSE.txt')].join('\n\n'),
         also: [
           `https://github.com/${HOME}/tree/${hm}/${DARWIN}`,
           `https://github.com/apple/device-management/tree/${apple.sha}/mdm/profiles`,
@@ -446,10 +444,14 @@ const generator = defineGenerator({
       },
     };
   },
-  expect: ({ schemas: { defaults } }) => {
+  expect: ({ schemas: { defaults }, counts = {} }) => {
     const keys = keysOf(defaults);
     const typed = keys.filter(key => key.type).length;
-    return keys.length < 4000 || typed < 3800 ? [`${keys.length} keys, ${typed} typed`] : [];
+    const problems = Object.entries(MINIMUMS).flatMap(([what, least]) =>
+      (counts[what] ?? 0) < least ? [`${counts[what] ?? 0} ${what}, fewer than ${least}`] : [],
+    );
+    if (keys.length < 4000 || typed < 3800) problems.push(`${keys.length} keys, ${typed} typed`);
+    return { problems, counts: { ...counts, keys: keys.length, typed } };
   },
   source: ({ ref }) => `https://github.com/${REPOSITORY}/tree/${ref}/${DEFAULTS}`,
 });

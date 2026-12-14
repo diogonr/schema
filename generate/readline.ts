@@ -163,13 +163,6 @@ async function releases(): Promise<Release[]> {
   return found.sort((a, b) => versioning.compare(a.key, b.key)).map(({ release }) => release);
 }
 
-// bind.c has the variables and rluser.texi the text of each: too few of either is a parse that went wrong.
-const incomplete = ({ schemas }: { schemas: Record<string, Schema> }): string[] => {
-  const all: Schema[] = Object.values(schemas.inputrc.properties);
-  const described = all.filter(property => property.description).length;
-  return all.length < 40 || described < 40 ? [`inputrc: ${all.length} variables, ${described} described`] : [];
-};
-
 const generator = defineGenerator({
   app: 'readline',
   versions: releases,
@@ -191,7 +184,8 @@ const generator = defineGenerator({
       });
     return { schemas: { inputrc: await convert(member('bind.c'), member('doc/rluser.texi')) } };
   },
-  expect: incomplete,
+  // bind.c has the variables and rluser.texi the text of each: too few of either is a parse that went wrong.
+  expect: { inputrc: { keys: 40, describedAtLeast: 40 } },
   source: ({ release }) => archive(release.version),
 });
 

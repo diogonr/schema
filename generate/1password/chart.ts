@@ -1,6 +1,7 @@
 // The generator of a 1Password Helm chart that publishes no values.schema.json, from its values.yaml at a release tag.
 import { defineGenerator } from '../../lib/generator.ts';
-import { tagged, values } from './helm.ts';
+import { tagged } from '../../lib/versions.ts';
+import { values } from './helm.ts';
 
 interface Chart {
   app: string;

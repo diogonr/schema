@@ -2,7 +2,7 @@
 // pg_service.conf, read by libpq (fe-connect.c). Names and options come from the parsers, texts from the manual.
 // biome-ignore-all lint/suspicious/noThenProperty: `then` is a keyword of JSON Schema.
 import { DIALECT, type Schema } from '../../lib/emit.ts';
-import { anyCase, escapeRegExp } from '../../lib/shape.ts';
+import { anyCase } from '../../lib/shape.ts';
 import {
   type Captures,
   children,
@@ -14,10 +14,6 @@ import {
   parse,
   string,
 } from '../../lib/source.ts';
-
-// shared: anyCase that also escapes the regular expression characters of a word, as a name or a version may have one.
-export const anyCaseEscaped = (word: string): string =>
-  [...word].map(c => (/[a-z]/i.test(c) ? anyCase(c) : escapeRegExp(c))).join('');
 
 // Markup that holds no running text.
 const UNREAD = /<!--[\s\S]*?-->|<(indexterm|footnote)\b[\s\S]*?<\/\1>/g;
@@ -623,7 +619,7 @@ function enums(root: Node): Map<string, string[]> {
 
 function tlsVersions(root: Node): Schema {
   const compared = words(body(root, 'sslVerifyProtocolVersion'), 'pg_strcasecmp', 'version');
-  return { type: 'string', pattern: `^(${compared.map(anyCaseEscaped).join('|')})?$` };
+  return { type: 'string', pattern: `^(${compared.map(word => anyCase(word, { escape: true })).join('|')})?$` };
 }
 
 // A row of PQconninfoOptions: keyword, environment variable, compiled-in default, then after the label and the

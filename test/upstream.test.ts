@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { type TestContext, test } from 'node:test';
 import JSZip from 'jszip';
-import { bytes, download, github, listing, recorded, reset, save, tree } from '../lib/upstream.ts';
+import { bytes, checkout, download, github, listing, recorded, reset, save, tree } from '../lib/upstream.ts';
 
 const sha256 = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
 
@@ -150,6 +150,45 @@ test('upstream: a tar archive is read in memory without its top folder, long pat
   ]);
 });
 
+test('upstream: a tar archive gives the files a link leads to a second path, if the link points inside it', async t => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'upstream-'));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const root = path.join(work, 'r-v1');
+  for (const [file, text] of [
+    ['pkg/real/a.py', 'A'],
+    ['pkg/real/deep/b.py', 'B'],
+    ['pkg/one.py', '1'],
+    ['outside/c.py', 'C'],
+  ]) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  // `zlink` sorts last, so that it comes after what it leads to; `alink` before.
+  fs.mkdirSync(path.join(root, 'pkg/sub'));
+  fs.symlinkSync('../real', path.join(root, 'pkg/sub/zlink'));
+  fs.symlinkSync('../real', path.join(root, 'pkg/sub/alink'));
+  fs.symlinkSync('one.py', path.join(root, 'pkg/ones.py'));
+  fs.symlinkSync('../../elsewhere', path.join(root, 'pkg/sub/out'));
+  execFileSync('tar', ['-czf', path.join(work, 'r.tar.gz'), '-C', work, 'r-v1'], {
+    env: { ...process.env, COPYFILE_DISABLE: '1' },
+  });
+  serve(t, { 'https://codeload.github.com/o/r/tar.gz/v1': fs.readFileSync(path.join(work, 'r.tar.gz')) });
+  reset();
+  const found = await tree('o/r', 'v1', /^pkg\/.*\.py$/, { archive: 'tar.gz' });
+  assert.deepEqual(Object.fromEntries(found), {
+    'pkg/real/a.py': 'A',
+    'pkg/real/deep/b.py': 'B',
+    'pkg/one.py': '1',
+    'pkg/sub/alink/a.py': 'A',
+    'pkg/sub/alink/deep/b.py': 'B',
+    'pkg/sub/zlink/a.py': 'A',
+    'pkg/sub/zlink/deep/b.py': 'B',
+    'pkg/ones.py': '1',
+  });
+  const narrow = await tree('o/r', 'v1', /^pkg\/sub\//, { archive: 'tar.gz' });
+  assert.deepEqual([...narrow], [], 'a file is found through a link only where `include` accepts what it is read as');
+});
+
 test('upstream: a zip archive is read the same way', async t => {
   const zip = new JSZip();
   zip.file('r-v1/main.go', 'package main');
@@ -163,4 +202,69 @@ test('upstream: a zip archive is read the same way', async t => {
   });
   assert.deepEqual(Object.fromEntries(found), { 'main.go': 'package main', LICENSE: 'MIT' });
   assert.deepEqual(recorded(), [{ url: 'https://codeload.github.com/o/r/zip/refs/tags/v1', sha256: sha256(archive) }]);
+});
+
+test('upstream: a checkout takes the paths asked for, lists what it reads and records what is used', t => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout-'));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout-work-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync(
+      'git',
+      ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'tag.gpgSign=false', '-c', 'commit.gpgSign=false', ...args],
+      { cwd, encoding: 'utf8' },
+    );
+  // The repository `o/r` lives in a folder that stands for github.com.
+  const source = path.join(base, 'o/r.git');
+  fs.mkdirSync(source, { recursive: true });
+  git(source, 'init', '-q');
+  git(source, 'config', 'uploadpack.allowFilter', 'true');
+  for (const [file, text] of [
+    ['src/b.h', 'B'],
+    ['src/a.c', 'A'],
+    ['t/test.c', 'T'],
+    ['README', 'R'],
+  ]) {
+    fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
+    fs.writeFileSync(path.join(source, file), text);
+  }
+  git(source, 'add', '.');
+  git(source, 'commit', '-q', '-m', 'one');
+  git(source, 'tag', 'v1');
+  const was = {
+    count: process.env.GIT_CONFIG_COUNT,
+    key: process.env.GIT_CONFIG_KEY_0,
+    value: process.env.GIT_CONFIG_VALUE_0,
+  };
+  Object.assign(process.env, {
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: `url.file://${base}/.insteadOf`,
+    GIT_CONFIG_VALUE_0: 'https://github.com/',
+  });
+  t.after(() => {
+    for (const [name, value] of [
+      ['GIT_CONFIG_COUNT', was.count],
+      ['GIT_CONFIG_KEY_0', was.key],
+      ['GIT_CONFIG_VALUE_0', was.value],
+    ] as const)
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+  });
+  reset();
+  const checked = checkout('o/r', 'v1', ['/*', '!/t/'], work);
+  assert.equal(checked.commit, git(source, 'rev-parse', 'HEAD').trim());
+  assert.throws(() => checked.record('src/a.c'), /was not read/);
+  assert.deepEqual(
+    [...checked.files(/\.[ch]$/)],
+    [
+      ['src/a.c', 'A'],
+      ['src/b.h', 'B'],
+    ],
+    'in path order, without what the patterns leave out',
+  );
+  assert.deepEqual([...checked.files(file => file === 'README')], [['README', 'R']]);
+  assert.deepEqual(recorded(), [], 'reading is no use');
+  checked.record('src/a.c');
+  assert.deepEqual(recorded(), [{ url: 'https://raw.githubusercontent.com/o/r/v1/src/a.c', sha256: sha256('A') }]);
 });

@@ -1,16 +1,13 @@
 // git publishes no schema of its configuration. Documentation/config/*.adoc describes every variable, and git's C source
 // says how each value is read: `x-origin` is `source` where a key was found there. The pager Delta keeps its options in
 // git config too; its source declares them.
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Nesting, Schema } from '../lib/emit.ts';
 import { type Context, cli, defineGenerator, type Output } from '../lib/generator.ts';
 import { document, escapeRegExp } from '../lib/shape.ts';
-import { children, match, matches, type Node, parse, string } from '../lib/source.ts';
-import { github, record } from '../lib/upstream.ts';
+import { children, field, match, matches, type Node, parse, string } from '../lib/source.ts';
+import { github } from '../lib/upstream.ts';
 import { newestTag, tags, type Versioning } from '../lib/versions.ts';
-import { type Found, read as readSource, required, schemaOf } from './git/source.ts';
+import { type Found, read as readSource, schemaOf } from './git/source.ts';
 
 const REPOSITORY = 'git/git';
 const DELTA = 'dandavison/delta';
@@ -226,17 +223,17 @@ function typed(key: string, source: Map<string, Found>, documented: string | str
 
 // `bool`, `usize` and so on as JSON types. git writes every value as text, so a number held in a string may be either.
 // `settings` are those of the field's `#[arg(…)]`.
-function deltaType(type: Node, settings: Map<string, string>, field: string): string | string[] {
+function deltaType(type: Node, settings: Map<string, string>, key: string): string | string[] {
   const bare =
-    type.type === 'generic_type' && required(type, 'type').text === 'Option'
-      ? required(type, 'type_arguments').namedChild(0)?.text
+    type.type === 'generic_type' && field(type, 'type').text === 'Option'
+      ? field(type, 'type_arguments').namedChild(0)?.text
       : type.text;
   if (bare === 'bool') return 'boolean';
   if (bare === 'usize') return 'integer';
   if (bare === 'f64') return 'number';
   // `side-by-side` takes a switch, `hunk` or a width.
   if (bare === 'SideBySide') return ['boolean', 'integer', 'string'];
-  if (bare !== 'String') throw new Error(`Unknown type of Delta's ${field}: ${type.text}`);
+  if (bare !== 'String') throw new Error(`Unknown type of Delta's ${key}: ${type.text}`);
   const preset = settings.get('default_value')?.match(/^\d+(\.\d+)?$/);
   if (preset) return [preset[1] ? 'number' : 'integer', 'string'];
   return settings.get('value_name') === 'N' ? ['integer', 'string'] : 'string';
@@ -284,16 +281,16 @@ export async function deltaOptions(cli: string, set: string): Promise<Record<str
     else if (item.type === 'line_comment' && doc) {
       docs.push(doc.text.replace(/\n$/, '').replace(/^ /, ''));
     } else if (item.type === 'field_declaration') {
-      const field = required(item, 'name').text;
+      const key = field(item, 'name').text;
       const settings = attributeSettings(attributes);
       const description = docs.join('\n').split('\n\n')[0].trim();
       attributes = [];
       docs = [];
-      if (!read.delete(field)) continue;
+      if (!read.delete(key)) continue;
       const name = settings.get('long');
-      if (!name) throw new Error(`No name of Delta's ${field}`);
+      if (!name) throw new Error(`No name of Delta's ${key}`);
       options[name] = {
-        type: deltaType(required(item, 'type'), settings, field),
+        type: deltaType(field(item, 'type'), settings, key),
         ...(description && { description }),
       };
     }
@@ -364,34 +361,14 @@ export function convert(
   return document({ title: 'git config', properties, patternProperties, additionalProperties: true });
 }
 
-// git's own C source, without its tests and contributions, at a tag, checked out in `directory`: the commit, and the
-// text of each file by path.
-function checkout(version: string, directory: string) {
-  const git = (...args: string[]) =>
-    execFileSync('git', args, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  git(
-    '-c',
-    'advice.detachedHead=false',
-    'clone',
-    '-q',
-    '--depth=1',
-    `--branch=${version}`,
-    `https://github.com/${REPOSITORY}.git`,
-    '.',
-  );
-  const files: Record<string, string> = {};
-  for (const file of git('ls-files', '*.c', '*.h').split('\n').sort()) {
-    if (file && !/^(t|contrib|oss-fuzz)\//.test(file))
-      files[file] = fs.readFileSync(path.join(directory, file), 'utf8');
-  }
-  return { commit: git('rev-parse', 'HEAD').trim(), files };
-}
-
 // The files of Documentation/config, in the order of their names.
 async function configDocuments(context: Context): Promise<string[]> {
   const found = await context.tree(/^Documentation\/config\/[^/]+\.(adoc|txt)$/);
   return [...found].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, text]) => text);
 }
+
+// git's own C source, without its tests and contributions.
+const CODE = ['/*', '!/t/', '!/contrib/', '!/oss-fuzz/'];
 
 // What the nested view of the schema and the metadata count.
 const count = (schema: Schema) => {
@@ -413,15 +390,16 @@ async function build({ attributes }: { attributes: string }, context: Context): 
   const deltaSource = (file: string) =>
     context.download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
   const options = await deltaOptions(await deltaSource('cli.rs'), await deltaSource('options/set.rs'));
-  const { commit, files } = checkout(context.release.version, context.work);
+  const checked = context.checkout(CODE);
+  const files = Object.fromEntries(checked.files(/\.[ch]$/));
   const source = await readSource(files);
-  for (const file of new Set([...source.values()].flatMap(entry => [...entry.files])))
-    record(context.raw(file), files[file]);
+  for (const file of new Set([...source.values()].flatMap(entry => [...entry.files]))) checked.record(file);
   const schema = convert(texts, options, source);
   return {
     schemas: { config: schema },
     nesting: { config: nesting(schema) },
-    details: { delta, commit, keys: count(schema) },
+    counts: { read: source.size },
+    details: { delta, commit: checked.commit, keys: count(schema) },
   };
 }
 
@@ -432,7 +410,7 @@ const TYPED: [string, string][] = [
   ['push.default', 'string'],
   ['core.fileMode', 'boolean'],
 ];
-function incomplete({ schemas }: Output): string[] {
+function incomplete({ schemas, counts }: Output): string[] {
   const { properties, patternProperties } = schemas.config;
   const problems: string[] = [];
   const patterns = Object.keys(patternProperties).length;
@@ -441,7 +419,8 @@ function incomplete({ schemas }: Output): string[] {
   if (!properties['core.bare']) problems.push('no core.bare');
   for (const [key, type] of TYPED)
     if (![properties[key]?.type].flat().includes(type)) problems.push(`${key} is no ${type}`);
-  if (count(schemas.config).source < 500) problems.push('fewer than 500 keys read from the source');
+  const read = counts?.read ?? 0;
+  if (read < 500) problems.push(`${read} keys read from the source, fewer than 500`);
   return problems;
 }
 

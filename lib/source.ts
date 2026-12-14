@@ -184,6 +184,21 @@ export function functions(node: Node): { name: string | undefined; parameters: (
 export const children = (node: Node): Node[] =>
   node.namedChildren.filter((child): child is Node => child !== null && child.type !== 'comment');
 
+// The matches of a query under each of several nodes, in order.
+export const within = <T = Captures>(nodes: Node[], query: string): T[] =>
+  nodes.flatMap(node => matches<T>(node, query));
+
+// Whether `inner` lies inside `outer`.
+export const contains = (outer: Node, inner: Node): boolean =>
+  inner.startIndex >= outer.startIndex && inner.endIndex <= outer.endIndex;
+
+// A field of a node that its grammar always gives: throws, with the line, where it is not there.
+export function field(node: Node, name: string): Node {
+  const found = node.childForFieldName(name);
+  if (!found) throw new Error(`No ${name} in ${node.type} at line ${node.startPosition.row + 1}`);
+  return found;
+}
+
 // The arguments of a call, comments left out. Takes the call, or the argument list itself.
 export const args = (call: Node): Node[] => children(call.childForFieldName('arguments') ?? call);
 
@@ -210,10 +225,15 @@ export function defines(root: Node): { name: string; body?: string; node: Node }
 }
 
 // The text of a string literal, or of adjacent ones that C joins (`"a" "b"`). Nothing when a macro or an expression
-// takes part, or the node is no string. With `concatenated: false`, a single literal only.
-export function literal(node: Node | null | undefined, { concatenated = true } = {}): string | undefined {
+// takes part, or the node is no string. With `concatenated: false`, a single literal only; with `partial: true`, the
+// literals of a concatenation whatever else is in it (`"a" MACRO "b"`).
+export function literal(
+  node: Node | null | undefined,
+  { concatenated = true, partial = false } = {},
+): string | undefined {
   if (node?.type === 'string_literal') return string(node);
   if (!concatenated || node?.type !== 'concatenated_string') return;
+  if (partial) return string(node);
   const parts = children(node);
   return parts.every(part => part.type === 'string_literal') ? parts.map(part => string(part)).join('') : undefined;
 }

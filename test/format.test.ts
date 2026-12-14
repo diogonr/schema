@@ -1,4 +1,3 @@
-// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,7 +12,7 @@ import { generator } from './load.ts';
 const openssh = await generator('openssh');
 
 const ROOT = path.join(import.meta.dirname, '..');
-const load = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+const load = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 test('format: every format file follows format.schema.json and names only keys its schema has', () => {
   const files = fs.globSync(['*/*.format.json', '*/*/*.format.json'], { cwd: ROOT, exclude: ['node_modules/**'] });
@@ -28,12 +27,17 @@ test('format: every format file follows format.schema.json and names only keys i
 
 test('format: refuses an unknown word and a key the schema does not have', () => {
   const schema = { type: 'object', properties: { Port: {} }, patternProperties: { '^X-': {} } };
-  const format = keys => ({ $schema: 's', syntax: 'openssh', upstream: { url: 'u', version: 'v' }, keys });
+  const format = (keys: Record<string, unknown>) => ({
+    $schema: 's',
+    syntax: 'openssh',
+    upstream: { url: 'u', version: 'v' },
+    keys,
+  });
   verifyFormat(format({ Port: { repeat: 'append' }, 'X-a': { repeat: 'last-wins' } }), schema);
   assert.throws(() => verifyFormat(format({ Port: { repeat: 'append', 'x-value': 'socket' } }), schema), /x-value/);
   assert.throws(() => verifyFormat(format({ Port: { repeat: 'sometimes' } }), schema), /repeat/);
   assert.throws(() => verifyFormat(format({ Gone: { repeat: 'append' } }), schema), /Gone/);
-  assert.throws(() => verifyFormat({ ...format({}), origin: { url: 'u', version: 'v' } }), /origin/);
+  assert.throws(() => verifyFormat({ ...format({}), origin: { url: 'u', version: 'v' } }, schema), /origin/);
 });
 
 test('format: emit writes the format file beside its schema and lists it', () => {
@@ -151,7 +155,9 @@ const PAGE = `.Nm sshd_config\n.Bl -tag\n${[
 
 test('openssh: reads how repeated lines combine, where keywords may stand and what values are', async () => {
   const { keys, schema } = await openssh.read(SERVCONF, PAGE, 'sshd_config');
-  const repeat = Object.fromEntries(Object.entries(keys).map(([name, rule]) => [name, rule.repeat]));
+  const repeat = Object.fromEntries(
+    Object.entries(keys).map(([name, rule]) => [name, (rule as { repeat: string }).repeat]),
+  );
   assert.deepEqual(repeat, {
     AllowUsers: 'append',
     // Several values on a line, but only the first line counts.
@@ -223,7 +229,7 @@ SSHCONF_STRARRAY(allow_users, num_allow_users, AllowUsers, SSHCFG_ALL, SSHCFG_CO
 });
 
 test('openssh: what sshd -T showed decides a keyword, and marks it observed', () => {
-  const keys = {
+  const keys: Record<string, Record<string, unknown>> = {
     PidFile: { repeat: 'first-wins', 'x-source': 'source', 'x-value': 'path', 'x-docs': 'sshd_config(5)#PidFile' },
     AllowUsers: { repeat: 'append', 'x-source': 'source', scope: ['Match'] },
     AuthenticationMethods: { repeat: 'first-wins', 'x-source': 'source', scope: ['Match'], join: ' ' },
@@ -294,10 +300,13 @@ test('openssh: the record of the published release confirms most sshd keywords',
 
 test('format: a release whose format file changed is not the one its tag holds', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'holds-'));
-  const files = { 'x.schema.json': '{"type":"object"}', 'x.format.json': '{"keys":{"A":{"repeat":"append"}}}' };
+  const files: Record<string, string> = {
+    'x.schema.json': '{"type":"object"}',
+    'x.format.json': '{"keys":{"A":{"repeat":"append"}}}',
+  };
   for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(directory, file), text);
   const tagged = { ...files };
-  const run = ([command, ...args]) =>
+  const run = ([command, ...args]: string[]) =>
     command === 'ls-tree' ? Object.keys(tagged).join('\n') : tagged[args[0].slice(args[0].indexOf(':') + 1)];
   assert.ok(holds('app/1', directory, run));
   tagged['x.format.json'] = '{"keys":{"A":{"repeat":"first-wins"}}}';

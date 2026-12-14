@@ -1,13 +1,11 @@
 // systemd publishes no schema. The gperf tables name every key of a section and the function that parses it; the man pages
 // describe them, and the parsers' source says which values each accepts. A schema describes the JSON view of an ini
 // file: { Section: { Key: value or array of values } }.
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Schema } from '../lib/emit.ts';
 import { type Context, cli, defineGenerator, type Output } from '../lib/generator.ts';
 import { document, ini, many } from '../lib/shape.ts';
-import { record } from '../lib/upstream.ts';
 import { githubReleases, numeric } from '../lib/versions.ts';
 import { type Element, parse } from '../lib/xml.ts';
 import * as oracle from './systemd/oracle.ts';
@@ -498,30 +496,6 @@ function incomplete(file: string, spec: Spec, sections: Record<string, Schema[]>
   return problems;
 }
 
-// The C sources of a release, by their path in the tree. The sparse checkout of `src` is cheaper than the contents of
-// every file one request at a time.
-function checkout({ work, ref }: Context): Record<string, string> {
-  const git = (...args: string[]) => execFileSync('git', args, { cwd: work, stdio: ['ignore', 'pipe', 'inherit'] });
-  git(
-    'clone',
-    '-q',
-    '--depth=1',
-    '--filter=blob:none',
-    '--sparse',
-    `--branch=${ref}`,
-    `https://github.com/${REPOSITORY}.git`,
-    '.',
-  );
-  git('sparse-checkout', 'set', 'src');
-  const found = fs.readdirSync(path.join(work, 'src'), { recursive: true, withFileTypes: true });
-  return Object.fromEntries(
-    found
-      .filter(entry => entry.isFile() && /\.[ch]$/.test(entry.name))
-      .map(entry => path.join(entry.parentPath, entry.name))
-      .map(file => [path.relative(work, file), fs.readFileSync(file, 'utf8')]),
-  );
-}
-
 // What is missing if the parsers' source was evidently misread: some keys every release types.
 function untyped(service: Schema): string[] {
   // A key narrowed to one value is its value; any other is a value or an array of it.
@@ -588,13 +562,13 @@ interface UnitFormat {
 
 // Each key's rule and what decided it.
 const decidedFile = (version: string) => path.join(RECORDS, `${version}.decided.json`);
-function writeDecided(version: string, decided: Record<string, Decision>, formats: Record<string, UnitFormat>) {
+function decidedRecord(version: string, decided: Record<string, Decision>, formats: Record<string, UnitFormat>) {
   const published = Object.values(formats).flatMap(format =>
     Object.entries(format.keys).flatMap(([key, entry]) => entry.scope.map(section => `${section}.${key}`)),
   );
   const keys = [...new Set(published)].sort();
   const out = Object.fromEntries(keys.map(key => [key, { repeat: decided[key].rule, decided: decided[key].decided }]));
-  fs.writeFileSync(decidedFile(version), `${JSON.stringify(out, null, 2)}\n`);
+  return { [decidedFile(version)]: `${JSON.stringify(out, null, 2)}\n` };
 }
 
 // A scope is never read from a file, so its keys take the rule the same key has in these sections.
@@ -753,12 +727,9 @@ export function narrow(schemas: Record<string, Schema>, formats: Record<string, 
   return kept;
 }
 
-// The files a release's tables promise, by the output that came of them: what the check holds it to.
-const promised = new WeakMap<Output, [string, Spec][]>();
-
 function problems(output: Output): string[] {
-  const found = (promised.get(output) ?? []).flatMap(([file, spec]) =>
-    incomplete(file, spec, sectionProperties(output.schemas[file])),
+  const found = (output.promised ?? []).flatMap(file =>
+    incomplete(file, FILES[file], sectionProperties(output.schemas[file])),
   );
   return [...(output.schemas.service ? untyped(output.schemas.service) : ['service: no schema']), ...found];
 }
@@ -777,27 +748,27 @@ const generator = defineGenerator({
     const groups = await downloadTables(files, context);
     const present = Object.entries(FILES).filter(([, spec]) => groups[groupOf(spec)]);
     const pages = describePages(await downloadPages(context, present));
-    const code = checkout(context);
+    const checked = context.checkout(['/src/']);
+    const code = Object.fromEntries(checked.files(/\.[ch]$/));
     const read = await reader(code);
     const schemas = schemasOf(groups, pages, read);
-    for (const file of [...read.used].sort()) record(context.raw(file), code[file]);
+    for (const file of [...read.used].sort()) checked.record(file);
     const table = await unitTables(groups.core, code['src/shared/install.c']);
     const decided = rules(table, await observed(version, table, schemas), read);
     const formats = unitFormats(version, table, decided, pages, schemas);
-    writeDecided(version, decided, formats);
     const kept = narrow(schemas, formats);
     if (kept.length)
       console.log(`systemd ${version}: one value by the source's reading only, kept an array:\n  ${kept.join('\n  ')}`);
-    const output: Output = {
-      schemas, // format.ts types `upstream` as text, but it is the url and version of the release.
-      formats: formats as unknown as Output['formats'],
+    return {
+      schemas,
+      formats,
+      // A table may gain its file before its section does, as .oomrule did after oomd.conf.
+      promised: present
+        .filter(([file, spec]) => schemas[file] || !(spec.group === 'oomd' && spec.main === 'Rule'))
+        .map(([file]) => file),
+      // Only a complete release is recorded.
+      records: decidedRecord(version, decided, formats),
     };
-    // A table may gain its file before its section does, as .oomrule did after oomd.conf.
-    promised.set(
-      output,
-      present.filter(([file, spec]) => schemas[file] || !(spec.group === 'oomd' && spec.main === 'Rule')),
-    );
-    return output;
   },
   expect: problems,
 });

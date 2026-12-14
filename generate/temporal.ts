@@ -12,7 +12,7 @@ const deprecationNote = (lines: string[]) => lines.join('\n').match(/^Deprecated
 
 const field = (node: Node, name: string) => node.childForFieldName(name) as Node;
 
-// shared: Go literal readers (`string`, `number`, `duration`), as source.evaluate reads C ones.
+// Go literal readers (`string`, `number`, `duration`): Go's grammar has other nodes than the C readers of lib/source.
 // A Go string, or several added up; nothing when an expression takes part.
 function string(node: Node | null | undefined): string | undefined {
   if (!node) return;

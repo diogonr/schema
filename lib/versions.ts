@@ -37,7 +37,7 @@ export const numeric: Versioning<string> = {
 };
 
 // The tags that name a release, newest first.
-function ordered<K>(tags: string[], versioning: Versioning<K>): { tag: string; key: K }[] {
+export function ordered<K>(tags: string[], versioning: Versioning<K>): { tag: string; key: K }[] {
   const keyed = tags.flatMap(tag => {
     const key = versioning.parse(tag);
     return key === undefined ? [] : [{ tag, key }];
@@ -63,12 +63,25 @@ export interface GithubReleasesOptions {
   filter?: (release: GithubRelease) => boolean;
   // Pages of 100 to read at most, fewer when one reaches past `since`.
   pages?: number;
+  // Read on past `since` until a page has a stable release, for a repository whose releases are mostly other things
+  // (its charts, its tools), so that a list always has a stable one to fall back to.
+  untilStable?: boolean;
+  // When no release was published since `since`, the newest tag stands for one: a repository that releases rarely, or
+  // whose releases are tags only.
+  newestTag?: NewestTagOptions;
 }
 
 // The GitHub releases of a repository, read page by page until one reaches past `since`.
 export function githubReleases(
   repository: string,
-  { versioning, prerelease, filter = () => true, pages = 10 }: GithubReleasesOptions = {},
+  {
+    versioning,
+    prerelease,
+    filter = () => true,
+    pages = 10,
+    untilStable = false,
+    newestTag: tagged,
+  }: GithubReleasesOptions = {},
 ) {
   return async (since: number): Promise<Release[]> => {
     const found: { release: Release; key?: unknown }[] = [];
@@ -87,10 +100,19 @@ export function githubReleases(
           },
         });
       }
-      if (batch.length < 100 || Date.parse(batch.at(-1)?.published_at ?? '') < since) break;
+      if (batch.length < 100) break;
+      if (
+        untilStable
+          ? found.some(({ release }) => !release.prerelease)
+          : Date.parse(batch.at(-1)?.published_at ?? '') < since
+      )
+        break;
     }
     if (versioning) found.sort((a, b) => versioning.compare(a.key, b.key));
-    return found.map(({ release }) => release);
+    const list = found.map(({ release }) => release);
+    if (tagged && !list.some(release => (release.published ?? 0) >= since))
+      return [{ version: await newestTag(repository, tagged), prerelease: false }];
+    return list;
   };
 }
 
@@ -134,10 +156,16 @@ export function tags<K>(repository: string, versioning: Versioning<K>, options: 
   };
 }
 
+export interface NewestTagOptions {
+  // What the tag starts with.
+  prefix?: string;
+  prerelease?: boolean;
+}
+
 // The newest tag of a repository that starts with `prefix`, pre-releases only on request.
 export async function newestTag(
   repository: string,
-  { prefix = 'v', prerelease = false }: { prefix?: string; prerelease?: boolean } = {},
+  { prefix = 'v', prerelease = false }: NewestTagOptions = {},
 ): Promise<string> {
   const names = (await github<{ name: string }[]>(`${repository}/tags?per_page=100`))
     .map(tag => tag.name)
@@ -160,4 +188,24 @@ export function choose<R extends Release>(list: R[], since: number, app: string)
   for (const release of recent)
     if (!unique.has(release.version) || !release.prerelease) unique.set(release.version, release);
   return [...unique.values()];
+}
+
+// The releases of a repository that publishes several things, told apart by the start of their tag, as a generator's
+// `versions` and `release`. The version is the tag without it, and the sources are read at the tag. Newest first by
+// date, as a late patch of an old line is no newer than the line.
+export function tagged(repository: string, prefix: string) {
+  const releases = githubReleases(repository, { filter: item => item.tag_name.startsWith(prefix), pages: 5 });
+  return {
+    async versions(since: number): Promise<Release[]> {
+      const found = await releases(since);
+      return found
+        .sort((a, b) => (b.published ?? 0) - (a.published ?? 0))
+        .map(({ version, ...release }) => ({ ...release, version: version.slice(prefix.length), ref: version }));
+    },
+    // A version named on the command line may carry the prefix.
+    async release(version: string): Promise<Release> {
+      const bare = version.startsWith(prefix) ? version.slice(prefix.length) : version;
+      return { version: bare, prerelease: false, ref: `${prefix}${bare}` };
+    },
+  };
 }

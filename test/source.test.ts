@@ -3,8 +3,10 @@ import { test } from 'node:test';
 import {
   args,
   children,
+  contains,
   defines,
   evaluate,
+  field,
   literal,
   match,
   matches,
@@ -12,6 +14,7 @@ import {
   parse,
   type Scope,
   table,
+  within,
 } from '../lib/source.ts';
 
 // The expression an initializer holds, as a macro's body is read.
@@ -116,4 +119,34 @@ test('source: an integer expression of literals, limits, macros, products and sh
   assert.equal(await named('FLAG'), undefined);
   assert.equal(await named('LIMIT * 2', { constants: { LIMIT: 7 } }), 14);
   assert.equal(evaluate(undefined), undefined);
+});
+
+test('source: a field the grammar always gives, or an error with the line', async () => {
+  const root = await parse('c', C);
+  const declaration = match(root, '(init_declarator declarator: (_) value: (_)) @all')?.all as Node;
+  assert.equal(field(declaration, 'declarator').text, declaration.childForFieldName('declarator')?.text);
+  assert.throws(() => field(declaration, 'nothing'), /^Error: No nothing in init_declarator at line \d+$/);
+});
+
+test('source: queries under several nodes, and whether one node lies inside another', async () => {
+  const root = await parse('c', C);
+  const tables = matches(root, '(init_declarator value: (initializer_list) @rows)').map(found => found.rows);
+  assert.equal(
+    within(tables, '(string_literal) @s').length,
+    tables.reduce((sum, rows) => sum + matches(rows, '(string_literal) @s').length, 0),
+  );
+  assert.ok(within(tables, '(string_literal) @s').length > tables.length);
+  assert.deepEqual(within([], '(string_literal) @s'), []);
+  const [outer, inner] = [tables[0], children(tables[0])[0]];
+  assert.ok(contains(outer, inner));
+  assert.ok(contains(outer, outer));
+  assert.ok(!contains(inner, outer));
+});
+
+test('source: a partial literal keeps the strings of a concatenation that holds a macro', async () => {
+  const root = await parse('c', 'char *x = "a" MACRO "b";');
+  const value = match(root, '(init_declarator value: (_) @value)')?.value;
+  assert.equal(literal(value), undefined);
+  assert.equal(literal(value, { partial: true }), 'ab');
+  assert.equal(literal(value, { concatenated: false, partial: true }), undefined);
 });

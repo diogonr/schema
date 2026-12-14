@@ -5,7 +5,7 @@ import type { Schema } from '../lib/emit.ts';
 import { cli, defineGenerator } from '../lib/generator.ts';
 import { deprecated, document, integer, many } from '../lib/shape.ts';
 import { matches, type Node, parse, string } from '../lib/source.ts';
-import { githubReleases, newestTag } from '../lib/versions.ts';
+import { githubReleases } from '../lib/versions.ts';
 
 const REPOSITORY = 'ghostty-org/ghostty';
 const SCALAR = ['string', 'number', 'boolean'];
@@ -127,17 +127,10 @@ export async function convert(source: string): Promise<Schema> {
   return document({ title: 'Ghostty config', additionalProperties: false, properties });
 }
 
-const releases = githubReleases(REPOSITORY, { filter: release => release.tag_name !== 'tip' });
-
 const generator = defineGenerator({
   app: 'ghostty',
   repository: REPOSITORY,
-  // shared: releases, falling back to the newest tag when none is recent
-  async versions(since) {
-    const list = await releases(since);
-    if (list.some(release => (release.published ?? 0) >= since)) return list;
-    return [{ version: await newestTag(REPOSITORY), prerelease: false }];
-  },
+  versions: githubReleases(REPOSITORY, { filter: release => release.tag_name !== 'tip', newestTag: {} }),
   sources: { config: 'src/config/Config.zig' },
   async convert({ config }) {
     return { schemas: { config: await convert(config) } };

@@ -2,7 +2,6 @@
 // described from its values.yaml: the comment above each key, and a type from its default.
 import { type Document, isMap, LineCounter, parse, parseDocument, type Scalar, type YAMLMap } from 'yaml';
 import type { Schema } from '../../lib/emit.ts';
-import { githubReleases, type Release } from '../../lib/versions.ts';
 
 export const yaml = (text: string): unknown =>
   parse(text, { maxAliasCount: -1, merge: true, uniqueKeys: false }) ?? null;
@@ -140,24 +139,4 @@ export function manifest(crd: Crd): Schema {
   if (!branches.length) throw new Error(`No served version of ${names.kind}`);
   const head = { $schema: 'http://json-schema.org/draft-07/schema#', title: names.kind };
   return branches.length === 1 ? { ...head, ...branches[0] } : { ...head, oneOf: branches };
-}
-
-// The releases of a repository that publishes several things, told apart by the start of their tag. The version is
-// the tag without it, and the sources are read at the tag. Newest first by date, as a late patch of an old line is no
-// newer than the line.
-export function tagged(repository: string, prefix: string) {
-  const releases = githubReleases(repository, { filter: item => item.tag_name.startsWith(prefix), pages: 5 });
-  return {
-    async versions(since: number): Promise<Release[]> {
-      const found = await releases(since);
-      return found
-        .sort((a, b) => (b.published ?? 0) - (a.published ?? 0))
-        .map(({ version, ...release }) => ({ ...release, version: version.slice(prefix.length), ref: version }));
-    },
-    // A version named on the command line may carry the prefix.
-    async release(version: string): Promise<Release> {
-      const bare = version.startsWith(prefix) ? version.slice(prefix.length) : version;
-      return { version: bare, prerelease: false, ref: `${prefix}${bare}` };
-    },
-  };
 }

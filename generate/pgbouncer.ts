@@ -230,15 +230,6 @@ export async function convert({ main, loader, markdown }: Files): Promise<Schema
   });
 }
 
-// Nearly every setting has a text in the manual: fewer is a parse that went wrong.
-function incomplete({ schemas }: { schemas: Record<string, Schema> }): string[] {
-  const all: Schema[] = Object.values(schemas.pgbouncer.properties.pgbouncer.properties);
-  const described = all.filter(property => property.description).length;
-  return all.length < 80 || described < all.length - 10
-    ? [`pgbouncer: ${all.length} settings, ${described} described`]
-    : [];
-}
-
 const generator = defineGenerator({
   app: 'pgbouncer',
   repository: REPOSITORY,
@@ -249,7 +240,8 @@ const generator = defineGenerator({
   },
   sources: { main: 'src/main.c', loader: 'src/loader.c', markdown: 'doc/config.md' },
   convert: async files => ({ schemas: { pgbouncer: await convert(files) } }),
-  expect: incomplete,
+  // Nearly every setting has a text in the manual: fewer is a parse that went wrong.
+  expect: { pgbouncer: { at: '/properties/pgbouncer', keys: 80, undescribed: 10 } },
   license: 'COPYRIGHT',
 });
 

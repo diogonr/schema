@@ -1,7 +1,3 @@
-// LiteLLM publishes no schema for the proxy's config.yaml. This reads the classes and signatures the proxy loads it
-// into, from the Python source, without running any of it. `enterprise/` has another licence and is never extracted.
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
 import type { Parser } from 'web-tree-sitter';
 import type { Schema } from '../lib/emit.ts';
@@ -30,7 +26,7 @@ type Maybe = Node | null | undefined;
 const unescape = (text: string) =>
   text.replace(/\\(.)/g, (_, c: string) => (({ n: '\n', t: '\t' }) as Record<string, string>)[c] ?? c);
 
-// shared: the text of a Python string literal.
+// Local: triple-quoted text is kept as written, which kitty's reader does not do.
 // The text of one string literal with no prefix or an `r`, `b` or `u` one; triple-quoted text is kept as written.
 // Undefined for an f-string and any other prefix.
 function stringValue(node: Node): string | undefined {
@@ -224,7 +220,6 @@ function bare(node: Maybe): Node | undefined {
   return node ?? undefined;
 }
 
-// shared: the dotted name of a Python attribute chain.
 // The dotted name of `a.b.c`, or undefined for any other expression.
 function dotted(node: Maybe): string | undefined {
   if (node?.type === 'identifier') return node.text;
@@ -817,7 +812,7 @@ const LEAST: [at: string, keys: number][] = [
   ['/properties/guardrails/items/properties/litellm_params', 100],
 ];
 
-// The URL of the repository's archive at a release.
+// The URL of the repository's archive at a release, as `tree` downloads it.
 const archiveOf = ({ release }: { release: Release }) =>
   `https://codeload.github.com/${REPOSITORY}/tar.gz/refs/tags/${release.version}`;
 
@@ -826,24 +821,15 @@ const generator = defineGenerator({
   repository: REPOSITORY,
   versions,
   sources: {},
-  // The archive is unpacked rather than read in memory: `litellm/proxy/enterprise` is a link into the package that
-  // the lookups follow.
+  // The package alone: the repository's `enterprise/` has another licence and is never read. `litellm/proxy/enterprise`
+  // is a link to a folder of the package, whose files `tree` gives under both paths.
   async convert(_, context) {
-    const archive = path.join(context.work, 'source.tar.gz');
-    await context.save(archiveOf(context), archive);
-    // The package alone, which leaves the repository's `enterprise/` in the archive.
-    const root = path.join(context.work, `litellm-${context.release.version.replace(/^v/, '')}`);
-    execFileSync('tar', ['-xzf', archive, '-C', context.work, `${path.basename(root)}/litellm`]);
-    const others = fs
-      .readdirSync(path.join(root, 'litellm/proxy'), { recursive: true, encoding: 'utf8' })
-      .filter(file => file.endsWith('.py'))
-      .sort()
-      .map(file => `litellm/proxy/${file}`);
-    const read = (file: string) => {
-      const found = path.join(root, file);
-      return fs.existsSync(found) ? fs.readFileSync(found, 'utf8') : undefined;
-    };
-    return { schemas: { config: await convert(read, others) } };
+    const files = await context.tree(/^litellm\/.*\.py$/, {
+      ref: `refs/tags/${context.release.version}`,
+      archive: 'tar.gz',
+    });
+    const others = [...files.keys()].filter(file => file.startsWith('litellm/proxy/')).sort();
+    return { schemas: { config: await convert(file => files.get(file), others) } };
   },
   expect: output =>
     LEAST.flatMap(([at, keys]) => check({ config: { at, keys } }, output).problems.map(problem => `${at}: ${problem}`)),

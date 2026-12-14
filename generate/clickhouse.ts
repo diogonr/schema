@@ -3,7 +3,7 @@
 import type { Schema } from '../lib/emit.ts';
 import { check, cli, defineGenerator } from '../lib/generator.ts';
 import { deprecated, document, many } from '../lib/shape.ts';
-import { match, matches, type Node, parse } from '../lib/source.ts';
+import { field, match, matches, type Node, parse } from '../lib/source.ts';
 import { githubReleases, numeric, type Release } from '../lib/versions.ts';
 
 const REPOSITORY = 'ClickHouse/ClickHouse';
@@ -19,13 +19,6 @@ const SOURCES = {
   s3: 'src/IO/S3Defines.h',
 };
 type Sources = Partial<Record<keyof typeof SOURCES, string>>;
-
-// shared: a field of a syntax node that its grammar always gives.
-function field(node: Node, name: string): Node {
-  const found = node.childForFieldName(name);
-  if (!found) throw new Error(`No ${name} in ${node.type} at line ${node.startPosition.row + 1}`);
-  return found;
-}
 
 // A macro's body is text to the grammar, which ends it at the first line without a backslash. C++ ends it at the first
 // line end outside a token: the descriptions are raw strings over many lines. Such a body is found again from the
@@ -111,7 +104,8 @@ function callArguments(list: Node): (Node | undefined)[] {
   return found.map(([node]) => node);
 }
 
-// shared: a C++ string literal's text, with the escapes the descriptions use (`\n`, `\t`, a line continuation).
+// A C++ string literal's text, with the escapes the descriptions use (`\n`, `\t`, a line continuation). Local: C++
+// has raw strings, and lib/source's `string` reads a line continuation as a newline.
 const unescape = (text: string): string =>
   text.replace(/\\([\s\S])/g, (_, c: string) => ({ n: '\n', t: '\t', '\n': '' })[c] ?? c);
 // The text of one string literal; a raw string is as written.
@@ -271,7 +265,8 @@ function member(node: Node | null | undefined): string | undefined {
   return name?.type === 'identifier' ? name.text : member(name);
 }
 
-// shared: the value of a C++ constant arithmetic expression of `<<`, `+ -`, `* /` and signs, or undefined.
+// The value of a C++ constant arithmetic expression of `<<`, `+ -`, `* /` and signs, or undefined. Local: lib/source's
+// `evaluate` has no `+ - /` and no qualified names.
 function evaluate(node: Node, names: Map<string, Node>, seen = new Set<string>()): number | undefined {
   const value = compute(node, names, seen);
   // Larger integers would be rounded.

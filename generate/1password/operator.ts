@@ -2,7 +2,8 @@
 // manifest of it, from the CRDs under config/crd/bases at a release tag.
 import type { Schema } from '../../lib/emit.ts';
 import { cli, defineGenerator } from '../../lib/generator.ts';
-import { type Crd, manifest, tagged, yaml } from './helm.ts';
+import { tagged } from '../../lib/versions.ts';
+import { type Crd, manifest, yaml } from './helm.ts';
 
 const REPOSITORY = '1Password/onepassword-operator';
 const BASES = 'config/crd/bases';

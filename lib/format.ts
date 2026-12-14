@@ -57,8 +57,15 @@ function verifyFormat(format: Schema, schema: Schema, name = 'format') {
   if (unknown.length) throw new Error(`${name}: keys the schema does not have: ${unknown.join(', ')}`);
 }
 
+// What a generator gives for a format file: the release the rules were read from, and the keys.
+export interface Format {
+  syntax: string;
+  upstream: { url: string; version: string };
+  keys: Schema;
+}
+
 // A format document, its keys sorted as the schema sorts them.
-const formatDocument = ({ syntax, upstream, keys }: { syntax: string; upstream: string; keys: Schema }) => ({
+const formatDocument = ({ syntax, upstream, keys }: Format) => ({
   $schema: `${RAW}main/format.schema.json`,
   syntax,
   upstream,

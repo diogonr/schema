@@ -1,4 +1,3 @@
-// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,9 +11,9 @@ const caddy = await generator('caddy');
 
 // A Caddyfile in the nested-object view the `caddyfile` schema describes. Tests only: it knows tokens, blocks,
 // heredocs and comments, not imports or environment variables.
-function tokens(text) {
-  const lines = [];
-  let line = [];
+function tokens(text: string) {
+  const lines: string[][] = [];
+  let line: string[] = [];
   for (let i = 0; i < text.length; ) {
     const c = text[i];
     if (c === '\n') {
@@ -33,15 +32,15 @@ function tokens(text) {
       line.push(value);
       i = j + 1;
     } else if (text.startsWith('<<', i) && /^<<[A-Za-z0-9_-]+\n/.test(text.slice(i))) {
-      const marker = text.slice(i + 2).match(/^[A-Za-z0-9_-]+/)[0];
+      const marker = text.slice(i + 2).match(/^[A-Za-z0-9_-]+/)?.[0] ?? '';
       const start = text.indexOf('\n', i) + 1;
       const end = text.slice(start).search(new RegExp(`^[ \\t]*${marker}\\b`, 'm')) + start;
-      const indent = text.slice(end).match(/^[ \t]*/)[0];
+      const indent = text.slice(end).match(/^[ \t]*/)?.[0] ?? '';
       line.push(
         text
           .slice(start, end)
           .split('\n')
-          .map(row => (row.startsWith(indent) ? row.slice(indent.length) : row))
+          .map((row: string) => (row.startsWith(indent) ? row.slice(indent.length) : row))
           .join('\n')
           .replace(/\n$/, ''),
       );
@@ -57,8 +56,9 @@ function tokens(text) {
   return lines;
 }
 // Lines into entries: [name, args, children | undefined].
-function entries(lines, at = { i: 0 }) {
-  const out = [];
+type Entry = [string, string[], Entry[]?];
+function entries(lines: string[][], at = { i: 0 }): Entry[] {
+  const out: Entry[] = [];
   while (at.i < lines.length) {
     const line = lines[at.i++];
     if (line.length === 1 && line[0] === '}') return out;
@@ -69,9 +69,9 @@ function entries(lines, at = { i: 0 }) {
   }
   return out;
 }
-const one = args => (args.length === 0 ? true : args.length === 1 ? args[0] : args);
-function block(list) {
-  const values = new Map();
+const one = (args: string[]) => (args.length === 0 ? true : args.length === 1 ? args[0] : args);
+function block(list: Entry[]) {
+  const values = new Map<string, unknown[]>();
   for (const [name, args, children] of list) {
     let value: unknown;
     if (name.startsWith('@') && !children && args.length > 1) value = block([[args[0], args.slice(1)]]);
@@ -79,13 +79,13 @@ function block(list) {
     else if (children) value = { ...(args.length && { args: one(args) }), ...block(children) };
     else value = one(args);
     if (!values.has(name)) values.set(name, []);
-    values.get(name).push(value);
+    values.get(name)?.push(value);
   }
   return Object.fromEntries([...values].map(([name, list]) => [name, list.length === 1 ? list[0] : list]));
 }
-function view(text) {
+function view(text: string) {
   const list = entries(tokens(text));
-  const out = {};
+  const out: Record<string, unknown> = {};
   let rest = list;
   if (list[0] && list[0][0] === undefined && list[0][2]) {
     out.global = block(list[0][2]);
@@ -195,7 +195,7 @@ func parseGrace(d *caddyfile.Dispenser, _ any) (any, error) { return nil, nil }
   ],
 ]);
 
-const compile = schema => new Ajv({ strict: false }).compile(schema);
+const compile = (schema: object) => new Ajv({ strict: false }).compile(schema);
 
 test('caddy config: modules by inline key as a union, by name open, closed structs, readable names', async () => {
   const { config } = await caddy.convert(SOURCE);
@@ -238,7 +238,7 @@ example.com {
 	rate_limit 10
 }
 `);
-  assert.deepEqual(file['example.com']['@api'], { path: '/api/*' });
+  assert.deepEqual((file['example.com'] as Record<string, unknown>)['@api'], { path: '/api/*' });
   assert.ok(valid(file), JSON.stringify(compile(schema).errors));
   assert.match(schema.definitions.site.properties.static.description, /static \[<body>\]/);
   // A later release may add a name close to one it has.
@@ -249,9 +249,9 @@ example.com {
 // With CADDY_SOURCE set to an unpacked Caddy release, both schemas are generated from it and checked against the
 // adapter tests: the JSON halves against `config`, the Caddyfile halves in the nested view against `caddyfile`.
 test('caddy: the adapter tests of a Caddy release validate', { skip: !process.env.CADDY_SOURCE }, async () => {
-  const root = process.env.CADDY_SOURCE;
-  const files = new Map();
-  const walk = dir => {
+  const root = process.env.CADDY_SOURCE as string;
+  const files = new Map<string, string>();
+  const walk = (dir: string) => {
     for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
       const file = dir ? `${dir}/${entry.name}` : entry.name;
       if (entry.isDirectory()) walk(file);
@@ -263,15 +263,15 @@ test('caddy: the adapter tests of a Caddy release validate', { skip: !process.en
   const config = compile(schemas.config.schema);
   const caddyfile = compile(schemas.caddyfile);
   const dir = path.join(root, 'caddytest/integration/caddyfile_adapt');
-  const failed = [];
+  const failed: string[] = [];
   let tried = 0;
   for (const name of fs.readdirSync(dir).sort()) {
     const [text, json = ''] = fs.readFileSync(path.join(dir, name), 'utf8').split(/^-{10,}$/m);
     // Tests of adapter errors have no JSON.
     if (!json.trim().startsWith('{')) continue;
     tried++;
-    if (!config(JSON.parse(json))) failed.push(`${name} config: ${JSON.stringify(config.errors[0])}`);
-    if (!caddyfile(view(text))) failed.push(`${name} caddyfile: ${JSON.stringify(caddyfile.errors[0])}`);
+    if (!config(JSON.parse(json))) failed.push(`${name} config: ${JSON.stringify(config.errors?.[0])}`);
+    if (!caddyfile(view(text))) failed.push(`${name} caddyfile: ${JSON.stringify(caddyfile.errors?.[0])}`);
   }
   console.log(`caddy: ${tried} adapter tests, ${failed.length} failures`);
   assert.deepEqual(failed, []);

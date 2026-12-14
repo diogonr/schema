@@ -8,6 +8,7 @@ import {
   declared,
   defines as definitions,
   firstBranches,
+  literal as literalOf,
   match,
   matches,
   type Node,
@@ -16,7 +17,7 @@ import {
 } from '../lib/source.ts';
 import { github } from '../lib/upstream.ts';
 import { type Release, tags, type Versioning } from '../lib/versions.ts';
-import { anyCaseEscaped, convert as convertFiles, SOURCES } from './postgres/files.ts';
+import { convert as convertFiles, SOURCES } from './postgres/files.ts';
 
 const REPOSITORY = 'postgres/postgres';
 
@@ -41,13 +42,12 @@ const versioning: Versioning<Order> = {
 
 // The string a C expression stands for: adjacent literals as one, also inside gettext_noop(); nothing for another
 // expression.
-// shared: a literal reader that drops the macros inside concatenated literals, as lib/source's `literal` does not
 function literal(node: Node | null | undefined): string | undefined {
   if (node?.type === 'call_expression' && node.childForFieldName('function')?.text === 'gettext_noop') {
     const list = node.childForFieldName('arguments');
     node = list && children(list)[0];
   }
-  return node?.type === 'string_literal' || node?.type === 'concatenated_string' ? string(node) : undefined;
+  return literalOf(node, { partial: true });
 }
 
 // A C expression: its text, and its syntax when it parses.
@@ -117,7 +117,8 @@ interface Value {
 }
 
 // The value of an expression with each name given, or NaN for what is not arithmetic.
-// shared: a C evaluator of real numbers and of several definitions of a macro, which lib/source's `evaluate` is not
+// Local: C arithmetic on real numbers and on every definition of a macro, which lib/source's `evaluate` (integers,
+// one definition) does not do.
 function calculate(node: Node | null | undefined, given: Map<string, number>): Value {
   const unknown = { value: Number.NaN };
   switch (node?.type) {
@@ -433,7 +434,10 @@ function enumSetting(entry: Entry, { defines, tables }: Scan): Setting {
   if (has('off', 'false')) others.push(false);
   others.push(...known.filter(name => /^\d+$/.test(name)).map(Number));
   const schema = {
-    anyOf: [{ enum: [...shown, ...others] }, { type: 'string', pattern: `^(${known.map(anyCaseEscaped).join('|')})$` }],
+    anyOf: [
+      { enum: [...shown, ...others] },
+      { type: 'string', pattern: `^(${known.map(word => anyCase(word, { escape: true })).join('|')})$` },
+    ],
   };
   return { schema, value: bootOption(entry.boot?.text, options, defines) };
 }
@@ -532,7 +536,10 @@ export async function convert(files: Map<string, string>): Promise<Schema> {
   for (const [name, description] of DIRECTIVES) properties[name] = { type: 'string', description };
 
   // Names are matched in any case.
-  const inAnyCase = Object.entries(properties).map(([name, schema]) => [`^${anyCaseEscaped(name)}$`, schema]);
+  const inAnyCase = Object.entries(properties).map(([name, schema]) => [
+    `^${anyCase(name, { escape: true })}$`,
+    schema,
+  ]);
   return {
     $schema: DIALECT,
     title: 'postgresql.conf',
@@ -612,7 +619,8 @@ const generator = defineGenerator({
     ) as Record<keyof typeof SOURCES, string>;
     return {
       schemas: { postgresql: await convert(sorted), ...(await convertFiles(others)) },
-      details: { license: text(sorted, 'COPYRIGHT'), ...(release.prerelease && { prerelease: true }) },
+      license: text(sorted, 'COPYRIGHT'),
+      prerelease: release.prerelease,
     };
   },
   expect: incomplete,

@@ -43,8 +43,8 @@ const DEPRECATED: Record<string, Schema> = {
   deprecated_scrollback_indicator_opacity: { type: 'number' },
 };
 
-// shared: a Python string literal reader. It keeps unknown escapes as written, joins a line ended by a backslash with
-// the next, and reads nothing of an f-string, which lib/source `string` does not.
+// Local: kitty's reader keeps unknown escapes as written, joins a line ended by a backslash with the next and reads
+// nothing of an f-string; litellm's reads triple-quoted text as written, so no one option set covers both.
 const ESCAPES: Record<string, string> = { '\n': '', n: '\n', t: '\t', '\\': '\\', "'": "'", '"': '"' };
 function unquote(node: Node): string | undefined {
   const first = node.namedChild(0);
@@ -66,7 +66,7 @@ function unquote(node: Node): string | undefined {
     .join('');
 }
 
-// shared: Python's adjacent string literals as one string, or nothing for any other expression.
+// Python's adjacent string literals as one string, or nothing for any other expression.
 function literal(node: Node | null | undefined): string | undefined {
   if (node?.type === 'string') return unquote(node);
   if (node?.type !== 'concatenated_string') return;
