@@ -10,7 +10,7 @@
     ]
   },
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "nix-darwin options"
   },
   "sources": [
@@ -33,10 +33,10 @@
   ],
   "coverage": {
     "defaults": {
-      "properties": 6917,
+      "properties": 6919,
       "untyped": 12,
-      "undescribed": 5079,
-      "open": 410
+      "undescribed": 5080,
+      "open": 411
     }
   },
   "files": [
@@ -54,6 +54,5 @@
       ],
       "view": "{domain: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/macos/versions.json"
+  }
 }

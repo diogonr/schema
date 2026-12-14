@@ -3,7 +3,7 @@
   "version": "v1.113.4",
   "source": "https://codeload.github.com/BerriAI/litellm/tar.gz/refs/tags/v1.113.4",
   "generator": {
-    "revision": "706d1747fd16ed37f99268054c6fc95533545680451624ba9c1083f97da1f73d",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "Python classes and signatures"
   },
   "sources": [
@@ -21,7 +21,7 @@
       "properties": 1942,
       "untyped": 143,
       "undescribed": 317,
-      "open": 76
+      "open": 85
     }
   },
   "files": [
@@ -40,6 +40,5 @@
         "litellm-config.yaml"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/litellm/versions.json"
+  }
 }

@@ -3,7 +3,7 @@
   "version": "v13.4.0",
   "source": "https://raw.githubusercontent.com/grafana/grafana/v13.4.0/conf/defaults.ini",
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "defaults.ini and provisioning structs"
   },
   "sources": [
@@ -86,6 +86,5 @@
       ],
       "view": "{section: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/grafana/grafana/versions.json"
+  }
 }

@@ -1,10 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "app": "pgbouncer",
   "version": "pgbouncer_1_26_1",
-  "prerelease": false,
   "source": "https://github.com/pgbouncer/pgbouncer/tree/pgbouncer_1_26_1",
   "generator": {
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "src/main.c, src/loader.c and config.md"
   },
   "sources": [
@@ -30,7 +29,7 @@
       "properties": 141,
       "untyped": 0,
       "undescribed": 2,
-      "open": 0
+      "open": 5
     }
   },
   "files": [
@@ -38,6 +37,8 @@
     "pgbouncer.lean.schema.json",
     "pgbouncer.schema.json"
   ],
+  "prerelease": false,
+  "app": "pgbouncer",
   "schemas": {
     "pgbouncer": {
       "format": "ini",
@@ -47,6 +48,5 @@
       ],
       "view": "{section: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/pgbouncer/versions.json"
+  }
 }

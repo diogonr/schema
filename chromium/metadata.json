@@ -3,21 +3,21 @@
   "version": "159.0.8154.58",
   "source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.58/components/policy/resources/templates",
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "policy definition files"
   },
   "sources": [
     {
       "url": "https://chromium.googlesource.com/chromium/src/+archive/refs/tags/159.0.8154.58/components/policy/resources/templates.tar.gz",
-      "sha256": "e0bdb87504b9b1ebb787c4e19b0828515b034be73877cbe41b6418a8db3e7c62"
+      "sha256": "326d46d3ccc57e58d836792d192ec87bd89701ccf6c22f796b749b76ce900fce"
     }
   ],
   "coverage": {
     "policies": {
       "properties": 786,
       "untyped": 0,
-      "undescribed": 115,
-      "open": 56
+      "undescribed": 112,
+      "open": 57
     }
   },
   "files": [
@@ -34,6 +34,5 @@
         "**/etc/chromium/policies/recommended/*.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/chromium/versions.json"
+  }
 }

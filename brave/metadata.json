@@ -6,13 +6,13 @@
     "chromium": "159.0.8154.59"
   },
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "policy definition files"
   },
   "sources": [
     {
       "url": "https://chromium.googlesource.com/chromium/src/+archive/refs/tags/159.0.8154.59/components/policy/resources/templates.tar.gz",
-      "sha256": "d2c016dc164d2103d3e3b9c2c964b3aeece2f788aaaeabc78e4e3e369f138a26"
+      "sha256": "002833d766fba99dace9a13b39294837630a766f3ddd530a58856d6fe92b7de8"
     },
     {
       "url": "https://raw.githubusercontent.com/brave/brave-core/v1.101.63/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveAIChatEnabled.yaml",
@@ -143,8 +143,8 @@
     "policies": {
       "properties": 816,
       "untyped": 0,
-      "undescribed": 115,
-      "open": 56
+      "undescribed": 112,
+      "open": 57
     }
   },
   "files": [
@@ -161,6 +161,5 @@
         "**/etc/brave/policies/recommended/*.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/brave/versions.json"
+  }
 }

@@ -16,7 +16,7 @@
     }
   },
   "generator": {
-    "revision": "6055b07bff8870c49f311593f527a81eac8716f8fa3203bccac431b9b759eb3c",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "KConfigXT files and the C++ that reads them"
   },
   "sources": [
@@ -654,6 +654,5 @@
       ],
       "view": "{section: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/versions.json"
+  }
 }

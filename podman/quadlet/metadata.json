@@ -3,7 +3,7 @@
   "version": "v6.2.1",
   "source": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "quadlet.go"
   },
   "sources": [
@@ -21,49 +21,49 @@
       "properties": 20,
       "untyped": 0,
       "undescribed": 5,
-      "open": 0
+      "open": 3
     },
     "build": {
       "properties": 35,
       "untyped": 0,
       "undescribed": 5,
-      "open": 0
+      "open": 3
     },
     "container": {
       "properties": 103,
       "untyped": 0,
       "undescribed": 7,
-      "open": 0
+      "open": 3
     },
     "image": {
       "properties": 25,
       "untyped": 0,
       "undescribed": 5,
-      "open": 0
+      "open": 3
     },
     "kube": {
       "properties": 26,
       "untyped": 0,
       "undescribed": 7,
-      "open": 0
+      "open": 3
     },
     "network": {
       "properties": 25,
       "untyped": 0,
       "undescribed": 5,
-      "open": 0
+      "open": 3
     },
     "pod": {
       "properties": 36,
       "untyped": 0,
       "undescribed": 6,
-      "open": 0
+      "open": 3
     },
     "volume": {
       "properties": 23,
       "untyped": 0,
       "undescribed": 5,
-      "open": 0
+      "open": 3
     }
   },
   "files": [
@@ -143,6 +143,5 @@
       ],
       "view": "{section: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/versions.json"
+  }
 }

@@ -6,9 +6,9 @@
     "commit": "c03c1a14507dfaf8b856c2608f9ac216021fc222",
     "keys": {
       "source": 1005,
-      "documented": 736,
+      "documented": 737,
       "typed": 1011,
-      "ranged": 500
+      "ranged": 499
     },
     "documentedNotInSource": [
       "abi.vsyscall32",
@@ -33,7 +33,7 @@
     ]
   },
   "generator": {
-    "revision": "a4aa80c448e4e6fc7e2f069d9b7b1fe211d37b220bc2bb45f743b8b9f8cad97c",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "Linux documentation"
   },
   "sources": [
@@ -833,8 +833,8 @@
   "coverage": {
     "sysctl": {
       "properties": 879,
-      "untyped": 13,
-      "undescribed": 19,
+      "untyped": 11,
+      "undescribed": 0,
       "open": 1
     }
   },
@@ -854,6 +854,5 @@
       ],
       "view": "{key: value}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/sysctl/versions.json"
+  }
 }
