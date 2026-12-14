@@ -1,0 +1,954 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v2.98.0-rc2",
+  "source": "https://github.com/git/git/tree/v2.98.0-rc2",
+  "details": {
+    "delta": "0.23.0",
+    "commit": "2b8f67cf026274450a444a363100d33b45040298",
+    "keys": {
+      "source": 754,
+      "typed": 756,
+      "enums": 78
+    }
+  },
+  "generator": {
+    "revision": "523140e882da0d54da21182e97a9795e55e68820d942310643363af0c01423c7",
+    "method": "documentation"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/dandavison/delta/0.23.0/src/cli.rs",
+      "sha256": "36f88cbda81d80f7c8a17a2e98491c960f3251b60df81929bd0c77046613452a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dandavison/delta/0.23.0/src/options/set.rs",
+      "sha256": "77ad0f54bdec79deb6c7f80857e47ae992c9f1ed1944b9efed025881f7cfd54d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/add.adoc",
+      "sha256": "580cff013d68cb8eb3be8ac80dc8ff07b04d679776ce91cdc1b0664bede9371d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/advice.adoc",
+      "sha256": "b763837ddb67b7fc2571d53ed51f983c6c230787dd5b0302d6e8bf34e17326f0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/alias.adoc",
+      "sha256": "47855e0b39c386d853687083780f73bb744086be67f8eb551189b68abe43fa5d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/am.adoc",
+      "sha256": "be95cd387145d2e9edc3c36cf6f486a84017910e9f1c2f1d88c9b7bde30dd4db"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/apply.adoc",
+      "sha256": "eab7bcbb88e5a25ce221704f11175aced7396dfe6c569d0bdb2760a43186e199"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/attr.adoc",
+      "sha256": "d61c90324555dadb8bdb521b216fb51148760b7e91a0559b8cebcbe26b7965a6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/bitmap-pseudo-merge.adoc",
+      "sha256": "32eecbed90efc20de80969d900de66b2df6976f43860e8d581b5b85104cfc500"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/blame.adoc",
+      "sha256": "e2ee69e2fc1d2bf8e4e5f030756966fb7115414c8f7f820b14f19a86a7b178d5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/branch.adoc",
+      "sha256": "206134d75ac6f41564fbb2754e490abda9047093acb4c4acbe510ee830698dc2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/browser.adoc",
+      "sha256": "7e4aca5f75cd12811ba09716b43f98732550054a3360cceaf161b1a9397e79fb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/bundle.adoc",
+      "sha256": "3c817153e6f4e66f4e90a2cfe72ce9cc9483e289e917908d087a040fc2dca8cc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/checkout.adoc",
+      "sha256": "4eed9ec7a0f79c558b8a7390349e62e327a7fa8b87d12c5aa7d277345af2c06c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/clean.adoc",
+      "sha256": "ec1e22f2a580f5ddbb19d49083ca347d35ca079d18a2fa3a8bf29ae539b26048"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/clone.adoc",
+      "sha256": "bfcf37f0b6312edcf116c6334fe8e74971afd0f3822533d5a9095333ae94fd15"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/color.adoc",
+      "sha256": "3aecc9fa8ea23894c48c338f6655a0447bbb7f899b7816113d0d056e8a76d9eb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/column.adoc",
+      "sha256": "e9d508e032868ba9505a43b648d02bf150e0e69820de4283993aa59bc0fce817"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/commit.adoc",
+      "sha256": "e8f697cbefb08b320bf86894be77d688158fd5b1b15d25a2c47de55d1b1ed64d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/commitgraph.adoc",
+      "sha256": "b4e51e08d996a5b4efcf94e372f7e71fa8b0afced8551f08660e3b4c2921a829"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/completion.adoc",
+      "sha256": "342bc3fa740a6c2eada7d1650c4d535d98140c273ad8f3a8272f4d2383369db3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/core.adoc",
+      "sha256": "a56e7f9ab799f141d0ee0eb274fb406ce336704dc00faf353b07cd6f0221806e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/credential.adoc",
+      "sha256": "849cc94af4d451e9ed59c19883fa87b860b1a04d2edafd9d2265e6831d6fdd30"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/diff.adoc",
+      "sha256": "3411990a03e807d5741c327f699a06b6e9ef5c1290cb1a67d1bb22d1e8a3eccc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/difftool.adoc",
+      "sha256": "74f6d07f3ad1f8c5a9ec2e7e5845bf0f5e8cb09b87d9d1f7ca3d3d34a4f7d729"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/extensions.adoc",
+      "sha256": "18840228a579d1b60dbb6a6999514e9e16a630bd50ade7af15520eb1ca652dc2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/fastimport.adoc",
+      "sha256": "68d1975fff5f371b201a3b44c6baff1d7cf89fc3b439129c906838bfdae03849"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/feature.adoc",
+      "sha256": "0019b5c273f6cd7f7a9a1c8d3c970881fbee38cba53ac47b523540dc451b64b5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/fetch.adoc",
+      "sha256": "e9561869b36be2a1cf715253202f5dfc9fd73a20f33915a1adc212ffff213e0a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/filter.adoc",
+      "sha256": "489aa1192dc65cefd1277b944e8758bac4368140c6091a6c4587abb07eb73489"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/fmt-merge-msg.adoc",
+      "sha256": "7c17e70099c42de76659a6a3cbfe0cec94b625c0de65d91ac6a24889019b1bbc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/format.adoc",
+      "sha256": "f7945ef9609111f735922e743ae3a3174f576af8fe541abe7e1eb84548f7708e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/fsck.adoc",
+      "sha256": "f91c0d5661b7e721f678b88d616b1cf099c14fba2e4fcee2ba53dbe27b130ced"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/fsmonitor--daemon.adoc",
+      "sha256": "716ebcc3b34556e1654be5255ff9ce583f50b7c2609b8f50eee7ce510f41aa2e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/gc.adoc",
+      "sha256": "0ab75f6f40ebdbda26bd3f3a8982405d764c87f72e7fbfef878f3df82a042f1a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/gitcvs.adoc",
+      "sha256": "17ea43fcead87d7d4a153d76a71cdfe85c508ebaabfbf6ce654aea567cedf0f8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/gitweb.adoc",
+      "sha256": "621acd0735440d8b8a511ce9fe451bfe3c06d211d59429d4de9ecc3d9df0e1f8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/gpg.adoc",
+      "sha256": "12033d404094a546cc3d00dfec335f229c1544dc909c59a6c681c31684bc40e1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/grep.adoc",
+      "sha256": "7dc63acc21d01969ea92f7b6fae02f31e8ce6707b17542d36437eef36ad74655"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/gui.adoc",
+      "sha256": "d8fd2e509c1df9bcb9c80431fe7899f96e1f5efcaef81c8769c7ee06ab558a6a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/guitool.adoc",
+      "sha256": "3dcb42d468de7d991a09f24b1592df5ca5b2bcd505c2545b8d7562ecc62ada96"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/help.adoc",
+      "sha256": "f9f93b2e852e02c625fca5efd52cdb5998705f41433dfc167a5b508d748d7a3b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/hook.adoc",
+      "sha256": "99534dd9610fd4a9ac06c1e2ca36408263cccc3acc8c44a8d8bc9160ac5a0721"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/http.adoc",
+      "sha256": "e9c6a509baf7a502051dea7ebfa3411c7a0b773fe6d64674b74c6838d58ade39"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/i18n.adoc",
+      "sha256": "898b763c1ceeefaada6b67d5362326593805920122a51bd08ed25e4072ce3791"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/imap.adoc",
+      "sha256": "a7ee64551b7347b74cd9846b8a031d134aea2eb85c08399fa0386da4569a853a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/includeif.adoc",
+      "sha256": "641cde078121e9051501a9d7a09eed4146b56638dc27bba79e032fbabd9d5eac"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/index.adoc",
+      "sha256": "a9e2aceba1e8e7ddb5cac3d3a6794ed29b732fe34f909462c33fdae10339a044"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/init.adoc",
+      "sha256": "a6dd848b15bd1805f71e22f7aaeee26ffdf200008bea6f46c38cf66872bb075c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/instaweb.adoc",
+      "sha256": "8a5d39c357b8e2f66931d8752e9c45fdd8d1a8c69385fce93ef76b4464ae447b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/interactive.adoc",
+      "sha256": "17a96e3227b5d46fc2e8c92ee80c65be26c1ec489b01fc1dab8a899e1d35898c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/log.adoc",
+      "sha256": "aecf528288e756afb251946d91b53cae4471dcddccd3ad965f115e9baf62a182"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/lsrefs.adoc",
+      "sha256": "b8a416fb5e047db9664e3d515db5bf5e2e614a92a110090fb075ae0df51d5351"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/mailinfo.adoc",
+      "sha256": "b2be6c007a2a65aa1a656e56fd718a58319ca927910e0ea2fa649aec63316f9f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/mailmap.adoc",
+      "sha256": "f6a18933912bf8b642b4bf1c39550be29cedd2fbee6354af45f36eab292dd333"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/maintenance.adoc",
+      "sha256": "b004ba7a478f7bec1c28ca7557bdfe2dbf72e940167848e3808ab96a2f487ca6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/man.adoc",
+      "sha256": "a3062c3da33151b0129940c1ae9afa5e96a8a1cb73a8583cb2bc92c197a41600"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/merge.adoc",
+      "sha256": "0cf0b12e876650fc7e09379fb800be04e31d6dbafc36028ff8707baebea9bf1a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/mergetool.adoc",
+      "sha256": "5715f8987a7c4c6c99a215eafc82a9b0e35be9d1e00a2a53cd4ea2193523b016"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/notes.adoc",
+      "sha256": "c5101fd735542a8eb8e9b43f0ce9fd2da0f91f4e5cf130928171a3ace58ffe14"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/pack.adoc",
+      "sha256": "c8f72f4e6e272fae315ad7b9775a434ce23636208ab72864e3a30d9ec375d1f3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/pager.adoc",
+      "sha256": "fcd2a311e6855ca51763604e9a68a0a659f898780c1536797583d1de2d1bd849"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/pretty.adoc",
+      "sha256": "a79c31b590cff4184c1ebbe30fb5b896e5e6a8fde92a65ae74ff8a8592d716bc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/promisor.adoc",
+      "sha256": "468672db0cc288f942a3c00dc5664fe077df164cd10f57341091b8ec62646c24"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/protocol.adoc",
+      "sha256": "b4001aa0e3692094503602a1507b9d9aaec906f429b51789faf293cbe83c7ff6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/pull.adoc",
+      "sha256": "2e03c484d0ec436a49d5a82480d82531a5cc06da402fa8db558b5daedd6517e4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/push.adoc",
+      "sha256": "c49eaf97bf31e149c911974f078b600c7dbb61fb02201215f79c3fce2e66c5b9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/rebase.adoc",
+      "sha256": "5ca90df1ebc37372afc7ac19af0bfb4363cbd385761b3194fed2f16f38dfb753"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/receive.adoc",
+      "sha256": "4c50a43076bf4bbaca5f0697b13c49487fe75687f786f88a7476d641405e3a40"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/reftable.adoc",
+      "sha256": "2eaf6bc101e4fb1e4e090d1f1e310726086dd81811b1da26864f889dca48ca81"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/remote.adoc",
+      "sha256": "f52705b3001bec2f77a33fd160422a6399e8cdb29be6988f5ad0e510704a513b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/remotes.adoc",
+      "sha256": "86376a6675de7f12d9739e2cd4af902f2b2684cb75d153979bb6825a18ac2068"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/repack.adoc",
+      "sha256": "945b71b5f3597eafcdd5e060c2608edf82549246f53e7d9a507df598a5e95c5e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/replay.adoc",
+      "sha256": "3d7b7f266c7fca1a78b4e21e663e5b1e341c4f939d7cd1c4fa97a992f4d5ea08"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/rerere.adoc",
+      "sha256": "5c50f152956680b0c0a8e5facef3d84857be0898ce8b13276a2d7946cfaf9aaa"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/revert.adoc",
+      "sha256": "9f14cc117df810196a6c0006233163d166ccae9ca6417630b8d202c44cb0d5f1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/safe.adoc",
+      "sha256": "3f844636a02c843f2df42a6427bf49a957637f21d6b40712ce8f2ee0b3174844"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/sendemail.adoc",
+      "sha256": "31ac570c84e82fd126298b20474f196ac5f3d00e633805174d5e4cd55bfa8ff3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/sequencer.adoc",
+      "sha256": "d8501b06adf08e26f2cecd5a855d285819ea40402b0859743c7c06fad66656aa"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/showbranch.adoc",
+      "sha256": "b76fcd25d1c267a2ddfd89cface2c9e130a652939f14c5d077b34732ac6849dd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/sideband.adoc",
+      "sha256": "3eff0f6f583ce241633a4f6afb4f01ab32e19317f2645c4ca76f83f36e5406b2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/sparse.adoc",
+      "sha256": "375320863d38db03955441074f066ce0334bc8168920d90565141de14cc4def2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/splitindex.adoc",
+      "sha256": "1772bf9dd5489174b1d26fab55e101cbe77d13a013d8c9852d95a59bdc93a361"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/ssh.adoc",
+      "sha256": "32d0a0413f1de2620b7a2860f810d27578adb7b81445937c36280362deb0b0ae"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/stash.adoc",
+      "sha256": "d24c39928d07107243802c08811b9ccfc92c00f6d4f493f92084a1118068aa9a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/status.adoc",
+      "sha256": "7c4448504ba3a1feb632c96599528177bd94699dd2115eb184f8a9748f1a9b78"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/submodule.adoc",
+      "sha256": "9051303d7db708d1ae8bde0b352e4cc885d77a7ce8f571ae8b05025ea7b4bbc9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/tag.adoc",
+      "sha256": "e58f61177dc12a454d438d1a9dadd5772f0cd7d93775a47fc4a1ebae3db6d379"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/tar.adoc",
+      "sha256": "2c5d88fa8a6e8cde4b228e7e66f9d26cd5e7b3f5a45560e6973450d4c9184888"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/trace2.adoc",
+      "sha256": "2801ee2a61c1be9807c439e1d3e75d1586fc05b889f5dc6cb61e33056413435e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/trailer.adoc",
+      "sha256": "70ce9e01d08bd092047cc0fa7810f5dcd9873e829895feac0783325ce12662a3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/transfer.adoc",
+      "sha256": "ca01864712d813edc2d8b4de917e2990199d0e00903c09c69e1c826c5124d9e6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/uploadarchive.adoc",
+      "sha256": "df3f45214f95306a98b38f2e954429da89ab972741221c22ad681eec51caf69c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/uploadpack.adoc",
+      "sha256": "5bec60cd38c109019a63d299a9aa78782ba4664b9b4e843b5570e6b4a2a5af63"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/url.adoc",
+      "sha256": "81d930103f13438235ec02b77cb568bb0b4f604297f7a88509bbb16b07391759"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/user.adoc",
+      "sha256": "ba51ddee03e2020062cde5739094fb330664af3ef7516b4f0d12c7fcfccf80cd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/versionsort.adoc",
+      "sha256": "78fc03588f2680f55a210db266f6824eb20b37910dd716594bf2457816e3e19f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/web.adoc",
+      "sha256": "ec379f3dd3b0e293a372ae40bc01c3a8b8754f5c571533816804349f2ea6d5d6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/config/worktree.adoc",
+      "sha256": "e5d0cce7c402c53cb224865f87b9cf9027a31cfd8d664bed32c6bb0e6a2e0729"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/Documentation/gitattributes.adoc",
+      "sha256": "4ca89456d5b3cf9c4fe3c5f1a020ec86ef81be50b3d5c00f40c15edce9bd3bde"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/add-patch.c",
+      "sha256": "631d82cab364adc813bc2912d252ce202790a3c9b7dd52b026c5f24a0ee73e2a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/advice.c",
+      "sha256": "dcc1c61997b81a187876bd7822373ab1fa6ce508db2120fe576ef248e8b292fe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/alias.c",
+      "sha256": "68ec6288b2e1804730ed5492591ffc732d78053033d359a276fb63575a56fcc2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/apply.c",
+      "sha256": "507c1121386e7e4ec3e701f337ab4edac1b4d481b0c6f1b74b3b95bfe215ecf3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/archive-tar.c",
+      "sha256": "89b3c120cc131a174d04df4a79ce0e2de4dee8ce2078c2c754b91cdba8f665df"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/archive.c",
+      "sha256": "dca9e8790108fc3ee378939a731cc2ab4379c4f5c22847765321651c89127981"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/branch.c",
+      "sha256": "494c5a9afaf13942a0d8f44101a2446af1c781a9422484f7006b9937bce4f63d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/add.c",
+      "sha256": "c96956fdbba0943e3458fd19eaad9e5a21e9953b42f03109abb17b023f76c09b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/am.c",
+      "sha256": "aa5ac1ce0266784cc16ac91d9e967f2953ed85aef175f135c7c40c2a8bd4b6e9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/blame.c",
+      "sha256": "c0673bb5fb22a33f6f31c56547c4f310041899be307bb780aab5ff6470fd9bc0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/branch.c",
+      "sha256": "11d7728deb193050cbb3f5c53f685f11b1f947fa35287e19d8d9c4253c4f07a3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/checkout.c",
+      "sha256": "7ea277bd4d5ae51694ec0144fcfb967ac015909b39d733c1b9acf1e0f51224a9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/clean.c",
+      "sha256": "2ca8082ccda0f2b2854beb1cae48d1e2bb3b2367d79a103b24aaea6e14f5acc6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/clone.c",
+      "sha256": "1352ebee26548d28518bc40594e36a526d27058038287cc0c4cb33c67c74ce39"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/commit-graph.c",
+      "sha256": "c42d6838ecc396cf7a8b7534e31d3d66c92d42102b8944006763b3879772955b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/commit.c",
+      "sha256": "9b15575dfcdba3d239cf642c71ce8aec8a3192364a86bcb808fb0f683332389f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/config.c",
+      "sha256": "19587e6a2307a6dfcd5c390c256237d516ee30c835cfdc0076676c8bddf854af"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/credential-cache--daemon.c",
+      "sha256": "9240a52e543a2943c02276d11d9658143ba1a2a79d1549fb0d09d5d8aa785f19"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/credential-store.c",
+      "sha256": "498c1cd29db456b9f34ace204e2bf948880ce46e943a7ef289b7edea3ca8eb41"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/difftool.c",
+      "sha256": "1b5020c0733012cf385da00c813c31d04a21a680d2258f6af361def1287ee894"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/fast-import.c",
+      "sha256": "f3d39756d4ce2346aeb1ef312ca42f225e346a3ecd6b2a148ddb6218cb91a991"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/fetch.c",
+      "sha256": "4320942cab3e4d75b3f543db3e43bd5e75dcec9361e842a972b555b02ff658de"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/gc.c",
+      "sha256": "2302578bffe4757ce946104ffdbc7ceda8935649a6114c957996e05e60bfc026"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/grep.c",
+      "sha256": "e40eb6bbe1838094ae5379ddcec72efb330f913e2333a290292f120a6825a300"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/help.c",
+      "sha256": "8eb0ef101125861c9e59c986782cf55a09c3a9bc2c9e2db400e6843f2d4a5aa1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/history.c",
+      "sha256": "70264063018b4bc4504ba9b808290fcb1c070017e8d39689701e5d54e462d96e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/index-pack.c",
+      "sha256": "cafd382d8b9891193e2f86d2b4dd371043cf80d62b4804c7d7dafab7468c7f72"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/log.c",
+      "sha256": "097fa4d48a2a504ea622ca19c2a5db076e110a65e61c2965cdf4af76a2ae38a8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/merge.c",
+      "sha256": "f8b74c91a6b058be2e910e6562c55b72a4fb7030ad094b069193fb6904177b9a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/multi-pack-index.c",
+      "sha256": "e757283432030170789ca2f8869d9a0aa76a783a7bac29f70da8b9ed9c0c9201"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/pack-objects.c",
+      "sha256": "e4891a19c97587ecc5e16661808f9d10507c3f6b8e249e3b6cb73b23a24d5567"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/patch-id.c",
+      "sha256": "f7a9febf1c68b045f41ea80f0a5aa746584511d7930f80ae12bdec16f0b93ab1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/pull.c",
+      "sha256": "6a9b6b1051c57ad870d1a188ff1843911e083fee863079fcc6ce174b8ded2c9a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/push.c",
+      "sha256": "a6c0dc07673363a9c5753f054711ed5879b29b00517208fe3e0ef616a5263779"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/read-tree.c",
+      "sha256": "7059e10d73c15a7de0bb75534d6a14af047a772d9c6e6302369fdbf094b97578"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/rebase.c",
+      "sha256": "5cb2ccc1340e75609be9f5a4a977334055a3be521f31f26d00a5b1ca528094ef"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/receive-pack.c",
+      "sha256": "c296cdfc55dad629f4f26798ecde6d0fcd0536e7e6952946846c71676982754e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/remote.c",
+      "sha256": "7e0f2c81c6da00b0a808d6c8adc8e1129836652c2c67d678ef8455487a039cfc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/repack.c",
+      "sha256": "442a9622ad34892f2088148cb2842ce563bd7fafc7d55eb5bbd4fac51250e442"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/replay.c",
+      "sha256": "2cc08fdfd1c0af18a5e20c0c5f00376bc667e479c2783fdf7f614d64b449b90a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/reset.c",
+      "sha256": "7d932fd301c1778a90cd93cc910b554502d5ae1ed38c721230fd82d901c3e342"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/send-pack.c",
+      "sha256": "da5b4d96738c835ae0d60601866fe3e764961c253521109cb0022eda08534900"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/show-branch.c",
+      "sha256": "118f13cfa2ea08bcb190969d133755d7b335819d0d46427e59986efae4198b64"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/sparse-checkout.c",
+      "sha256": "380c4bdeb8fdc546e790398502ef5f5074884b8b7a5690b99868478736237e0b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/stash.c",
+      "sha256": "3be0fa7109c34ed2dcd5c710150ea0079fdecfafef58cb24b788b36ccd93ca2c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/submodule--helper.c",
+      "sha256": "77e124d80cc6cfb6bd0aaf0359ee0046cf131d433c34c7c565546c50994c36d3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/tag.c",
+      "sha256": "283ce82675f6564ffac1806f629bf79ace10d2c78bd895536a7fde6174b1d1fa"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/builtin/worktree.c",
+      "sha256": "9d6db813654fa539aeb2bb8452d8a8a85a1906bfe909e330a7bc0ed83e4d109d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/bundle-uri.c",
+      "sha256": "a603c0c95a08ace8172e4fcc330b6b269786e72675b57e67d271ad8f1c60b286"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/checkout.c",
+      "sha256": "8ce36f92ab609ca4783e84c1945760babf04c618ab9625403883046126abcef5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/color.c",
+      "sha256": "4b84f7e3cadcb30bfdce3f7914005c5c1b348dbc03196deafd822f3e15fe5b1f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/column.c",
+      "sha256": "7f180656b3d4a4ea41cb179379d4ff2b772ef8001fbb7e2b464218a94c65cae7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/commit-graph.c",
+      "sha256": "c7471fceed317adc376082f3945c65b8418a02ba1c850f6be7f6ce05d798e7ab"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/compat/fsmonitor/fsm-ipc-unix.c",
+      "sha256": "e9343951e508423a98146a1f4b5ddd7c5f84626a185868ade8d7df7d1c662ad2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/compat/fsmonitor/fsm-settings-win32.c",
+      "sha256": "cd707cc28a1e50ff7e9d7d97dc44fe834aaaebdbc7191b675013b0ab50bd7d90"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/compat/mingw.c",
+      "sha256": "c953d869f4ef163f6397b643147c44fbde02153425554bb505d3de74d52aa510"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/compat/precompose_utf8.c",
+      "sha256": "1ff3fe8a21fa95cec025e96cd17ac3f4694ee29dfc492dca5d854e5e9201b062"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/config.c",
+      "sha256": "b157ab6323edbe375a02eaaf2298d01519fb8cd72a0d1b7c18e413216e2b8085"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/connect.c",
+      "sha256": "02363f9f84e69ca02a4ebda07629ec234a38662d24a46dd348aee7c4ecc635e1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/connected.c",
+      "sha256": "a3a1df6b71aeaf68c9f32f5bf391c05179a2e5e10852a20e71afcb055f13926e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/convert.c",
+      "sha256": "072810c3cbd237d88c72f4b8503664834ef74b1d570c243377c22e8f51f6f6e5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/credential.c",
+      "sha256": "7d9ddaf3978af10176f600429119dcab518d2e488fbb5ced091422a0436b213b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/daemon.c",
+      "sha256": "eda693a63869a9f4ee6ed3ad055767d51ca06875c8f4b4df7c04f043a2db8772"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/delta-islands.c",
+      "sha256": "de5b075618c494ac0432567b1679fc887ce33bb00c0201edb93eb48ab8fd0dd5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/diff.c",
+      "sha256": "fc2c5626eaa2f9d49ab851f6c809109db33d838372bf11c77550ca1958d4f891"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/dir.c",
+      "sha256": "4c3fdb67955b9933f2286b96f60e378bf57f0dfa77cf16e31b9ba2bac5036a92"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/editor.c",
+      "sha256": "a6af6bf2135fe9c0141e4051660cde9cd9955cdd272beef5f43d09973194a93e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/environment.c",
+      "sha256": "028b2a74ebeea7151298c478fa1f758e579ec86a0873ec21ba4935361ae57273"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/fetch-pack.c",
+      "sha256": "d9084a4c809f9f0d6f7e66cb800f123b1b3c999a29d5edd844bee478d71bcbfe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/fmt-merge-msg.c",
+      "sha256": "d328352ab3a28cf2fc5d3bf8f455429d42c92c25b7c6ed5051c29dd25afed066"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/fsck.c",
+      "sha256": "8408bb58ba4446dc73573f1028ab9be0bb482b3910544105ec1c82cf3e0a91a4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/fsmonitor-settings.c",
+      "sha256": "1648741567abee6cb6255b830c23f93f8569df71191d57d5762adc08e1a9117b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/fsmonitor.c",
+      "sha256": "8f2076af82f35445a38b305701b5c0971440ab3180304d82f5c59a85b1bd4482"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/gpg-interface.c",
+      "sha256": "248acfaecad074c5d65a0ade2533fb86d4ee62c0113d95bc172d72c376b6ec04"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/graph.c",
+      "sha256": "40277d3700fa416df87766501a23d62c1875fb32fff5f4745a44af0396ff14ce"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/grep.c",
+      "sha256": "0a7c2541d801cf25fe4cc35b0d046e3ca7e9b64d1b8cd7331eb0cc63184e7a33"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/help.c",
+      "sha256": "dee256fd8de108b998786e27d42a7cae979b6528d021ee2b0c96a2cb78c99ebb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/hook.c",
+      "sha256": "0b3a4928a051a6d600de6bccc017a68812aaaeea2371b42a90cd1d6b056515e3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/http-backend.c",
+      "sha256": "f208e7f03f6cd81fe624c25c6c36d32907d368f55bb296067e28b8df079ac2cd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/http.c",
+      "sha256": "5ca0509a2148176ba8d3ec7f6537a1940b6cd1ef839cf8c46f804fc38b4096b5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/ident.c",
+      "sha256": "34502fdd1ddd35f78530ed56bd301d2a8deeb44e387a65a361bd7431184f7ba3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/imap-send.c",
+      "sha256": "132c07db7763cc6171269835f571d44f51e543d2db6dcd9a245893010740cab3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/ls-refs.c",
+      "sha256": "4e69723183ea87b3829528dcd63a59d3601bc960a2d2247590b2129f1623b5e5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/mailinfo.c",
+      "sha256": "69a7b49a7346aadd0fafbce7dc715d7952d5d83170c93d7f83e850a75037df2c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/mailmap.c",
+      "sha256": "7fa2cfd8ea3a226e64d9e91c0c631ff5ff3e06a684c71ad086c21db948283113"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/merge-ll.c",
+      "sha256": "00ece0fced55af45a7e6611d81ba17ad9e7c8ce6afcf884b1378866010b2e7e6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/merge-ort.c",
+      "sha256": "9c6b767ff9c164d0b1ce229f3cfb1e737c85ae955193e0cf8d954ec7676b5791"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/midx-write.c",
+      "sha256": "cd4c45b30a01010b5e2b7426d44a92325e5c78c511c57d653567e41d63e032ff"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/notes-utils.c",
+      "sha256": "44ce95bc30071db646a38da496817359f35dc39e1df245bfcf4a1c57a9734446"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/notes.c",
+      "sha256": "dd85edbbd0e250db00cc9480bb9f76d457fc83cb4a841c22f33521c3da381a7f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/odb.c",
+      "sha256": "1ab2e5c05bc4f5b8309f0cab185d8e961f6d9637fd2d20b2e6fc625e02d5abd1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/odb/source-files.c",
+      "sha256": "03f0fc8a2fcd0bc09f1b6fff5561daaf3d75120cbe6db7e95d88a8ea95dde441"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/pack-bitmap.c",
+      "sha256": "e5b05156f5a423d3a9721655d2f1364a83d60e2d68fc7f2524c1d64dbe83687d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/pager.c",
+      "sha256": "5bf4469d5a782f87658b0783f82197cedea3eb910ef4d2ea223af2689a303fc6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/parallel-checkout.c",
+      "sha256": "2f71d346526b7b4d93a69359807b91299718e33e3095c35f54a4325c98e9cec8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/preload-index.c",
+      "sha256": "93f0d464962fab744915090abb8b022447bd4ff0012733d40a87623e2621bca1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/pretty.c",
+      "sha256": "f97c018c416fdadce5adab2c0491ef713445ddb14124897ef10bc5a02a0bfdc8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/promisor-remote.c",
+      "sha256": "83688c62a933eed3b26e40d0a63fa2985d8608409db6f60fdb2336b2ec3916d2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/protocol.c",
+      "sha256": "ec9495a7b214bcb1eeffaeeae6cc03bb7047787b04ed80ed8f9e03f55cb288d0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/pseudo-merge.c",
+      "sha256": "b51b6b37e28a27b9298e9066d71b417a2657e0641eaa307de3558c7433e1b854"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/reachable.c",
+      "sha256": "1608989c9753b5e2a8f9160ea06258ffaa9c9feb187608dc43153de68a344be4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/read-cache.c",
+      "sha256": "b8caf08459c6056d29ee2e32c8ab3f5180ddf69e3c120bef1f1e7aa20b0fefd3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/rebase-interactive.c",
+      "sha256": "4e3c1637fe4a768ca097621fd8534498f23a6d9bc9712636b421990dd5a5b8c2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/reflog.c",
+      "sha256": "480778c191594802f6d5d7063197a85225c6584abb303945ead49ae7a3f329bc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/refs.c",
+      "sha256": "76ff8cda3221c7d955c499cbb4ab3899ab0896f7f8fb554e893e869942ab18fe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/refs/files-backend.c",
+      "sha256": "af6767bd90439af10ceb187a0bb607bcce7704e9126d12980136d8fb9981cbc0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/refs/packed-backend.c",
+      "sha256": "aa59ef5c6988802aea78870fed47762244d3af72f6cb370e336f189da62de0ed"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/refs/reftable-backend.c",
+      "sha256": "f52376d87cf77f81450d602ac80ec2507379370ccb6b18a0159346321696a064"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/remote.c",
+      "sha256": "a51f14d0806551902772af65e7dcd4c97684317bff7431e6df53a0434b12feca"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/repo-settings.c",
+      "sha256": "4f86efb0998df1c89fb3fba520174bda69f598c114d5e80142b4f8ad69eec60a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/rerere.c",
+      "sha256": "a537119294dd88ca3275b1dedaa180e8113ead223a7aed8e23f07f883e3e29fc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/run-command.c",
+      "sha256": "5cdcbaccf88f6b6c36397dfe98da9f07e392664a6db79dad63d35ab6853d78b4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/scalar.c",
+      "sha256": "52e98d83ec735247b59255ef9a6752ec977d9e0af85b40d73ac10c0a7b4a3ceb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/send-pack.c",
+      "sha256": "6ce1ac02945c6089bfe207d4dcbbe4ef52640a68341e97c4a6768c5a37fc400a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/sequencer.c",
+      "sha256": "db8f9d57326a2955f4066f575285f66dd8412bad2439d22e3ee0d103bfd53ff3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/serve.c",
+      "sha256": "834f019139daadf5516641225c570d0b3cc657e9d0c1ab9e37b8a25417d80a70"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/setup.c",
+      "sha256": "dc8e219b379cf684f06ffc5ff6f86c298dd9fe90473b573044d1de021c01d545"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/sideband.c",
+      "sha256": "a904c66d443333feb19d72fd4a555d0d2ade77af230fc1db778e917dec22d91e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/submodule-config.c",
+      "sha256": "bb6ed99f5986a6ce4967dc20fd5723780fb603cac105d0b4ddd5f3325bfe8db5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/submodule.c",
+      "sha256": "1622643a793a5e2ab19f11f296c5506f46c70b35d630fea8e00df4c9de24bcdd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/trailer.c",
+      "sha256": "c5cc0ea492f92e34d1e16d18037d7618470df4e1ee7f72f1562142e0344d9b1a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/transport.c",
+      "sha256": "f4676d15009cd62fd42c07427ed8daf2401586254a882c12aad2fdd569b38704"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/upload-pack.c",
+      "sha256": "eadfbeacb1114cd5f37462e51de7adae69fee30a88e8d5c2b46300b5844aced6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/userdiff.c",
+      "sha256": "7c7b212bfe2c5be9abf2ebc90f595bc05fc034fbf549bfd1f67580b2f48f856b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/versioncmp.c",
+      "sha256": "9f26ccd219ca7c9f8a12af406bd7cc75388ff0c2df1167b50e9429f1f0607cc6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/worktree.c",
+      "sha256": "2ea84d9710c030c9e3c2e2ad56cf064c62e95758099f201e08ae0f519d5f5ed5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/git/git/v2.98.0-rc2/xdiff-interface.c",
+      "sha256": "279e20139a5663e13d242af9ac0f68fb7511216ec946bf5ba2def95607a0e652"
+    }
+  ],
+  "coverage": {
+    "config": {
+      "properties": 795,
+      "untyped": 83,
+      "undescribed": 0,
+      "open": 1
+    }
+  },
+  "files": [
+    "config.lean.schema.json",
+    "config.nested.schema.json",
+    "config.schema.json"
+  ],
+  "prerelease": true,
+  "app": "git",
+  "schemas": {
+    "config": {
+      "format": "git-config",
+      "filenames": [
+        "**/.gitconfig",
+        "**/git/config",
+        "**/.git/config"
+      ],
+      "view": "{section.key: value}"
+    }
+  }
+}
