@@ -1,7 +1,12 @@
-// git publishes no schema of its configuration. Documentation/config/*.adoc describes every variable. The pager Delta
-// keeps its options in git config too; its source declares them.
+// git publishes no schema of its configuration. Documentation/config/*.adoc describes every variable, and git's C source
+// says how each value is read: `x-origin` is `source` where a key was found there. The pager Delta keeps its options in
+// git config too; its source declares them.
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { DIALECT, download, github, release, emit } = require('../lib/schema.cjs');
+const { execFileSync } = require('node:child_process');
+const { DIALECT, download, github, release, record, emit } = require('../lib/schema.cjs');
+const { read: readSource, schemaOf } = require('./git/source.cjs');
 
 const REPOSITORY = 'git/git';
 const DELTA = 'dandavison/delta';
@@ -124,7 +129,14 @@ function listedSections(entries) {
   return new Set(written.map(key => key.split('.')[0]));
 }
 
-// A pattern also applies to the plain keys it matches, so it may not contradict their type.
+// What a schema says about values.
+const CONSTRAINTS = ['type', 'enum', 'pattern', 'minimum', 'maximum'];
+const constraints = schema => JSON.stringify(CONSTRAINTS.map(name => schema[name]));
+const unconstrain = schema => {
+  for (const name of CONSTRAINTS) delete schema[name];
+};
+
+// A pattern also applies to the plain keys it matches, so it may not contradict them.
 function dropContradictingTypes(properties, patternProperties) {
   for (const [pattern, schema] of Object.entries(patternProperties)) {
     const expression = new RegExp(pattern);
@@ -132,8 +144,11 @@ function dropContradictingTypes(properties, patternProperties) {
       .filter(([other]) => other !== pattern)
       .map(([other, s]) => [sampleKey(other), s]);
     const others = [...Object.entries(properties), ...otherPatterns];
-    if (schema.type && others.some(([key, other]) => expression.test(key) && other.type !== schema.type))
-      delete schema.type;
+    if (
+      schema.type &&
+      others.some(([key, other]) => expression.test(key) && constraints(other) !== constraints(schema))
+    )
+      unconstrain(schema);
   }
 }
 
@@ -153,6 +168,40 @@ const NAMED_TYPES = {
 const DRIVER_ALGORITHM = `diff.<driver>.algorithm::
 	The diff algorithm of a diff driver. See gitattributes(5).
 `;
+
+// Where the source reads `key`, a documented one with `*` for the parts the user names: under its own name, else under a
+// prefix that takes any name, else under the names the source spells out.
+function lookup(key, source) {
+  const name = key.toLowerCase().replace(EVERY_PLACEHOLDER, '*');
+  if (source.has(name)) return [source.get(name)];
+  const matching = (pattern, candidate) =>
+    new RegExp(`^${pattern.split('*').map(escape).join('[^.]+')}$`).test(candidate);
+  const general = [...source].filter(([other]) => other.includes('*') && matching(other, name));
+  if (general.length) return general.map(([, entry]) => entry);
+  return name.includes('*') ? [...source].filter(([other]) => matching(name, other)).map(([, entry]) => entry) : [];
+}
+
+// git stores these as text and reads them later: numbers that another command parses, and a word list in which `false`
+// is one. "string" would refuse what a writer may well put there, so they stay untyped.
+const READ_LATER = new Set(
+  [
+    'apply.ignoreWhitespace',
+    'repack.cruftDepth',
+    'repack.cruftThreads',
+    'repack.cruftWindow',
+    'repack.cruftWindowMemory',
+  ].map(key => key.toLowerCase()),
+);
+
+// The type the source gives a key, unless all it says is "text" and the documentation says more.
+function typed(key, source, documented) {
+  const found = lookup(key, source).map(schemaOf);
+  const strong = found.filter(entry => entry.strong);
+  const chosen = strong.length ? strong : documented || READ_LATER.has(key.toLowerCase()) ? [] : found;
+  if (!chosen.length) return { ...(documented && { type: documented }) };
+  // Names that are read differently share nothing.
+  return chosen.every(entry => constraints(entry.schema) === constraints(chosen[0].schema)) ? chosen[0].schema : {};
+}
 
 // `bool`, `usize` and so on as JSON types. git writes every value as text, so a number held in a string may be either.
 function deltaType(type, attribute, field) {
@@ -224,7 +273,7 @@ function nesting({ properties, patternProperties }) {
   };
 }
 
-function convert(texts, delta = {}) {
+function convert(texts, delta = {}, source = new Map()) {
   const entries = texts.flatMap(read);
   // A `section.*` entry that lists its names only introduces them.
   const listed = listedSections(entries);
@@ -232,16 +281,20 @@ function convert(texts, delta = {}) {
     patternProperties = {};
   for (const { key, description } of entries) {
     if (/^(advice|extensions)\.\*$/.test(key) && listed.has(key.split('.')[0])) continue;
-    const type = NAMED_TYPES[key] || stated(description);
-    const schema = { ...(type && { type }), ...(description && { description }) };
+    const documented = NAMED_TYPES[key] || stated(description);
+    const schema = {
+      ...typed(key, source, documented),
+      ...(description && { description }),
+      'x-origin': lookup(key, source).length ? 'source' : 'documentation',
+    };
     const isPattern = PLACEHOLDER.test(key);
     const target = isPattern ? patternProperties : properties;
     const name = isPattern ? keyPattern(key) : key;
     const known = target[name];
     if (!known) target[name] = schema;
-    else if (known.type !== schema.type) delete known.type; // Two entries that share a pattern.
+    else if (constraints(known) !== constraints(schema)) unconstrain(known); // Two entries that share a pattern.
   }
-  for (const [name, schema] of Object.entries(delta)) properties[`delta.${name}`] = schema;
+  for (const [name, schema] of Object.entries(delta)) properties[`delta.${name}`] = { ...schema, 'x-origin': 'source' };
   dropContradictingTypes(properties, patternProperties);
   return {
     $schema: DIALECT,
@@ -278,6 +331,34 @@ async function recent(since) {
   return found.map(version => ({ version, prerelease: /-rc/.test(version) }));
 }
 
+// git's own C source, without its tests and contributions, at a tag: { commit, files }.
+function checkout(version) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'git-'));
+  try {
+    const git = (...args) =>
+      execFileSync('git', args, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+    git(
+      '-c',
+      'advice.detachedHead=false',
+      'clone',
+      '-q',
+      '--depth=1',
+      `--branch=${version}`,
+      `https://github.com/${REPOSITORY}.git`,
+      '.',
+    );
+    const files = {};
+    for (const file of git('ls-files', '*.c', '*.h').split('\n').sort()) {
+      if (file && !/^(t|contrib|oss-fuzz)\//.test(file)) {
+        files[file] = fs.readFileSync(path.join(directory, file), 'utf8');
+      }
+    }
+    return { commit: git('rev-parse', 'HEAD').trim(), files };
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 async function main(version, out = path.join(__dirname, '../git')) {
   version ||= (await tags()).find(tag => !/-rc/.test(tag));
   const listing = await github(`${REPOSITORY}/contents/Documentation/config?ref=${version}`);
@@ -297,20 +378,43 @@ async function main(version, out = path.join(__dirname, '../git')) {
   );
   if (attributes.includes('diff.<name>.algorithm')) texts.push(DRIVER_ALGORITHM);
   const delta = await release(DELTA, { prefix: '' });
-  const source = file => download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
-  const schema = convert(texts, deltaOptions(await source('cli.rs'), await source('options/set.rs')));
+  const deltaSource = file => download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
+  const options = deltaOptions(await deltaSource('cli.rs'), await deltaSource('options/set.rs'));
+  const { commit, files } = checkout(version);
+  const source = readSource(files);
+  for (const file of new Set([...source.values()].flatMap(entry => [...entry.files]))) {
+    record(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`, files[file]);
+  }
+  const schema = convert(texts, options, source);
   const keys = Object.keys(schema.properties).length,
     patterns = Object.keys(schema.patternProperties).length;
   if (keys < 500 || patterns < 50 || !schema.properties['core.bare'])
     throw new Error(`Incomplete git config parse: ${keys} keys, ${patterns} patterns`);
+  for (const [key, type] of [
+    ['core.bigFileThreshold', 'integer'],
+    ['pack.window', 'integer'],
+    ['push.default', 'string'],
+    ['core.fileMode', 'boolean'],
+  ]) {
+    if (![schema.properties[key]?.type].flat().includes(type)) throw new Error(`Incomplete git source parse: ${key}`);
+  }
+  if (source.size < 500) throw new Error(`Incomplete git source parse: ${source.size} keys`);
+  const all = [...Object.values(schema.properties), ...Object.values(schema.patternProperties)];
+  const counts = {
+    source: all.filter(value => value['x-origin'] === 'source').length,
+    typed: all.filter(value => value.type).length,
+    enums: all.filter(value => value.enum).length,
+  };
   emit(out, {
     schemas: { config: schema },
     nesting: { config: nesting(schema) },
     version,
     delta,
-    source: `https://github.com/${REPOSITORY}/tree/${version}/Documentation/config`,
+    commit,
+    keys: counts,
+    source: `https://github.com/${REPOSITORY}/tree/${version}`,
   });
-  console.log(`git ${version}: ${keys} keys, ${patterns} patterns, ${names.length} files`);
+  console.log(`git ${version}: ${keys} keys, ${patterns} patterns, ${names.length} files, ${JSON.stringify(counts)}`);
 }
 module.exports = { convert, deltaOptions, nesting, main, recent };
 if (require.main === module) main(process.argv[2]);
