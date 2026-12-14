@@ -2,6 +2,7 @@
 // what its switch does with the argument, and their descriptions from the manual pages.
 const path = require('node:path');
 const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
+const { parse, matches, match, string } = require('../lib/source.cjs');
 
 const REPOSITORY = 'openssh/openssh-portable';
 // The parser ignores case and some tables are lowercase: the spelling of aliases, which no manual lists.
@@ -21,16 +22,24 @@ const ALIASES = [
 // Opcodes of keywords that are no longer used, and the macro names that are not opcodes.
 const DEAD = /^(?:[so](?:Deprecated|Ignore|Unsupported|BadOption)$|SSHCONF_)/;
 
-// The body of the `keywords[] = { … };` table.
-const KEYWORD_TABLE = /\bkeywords\[\] = \{\n([\s\S]*?)\n\};/;
-// A declaration in servconf.h such as `SSHCONF_STRING(PidFile, …)`: the kind of the macro and its arguments.
-const CONFIG_MACRO = /^SSHCONF_(INT|INTFLAG|STRING|STRARRAY|CUSTOM|ALIAS)\(([^)]*)\)/gm;
-// A table row such as `{ "port", sPort, SSHCFG_GLOBAL }, /* obsolete alias */`: name, opcode and comment.
-const TABLE_ROW = /\{\s*"([\w-]+)",\s*([so][A-Z]\w*)[^}]*\},?[ \t]*(\/\*.*?\*\/)?/g;
+// `keywords[] = { … }`: the table of keyword names and opcodes.
+const KEYWORD_TABLE = `(init_declarator
+  declarator: (array_declarator declarator: (identifier) @name (#eq? @name "keywords"))
+  value: (initializer_list) @table)`;
+// A row such as `{ "port", sPort, SSHCFG_GLOBAL }`: the name and the opcode. Rows inside `#if` blocks are read too.
+const TABLE_ROW = '(initializer_list . (string_literal) @name . (identifier) @opcode)';
+// Every `#define` of servconf.h, whatever `#if` branch it is in.
+const DEFINE = '(preproc_def name: (identifier) @name value: (preproc_arg) @body)';
+// In a macro's body: a declaration such as `SSHCONF_STRING(pid_file, PidFile, …)`, or another macro, which a list of
+// bare names makes the grammar read as a type.
+const IN_BODY = `
+  (call_expression
+    function: (identifier) @macro (#match? @macro "^SSHCONF_(INT|INTFLAG|STRING|STRARRAY|CUSTOM|ALIAS)$")
+    arguments: (argument_list) @arguments)
+  ([(identifier) (type_identifier)] @name (#match? @name "^SSHD_CONFIG_"))`;
 
 // The keyword a macro of servconf.h declares, and its opcode.
-function macroKeyword(macro, list) {
-  const args = list.split(',').map(arg => arg.trim());
+function macroKeyword(macro, args) {
   // CUSTOM and ALIAS take the name first; STRARRAY third; the others second.
   let at = macro === 'STRARRAY' ? 2 : 1;
   if (macro === 'CUSTOM' || macro === 'ALIAS') at = 0;
@@ -39,9 +48,36 @@ function macroKeyword(macro, list) {
   return { name, opcode: `s${macro === 'ALIAS' ? args[1] : name}` };
 }
 
+// The macros `SSHD_CONFIG_ENTRIES` expands to, in order: { macro, args }. Each definition of a macro counts, as the
+// table holds every keyword some build accepts. A macro's body is text to the C grammar, so it is parsed on its own.
+async function configMacros(header) {
+  const defined = new Map();
+  for (const { name, body } of matches(await parse('c', header), DEFINE)) {
+    defined.set(name.text, [...(defined.get(name.text) || []), await parse('c', body.text)]);
+  }
+  const found = [];
+  const expand = (name, seen) => {
+    for (const body of seen.has(name) ? [] : defined.get(name) || []) {
+      for (const { macro, arguments: list, name: inner } of matches(body, IN_BODY)) {
+        if (inner) expand(inner.text, new Set([...seen, name]));
+        else found.push({ macro: macro.text.slice('SSHCONF_'.length), args: list.namedChildren.map(arg => arg.text) });
+      }
+    }
+  };
+  expand('SSHD_CONFIG_ENTRIES', new Set());
+  return found;
+}
+
+// The comment on the line of a table row, as in `{ "dsaauthentication", sPubkeyAuthentication }, /* alias */`.
+function rowComment(row) {
+  let next = row.nextSibling;
+  if (next?.type === ',') next = next.nextSibling;
+  return next?.type === 'comment' && next.startPosition.row === row.endPosition.row ? next.text : '';
+}
+
 // Keyword to opcode. Newer sshd builds its table from the macros in servconf.h.
-function keywords(source, header) {
-  const table = source.match(KEYWORD_TABLE)?.[1];
+async function keywords(root, header) {
+  const table = match(root, KEYWORD_TABLE)?.table;
   if (!table) throw new Error('No keyword table');
   const found = new Map(),
     aliases = new Set(),
@@ -50,83 +86,143 @@ function keywords(source, header) {
     const lower = name.toLowerCase();
     if (!DEAD.test(opcode) && !found.has(lower)) found.set(lower, opcode);
   };
-  if (table.includes('SSHD_CONFIG_ENTRIES')) {
-    for (const [, macro, list] of header.matchAll(CONFIG_MACRO)) {
-      const { name, opcode } = macroKeyword(macro, list);
+  // The macro stands where rows would, so the grammar sees it as a stray name.
+  if (match(table, '((identifier) @entries (#eq? @entries "SSHD_CONFIG_ENTRIES"))')) {
+    for (const { macro, args } of await configMacros(header)) {
+      const { name, opcode } = macroKeyword(macro, args);
       add(name, opcode);
       spelling.set(name.toLowerCase(), name);
       if (macro === 'ALIAS') aliases.add(name.toLowerCase());
     }
   }
-  for (const [, name, opcode, comment] of table.matchAll(TABLE_ROW)) {
-    add(name, opcode);
-    if (/alias|obsolete/.test(comment)) aliases.add(name);
+  for (const { name, opcode } of matches(table, TABLE_ROW)) {
+    const keyword = string(name);
+    add(keyword, opcode.text);
+    if (/alias|obsolete/.test(rowComment(name.parent))) aliases.add(keyword);
   }
   return { found, aliases, spelling };
 }
 
-// The function with the switch over the keywords.
-const LINE_PARSER = /^process_\w*config_line_depth\(/m;
-// `case sPort:` at the switch's own indentation; splitting on it keeps the opcode.
-const CASE_LABEL = /^\tcase ([so][A-Z]\w*):.*$/m;
+// `switch (opcode) { … }` in the function that parses a line.
+const LINE_SWITCH = `(function_definition
+  declarator: (function_declarator declarator: (identifier) @function (#match? @function "^process_\\\\w*config_line_depth$"))
+  body: (compound_statement (switch_statement
+    condition: (parenthesized_expression (identifier) @subject (#eq? @subject "opcode"))
+    body: (compound_statement) @cases)))`;
 
-// Opcode to the code that handles it; stacked labels share the code after them.
-function cases(source) {
-  const start = source.search(LINE_PARSER);
-  let body = start < 0 ? '' : source.slice(source.indexOf('switch (opcode)', start));
-  body = body.slice(0, body.search(/^\tdefault:/m));
-  // [before the first case, opcode, code, opcode, code, …]
-  const parts = body.split(CASE_LABEL);
-  const out = new Map();
-  let waiting = [];
-  for (let i = 1; i < parts.length; i += 2) {
-    const [opcode, code] = [parts[i], parts[i + 1]];
-    waiting.push(opcode);
-    // Nothing but preprocessor lines: the label is stacked on the next one.
-    if (!code.replace(/^#.*$/gm, '').trim()) continue;
-    for (const label of waiting) out.set(label, code);
-    waiting = [];
-  }
+// The labels and statements of a switch in source order, as the compiler sees them with every `#if` branch kept:
+// `{ label }` for `case X:` (null for `default:`), then the statements after it. Those of a nested switch are its own.
+function flatten(node, out = []) {
+  if (node.type === 'case_statement') {
+    const value = node.childForFieldName('value');
+    out.push({ label: value?.text ?? null });
+    for (const child of node.namedChildren) if (child.id !== value?.id) flatten(child, out);
+  } else if (/^preproc_(if|ifdef|else|elif|elifdef)$/.test(node.type)) {
+    const condition = node.childForFieldName('name') ?? node.childForFieldName('condition');
+    for (const child of node.namedChildren) if (child.id !== condition?.id) flatten(child, out);
+  } else if (node.type !== 'comment' && !node.type.startsWith('preproc_')) out.push({ statement: node });
   return out;
 }
 
-// `multistate multistate_flag[] = { … };`: the name and the body.
-const VALUE_LIST = /\bmultistate (multistate_\w+)\[\] = \{\n([\s\S]*?)\n\};/g;
-// The word of a row such as `{ "yes", 1 },`.
-const VALUE_ROW = /\{\s*"([^"]+)"/g;
-
-// Name of each value list to its words.
-function multistates(source) {
-  const lists = [...source.matchAll(VALUE_LIST)].map(([, name, body]) => [
-    name,
-    [...body.matchAll(VALUE_ROW)].map(match => match[1]),
-  ]);
-  return new Map(lists);
+// Opcode to the statements that handle it; stacked labels share the statements after them. Labels after `default:`
+// are not reached.
+function cases(root) {
+  const body = match(root, LINE_SWITCH)?.cases;
+  const out = new Map();
+  let waiting = [],
+    code = [];
+  const settle = () => {
+    if (!code.length) return;
+    for (const opcode of waiting) out.set(opcode, code);
+    waiting = [];
+    code = [];
+  };
+  for (const { label, statement } of body ? body.namedChildren.flatMap(child => flatten(child)) : []) {
+    if (statement) {
+      if (waiting.length) code.push(statement);
+      continue;
+    }
+    settle();
+    if (label === null) break;
+    waiting.push(label);
+  }
+  settle();
+  return out;
 }
 
-// The case is, or jumps to, the shared parser of flags and value lists.
-const PARSES_VALUE_LIST = /goto parse_(flag|multistate);|^\s*parse_(flag|multistate):/m;
-// The same for the shared integer parser.
-const PARSES_INTEGER = /goto parse_int;|^\s*parse_int:/m;
-// Calls that read a number, which may have a unit: the value may be written as a number.
-const READS_NUMBER = /parse_time|convtime|atoi_err|a2port|sscanf|scan_scaled/;
-// Jumps, loops over the arguments and calls that append: the keyword takes several values.
-const READS_LIST =
-  /goto parse_(filenames|char_array|allowdeny\w+);|while \(\(arg2? = argv_next|opt_array_append|add_(identity|certificate)_file|add_(local|remote)_forward|queue_listen_addr|options->ports\[|servconf_add_host|subsystem_name/;
+// `multistate multistate_flag[] = { { "yes", 1 }, … };`: the name and the list.
+const VALUE_LIST = `(declaration
+  type: (struct_specifier name: (type_identifier) @type (#eq? @type "multistate"))
+  declarator: (init_declarator
+    declarator: (array_declarator declarator: (identifier) @name (#match? @name "^multistate_"))
+    value: (initializer_list) @list))`;
 
-// The schema of a keyword, from the code of its case.
+// Name of each value list to its words.
+function multistates(root) {
+  return new Map(
+    matches(root, VALUE_LIST).map(({ name, list }) => [
+      name.text,
+      list.namedChildren
+        .filter(row => row.type === 'initializer_list' && row.namedChild(0)?.type === 'string_literal')
+        .map(row => string(row.namedChild(0))),
+    ]),
+  );
+}
+
+// What a case does, read from its statements: the labels it jumps to or defines, the functions it calls, the value
+// list it picks, the fields it indexes or names, and whether it loops over the arguments.
+// Separate patterns, not an alternation: a predicate fails when its capture is absent.
+const FACTS = `
+  (goto_statement label: (statement_identifier) @goto)
+  (labeled_statement label: (statement_identifier) @label)
+  (call_expression function: (identifier) @call)
+  (assignment_expression left: (identifier) @pointer (#eq? @pointer "multistate_ptr") right: (identifier) @list)
+  (subscript_expression argument: (field_expression field: (field_identifier) @indexed))
+  (field_identifier) @field
+  (while_statement condition: (parenthesized_expression (binary_expression left: (parenthesized_expression
+    (assignment_expression left: (identifier) @argument (#match? @argument "^arg2?$")
+      right: (call_expression function: (identifier) @next (#eq? @next "argv_next")))))))`;
+function facts(code) {
+  const out = { goto: new Set(), label: new Set(), call: new Set(), indexed: new Set(), field: new Set() };
+  for (const node of code) {
+    for (const found of matches(node, FACTS)) {
+      for (const kind of Object.keys(out)) if (found[kind]) out[kind].add(found[kind].text);
+      if (found.list && !out.list) out.list = found.list.text;
+      if (found.next) out.loops = true;
+    }
+  }
+  // Being the shared parser is the same as jumping to it.
+  out.parses = name => out.goto.has(name) || out.label.has(name);
+  return out;
+}
+
+// Calls that read a number, which may have a unit, and the shared time parser: the value may be written as a number.
+const READS_NUMBER = ['convtime', 'atoi_err', 'a2port', 'sscanf', 'scan_scaled'];
+// Shared parsers, and calls that append: the keyword takes several values.
+const LIST_PARSERS = /^parse_(filenames|char_array|allowdeny\w+)$/;
+const APPENDS =
+  /^(opt_array_append\d*|add_(identity|certificate)_file|add_(local|remote)_forward|queue_listen_addr|servconf_add_host\w*)$/;
+
+// The schema of a keyword, from the statements of its case.
 function typed(code, states) {
+  const seen = facts(code);
   // Only a jump to the shared parser, or being it, proves that nothing else is accepted.
-  if (PARSES_VALUE_LIST.test(code)) {
-    const named = code.match(/multistate_ptr = (multistate_\w+)/)?.[1];
-    const name = named || (/parse_flag/.test(code) && 'multistate_flag');
+  if (seen.parses('parse_flag') || seen.parses('parse_multistate')) {
+    const name = seen.list || (seen.parses('parse_flag') && 'multistate_flag');
     const values = states.get(name);
     if (!values) throw new Error(`Unknown value list: ${name}`);
     return { type: 'string', enum: values };
   }
-  if (PARSES_INTEGER.test(code)) return { type: 'integer', minimum: 0 };
-  const scalar = { type: READS_NUMBER.test(code) ? ['string', 'integer'] : 'string' };
-  return READS_LIST.test(code) ? { anyOf: [scalar, { type: 'array', items: scalar }] } : scalar;
+  if (seen.parses('parse_int')) return { type: 'integer', minimum: 0 };
+  const number = seen.parses('parse_time') || [...seen.call].some(call => READS_NUMBER.includes(call));
+  const scalar = { type: number ? ['string', 'integer'] : 'string' };
+  const list =
+    [...seen.goto].some(label => LIST_PARSERS.test(label)) ||
+    seen.loops ||
+    [...seen.call].some(call => APPENDS.test(call)) ||
+    seen.indexed.has('ports') ||
+    seen.field.has('subsystem_name');
+  return list ? { anyOf: [scalar, { type: 'array', items: scalar }] } : scalar;
 }
 
 // The arguments of `.It Cm`, as in `.It Cm Host , Cm Match`.
@@ -226,10 +322,11 @@ function describeKeyword(lower, opcode, { found, aliases }, documented) {
 }
 
 // `source` is servconf.c or readconf.c, `page` its manual, `header` servconf.h where the table lives there.
-function convert(source, page, title, header = '') {
-  const table = keywords(source, header);
-  const handlers = cases(source),
-    states = multistates(source),
+async function convert(source, page, title, header = '') {
+  const root = await parse('c', source);
+  const table = await keywords(root, header);
+  const handlers = cases(root),
+    states = multistates(root),
     documented = manual(page);
   const properties = {};
   const unnamed = [];
@@ -261,13 +358,13 @@ function convert(source, page, title, header = '') {
 // A release tag such as `V_9_9_P1`.
 const TAG = /^V_(\d+)_(\d+)_P(\d+)$/;
 // [9, 9, 1], or undefined for another tag.
-const parse = tag => tag.match(TAG)?.slice(1).map(Number);
+const numbers = tag => tag.match(TAG)?.slice(1).map(Number);
 // Release tags, newest first. Upstream tags no pre-releases.
 async function tags() {
-  const names = (await github(`${REPOSITORY}/tags?per_page=100`)).map(tag => tag.name).filter(parse);
+  const names = (await github(`${REPOSITORY}/tags?per_page=100`)).map(tag => tag.name).filter(numbers);
   if (!names.length) throw new Error(`No release tag in ${REPOSITORY}`);
   return names.sort((a, b) => {
-    const [x, y] = [parse(a), parse(b)];
+    const [x, y] = [numbers(a), numbers(b)];
     return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
   });
 }
@@ -304,8 +401,9 @@ async function main(version, out = path.join(__dirname, '../openssh')) {
     ['ssh_config', 'readconf.c'],
   ]) {
     const code = await get(source);
-    const header = code.includes('SSHD_CONFIG_ENTRIES') ? await get('servconf.h') : '';
-    const schema = convert(code, await get(`${name}.5`), name, header);
+    // sshd's table may be built from servconf.h's macros.
+    const header = source === 'servconf.c' ? await get('servconf.h') : '';
+    const schema = await convert(code, await get(`${name}.5`), name, header);
     summaries.push(`${name} ${summarise(name, schema)}`);
     schemas[name] = schema;
   }

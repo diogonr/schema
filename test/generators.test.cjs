@@ -231,18 +231,23 @@ test('sysctl: reads headings and networking entries, with per-interface patterns
   assert.equal(properties['net.ipv4.ip_forward'].type, 'integer');
   assert.equal(patternProperties['^net\\.ipv4\\.conf\\.[^.]+\\.send_redirects$'].type, 'integer');
 });
-test('openssh: types keywords from the parser and describes them from the manual', () => {
-  const { properties, additionalProperties } = openssh.convert(
+test('openssh: types keywords from the parser and describes them from the manual', async () => {
+  const { properties, additionalProperties } = await openssh.convert(
     `static const struct multistate multistate_flag[] = {
 	{ "yes",			1 },
 	{ "no",				0 },
 	{ NULL, -1 }
 };
+static struct {
+	const char *name;
+	ServerOpCodes opcode;
+	u_int flags;
 } keywords[] = {
 	{ "usedns", sUseDNS, SSHCFG_GLOBAL },
 	{ "allowusers", sAllowUsers, SSHCFG_ALL },
 	{ "protocol", sIgnore, SSHCFG_GLOBAL },
 };
+static int
 process_server_config_line_depth(void)
 {
 	switch (opcode) {
@@ -526,11 +531,15 @@ test('topgrade: describes keys from the example file', () => {
   assert.equal(schema.definitions.Misc.properties.pre_sudo.description, 'Cache credentials.');
 });
 
-test('openssh: keeps Ignore* keywords and both spellings of HostName', () => {
+test('openssh: keeps Ignore* keywords and both spellings of HostName', async () => {
   const source =
-    'static struct {} keywords[] = {\n\t{ "ignorerhosts", sIgnoreRhosts },\n\t{ "gone", sIgnore },\n};\n' +
-    'process_server_config_line_depth(void)\n{\n\tswitch (opcode) {\n\tcase sIgnoreRhosts:\n\t\tintptr = 1;\n\tdefault:\n';
-  const schema = require('../generate/openssh.cjs').convert(source, '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n', 'x');
+    'static struct { const char *name; int opcode; } keywords[] = {\n\t{ "ignorerhosts", sIgnoreRhosts },\n\t{ "gone", sIgnore },\n};\n' +
+    'static int\nprocess_server_config_line_depth(void)\n{\n\tswitch (opcode) {\n\tcase sIgnoreRhosts:\n\t\tintptr = 1;\n\tdefault:\n\t\tbreak;\n\t}\n}\n';
+  const schema = await require('../generate/openssh.cjs').convert(
+    source,
+    '.Bl -tag\n.It Cm IgnoreRhosts\nText.\n.El\n',
+    'x',
+  );
   assert.deepEqual(Object.keys(schema.properties), ['IgnoreRhosts']);
 });
 
@@ -1243,6 +1252,8 @@ int config_parse_x(const char *rvalue) {
   assert.throws(() => enumOf('')('config_parse_x'), /Unknown enum/);
   const computed = 'static const char *const x_table[] = { name() };\nDEFINE_STRING_TABLE_LOOKUP(x, X);\n';
   assert.throws(() => enumOf(computed)('config_parse_x'), /Unknown entry/);
+});
+
 test('git: takes types, values and ranges from the C source', () => {
   const { read } = require('../generate/git/source.cjs');
   const source = read({
@@ -1252,8 +1263,6 @@ static enum mode parse_mode(const char *value)
 	if (!strcasecmp(value, "always"))
 		return ALWAYS;
 	else if (!strcmp(value, "gone"))
-});
-
 		die("removed");
 	else if (!strcmp(value, "never"))
 		return NEVER;
