@@ -905,7 +905,7 @@
       "description": "Unofficial: OpenSSH ssh_config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/openssh/ssh_config.schema.json",
       "versions": {
-        "V_10_6_P2": "https://raw.githubusercontent.com/diogonr/schemas/c755c265674e846311e517f97960c7a0db82d7a282a703306f75d48dce93c486/ssh_config.schema.json"
+        "V_10_6_P2": "https://raw.githubusercontent.com/diogonr/schemas/8916273d546f75e5a38a15495d8c78548e6cc47f4593fe87c34425079692fcd1/ssh_config.schema.json"
       }
     },
     {
@@ -913,7 +913,7 @@
       "description": "Unofficial: OpenSSH sshd_config as JSON (conf file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/openssh/sshd_config.schema.json",
       "versions": {
-        "V_10_6_P2": "https://raw.githubusercontent.com/diogonr/schemas/c755c265674e846311e517f97960c7a0db82d7a282a703306f75d48dce93c486/sshd_config.schema.json"
+        "V_10_6_P2": "https://raw.githubusercontent.com/diogonr/schemas/8916273d546f75e5a38a15495d8c78548e6cc47f4593fe87c34425079692fcd1/sshd_config.schema.json"
       }
     },
     {
@@ -1072,7 +1072,7 @@
       "description": "Unofficial: systemd automount as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/automount.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/automount.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/automount.schema.json"
       }
     },
     {
@@ -1080,7 +1080,7 @@
       "description": "Unofficial: systemd coredump as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/coredump.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/coredump.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/coredump.schema.json"
       }
     },
     {
@@ -1088,7 +1088,7 @@
       "description": "Unofficial: systemd dns-delegate as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/dns-delegate.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/dns-delegate.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/dns-delegate.schema.json"
       }
     },
     {
@@ -1096,7 +1096,7 @@
       "description": "Unofficial: systemd dnssd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/dnssd.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/dnssd.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/dnssd.schema.json"
       }
     },
     {
@@ -1104,7 +1104,7 @@
       "description": "Unofficial: systemd homed as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/homed.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/homed.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/homed.schema.json"
       }
     },
     {
@@ -1112,7 +1112,7 @@
       "description": "Unofficial: systemd journal-remote as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/journal-remote.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/journal-remote.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/journal-remote.schema.json"
       }
     },
     {
@@ -1120,7 +1120,7 @@
       "description": "Unofficial: systemd journal-upload as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/journal-upload.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/journal-upload.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/journal-upload.schema.json"
       }
     },
     {
@@ -1128,7 +1128,7 @@
       "description": "Unofficial: systemd journald as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/journald.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/journald.schema.json",
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/journald.schema.json",
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/journald.schema.json",
         "v263-rc2": "https://raw.githubusercontent.com/diogonr/schemas/00bbcece12b795954a2f142be2c06daae34d73a0e8a9876db96d34a3222f3649/journald.schema.json",
         "v263-rc3": "https://raw.githubusercontent.com/diogonr/schemas/0302786d7c0121c08d8997f18eac6ab812332c054b4610cde2de052f857724bd/journald.schema.json"
@@ -1139,7 +1139,7 @@
       "description": "Unofficial: systemd link as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/link.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/link.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/link.schema.json"
       }
     },
     {
@@ -1147,7 +1147,7 @@
       "description": "Unofficial: systemd logind as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/logind.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/logind.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/logind.schema.json"
       }
     },
     {
@@ -1155,7 +1155,7 @@
       "description": "Unofficial: systemd mount as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/mount.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/mount.schema.json",
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/mount.schema.json",
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/mount.schema.json",
         "v263-rc2": "https://raw.githubusercontent.com/diogonr/schemas/00bbcece12b795954a2f142be2c06daae34d73a0e8a9876db96d34a3222f3649/mount.schema.json",
         "v263-rc3": "https://raw.githubusercontent.com/diogonr/schemas/0302786d7c0121c08d8997f18eac6ab812332c054b4610cde2de052f857724bd/mount.schema.json"
@@ -1166,7 +1166,7 @@
       "description": "Unofficial: systemd netdev as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/netdev.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/netdev.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/netdev.schema.json"
       }
     },
     {
@@ -1174,7 +1174,7 @@
       "description": "Unofficial: systemd network as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/network.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/network.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/network.schema.json"
       }
     },
     {
@@ -1182,7 +1182,7 @@
       "description": "Unofficial: systemd networkd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/networkd.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/networkd.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/networkd.schema.json"
       }
     },
     {
@@ -1190,7 +1190,7 @@
       "description": "Unofficial: systemd nspawn as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/nspawn.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/nspawn.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/nspawn.schema.json"
       }
     },
     {
@@ -1198,7 +1198,7 @@
       "description": "Unofficial: systemd oomd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/oomd.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/oomd.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/oomd.schema.json"
       }
     },
     {
@@ -1206,7 +1206,7 @@
       "description": "Unofficial: systemd oomrule as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/oomrule.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/oomrule.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/oomrule.schema.json"
       }
     },
     {
@@ -1214,7 +1214,7 @@
       "description": "Unofficial: systemd path as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/path.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/path.schema.json",
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/path.schema.json",
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/path.schema.json",
         "v263-rc2": "https://raw.githubusercontent.com/diogonr/schemas/00bbcece12b795954a2f142be2c06daae34d73a0e8a9876db96d34a3222f3649/path.schema.json",
         "v263-rc3": "https://raw.githubusercontent.com/diogonr/schemas/0302786d7c0121c08d8997f18eac6ab812332c054b4610cde2de052f857724bd/path.schema.json"
@@ -1225,7 +1225,7 @@
       "description": "Unofficial: systemd pstore as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/pstore.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/pstore.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/pstore.schema.json"
       }
     },
     {
@@ -1233,7 +1233,7 @@
       "description": "Unofficial: systemd resolved as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/resolved.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/resolved.schema.json",
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/resolved.schema.json",
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/resolved.schema.json",
         "v263-rc2": "https://raw.githubusercontent.com/diogonr/schemas/00bbcece12b795954a2f142be2c06daae34d73a0e8a9876db96d34a3222f3649/resolved.schema.json",
         "v263-rc3": "https://raw.githubusercontent.com/diogonr/schemas/0302786d7c0121c08d8997f18eac6ab812332c054b4610cde2de052f857724bd/resolved.schema.json"
@@ -1244,7 +1244,7 @@
       "description": "Unofficial: systemd scope as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/scope.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/scope.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/scope.schema.json"
       }
     },
     {
@@ -1252,7 +1252,7 @@
       "description": "Unofficial: systemd service as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/service.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/service.schema.json",
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/service.schema.json",
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/service.schema.json",
         "v263-rc2": "https://raw.githubusercontent.com/diogonr/schemas/00bbcece12b795954a2f142be2c06daae34d73a0e8a9876db96d34a3222f3649/service.schema.json",
         "v263-rc3": "https://raw.githubusercontent.com/diogonr/schemas/0302786d7c0121c08d8997f18eac6ab812332c054b4610cde2de052f857724bd/service.schema.json"
@@ -1263,7 +1263,7 @@
       "description": "Unofficial: systemd sleep as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/sleep.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/sleep.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/sleep.schema.json"
       }
     },
     {
@@ -1271,7 +1271,7 @@
       "description": "Unofficial: systemd slice as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/slice.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/slice.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/slice.schema.json"
       }
     },
     {
@@ -1279,7 +1279,7 @@
       "description": "Unofficial: systemd socket as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/socket.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/socket.schema.json",
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/socket.schema.json",
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/socket.schema.json",
         "v263-rc2": "https://raw.githubusercontent.com/diogonr/schemas/00bbcece12b795954a2f142be2c06daae34d73a0e8a9876db96d34a3222f3649/socket.schema.json",
         "v263-rc3": "https://raw.githubusercontent.com/diogonr/schemas/0302786d7c0121c08d8997f18eac6ab812332c054b4610cde2de052f857724bd/socket.schema.json"
@@ -1290,7 +1290,7 @@
       "description": "Unofficial: systemd swap as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/swap.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/swap.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/swap.schema.json"
       }
     },
     {
@@ -1298,7 +1298,7 @@
       "description": "Unofficial: systemd system as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/system.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/system.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/system.schema.json"
       }
     },
     {
@@ -1306,7 +1306,7 @@
       "description": "Unofficial: systemd timer as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/timer.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/timer.schema.json",
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/timer.schema.json",
         "v263-rc1": "https://raw.githubusercontent.com/diogonr/schemas/2a6c0e4309315cb530820f920bdd278e68c0ef093575a4ae082c436e2ddeb231/timer.schema.json",
         "v263-rc2": "https://raw.githubusercontent.com/diogonr/schemas/00bbcece12b795954a2f142be2c06daae34d73a0e8a9876db96d34a3222f3649/timer.schema.json",
         "v263-rc3": "https://raw.githubusercontent.com/diogonr/schemas/0302786d7c0121c08d8997f18eac6ab812332c054b4610cde2de052f857724bd/timer.schema.json"
@@ -1317,7 +1317,7 @@
       "description": "Unofficial: systemd timesyncd as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/timesyncd.schema.json",
       "versions": {
-        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/af121358859a7414a4f63f6205057a48cd6d19274332fde24a8448264d598b1c/timesyncd.schema.json"
+        "v262.2": "https://raw.githubusercontent.com/diogonr/schemas/ee0cf994b487aab1c6ee3f616052895d4ae0c665497007ce42d77926a02fb95a/timesyncd.schema.json"
       }
     },
     {
@@ -1386,7 +1386,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/machine.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/machine.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/machine.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/38448f8159c3705419a04fac6cd2967240b395e4d392c87eda2d59bbf44c3353/machine.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/91d92b86c378863e22b7f3b460900947954684194e1d9629da19019a67c3a116/machine.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/machine.schema.json"
       }
     },
@@ -1402,7 +1402,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/profile.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/profile.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/profile.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/38448f8159c3705419a04fac6cd2967240b395e4d392c87eda2d59bbf44c3353/profile.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/91d92b86c378863e22b7f3b460900947954684194e1d9629da19019a67c3a116/profile.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/profile.schema.json"
       }
     },
@@ -1418,7 +1418,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/user.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/user.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/user.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/38448f8159c3705419a04fac6cd2967240b395e4d392c87eda2d59bbf44c3353/user.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/91d92b86c378863e22b7f3b460900947954684194e1d9629da19019a67c3a116/user.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/user.schema.json"
       }
     },
@@ -1434,7 +1434,7 @@
         "1.148.0": "https://raw.githubusercontent.com/diogonr/schemas/4e6269c178694fa5a2dc33de8e076f9dc4674ac9b60a979aa54e473fc6f3039f/workspace.schema.json",
         "1.149.0": "https://raw.githubusercontent.com/diogonr/schemas/e5293ff31c145382bf1bbc76de4736f3a988b17401138b7a44e8320437cd58a7/workspace.schema.json",
         "1.149.1": "https://raw.githubusercontent.com/diogonr/schemas/f55020da5da98720befbcf54070dba4022e4b642a16d4d4fe4eb242bfd0a1e54/workspace.schema.json",
-        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/38448f8159c3705419a04fac6cd2967240b395e4d392c87eda2d59bbf44c3353/workspace.schema.json",
+        "1.150.0": "https://raw.githubusercontent.com/diogonr/schemas/91d92b86c378863e22b7f3b460900947954684194e1d9629da19019a67c3a116/workspace.schema.json",
         "1.151.0-insider": "https://raw.githubusercontent.com/diogonr/schemas/7adece3a19807968404939d44a22f9b847e0a7dff4562f6580c40b18198e6cd7/workspace.schema.json"
       }
     },
