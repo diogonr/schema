@@ -1141,9 +1141,89 @@ static void init(void) { register_sysctl("kernel/x", x_table); }`,
     return schema;
   };
   assert.deepEqual(entry('scope'), { type: 'integer', minimum: 0, maximum: 3 });
-  assert.deepEqual(entry('triple'), { type: 'string', readOnly: true });
+  assert.deepEqual(entry('triple'), {
+    type: 'string',
+    pattern: '^\\s*-?\\d+(?:\\s+-?\\d+){0,2}\\s*$',
+    readOnly: true,
+  });
   assert.deepEqual(entry('flag'), { type: 'integer', minimum: 0, maximum: 1 });
   assert.deepEqual(entry('max_things'), { type: 'integer', minimum: 0 });
+});
+test('sysctl: types vectors of numbers by the count .maxlen gives', async () => {
+  const { read } = require('../generate/sysctl/ctl-table.cjs');
+  const keys = await read({
+    'include/net/x.h': `struct netns_x { int rmem[3]; int threshold[2]; };
+extern long x_mem[3];`,
+    'net/x/sysctl.c': `static int port_min[] = { 1, 1 };
+static int port_max[] = { 65535, 65535 };
+static unsigned long group_max[] = { 4294967294, 4294967294 };
+static int pair_data[2];
+static int x_port_range(const struct ctl_table *table, int write, void *buffer)
+{
+	int range[2];
+	struct ctl_table tmp = {
+		.data = &range,
+		.maxlen = sizeof(range),
+		.mode = table->mode,
+		.extra1 = &port_min,
+		.extra2 = &port_max,
+	};
+	return proc_dointvec_minmax(&tmp, write, buffer);
+}
+static int x_group_range(const struct ctl_table *table, int write, void *buffer)
+{
+	unsigned long urange[2];
+	struct ctl_table tmp = {
+		.data = &urange,
+		.maxlen = sizeof(urange),
+		.extra2 = &group_max,
+	};
+	return proc_doulongvec_minmax(&tmp, write, buffer);
+}
+static int x_threshold(const struct ctl_table *table, int write, void *buffer)
+{
+	int val[2];
+	struct ctl_table tmp = { .data = &val, .maxlen = table->maxlen, .mode = table->mode };
+	return proc_dointvec(&tmp, write, buffer);
+}
+static struct ctl_table x_table[] = {
+	{ .procname = "pair", .data = &pair_data, .maxlen = sizeof(int) * 2, .mode = 0644, .proc_handler = proc_dointvec },
+	{ .procname = "mem", .data = &x_mem, .maxlen = sizeof(x_mem), .mode = 0644, .proc_handler = proc_doulongvec_minmax },
+	{ .procname = "rmem", .maxlen = sizeof(init_net.x.rmem), .mode = 0644, .proc_handler = proc_dointvec_minmax,
+	  .extra1 = SYSCTL_ONE },
+	{ .procname = "single", .maxlen = sizeof(u32), .mode = 0644, .proc_handler = proc_douintvec },
+	{ .procname = "port_range", .maxlen = 0, .mode = 0644, .proc_handler = x_port_range },
+	{ .procname = "group_range", .maxlen = sizeof(gid_t)*2, .mode = 0644, .proc_handler = x_group_range },
+	{ .procname = "threshold", .maxlen = sizeof(((struct netns_x *)0)->threshold), .mode = 0644,
+	  .proc_handler = x_threshold },
+};
+static void init(void) { register_net_sysctl(&init_net, "net/x", x_table); }`,
+  });
+  const entry = name => {
+    const { file, ...schema } = keys.get(`net.x.${name}`);
+    return schema;
+  };
+  const vector = (count, signed) => {
+    const number = signed ? '-?\\d+' : '\\d+';
+    return `^\\s*${number}(?:\\s+${number}){0,${count - 1}}\\s*$`;
+  };
+  assert.deepEqual(entry('pair'), { type: 'string', pattern: vector(2, true) });
+  assert.deepEqual(entry('mem'), { type: 'string', pattern: vector(3, false) });
+  assert.deepEqual(entry('rmem'), { type: 'string', pattern: vector(3, true), each: 'Each value: at least 1.' });
+  assert.deepEqual(entry('single'), { type: 'integer', minimum: 0 });
+  assert.deepEqual(entry('port_range'), { type: 'string', pattern: vector(2, true), each: 'Each value: 1–65535.' });
+  assert.deepEqual(entry('group_range'), {
+    type: 'string',
+    pattern: vector(2, false),
+    each: 'Each value: 0–4294967294.',
+  });
+  assert.deepEqual(entry('threshold'), { type: 'string', pattern: vector(2, true) });
+  const pattern = new RegExp(entry('port_range').pattern);
+  assert.ok(pattern.test('32768\t60999') && pattern.test('1024') && !pattern.test('1 2 3'));
+  assert.ok(!new RegExp(entry('group_range').pattern).test('-1 0'));
+  const { properties } = sysctl.convert({}, keys);
+  assert.equal(properties['net.x.port_range'].description, 'UNDOCUMENTED.\n\nEach value: 1–65535.');
+  assert.equal(properties['net.x.port_range'].each, undefined);
 });
 test('sysctl: marks where each key comes from and describes source keys from other documents', () => {
   const code = new Map([
