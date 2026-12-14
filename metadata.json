@@ -3,7 +3,7 @@
   "version": "v26.11.20.21-stable",
   "source": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/v26.11.20.21-stable/src",
   "generator": {
-    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
+    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
     "method": "settings tables and users parser"
   },
   "sources": [
