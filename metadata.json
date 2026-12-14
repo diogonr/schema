@@ -1,0 +1,147 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v4.4.2",
+  "source": "https://github.com/rabbitmq/rabbitmq-server/tree/v4.4.2/deps",
+  "generator": {
+    "revision": "594df879c4a981e42496bad007d5289bc07e1d422c3a868b5ba677fdd59e63b7",
+    "method": "cuttlefish schemas"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbit/priv/schema/rabbit.schema",
+      "sha256": "0b7191f68b38ccba56947183a881f01438f2fac39caf553e51279ce2d2182ef3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbit/priv/schema/ssl_options.partial",
+      "sha256": "4629cc38d0eb1ad69875db5be12eb6e417e86e167c9901a36295bbba05228b3b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbit/priv/schema/tcp_listen_options.partial",
+      "sha256": "a03086b870193c673372a2bda137841a2062a20b11e57ab3593ee11c53f577af"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_auth_backend_cache/priv/schema/rabbitmq_auth_backend_cache.schema",
+      "sha256": "f7fe1dad71342d388b496989de0b2f15253098f23e41530f8e49174d493fb682"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_auth_backend_http/priv/schema/rabbitmq_auth_backend_http.schema",
+      "sha256": "8d0d53b5e112c180ccd3b7a9fcb6b1a8e64e0637e0a178ced3f620f182c1f3c5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_auth_backend_ldap/priv/schema/rabbitmq_auth_backend_ldap.schema",
+      "sha256": "432eb5a883b4a12c2b4087ef06b45d203a9008d895727c762a59f533cf604ea1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_auth_backend_oauth2/priv/schema/rabbitmq_auth_backend_oauth2.schema",
+      "sha256": "84611e6d044cecce892ecd666fe6bbeeef133b8e7c37cf3218f2a7de3c2976c7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_aws/priv/schema/rabbitmq_aws.schema",
+      "sha256": "0b4a5120d7dc3ee6f30264b6ec97964ae8e8b73f5c729612e394ee472b6ad373"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_event_exchange/priv/schema/rabbitmq_event_exchange.schema",
+      "sha256": "c1bfd191ce9822495dccea7cda73d5da139e361f0a0c49f3a8e3e0903ecac3e1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_exchange_federation/priv/schema/rabbitmq_exchange_federation.schema",
+      "sha256": "6849863bb8e7f348d0149f5d346bff1aff2e87ea05b7f2c255ba59d64cd37122"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_management/priv/schema/rabbitmq_management.schema",
+      "sha256": "06f3ba9eea82c89724c0954aefca7c260772af058d5c7f9f97800907733c5850"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_management_agent/priv/schema/rabbitmq_management_agent.schema",
+      "sha256": "edf0a88bf8cd92a60af381c97a11cebb06d4dd189466216d005c184745f2740a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_mqtt/priv/schema/rabbitmq_mqtt.schema",
+      "sha256": "d2aafa3d94eae5fdbbf94d4e4ea944e142fdbf99c5cad1ba766047de4c44ae52"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_peer_discovery_aws/priv/schema/rabbitmq_peer_discovery_aws.schema",
+      "sha256": "f996d82e212642a4a8697ae33ced79a74f02341a231c32becefb786b82f44775"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_peer_discovery_common/priv/schema/rabbitmq_peer_discovery_common.schema",
+      "sha256": "80ed59dbc39a294412ccff226c75edd83bc0c0c55254a02be3fd97cf260f60cd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_peer_discovery_consul/priv/schema/rabbitmq_peer_discovery_consul.schema",
+      "sha256": "38f9c1d693ae4f6ccdee2160f6f44c7715727f26064ba9d3542b0326d7abee26"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_peer_discovery_etcd/priv/schema/rabbitmq_peer_discovery_etcd.schema",
+      "sha256": "2acac2c5fe0c612ff1e1ce0466bae1b9b8108dfa46e101c2bb2d31a7b49091a9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_peer_discovery_k8s/priv/schema/rabbitmq_peer_discovery_k8s.schema",
+      "sha256": "c39385267d9a5af94df28930a94687ce8dcd4eb96ddfede169c704ff2f5cc229"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_prometheus/priv/schema/rabbitmq_prometheus.schema",
+      "sha256": "dc283ef07cf70eecccd7421e8f54cda325e576dca1cf15d000628aae1c3bee8c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_queue_federation/priv/schema/rabbitmq_queue_federation.schema",
+      "sha256": "4f972eac5eac6d7eb767f8d3f93315d4426477f1c4657f953a4f106840e92be4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_shovel/priv/schema/rabbitmq_shovel.schema",
+      "sha256": "55437fd2b23459ba55d72f73ec51669497ec0e5556c11a649117204c8270e841"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_stomp/priv/schema/rabbitmq_stomp.schema",
+      "sha256": "9dbb0f8951dee448de9e7bbe7a98ddaa9058dce7afd7e742a6897b78e43c8906"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_stream/priv/schema/rabbitmq_stream.schema",
+      "sha256": "01e2292d8ae87d76d1b2154fcd4af73f1bad427c459606703c6cfce2030ac053"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_tracing/priv/schema/rabbitmq_tracing.schema",
+      "sha256": "b5fb83484ab46fc5a78cb2b77681c9fc3386754e4219149ecb51f931913865a2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_trust_store/priv/schema/rabbitmq_trust_store.schema",
+      "sha256": "5a1b5c268df8fb3cf368de6b14c4e706303950a219a58b5d39bf8f2ae354cd78"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_web_dispatch/priv/schema/rabbitmq_web_dispatch.schema",
+      "sha256": "1b4ac49f10182aa5ea8d559d80cce8d5c952b51ebcb7677d772681d71b64ce7f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_web_mqtt/priv/schema/rabbitmq_web_mqtt.schema",
+      "sha256": "93b5381495406d92c435dc990e074908236593fe3ad74df33220c64c487f1cab"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/v4.4.2/deps/rabbitmq_web_stomp/priv/schema/rabbitmq_web_stomp.schema",
+      "sha256": "7651e6e402efc573cb7aafd278f66d16a7fcc3545353b32cecca105e7b56b18b"
+    }
+  ],
+  "coverage": {
+    "rabbitmq": {
+      "properties": 1007,
+      "untyped": 0,
+      "undescribed": 657,
+      "open": 1
+    }
+  },
+  "files": [
+    "rabbitmq.lean.schema.json",
+    "rabbitmq.nested.schema.json",
+    "rabbitmq.schema.json"
+  ],
+  "prerelease": false,
+  "app": "rabbitmq",
+  "schemas": {
+    "rabbitmq": {
+      "format": "conf",
+      "filenames": [
+        "**/rabbitmq.conf"
+      ],
+      "view": "{key: value}"
+    }
+  }
+}
