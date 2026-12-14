@@ -1,7 +1,12 @@
 // systemd publishes no schema. The gperf tables name every key of a section and the function that parses it; the man pages
-// describe them. A schema describes the JSON view of an ini file: { Section: { Key: value or array of values } }.
+// describe them, and the parsers' source says which values each accepts. A schema describes the JSON view of an ini
+// file: { Section: { Key: value or array of values } }.
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
+const { execFileSync } = require('node:child_process');
+const { DIALECT, download, github, emit, record } = require('../lib/schema.cjs');
+const { reader } = require('./systemd/parsers.cjs');
 
 const REPOSITORY = 'systemd/systemd';
 // Tables by the group of files that share them: section names repeat between groups. `core` is required at every release,
@@ -124,10 +129,8 @@ const REPEATABLE = new Set([
   'MACsecReceiveAssociation',
 ]);
 
-// Parsers of conf-parser.c whose accepted values are certain.
+// Known without the parsers' source, which a tristate's cannot be read from.
 const BOOLEAN = /^config_parse_(bool|tristate)$/;
-const INTEGER = /^config_parse_(int|long)$/;
-const UNSIGNED = /^config_parse_(unsigned|uint16|uint32|uint64)$/;
 
 // `{%- macro EXEC_CONTEXT(type) -%}…{%- endmacro -%}`: group 1 is the name, group 2 the body.
 const MACRO_DEFINITION = /\{%-? *macro (\w+)\(type\) *-?%\}([\s\S]*?)\{%-? *endmacro *-?%\}/g;
@@ -271,18 +274,17 @@ function describe(xml) {
   return reader.found;
 }
 
-// What the parser of a key accepts.
-function valueSchema(parser) {
+// What the parser of a key accepts. `read` gives what the parser's source says.
+function valueSchema(parser, read) {
   if (BOOLEAN.test(parser)) return { type: 'boolean' };
-  if (INTEGER.test(parser)) return { type: 'integer' };
-  if (UNSIGNED.test(parser)) return { type: 'integer', minimum: 0 };
+  const found = parser.startsWith('config_parse_') ? read?.(parser) : undefined;
   // Any other parser may read a boolean, a number or text.
-  return { type: ['string', 'number', 'boolean'] };
+  return found || { type: ['string', 'number', 'boolean'] };
 }
 
 // A key may be repeated, which the JSON view writes as an array.
-function property({ parser, argument }, description) {
-  const value = valueSchema(parser);
+function property({ parser, argument }, description, read) {
+  const value = valueSchema(parser, read);
   const obsolete = argument === 'DISABLED_LEGACY' || parser.startsWith('config_parse_obsolete_');
   return {
     anyOf: [value, { type: 'array', items: value }],
@@ -301,7 +303,7 @@ function manPages(spec, section) {
 }
 
 // `found` is Key to parser for the section, `pages` page name to its descriptions.
-function sectionSchema(spec, name, found, pages) {
+function sectionSchema(spec, name, found, pages, read) {
   const names = manPages(spec, name);
   // The entry under the section's own title, or else one under no section's title.
   const description = key => {
@@ -312,13 +314,13 @@ function sectionSchema(spec, name, found, pages) {
     type: 'object',
     additionalProperties: false,
     patternProperties: EXTENSION,
-    properties: Object.fromEntries([...found].map(([key, entry]) => [key, property(entry, description(key))])),
+    properties: Object.fromEntries([...found].map(([key, entry]) => [key, property(entry, description(key), read)])),
   };
   return REPEATABLE.has(name) ? { anyOf: [object, { type: 'array', items: object }] } : object;
 }
 
 // `found` is Section to Key to parser, for the group of the file.
-function fileSchema(spec, found, pages) {
+function fileSchema(spec, found, pages, read) {
   const names = (spec.sections || Object.keys(found)).filter(name => found[name]);
   return {
     $schema: DIALECT,
@@ -326,20 +328,23 @@ function fileSchema(spec, found, pages) {
     type: 'object',
     additionalProperties: false,
     patternProperties: EXTENSION,
-    properties: Object.fromEntries(names.map(name => [name, sectionSchema(spec, name, found[name], pages)])),
+    properties: Object.fromEntries(names.map(name => [name, sectionSchema(spec, name, found[name], pages, read)])),
   };
 }
 
 const groupOf = spec => spec.group || 'core';
 
-// `gperf` is the text of the tables by group, or of the core group alone; `man` maps a page name to its XML.
-function convert(gperf, man = {}) {
+// `gperf` is the text of the tables by group, or of the core group alone; `man` maps a page name to its XML, and
+// `read` types a parser's value.
+function convert(gperf, man = {}, read) {
   const groups = typeof gperf === 'string' ? { core: gperf } : gperf;
   const tables = Object.fromEntries(Object.entries(groups).map(([group, text]) => [group, keys(text)]));
   const pages = new Map(Object.entries(man).map(([name, xml]) => [name, describe(xml)]));
   // A file is left out when the release has no table with its main section.
   const present = Object.entries(FILES).filter(([, spec]) => tables[groupOf(spec)]?.[spec.main]);
-  return Object.fromEntries(present.map(([file, spec]) => [file, fileSchema(spec, tables[groupOf(spec)], pages)]));
+  return Object.fromEntries(
+    present.map(([file, spec]) => [file, fileSchema(spec, tables[groupOf(spec)], pages, read)]),
+  );
 }
 
 // Tags are `v262` or `v262.2`, which is not semver.
@@ -426,13 +431,51 @@ function checkComplete(file, spec, sections) {
   }
 }
 
+// The C sources of a release, by their path in the tree.
+function sources(version) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'systemd-'));
+  const git = (...args) => execFileSync('git', args, { cwd: directory, stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    const url = `https://github.com/${REPOSITORY}.git`;
+    git('clone', '-q', '--depth=1', '--filter=blob:none', '--sparse', `--branch=${version}`, url, '.');
+    git('sparse-checkout', 'set', 'src');
+    const found = fs.readdirSync(path.join(directory, 'src'), { recursive: true, withFileTypes: true });
+    return Object.fromEntries(
+      found
+        .filter(entry => entry.isFile() && /\.[ch]$/.test(entry.name))
+        .map(entry => path.join(entry.parentPath, entry.name))
+        .map(file => [path.relative(directory, file), fs.readFileSync(file, 'utf8')]),
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+// Throws when the parsers' source was evidently misread: some keys every release types.
+function checkTyped(service) {
+  const value = key => service.properties.Service.properties[key]?.anyOf[0];
+  const expected = {
+    ProtectSystem: found => found.enum?.includes('strict'),
+    Type: found => found.enum?.includes('oneshot'),
+    Nice: found => found.anyOf?.[0].minimum === -20,
+    OOMScoreAdjust: found => found.anyOf?.[0].maximum === 1000,
+    CPUWeight: found => found.anyOf?.[1].enum.includes('idle'),
+  };
+  for (const [key, holds] of Object.entries(expected))
+    if (!holds(value(key) || {})) throw new Error(`Incomplete parser parse: ${key}`);
+}
+
 async function main(version, out = path.join(__dirname, '../systemd')) {
   version ||= await latest();
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const groups = await downloadTables(base);
   const present = Object.entries(FILES).filter(([, spec]) => groups[groupOf(spec)]);
   const man = await downloadPages(base, present);
-  const schemas = convert(groups, man);
+  const code = sources(version);
+  const read = reader(code);
+  const schemas = convert(groups, man, read);
+  for (const file of [...read.used].sort()) record(`${base}/${file}`, code[file]);
+  checkTyped(schemas.service);
   const counts = [];
   for (const [file, spec] of present) {
     // A table may gain its file before its section does, as .oomrule did after oomd.conf.

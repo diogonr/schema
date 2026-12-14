@@ -1115,3 +1115,111 @@ test('sysctl: marks where each key comes from and describes source keys from oth
   assert.equal(properties['vm.gone']['x-origin'], 'documentation');
   assert.equal(patternProperties['^net\\.ipv4\\.conf\\.[^.]+\\.rp_filter$']['x-origin'], 'source');
 });
+
+test('systemd: takes enum choices and ranges from the parsers, and leaves the rest untyped', () => {
+  const { reader } = require('../generate/systemd/parsers.cjs');
+  const files = {
+    'src/basic/parse-util.c': `int parse_boolean(const char *v) {
+        if (STRCASE_IN_SET(v, "1", "yes"))
+                return 1;
+        if (STRCASE_IN_SET(v, "0", "no"))
+                return 0;
+        return -EINVAL;
+}
+int parse_nice(const char *s, int *ret) {
+        int n, r;
+        r = safe_atoi(s, &n);
+        if (!nice_is_valid(n))
+                return -ERANGE;
+        return 0;
+}
+bool nice_is_valid(int n) {
+        return n >= PRIO_MIN && n < PRIO_MAX;
+}
+`,
+    'src/shared/weight.c': `#define WEIGHT_MIN UINT64_C(1)
+#define WEIGHT_MAX UINT64_C(10000)
+int cg_weight_parse(const char *s, uint64_t *ret) {
+        uint64_t u;
+        if (isempty(s))
+                return 0;
+        r = safe_atou64(s, &u);
+        if (u < WEIGHT_MIN || u > WEIGHT_MAX)
+                return -ERANGE;
+        return 0;
+}
+int cg_cpu_weight_parse(const char *s, uint64_t *ret) {
+        if (streq(s, "idle"))
+                return 0;
+        return cg_weight_parse(s, ret);
+}
+`,
+    'src/core/namespace.c': `static const char *const protect_system_table[] = {
+        [PROTECT_SYSTEM_NO]     = "no",
+        [PROTECT_SYSTEM_FULL]   = "full",
+};
+DEFINE_STRING_TABLE_LOOKUP_WITH_BOOLEAN(protect_system, ProtectSystem, PROTECT_SYSTEM_YES);
+static const char *const level_table[] = { "low", "high" };
+DEFINE_STRING_TABLE_LOOKUP_WITH_FALLBACK(level, int, LOG_FAC(~0));
+`,
+    'src/core/load-fragment.c': `DEFINE_CONFIG_PARSE_ENUM(config_parse_protect_system, protect_system, ProtectSystem);
+DEFINE_CONFIG_PARSE_PTR(config_parse_cg_cpu_weight, cg_cpu_weight_parse, uint64_t);
+DEFINE_PARSER(uint8, uint8_t, safe_atou8);
+int config_parse_level(const char *rvalue) {
+        x = level_from_string(rvalue);
+        if (x < 0)
+                return log_syntax_parse_error(unit, filename, line, x, lvalue, rvalue);
+        return 0;
+}
+int config_parse_nice(const char *rvalue) {
+        if (isempty(rvalue))
+                return 0;
+        r = parse_nice(rvalue, &priority);
+        if (r < 0)
+                log_syntax(unit, LOG_WARNING, filename, line, r, "Out of range: %s", rvalue);
+        return 0;
+}
+int config_parse_id(const char *rvalue, const char *lvalue) {
+        r = safe_atou32(rvalue, &k);
+        if (streq(lvalue, "VLANId")) {
+                if (k > 4095)
+                        return log_syntax(unit, LOG_WARNING, filename, line, 0, "Invalid");
+        }
+        return 0;
+}
+int config_parse_span(const char *rvalue) {
+        if (isempty(rvalue))
+                return 0;
+        r = parse_sec(rvalue, &usec);
+        return 0;
+}
+int parse_sec(const char *t, usec_t *usec) {
+        return parse_time(t, usec, USEC_PER_SEC);
+}
+`,
+  };
+  const read = reader(files);
+  assert.deepEqual(read('config_parse_protect_system'), { enum: [false, true, 'no', 'full', '0', '1', 'yes'] });
+  assert.deepEqual(read('config_parse_cg_cpu_weight'), {
+    anyOf: [{ type: 'integer', minimum: 1, maximum: 10000 }, { enum: ['idle', ''] }],
+  });
+  assert.deepEqual(read('config_parse_nice'), {
+    anyOf: [{ type: 'integer', minimum: -20, maximum: 19 }, { enum: [''] }],
+  });
+  assert.deepEqual(read('config_parse_level'), {
+    anyOf: [{ type: 'integer', minimum: 0, maximum: 127 }, { enum: ['low', 'high'] }],
+  });
+  assert.deepEqual(read('config_parse_uint8'), { type: 'integer', minimum: 0, maximum: 255 });
+  // A bound for one key of several does not hold for all of them.
+  assert.deepEqual(read('config_parse_id'), { type: 'integer', minimum: 0, maximum: 4294967295 });
+  assert.equal(read('config_parse_span'), undefined);
+  assert.throws(() => read('config_parse_gone'), /Unknown parser/);
+
+  const { service } = systemd.convert('Service.Nice, config_parse_nice, 0, 0\n', {}, read);
+  assert.equal(service.properties.Service.properties.Nice.anyOf[0].anyOf[0].minimum, -20);
+
+  const enumOf = table => reader({ 'src/a.c': `DEFINE_CONFIG_PARSE_ENUM(config_parse_x, x, X);\n${table}` });
+  assert.throws(() => enumOf('')('config_parse_x'), /Unknown enum/);
+  const computed = 'static const char *const x_table[] = { name() };\nDEFINE_STRING_TABLE_LOOKUP(x, X);\n';
+  assert.throws(() => enumOf(computed)('config_parse_x'), /Unknown entry/);
+});
