@@ -32,6 +32,15 @@ const PARAGRAPH = /<para>([\s\S]*?)(?=<\/para>|<variablelist|<itemizedlist|<prog
 // `<term><literal>name</literal>` or `<term><replaceable>name</replaceable>`.
 const TERM = /<term[^>]*>\s*<(literal|replaceable)>([\w.-]+)<\/\1>/g;
 
+// Every paragraph of the list item of `name`, outside its notes, or those that match `pattern`.
+function entry(sgml, name, pattern = /./) {
+  const start = sgml.search(new RegExp(`<term[^>]*><(literal|replaceable)>${name}</\\1></term>`));
+  if (start < 0) return;
+  const item = sgml.slice(start, sgml.indexOf('</listitem>', start)).replace(/<note>[\s\S]*?<\/note>/g, '');
+  const found = [...item.matchAll(new RegExp(PARAGRAPH, 'g'))].filter(([, text], i) => !i || pattern.test(text));
+  return found.map(([, text]) => plain(text)).join(' ') || undefined;
+}
+
 // The first paragraph after each term; of a term met twice, the first.
 function terms(sgml) {
   const found = new Map();
@@ -79,7 +88,7 @@ function includes(hba, texts) {
       required: ['type', field],
       properties: {
         type: described({ type: 'string', enum: [name] }, texts.get(name)),
-        [field]: { type: 'string', description: `The ${field} to include.` },
+        [field]: { type: 'string', minLength: 1, description: texts.get(field) || 'UNDOCUMENTED.' },
       },
     }));
 }
@@ -181,14 +190,21 @@ function options(hba, methods) {
     let schema = { type: 'string' };
     if ([...values].join() === '1') schema = { enum: ['0', '1', 0, 1] };
     else if (values.size) schema = { type: 'string', enum: [...values] };
-    else if (number) schema = { type: ['integer', 'string'], minimum: 1, maximum: 65535, pattern: '^[0-9]+$' };
+    // atoi(), of which only zero is refused.
+    else if (number) schema = { type: ['integer', 'string'], minimum: 1, pattern: '^0*[1-9][0-9]*$' };
     return { name, methods: [...allowed], hostssl, schema };
   });
 }
 
-// `if` the record gives the option.
-const gives = name => ({ required: ['options'], properties: { options: { required: [name] } } });
-const uses = method => ({ required: ['method'], properties: { method: { const: method } } });
+// `if` the record has `field`, or gives the option.
+const has = (field, schema) => ({ required: [field], properties: { [field]: schema } });
+const option = (properties, extra) => has('options', { type: 'object', ...extra, ...(properties && { properties }) });
+const gives = name => option(undefined, { required: [name] });
+const uses = method => has('method', { type: 'string', const: method });
+const then = (field, schema) => ({ properties: { [field]: schema } });
+// Rules name what is refused, not what is allowed: a value or an option of a later release stays accepted.
+const refused = values => ({ type: 'string', not: { enum: values } });
+const without = names => then('options', { type: 'object', propertyNames: { not: names } });
 
 // The options no record of that method can lack. Those required only by some builds, inside `#ifdef` or `#ifndef`,
 // are not: `conditional` tells whether a row of the file is.
@@ -199,7 +215,10 @@ function requirements(hba, methods, conditional) {
   for (const method of methods.values()) {
     const names = mandatory.filter(found => string(found.method) === method).map(found => string(found.name));
     if (names.length)
-      out.push({ if: uses(method), then: { required: ['options'], properties: { options: { required: names } } } });
+      out.push({
+        if: uses(method),
+        then: { required: ['options'], ...then('options', { type: 'object', required: names }) },
+      });
   }
   // LDAP takes one of several, or a URL that holds it: the error message names them.
   const either = matches(source, '(string_literal) @text')
@@ -208,9 +227,131 @@ function requirements(hba, methods, conditional) {
   if (either) {
     const names = [...either.match(/(?<=requires argument).*/)[0].matchAll(/"(\w+)"/g)].map(match => match[1]);
     const anyOf = [...names, 'ldapurl'].map(name => ({ required: [name] }));
-    out.push({ if: uses('ldap'), then: { required: ['options'], properties: { options: { anyOf } } } });
+    out.push({ if: uses('ldap'), then: { required: ['options'], ...then('options', { type: 'object', anyOf }) } });
   }
   return out;
+}
+
+// `if (ldapprefix || ldapsuffix) { if (ldapbasedn || …) ereport(…) }`: the options of one LDAP mode refuse those of the
+// other.
+const EXCLUSIVE = `(if_statement
+  condition: (parenthesized_expression (binary_expression
+    left: (field_expression field: (field_identifier) @first)
+    operator: "||"
+    right: (field_expression field: (field_identifier) @second)))
+  consequence: (compound_statement (if_statement condition: (_) @others)))`;
+// `if (parsedline->ldapsearchattribute && parsedline->ldapsearchfilter)`: two options that cannot stand together.
+const TOGETHER = `(if_statement condition: (parenthesized_expression (binary_expression
+  left: (field_expression field: (field_identifier) @first)
+  operator: "&&"
+  right: (field_expression field: (field_identifier) @second))))`;
+
+// Which options stand together, as parse_hba_line() checks them after reading all.
+function exclusions(hba, names) {
+  const source = body(hba, 'parse_hba_line');
+  const out = [];
+  for (const { first, second, others } of matches(source, EXCLUSIVE)) {
+    const one = [first.text, second.text];
+    const other = matches(others, '(field_expression field: (field_identifier) @field)').map(({ field }) => field.text);
+    if (![...one, ...other].every(name => names.has(name))) continue;
+    const anyOf = one.map(name => ({ required: [name] }));
+    out.push({ if: option(undefined, { anyOf }), then: without({ enum: other }) });
+  }
+  for (const { first, second } of matches(source, TOGETHER)) {
+    const required = [first.text, second.text];
+    if (required.every(name => names.has(name)))
+      out.push({ if: gives(required[0]), then: then('options', { type: 'object', not: { required } }) });
+  }
+  // `errmsg("%s cannot be used in combination with %s", "map", "delegate_ident_mapping")`: the second is a switch.
+  for (const list of calls(source, 'errmsg')) {
+    if (!/cannot be used in combination/.test(list[0]?.text)) continue;
+    const [kept, flag] = list.slice(1).map(string);
+    if (names.has(kept) && names.has(flag))
+      out.push({ if: option({ [flag]: { enum: ['1', 1] } }, { required: [flag] }), then: without({ enum: [kept] }) });
+  }
+  return out;
+}
+
+// The options each method refuses, one rule for the methods that refuse the same ones. `pattern` is that of a
+// validator's own options.
+function refusals(given, methods, prefixed) {
+  const out = new Map();
+  for (const method of methods) {
+    const names = given.filter(({ allowed }) => allowed.length && !allowed.includes(method)).map(({ name }) => name);
+    const patterns = prefixed.filter(({ allowed }) => !allowed.includes(method)).map(({ pattern }) => pattern);
+    const refusedNames = [...(names.length ? [{ enum: names }] : []), ...patterns.map(pattern => ({ pattern }))];
+    if (!refusedNames.length) continue;
+    const key = JSON.stringify(refusedNames);
+    if (!out.has(key)) out.set(key, { methods: [], names: refusedNames });
+    out.get(key).methods.push(method);
+  }
+  return [...out.values()].map(({ methods, names }) => ({
+    if: has('method', { type: 'string', enum: methods }),
+    then: without(names.length > 1 ? { anyOf: names } : names[0]),
+  }));
+}
+
+// An IPv4 address in any of the forms inet_aton() reads, and an IPv6 one with its zone.
+const IPV4 = '[0-9]+(\\.[0-9]+){0,3}';
+const IPV6 = '[0-9A-Fa-f.]*:[0-9A-Fa-f:.]*(%[^/]+)?';
+const BARE = `^(${IPV4}|${IPV6})$`;
+
+// The numbers from 0 to `max`, with leading zeros, for a `max` of 32 or 128: the widths of the two address families.
+function upTo(max) {
+  const tens = Math.floor(max / 10),
+    ones = max % 10;
+  if (max < 100) return `0*([0-9]|[1-${tens - 1}][0-9]|${tens}[0-${ones}])`;
+  return `0*([1-9]?[0-9]|1[0-${(tens % 10) - 1}][0-9]|1${tens % 10}[0-${ones}])`;
+}
+
+// The widest CIDR mask of each address family, from pg_sockaddr_cidr_mask().
+function widths(root) {
+  const found = matches(
+    body(root, 'pg_sockaddr_cidr_mask'),
+    '(binary_expression operator: ">" right: (number_literal) @max)',
+  );
+  const out = found
+    .map(({ max }) => Number(max.text))
+    .filter(Boolean)
+    .sort((a, b) => a - b);
+  if (out.length !== 2) throw new Error(`Unread CIDR mask limits: ${out}`);
+  return out;
+}
+
+// `token_is_keyword(token, "samehost")`
+const keywords = node => calls(node, 'token_is_keyword').map(([, word]) => string(word));
+
+// The address column: a key word, a host name, or an IP address with its mask length or a netmask beside it.
+function addresses(ifaddr) {
+  const [four, six] = widths(ifaddr);
+  const value = `^(${IPV4}/${upTo(four)}|${IPV6}/${upTo(six)}|[^/]+)$`;
+  const column = pattern => ({ type: 'string', pattern });
+  const bare = has('address', column(BARE));
+  return {
+    value,
+    rules: [
+      // A netmask stands beside a bare IP address only, of the same family.
+      { if: bare, then: { required: ['netmask'] } },
+      { if: { required: ['netmask'] }, then: then('address', column(BARE)) },
+      { if: has('address', column(':')), then: then('netmask', column(':')), else: then('netmask', column('^[^:]*$')) },
+    ],
+  };
+}
+
+// Each property of a condition takes the text of the record's field it looks at.
+function annotate(schema, texts) {
+  if (Array.isArray(schema)) return schema.map(item => annotate(item, texts));
+  if (!schema || typeof schema !== 'object') return schema;
+  return Object.fromEntries(
+    Object.entries(schema).map(([key, value]) => {
+      if (key !== 'properties') return [key, annotate(value, texts)];
+      const entries = Object.entries(value).map(([name, child]) => [
+        name,
+        child && described(annotate(child, texts), texts.get(name)),
+      ]);
+      return [key, Object.fromEntries(entries)];
+    }),
+  );
 }
 
 // The rows of hba.c inside an `#ifdef` or `#ifndef`, read from the file as it is.
@@ -225,6 +366,10 @@ async function ifdefRows(text) {
 function hbaConf(hba, sgml) {
   const manual = section(sgml, 'auth-pg-hba-conf');
   const texts = terms(manual);
+  for (const name of ['database', 'user']) texts.set(name, entry(manual, name));
+  texts.set('address', entry(manual, 'address', /samehost|CIDR/));
+  for (const field of ['file', 'directory'])
+    texts.set(field, paragraph(manual, /The file or directory can be a relative or absolute path/));
   // UserAuth symbol to the name a record writes.
   const methods = new Map();
   for (const { subject, word, then } of matches(hba.root, METHOD)) {
@@ -234,80 +379,99 @@ function hbaConf(hba, sgml) {
   const types = [...new Set(compared(hba.root, 'token->string').filter(word => /^(local|host)\w*$/.test(word)))];
   const names = [...methods.values()];
   if (!types.length || !names.length) throw new Error('No connection types or methods in hba.c');
+  const special = keywords(body(hba.root, 'parse_hba_line'));
 
   const all = terms(sgml);
   all.set('clientcert', paragraph(manual, /method-independent authentication option <literal>clientcert/));
   all.set('clientname', paragraph(manual, /<literal>clientname<\/literal> option/));
   const given = options(hba.root, methods);
+  const address = addresses(hba.ifaddr);
   const properties = {};
   const patternProperties = {};
+  const prefixed = [];
+  const hostOnly = types.filter(type => type !== 'local');
   const rules = [
-    {
-      if: { required: ['type'], properties: { type: { const: 'local' } } },
-      then: { properties: { address: false, netmask: false } },
-    },
-    {
-      if: { required: ['type'], properties: { type: { enum: types.filter(type => type !== 'local') } } },
-      then: { required: ['address'] },
-    },
+    { if: has('type', { type: 'string', const: 'local' }), then: { properties: { address: false, netmask: false } } },
+    { if: has('type', { type: 'string', enum: hostOnly }), then: { required: ['address'] } },
+    ...address.rules,
   ];
   for (const { operator, connection: identifier, symbol: method } of matches(hba.root, COMBINATION)) {
     const [connection, symbol] = [identifier.text, method.text];
     const type = CONNECTIONS[connection];
     if (!type || !methods.has(symbol)) throw new Error(`Unknown combination: ${connection} ${symbol}`);
-    const allowed = operator.text === '!=' ? { const: type } : { not: { const: type } };
-    rules.push({ if: uses(methods.get(symbol)), then: { properties: { type: allowed } } });
+    const wrong = operator.text === '!=' ? types.filter(other => other !== type) : [type];
+    rules.push({ if: uses(methods.get(symbol)), then: then('type', refused(wrong)) });
   }
-  for (const { name, methods: allowed, hostssl, schema } of given) {
+  const hostssl = [];
+  for (const { name, methods: allowed, hostssl: ssl, schema } of given) {
     // A prefix: a validator's own options.
     if (name.endsWith('.')) {
       const pattern = `^${name.replace('.', '\\.')}[A-Za-z0-9_-]+$`;
-      patternProperties[pattern] = { type: 'string', description: 'An option of the OAuth validator module.' };
-      const none = { properties: { options: { propertyNames: { not: { pattern } } } } };
-      rules.push({ if: uses(allowed[0]), else: none });
+      const text = paragraph(sgml, /Validator modules may <link/);
+      patternProperties[pattern] = { type: 'string', description: text };
+      prefixed.push({ pattern, allowed });
       continue;
     }
-    properties[name] = described(schema, all.get(name));
-    const then = {
-      properties: {
-        ...(allowed.length && { method: { enum: allowed } }),
-        ...(hostssl && { type: { const: 'hostssl' } }),
-      },
-    };
-    rules.push({ if: gives(name), then });
+    properties[name] = { ...schema, description: all.get(name) || 'UNDOCUMENTED.' };
+    if (ssl) hostssl.push(name);
+  }
+  const plainOptions = given.filter(({ name }) => !name.endsWith('.'));
+  rules.push(
+    ...refusals(
+      plainOptions.map(({ name, methods: allowed }) => ({ name, allowed })),
+      names,
+      prefixed,
+    ),
+  );
+  if (hostssl.length) {
+    const others = types.filter(type => type !== 'hostssl');
+    rules.push({ if: has('type', { type: 'string', enum: others }), then: without({ enum: hostssl }) });
   }
   rules.push(...requirements(hba.root, methods, hba.conditional));
+  rules.push(...exclusions(hba.root, new Set(Object.keys(properties))));
   const messages = matches(hba.root, '(string_literal) @text').map(({ text }) => string(text));
   if (messages.some(text => text.includes('clientcert only accepts')) && methods.has('uaCert')) {
-    const full = { properties: { options: { properties: { clientcert: { const: 'verify-full' } } } } };
-    rules.push({ if: uses('cert'), then: full });
+    const others = properties.clientcert.enum.filter(value => value !== 'verify-full');
+    rules.push({
+      if: uses('cert'),
+      then: then('options', { type: 'object', ...then('clientcert', refused(others)) }),
+    });
   }
 
   const name = { type: 'string', minLength: 1 };
   const list = { anyOf: [name, { type: 'array', minItems: 1, items: name }] };
+  const field = (schema, key) => ({ ...schema, description: texts.get(key) || 'UNDOCUMENTED.' });
+  const fields = {
+    type: field(listed(types, texts), 'type'),
+    database: field(list, 'database'),
+    user: field(list, 'user'),
+    address: {
+      ...field({ type: 'string', minLength: 1, pattern: address.value }, 'address'),
+      ...(special.length && { examples: special }),
+    },
+    netmask: field({ type: 'string', pattern: BARE }, 'IP-mask'),
+    method: field(listed(names, texts), 'auth-method'),
+    options: field(
+      {
+        type: 'object',
+        additionalProperties: false,
+        properties,
+        ...(Object.keys(patternProperties).length && { patternProperties }),
+      },
+      'auth-options',
+    ),
+  };
+  fields.type.description = 'The kind of connection the record matches.';
+  const fieldTexts = new Map(
+    Object.entries({ ...properties, ...fields }).map(([key, value]) => [key, value.description]),
+  );
   const record = {
     type: 'object',
     additionalProperties: false,
     required: ['type', 'database', 'user', 'method'],
-    properties: {
-      type: described(listed(types, texts), 'The kind of connection the record matches.'),
-      database: described(list, texts.get('database')),
-      user: described(list, texts.get('user')),
-      address: described(name, texts.get('address')),
-      netmask: described(name, texts.get('IP-mask')),
-      method: described(listed(names, texts), texts.get('auth-method')),
-      options: described(
-        {
-          type: 'object',
-          additionalProperties: false,
-          properties,
-          ...(Object.keys(patternProperties).length && { patternProperties }),
-        },
-        texts.get('auth-options'),
-      ),
-    },
+    properties: fields,
     dependencies: { netmask: ['address'] },
-    allOf: rules,
+    allOf: annotate(rules, fieldTexts),
   };
   return {
     $schema: DIALECT,
@@ -471,13 +635,18 @@ function serviceConf(root, sgml) {
 const SOURCES = {
   hba: 'src/backend/libpq/hba.c',
   libpq: 'src/interfaces/libpq/fe-connect.c',
+  ifaddr: 'src/backend/libpq/ifaddr.c',
   auth: 'doc/src/sgml/client-auth.sgml',
   manual: 'doc/src/sgml/libpq.sgml',
 };
 
 // The three schemas from the texts of SOURCES. The C files are read as a build with every option on compiles them.
-async function convert({ hba, libpq, auth, manual }) {
-  const server = { root: await parse('c', firstBranches(hba)), conditional: await ifdefRows(hba) };
+async function convert({ hba, ifaddr, libpq, auth, manual }) {
+  const server = {
+    root: await parse('c', firstBranches(hba)),
+    conditional: await ifdefRows(hba),
+    ifaddr: await parse('c', firstBranches(ifaddr)),
+  };
   return {
     pg_hba: hbaConf(server, auth),
     pg_ident: identConf(server, auth),

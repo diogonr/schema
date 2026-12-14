@@ -929,6 +929,7 @@ parse_hba_auth_opt(char *name)
   const auth = `<sect1 id="auth-pg-hba-conf">${entry('trust')}
 <para>a method-independent authentication option <literal>clientcert</literal></para>
 <para>the <literal>clientname</literal> option</para>
+<para>The file or directory can be a relative or absolute path.</para>
 </sect1>
 <sect1 id="auth-username-maps">
 <para>The <replaceable>map-name</replaceable> is an arbitrary name.</para>
@@ -958,7 +959,16 @@ sslVerifyProtocolVersion(const char *version)
 `;
   const manual = `<sect2 id="libpq-paramkeywords"><varlistentry id="libpq-connect-sslmode">
 <term><literal>sslmode</literal></term><listitem><para>The mode.</para></listitem></varlistentry></sect2>`;
-  const schemas = await require('../generate/postgres/files.cjs').convert({ hba, libpq, auth, manual });
+  const ifaddr = `int
+pg_sockaddr_cidr_mask(void)
+{
+	if (bits > 32)
+		return -1;
+	if (bits > 128)
+		return -1;
+}
+`;
+  const schemas = await require('../generate/postgres/files.cjs').convert({ hba, ifaddr, libpq, auth, manual });
   const ajv = new Ajv({ strict: false });
   const record = { type: 'local', database: ['a', 'b'], user: 'all', method: 'peer', options: { map: 'm' } };
   const rules = ajv.compile(schemas.pg_hba);
