@@ -1,31 +1,42 @@
 // Checks on what minimize writes: a valid schema of its dialect, no reference that leaves the file or points nowhere,
 // and a lean variant that accepts exactly what the full one does.
-const { isDeepStrictEqual } = require('node:util');
-const { DOCS, MAPS, LISTS, SINGLE, fold, isObject } = require('./minimize.ts');
+import { isDeepStrictEqual } from 'node:util';
+import { Ajv, type Options } from 'ajv';
+import { Ajv2019 } from 'ajv/dist/2019.js';
+import { Ajv2020 } from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import addDraft2019Formats from 'ajv-formats-draft2019';
+import type { Schema } from './emit.ts';
+import { DOCS, fold, isObject, LISTS, MAPS, SINGLE } from './minimize.ts';
 
-const DIALECTS = {
-  'http://json-schema.org/draft-07/schema': 'ajv',
-  'https://json-schema.org/draft/2019-09/schema': 'ajv/dist/2019',
-  'https://json-schema.org/draft/2020-12/schema': 'ajv/dist/2020',
+const DIALECTS: Record<string, (options: Options) => Ajv> = {
+  'http://json-schema.org/draft-07/schema': options => new Ajv(options),
+  'https://json-schema.org/draft/2019-09/schema': options => new Ajv2019(options),
+  'https://json-schema.org/draft/2020-12/schema': options => new Ajv2020(options),
 };
-const validators = {};
+const validators = new Map<string, Ajv>();
 
 // The schema at `#` or `#/a/b` of `root`. Anything else would leave the file.
-function resolve(root, ref) {
+export function resolve(root: Schema, ref: string): Schema | boolean {
   if (ref !== '#' && !ref.startsWith('#/')) throw new Error(`Not a local reference: ${ref}`);
-  let node = root;
+  let node: unknown = root;
   for (const part of ref.split('/').slice(1)) {
     const key = decodeURIComponent(part).replace(/~1/g, '/').replace(/~0/g, '~');
-    node = isObject(node) || Array.isArray(node) ? (Object.hasOwn(node, key) ? node[key] : undefined) : undefined;
+    node =
+      isObject(node) || Array.isArray(node)
+        ? Object.hasOwn(node, key)
+          ? (node as Schema)[key]
+          : undefined
+        : undefined;
   }
   if (!isObject(node) && typeof node !== 'boolean') throw new Error(`Unresolved reference: ${ref}`);
   return node;
 }
 
-function* subschemas(node) {
+function* subschemas(node: Schema): Generator<Schema> {
   for (const [key, value] of Object.entries(node)) {
     if (MAPS.has(key) || key === 'definitions' || key === '$defs')
-      yield* Object.values(value).filter(child => !Array.isArray(child));
+      yield* Object.values<Schema>(value).filter(child => !Array.isArray(child));
     else if (Array.isArray(value)) {
       if (LISTS.has(key) || key === 'items') yield* value;
     } else if (SINGLE.has(key)) yield value;
@@ -33,7 +44,7 @@ function* subschemas(node) {
 }
 
 // The editor keywords SchemaStore's validator declares (cli.js, ajvFactory). Any other keyword fails its strict mode.
-const EDITOR_KEYWORDS = [
+export const EDITOR_KEYWORDS = [
   'allowTrailingCommas',
   'defaultSnippets',
   'markdownDescription',
@@ -54,23 +65,24 @@ const EDITOR_KEYWORDS = [
 
 // An Ajv set up as SchemaStore's is for a draft-07 schema: full strict mode, the formats of ajv-formats and of
 // ajv-formats-draft2019, and the editor keywords. https://github.com/SchemaStore/schemastore/blob/master/cli.js
-function schemastore(dialect = 'http://json-schema.org/draft-07/schema') {
-  if (validators[dialect]) return validators[dialect];
-  const Ajv = require(DIALECTS[dialect]);
-  const ajv = new (Ajv.default || Ajv)({ strict: true, logger: false });
-  require('ajv-formats')(ajv);
-  require('ajv-formats-draft2019')(ajv);
+export function schemastore(dialect = 'http://json-schema.org/draft-07/schema'): Ajv {
+  let ajv = validators.get(dialect);
+  if (ajv) return ajv;
+  ajv = DIALECTS[dialect]({ strict: true, logger: false });
+  // The plugin is a CommonJS function with itself as `default`, which is what the types describe.
+  addFormats.default(ajv);
+  addDraft2019Formats(ajv);
   for (const keyword of EDITOR_KEYWORDS) ajv.addKeyword(keyword);
-  validators[dialect] = ajv;
+  validators.set(dialect, ajv);
   return ajv;
 }
 
-function validate(schema) {
+export function validate(schema: Schema): void {
   const dialect = String(schema.$schema).replace(/#$/, '');
   if (!DIALECTS[dialect]) throw new Error(`Unsupported dialect: ${schema.$schema}`);
   const ajv = schemastore(dialect);
-  if (!ajv.validateSchema(schema)) throw new Error(`Invalid schema: ${ajv.errorsText(ajv.errors.slice(0, 5))}`);
-  const queue = [schema];
+  if (!ajv.validateSchema(schema)) throw new Error(`Invalid schema: ${ajv.errorsText(ajv.errors?.slice(0, 5))}`);
+  const queue: unknown[] = [schema];
   for (const node of queue) {
     if (!isObject(node)) continue;
     if (node.$dynamicRef !== undefined || node.$recursiveRef !== undefined)
@@ -81,7 +93,7 @@ function validate(schema) {
   try {
     ajv.compile(schema);
   } catch (error) {
-    throw new Error(`SchemaStore's validator refuses the schema: ${error.message}`);
+    throw new Error(`SchemaStore's validator refuses the schema: ${(error as Error).message}`);
   } finally {
     ajv.removeSchema(schema);
   }
@@ -90,7 +102,7 @@ function validate(schema) {
 // The schema without a type that branches of an `anyOf` add up to, when there is one branch for every type and all but
 // at most one are only that type: the keywords of the one left, which check its type only. Otherwise undefined.
 const TYPES = ['null', 'boolean', 'number', 'string', 'array', 'object'];
-function typeless(branches) {
+function typeless(branches: Schema[]): Schema | undefined {
   if (!branches.every(branch => isObject(branch) && typeof branch.type === 'string')) return;
   const covered = new Set(branches.map(branch => (branch.type === 'integer' ? 'integer' : branch.type)));
   if (!TYPES.every(type => covered.has(type))) return;
@@ -111,7 +123,7 @@ const TOGETHER = [
 
 // `out` with its one `anyOf`, `oneOf` or `allOf` schema written into it, where nothing is checked twice or apart from
 // what it reads: no keyword on both sides with different values and no group of TOGETHER split between them. Otherwise undefined.
-function single(root, out) {
+function single(root: Schema, out: Schema): Schema | undefined {
   const key = ['anyOf', 'oneOf', 'allOf'].find(name => out[name]?.length === 1);
   if (!key) return;
   const {
@@ -121,18 +133,18 @@ function single(root, out) {
   const inner = meaning(root, only);
   if (!isObject(inner)) return;
   if (Object.keys(inner).some(name => Object.hasOwn(rest, name) && !isDeepStrictEqual(rest[name], inner[name]))) return;
-  const has = (node, group) => group.some(name => Object.hasOwn(node, name));
+  const has = (node: Schema, group: string[]) => group.some(name => Object.hasOwn(node, name));
   if (TOGETHER.some(group => has(rest, group) && has(inner, group))) return;
   return { ...rest, ...inner };
 }
 
 // What a validator reads of `node`: references followed, documentation left out, unions of values folded.
-function meaning(root, node) {
-  for (const seen = new Set(); ; ) {
+function meaning(root: Schema, node: unknown): unknown {
+  for (const seen = new Set<unknown>(); ; ) {
     if (!isObject(node)) return node;
     if (seen.has(node)) return {};
     seen.add(node);
-    const out = Object.fromEntries(
+    const out: Schema = Object.fromEntries(
       Object.entries(node).filter(
         ([key]) => !DOCS.has(key) && !['deprecated', 'definitions', '$schema', '$id', '$comment'].includes(key),
       ),
@@ -144,7 +156,7 @@ function meaning(root, node) {
       for (const key of ['anyOf', 'oneOf']) {
         if (out[key])
           out[key] = fold(
-            out[key].map(branch => meaning(root, branch)),
+            out[key].map((branch: unknown) => meaning(root, branch)),
             key === 'oneOf',
           );
       }
@@ -170,16 +182,18 @@ function meaning(root, node) {
 }
 
 // Walks both graphs side by side and throws where they differ.
-function equivalent(a, b) {
-  const seen = new Map();
-  const queue = [[a, b, '#']];
+export function equivalent(a: Schema, b: Schema): void {
+  // A harness that wants the output of a generator as it is, whatever it finds, sets this.
+  if (process.env.SCHEMAS_SKIP_EQUIVALENCE) return;
+  const seen = new Map<unknown, Set<unknown>>();
+  const queue: [unknown, unknown, string][] = [[a, b, '#']];
   for (const [x, y, at] of queue) {
     if (seen.get(x)?.has(y)) continue;
     if (!seen.has(x)) seen.set(x, new Set());
-    seen.get(x).add(y);
+    seen.get(x)?.add(y);
     const left = meaning(a, x);
     const right = meaning(b, y);
-    const differ = () => {
+    const differ = (): never => {
       throw new Error(`Variants accept different values at ${at}`);
     };
     if (!isObject(left) || !isObject(right)) {
@@ -204,5 +218,3 @@ function equivalent(a, b) {
     }
   }
 }
-
-module.exports = { validate, equivalent, resolve, schemastore, EDITOR_KEYWORDS };

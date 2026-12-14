@@ -5,12 +5,12 @@ import path from 'node:path';
 import { RAW } from './catalog.ts';
 import { coverage } from './coverage.ts';
 import { formatDocument, verifyFormat } from './format.ts';
-import { lenient } from './lenient.cjs';
+import { lenient } from './lenient.ts';
 import { minimize } from './minimize.ts';
 import { git } from './repo.ts';
-import { strict } from './strict.cjs';
+import { strict } from './strict.ts';
 import { recorded } from './upstream.ts';
-import { equivalent, validate } from './verify.cjs';
+import { equivalent, validate } from './verify.ts';
 
 // A JSON schema, or a part of one, as the generators build and rewrite it. Its keywords hold any JSON, and the code
 // reads them as it finds them, so their values are not narrowed.

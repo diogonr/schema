@@ -8,10 +8,10 @@ import { Ajv } from 'ajv';
 import { published } from '../lib/corpus.ts';
 import { regressions } from '../lib/coverage.ts';
 import { flag, metadata, nest, write } from '../lib/emit.ts';
-import { lenient } from '../lib/lenient.cjs';
+import { lenient } from '../lib/lenient.ts';
 import { fold, minimize } from '../lib/minimize.ts';
-import { strict } from '../lib/strict.cjs';
-import { equivalent, resolve, schemastore, validate } from '../lib/verify.cjs';
+import { strict } from '../lib/strict.ts';
+import { equivalent, resolve, schemastore, validate } from '../lib/verify.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 

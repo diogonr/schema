@@ -1,7 +1,8 @@
 // Rewrites what Ajv's strict mode, SchemaStore's default, refuses, without changing what a schema accepts.
 // https://ajv.js.org/strict-mode.html
-const { isObject, MAPS, LISTS, SINGLE } = require('./minimize.ts');
-const { schemastore } = require('./verify.cjs');
+import type { Schema } from './emit.ts';
+import { isObject, LISTS, MAPS, SINGLE } from './minimize.ts';
+import { schemastore } from './verify.ts';
 
 // What SchemaStore's validator knows: its keywords, and the formats it loads. Anything else fails its strict mode.
 const KEYWORDS = new Set(Object.keys(schemastore().RULES.keywords));
@@ -11,7 +12,7 @@ const FORMATS = new Set(Object.keys(schemastore().formats));
 const PROPERTIES_PER_GROUP = 500;
 
 // A deprecation message is no keyword SchemaStore declares: its text goes to the description, as its guide asks.
-function deprecation(out) {
+function deprecation(out: Schema): void {
   const message = out.deprecationMessage ?? out.markdownDeprecationMessage;
   if (typeof message !== 'string') return;
   out.deprecated = true;
@@ -20,7 +21,7 @@ function deprecation(out) {
 }
 
 // The keywords that check one type only.
-const OF = {
+const OF: Record<string, string[]> = {
   string: ['pattern', 'minLength', 'maxLength', 'format', 'contentEncoding', 'contentMediaType'],
   number: ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'],
   array: ['items', 'additionalItems', 'minItems', 'maxItems', 'uniqueItems', 'contains'],
@@ -37,11 +38,11 @@ const OF = {
 };
 // Applicators that check the same value as the schema they stand in.
 const SAME = new Set(['allOf', 'anyOf', 'oneOf', 'not', 'if', 'then', 'else']);
-const family = type => (type === 'integer' ? 'number' : type);
+const family = (type: string): string => (type === 'integer' ? 'number' : type);
 
 // Every value there is; an integer is a number.
 const ANY = ['null', 'boolean', 'number', 'string', 'array', 'object'];
-const compiles = pattern => {
+const compiles = (pattern: string): boolean => {
   try {
     return Boolean(new RegExp(pattern, 'u'));
   } catch {
@@ -50,18 +51,18 @@ const compiles = pattern => {
 };
 
 // Adds an `anyOf` without replacing one.
-function union(node, branches) {
+function union(node: Schema, branches: Schema[]): void {
   if (node.anyOf) node.allOf = [...(node.allOf || []), { anyOf: branches }];
   else node.anyOf = branches;
 }
 
-const allowed = (node, context) =>
+const allowed = (node: unknown, context: string[]): boolean =>
   !isObject(node) ||
   node.type === undefined ||
   [].concat(node.type).some(type => context.some(other => family(other) === family(type)));
 
 // `context` holds the types the schemas around the node allow.
-function strict(node, context = []) {
+export function strict(node: Schema, context: string[] = []): Schema {
   if (!isObject(node)) return node;
   const out = { ...node };
   deprecation(out);
@@ -78,7 +79,7 @@ function strict(node, context = []) {
   // A pattern only the unicode mode refuses says nothing a validator can use.
   if (typeof out.pattern === 'string' && !compiles(out.pattern)) delete out.pattern;
 
-  let types = [].concat(out.type ?? []);
+  let types: string[] = ([] as string[]).concat(out.type ?? []);
   // A keyword of a type the schema refuses checks nothing.
   if (types.length)
     for (const [type, keys] of Object.entries(OF))
@@ -89,7 +90,7 @@ function strict(node, context = []) {
   if (!nullable && (types.length > 1 || (!types.length && used.length && (context.length > 1 || !narrowed)))) {
     // One branch for each type the value may have, with the keywords that check it: none is ruled out.
     const branches = (types.length ? types : context.length ? context : ANY).map(type => {
-      const branch = { type };
+      const branch: Schema = { type };
       for (const key of OF[family(type)] || []) if (key in out) branch[key] = out[key];
       return branch;
     });
@@ -107,16 +108,16 @@ function strict(node, context = []) {
       delete out.patternProperties;
     }
   }
-  const undeclared = (out.required || []).filter(name => !Object.hasOwn(out.properties || {}, name));
+  const undeclared = (out.required || []).filter((name: string) => !Object.hasOwn(out.properties || {}, name));
   if (undeclared.length)
-    out.properties = { ...out.properties, ...Object.fromEntries(undeclared.map(name => [name, true])) };
+    out.properties = { ...out.properties, ...Object.fromEntries(undeclared.map((name: string) => [name, true])) };
 
   const inner = types.length ? types : context;
   for (const [key, value] of Object.entries(out)) {
     const around = SAME.has(key) ? inner : [];
     if (MAPS.has(key) || key === 'definitions')
       out[key] = Object.fromEntries(
-        Object.entries(value).map(([name, child]) => [name, Array.isArray(child) ? child : strict(child)]),
+        Object.entries<Schema>(value).map(([name, child]) => [name, Array.isArray(child) ? child : strict(child)]),
       );
     else if (Array.isArray(value) && (LISTS.has(key) || key === 'items')) {
       // A branch of a type the schema around it refuses never matches.
@@ -143,5 +144,3 @@ function strict(node, context = []) {
   }
   return out;
 }
-
-module.exports = { strict };
