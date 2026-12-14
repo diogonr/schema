@@ -7,6 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, download, github, emit, record } = require('../lib/schema.cjs');
 const { reader, tableItems } = require('./systemd/parsers.cjs');
+const oracle = require('./systemd/oracle.cjs');
 const { parse } = require('../lib/xml.cjs');
 
 const REPOSITORY = 'systemd/systemd';
@@ -198,12 +199,16 @@ function manReader() {
   // The section the last title named.
   let section;
 
+  // Key to the release that added it, from the entry's `<xi:include href="version-info.xml" xpointer="v252"/>`.
+  const since = new Map();
+
   function closeEntry() {
-    const { keys, paragraphs, section: under } = entries.pop();
+    const { keys, paragraphs, section: under, version } = entries.pop();
     const text = paragraphs.slice(0, 3).join('\n\n');
     for (const key of keys) {
       const id = under ? `${under}.${key}` : key;
       if (text && !found.has(id)) found.set(id, text);
+      if (version && !since.has(id)) since.set(id, version);
     }
   }
 
@@ -230,7 +235,9 @@ function manReader() {
     }
   }
 
-  function tag(name, closing, selfClosing) {
+  function tag(name, closing, selfClosing, attributes = {}) {
+    if (name === 'xi:include' && !closing && attributes.href === 'version-info.xml' && entries.length)
+      entries.at(-1).version ??= attributes.xpointer;
     if (name === 'varlistentry') {
       if (closing) closeEntry();
       else entries.push({ keys: [], paragraphs: [], section });
@@ -251,7 +258,7 @@ function manReader() {
     if (paragraph !== undefined && entries.length === paragraphDepth) paragraph += token;
   }
 
-  return { found, tag, text };
+  return { found, since, tag, text };
 }
 
 // Key to the first paragraphs of the <varlistentry> whose <term> names it. Under a title like "[Route] Section Options"
@@ -263,15 +270,17 @@ function describe(xml) {
   const feed = element => {
     // The reader does not take an empty <para> or <varname>, which the parser does not tell from `<x/>`.
     if (!element.children.length && (element.name === 'para' || element.name === 'varname')) return;
-    reader.tag(element.name, false, false);
+    reader.tag(element.name, false, false, element.attributes);
     for (const child of element.children) {
       if (typeof child === 'string') reader.text(child);
       else feed(child);
     }
     reader.tag(element.name, true, false);
   };
-  feed(parse(xml));
-  return reader.found;
+  const root = parse(xml);
+  feed(root);
+  // The descriptions, with the release each key appeared in and the section of the manual the page is in.
+  return Object.assign(reader.found, { since: reader.since, volume: root.first('manvolnum')?.line });
 }
 
 // What the parser of a key accepts. `read` gives what the parser's source says.
@@ -480,6 +489,137 @@ function checkTyped(service) {
     if (!holds(value(key) || {})) throw new Error(`Incomplete parser parse: ${key}`);
 }
 
+// What the value of a key is, by its parser. [Install] keys are read by install.c with generic parsers: the lists of
+// unit names among them are marked by theirs.
+const MARKS = {
+  unit: /^config_parse_(unit_deps|obsolete_unit_deps|unit_slice|socket_service|service_sockets|trigger_unit)$/,
+  command: /^config_parse_exec$/,
+  path: /^config_parse_(unit_path_printf|unit_path_strv_printf|namespace_path_strv|unit_env_file|bind_paths|pid_file|working_directory|unit_mounts_for|path_spec|unit_condition_path)$/,
+};
+const INSTALL_UNITS = /^config_parse_(strv|alias|also)$/;
+const mark = (section, parser) =>
+  section === 'Install'
+    ? INSTALL_UNITS.test(parser) && 'unit'
+    : Object.keys(MARKS).find(name => MARKS[name].test(parser));
+
+// Where the rules systemd showed are kept, by release: building and running it takes a while, and the record says
+// which rules it decided and which the parsers' source did.
+const RECORDS = path.join(__dirname, 'systemd/repeat');
+const recordFile = version => path.join(RECORDS, `${version}.json`);
+
+// Each key's rule and what decided it: `systemd` when a running systemd showed it (`systemd [Slice]` when a scope key
+// took the rule its Slice key showed), `source` when only the parser's C source gives it.
+const decidedFile = version => path.join(RECORDS, `${version}.decided.json`);
+function writeDecided(version, decided, formats) {
+  const published = Object.values(formats).flatMap(format =>
+    Object.entries(format.keys).flatMap(([key, entry]) => entry.scope.map(section => `${section}.${key}`)),
+  );
+  const keys = [...new Set(published)].sort();
+  const out = Object.fromEntries(keys.map(key => [key, { repeat: decided[key].rule, decided: decided[key].decided }]));
+  fs.writeFileSync(decidedFile(version), `${JSON.stringify(out, null, 2)}\n`);
+}
+
+// A scope is never read from a file, so its keys take the rule the same key has in these sections.
+const LIKE = { Scope: ['Slice', 'Service'] };
+
+// Section to key to parser of the unit files: the core table, and install.c's for [Install].
+async function unitTables(gperf, install) {
+  const table = keys(gperf);
+  const rows = install && keys(await tableItems(install)).Install;
+  if (rows) table.Install = rows;
+  return table;
+}
+
+// What systemd showed for each key of a unit's own section and of [Unit], `Section.Key` to the answer of
+// oracle.observe(). Read from the release's record, else asked of systemd and recorded.
+async function observed(version, table, schemas, { observe = oracle.observe, record = recordFile(version) } = {}) {
+  if (fs.existsSync(record)) return JSON.parse(fs.readFileSync(record, 'utf8')).observed;
+  if (observe === oracle.observe && !oracle.available())
+    throw new Error(`No ${path.relative(process.cwd(), record)} and no Docker to run systemd ${version} in`);
+  const cases = [];
+  const add = (type, section) => {
+    const properties = schemas[type]?.properties[section]?.properties || {};
+    for (const [key, { parser }] of table[section] || [])
+      if (properties[key])
+        cases.push({ id: `${section}.${key}`, type, section, key, parser, schema: properties[key].anyOf?.[0] });
+  };
+  add('service', 'Unit');
+  for (const [file, spec] of Object.entries(FILES)) if (spec.pages && !LIKE[spec.main]) add(file, spec.main);
+  const found = await observe(version, cases, { log: message => console.log(`systemd ${version}: ${message}`) });
+  const out = Object.fromEntries([...found].sort(([a], [b]) => (a < b ? -1 : 1)));
+  if (observe === oracle.observe) {
+    fs.mkdirSync(path.dirname(record), { recursive: true });
+    fs.writeFileSync(record, `${JSON.stringify({ version, observed: out }, null, 2)}\n`);
+  }
+  return out;
+}
+
+// The rule of each key of the unit files: what systemd showed where a pair of values showed it, else what the
+// parser's source reads. `Section.Key` to { rule, decided, systemd, source }.
+function rules(table, seen, read) {
+  const out = {};
+  for (const [section, entries] of Object.entries(table))
+    for (const [key, { parser }] of entries) {
+      const own = seen[`${section}.${key}`];
+      const like = (LIKE[section] || []).map(other => seen[`${other}.${key}`]).find(found => found?.repeat);
+      const shown = [own, like].find(found => found && found.repeat !== 'unclear');
+      const source = read.repeat(parser);
+      if (shown)
+        out[`${section}.${key}`] = {
+          rule: oracle.rule(shown),
+          decided: own ? 'systemd' : `systemd [${LIKE[section].find(other => seen[`${other}.${key}`] === like)}]`,
+          systemd: shown,
+          source,
+        };
+      else if (source) out[`${section}.${key}`] = { rule: source, decided: 'source', systemd: own, source };
+    }
+  return out;
+}
+
+// The format file of each unit type: its keys under the sections the schema gives them, with the rule, what the
+// value is, and where the manual describes the key and since which release.
+function unitFormats(version, table, decided, pages, schemas) {
+  const formats = {};
+  for (const [file, spec] of Object.entries(FILES)) {
+    if (!spec.pages || !schemas[file]) continue;
+    const keysOf = {};
+    for (const section of spec.sections) {
+      const properties = schemas[file].properties[section]?.properties || {};
+      for (const key of Object.keys(properties)) {
+        const found = decided[`${section}.${key}`];
+        if (!found) throw new Error(`No rule for ${file} [${section}] ${key}`);
+        const parser = table[section].get(key).parser;
+        const value = mark(section, parser);
+        const page = manPages(spec, section).find(name =>
+          [`${section}.${key}`, key].some(id => pages.get(name)?.has(id)),
+        );
+        const documented = page && pages.get(page);
+        const id = documented && [`${section}.${key}`, key].find(name => documented.has(name));
+        const since = documented?.since.get(id);
+        const entry = {
+          repeat: found.rule,
+          scope: [section],
+          ...(value && { 'x-value': value }),
+          ...(page && { 'x-docs': `${page}(${documented.volume || 5})#${key}=` }),
+          ...(since && { 'x-since': [since] }),
+        };
+        const before = keysOf[key];
+        if (before && before.repeat !== entry.repeat)
+          throw new Error(
+            `${file}: ${key} is ${before.repeat} in [${before.scope}] and ${entry.repeat} in [${section}]`,
+          );
+        keysOf[key] = before ? { ...before, scope: [...before.scope, section] } : entry;
+      }
+    }
+    formats[file] = {
+      syntax: 'systemd',
+      upstream: { url: `https://github.com/${REPOSITORY}/tree/${version}`, version },
+      keys: keysOf,
+    };
+  }
+  return formats;
+}
+
 async function main(version, out = path.join(__dirname, '../systemd')) {
   version ||= await latest();
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
@@ -501,10 +641,15 @@ async function main(version, out = path.join(__dirname, '../systemd')) {
     const counted = spec.pages ? sections[spec.main] : Object.values(sections).flat();
     counts.push(`${file} ${counted.length}`);
   }
-  emit(out, { schemas, version, source: `https://github.com/${REPOSITORY}/tree/${version}` });
+  const table = await unitTables(groups.core, code['src/shared/install.c']);
+  const decided = rules(table, await observed(version, table, schemas), read);
+  const pages = new Map(Object.entries(man).map(([name, xml]) => [name, describe(xml)]));
+  const formats = unitFormats(version, table, decided, pages, schemas);
+  writeDecided(version, decided, formats);
+  emit(out, { schemas, formats, version, source: `https://github.com/${REPOSITORY}/tree/${version}` });
   console.log(`systemd ${version}: ${counts.join(', ')} keys`);
 }
-module.exports = { convert, main, recent };
+module.exports = { convert, main, recent, unitTables, observed, rules, unitFormats, describe };
 if (require.main === module)
   main(process.argv[2]).catch(error => {
     console.error(error);

@@ -1,0 +1,4412 @@
+{
+  "version": "v262.2",
+  "observed": {
+    "Automount.DirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Automount.ExtraOptions": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Automount.TimeoutIdleSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Automount.Where": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.AllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.AllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.AmbientCapabilities": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.BindLogSockets": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.BindNetworkInterface": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Mount.BindPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.BindReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.CPUAffinity": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.CPUPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.CPUPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Mount.CPUQuota": {
+      "repeat": "last-wins",
+      "pair": ["10%", "20%"]
+    },
+    "Mount.CPUQuotaPeriodSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.CPUSchedulingPolicy": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.CPUSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.CPUSchedulingResetOnFork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.CPUSetPartition": {
+      "repeat": "last-wins",
+      "pair": ["member", "root"]
+    },
+    "Mount.CPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Mount.CacheDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.CacheDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.CacheDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.CacheDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.CapabilityBoundingSet": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.ConfigurationDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.ConfigurationDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.CoredumpFilter": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Mount.CoredumpReceive": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.DelegateNamespaces": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.DeviceAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null r", "/dev/zero w"]
+    },
+    "Mount.DirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.DisableControllers": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["cpu", "memory"]
+    },
+    "Mount.DynamicUser": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.Environment": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["A=1", "B=2"]
+    },
+    "Mount.EnvironmentFile": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.ExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.ExecSearchPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.ExtensionDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.ExtensionImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.FinalKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.ForceUnmount": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.Group": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Mount.IOAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.IODeviceLatencyTargetSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Mount.IODeviceWeight": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 10", "/dev/zero 20"]
+    },
+    "Mount.IOPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.IOPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Mount.IOReadBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Mount.IOReadIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Mount.IOSchedulingClass": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.IOSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.IOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Mount.IOWriteBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Mount.IOWriteIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Mount.IPAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.IPAddressAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Mount.IPAddressDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Mount.IPCNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.IPEgressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.IPIngressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.ImportCredential": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Mount.InaccessibleDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.InaccessiblePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.KeyringMode": {
+      "repeat": "last-wins",
+      "pair": ["inherit", "private"]
+    },
+    "Mount.KillMode": {
+      "repeat": "last-wins",
+      "pair": ["mixed", "none"]
+    },
+    "Mount.KillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Mount.LazyUnmount": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.LimitAS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitCORE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitCPU": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitDATA": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitFSIZE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitLOCKS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitMEMLOCK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitMSGQUEUE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitNICE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitNOFILE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitNPROC": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitRSS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitRTPRIO": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitRTTIME": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitSIGPENDING": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LimitSTACK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LockPersonality": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.LogExtraFields": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["A=1", "B=2"]
+    },
+    "Mount.LogFilterPatterns": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.LogLevelMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LogNamespace": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Mount.LogRateLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LogRateLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LogsDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.LogsDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.LogsDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.LogsDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MemoryDenyWriteExecute": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.MemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MemoryKSM": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.MemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MemoryMin": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MemoryPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MemoryPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Mount.MemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MemoryTHP": {
+      "repeat": "last-wins",
+      "pair": ["madvise", "system"]
+    },
+    "Mount.MemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.MountAPIVFS": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.MountImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa:/cc", "/bb:/dd"]
+    },
+    "Mount.NUMAMask": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.NUMAPolicy": {
+      "repeat": "last-wins",
+      "pair": ["default", "preferred"]
+    },
+    "Mount.NetworkNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.Nice": {
+      "repeat": "last-wins",
+      "pair": ["-19", "-18"]
+    },
+    "Mount.NoExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.NoNewPrivileges": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.OOMScoreAdjust": {
+      "repeat": "last-wins",
+      "pair": ["-999", "-998"]
+    },
+    "Mount.Options": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.PAMName": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.PassEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.PrivateDevices": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.PrivateIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.PrivateMounts": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.PrivateNetwork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.PrivateTmp": {
+      "repeat": "last-wins",
+      "pair": ["connected", "disconnected"]
+    },
+    "Mount.PrivateUsers": {
+      "repeat": "last-wins",
+      "pair": ["self", "identity"]
+    },
+    "Mount.ProtectClock": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.ProtectControlGroups": {
+      "repeat": "last-wins",
+      "pair": ["private", "strict"]
+    },
+    "Mount.ProtectHome": {
+      "repeat": "last-wins",
+      "pair": ["read-only", "tmpfs"]
+    },
+    "Mount.ProtectKernelLogs": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.ProtectKernelModules": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.ProtectKernelTunables": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.ProtectProc": {
+      "repeat": "last-wins",
+      "pair": ["invisible", "ptraceable"]
+    },
+    "Mount.ProtectSystem": {
+      "repeat": "last-wins",
+      "pair": ["full", "strict"]
+    },
+    "Mount.ReadOnlyDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.ReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.ReadWriteDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.ReadWriteOnly": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.ReadWritePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.RemoveIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.RestartKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Mount.RestrictAddressFamilies": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["AF_INET", "AF_UNIX"]
+    },
+    "Mount.RestrictFileSystems": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RestrictNetworkInterfaces": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RestrictRealtime": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.RestrictSUIDSGID": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.RootDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RootEphemeral": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.RootHash": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RootHashSignature": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RootImage": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RootImageOptions": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RootMStack": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RootVerity": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RuntimeDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.RuntimeDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.RuntimeDirectoryPreserve": {
+      "repeat": "last-wins",
+      "pair": ["restart", "on-success"]
+    },
+    "Mount.SELinuxContext": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.SendSIGHUP": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.SetLoginEnvironment": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.Slice": {
+      "repeat": "last-wins",
+      "pair": ["aa.slice", "bb.slice"]
+    },
+    "Mount.SloppyOptions": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.SmackProcessLabel": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.SocketBindAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.SocketBindDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.StandardInputData": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["0011", "0022"]
+    },
+    "Mount.StandardInputText": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.StartupAllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.StartupAllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Mount.StartupCPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Mount.StartupIOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Mount.StartupMemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.StartupMemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.StartupMemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.StartupMemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.StartupMemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.StateDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.StateDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.StateDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.StateDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.SupplementaryGroups": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Mount.SyslogFacility": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.SyslogIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.SyslogLevel": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.SystemCallArchitectures": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["x86-64", "arm64"]
+    },
+    "Mount.SystemCallErrorNumber": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.SystemCallFilter": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Mount.SystemCallLog": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Mount.TTYPath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.TTYReset": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.TTYVHangup": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.TTYVTDisallocate": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Mount.TasksMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.TemporaryFileSystem": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Mount.TimeoutCleanSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.TimeoutSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.TimerSlackNSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.Type": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.UMask": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Mount.UnsetEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.User": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Mount.UserNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.UtmpIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.WatchdogSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Mount.What": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.Where": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Mount.WorkingDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Path.DirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Path.DirectoryNotEmpty": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Path.MakeDirectory": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Path.PathChanged": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Path.PathExists": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Path.PathExistsGlob": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Path.PathModified": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Path.TriggerLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Path.TriggerLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["5s", "7s"]
+    },
+    "Path.Unit": {
+      "repeat": "first-wins",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Service.AllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.AllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.AmbientCapabilities": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.BindLogSockets": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.BindNetworkInterface": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Service.BindPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.BindReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.BusName": {
+      "repeat": "last-wins",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Service.CPUAffinity": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.CPUPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.CPUPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Service.CPUQuota": {
+      "repeat": "last-wins",
+      "pair": ["10%", "20%"]
+    },
+    "Service.CPUQuotaPeriodSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.CPUSchedulingPolicy": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.CPUSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.CPUSchedulingResetOnFork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.CPUSetPartition": {
+      "repeat": "last-wins",
+      "pair": ["member", "root"]
+    },
+    "Service.CPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Service.CacheDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.CacheDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.CacheDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.CacheDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.CapabilityBoundingSet": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.ConfigurationDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ConfigurationDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.CoredumpFilter": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Service.CoredumpReceive": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.Delegate": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["cpu", "memory"]
+    },
+    "Service.DelegateNamespaces": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.DelegateSubgroup": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Service.DeviceAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null r", "/dev/zero w"]
+    },
+    "Service.DisableControllers": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["cpu", "memory"]
+    },
+    "Service.DynamicUser": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.Environment": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["A=1", "B=2"]
+    },
+    "Service.EnvironmentFile": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecCondition": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.ExecReload": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecReloadPost": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecSearchPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecStart": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecStartPost": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecStartPre": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecStop": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExecStopPost": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ExtensionDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.ExtensionImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.FailureAction": {
+      "repeat": "last-wins",
+      "pair": ["exit-force", "reboot"]
+    },
+    "Service.FileDescriptorStoreMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.FileDescriptorStorePreserve": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Service.FinalKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.Group": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Service.IOAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.IODeviceLatencyTargetSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Service.IODeviceWeight": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 10", "/dev/zero 20"]
+    },
+    "Service.IOPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.IOPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Service.IOReadBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Service.IOReadIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Service.IOSchedulingClass": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.IOSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.IOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Service.IOWriteBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Service.IOWriteIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Service.IPAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.IPAddressAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Service.IPAddressDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Service.IPCNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.IPEgressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.IPIngressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ImportCredential": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Service.InaccessibleDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.InaccessiblePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.KeyringMode": {
+      "repeat": "last-wins",
+      "pair": ["inherit", "private"]
+    },
+    "Service.KillMode": {
+      "repeat": "last-wins",
+      "pair": ["mixed", "none"]
+    },
+    "Service.KillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Service.LUOSession": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.LimitAS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitCORE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitCPU": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitDATA": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitFSIZE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitLOCKS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitMEMLOCK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitMSGQUEUE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitNICE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitNOFILE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitNPROC": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitRSS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitRTPRIO": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitRTTIME": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitSIGPENDING": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LimitSTACK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LockPersonality": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.LogExtraFields": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["A=1", "B=2"]
+    },
+    "Service.LogFilterPatterns": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.LogLevelMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LogNamespace": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Service.LogRateLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LogRateLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LogsDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.LogsDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.LogsDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.LogsDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.ManagedOOMMemoryPressureDurationSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.ManagedOOMMemoryPressureLimit": {
+      "repeat": "last-wins",
+      "pair": ["10%", "20%"]
+    },
+    "Service.MemoryDenyWriteExecute": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.MemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.MemoryKSM": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.MemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.MemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.MemoryMin": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.MemoryPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.MemoryPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Service.MemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.MemoryTHP": {
+      "repeat": "last-wins",
+      "pair": ["madvise", "system"]
+    },
+    "Service.MemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.MountAPIVFS": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.MountImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa:/cc", "/bb:/dd"]
+    },
+    "Service.NUMAMask": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.NUMAPolicy": {
+      "repeat": "last-wins",
+      "pair": ["default", "preferred"]
+    },
+    "Service.NetworkNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.Nice": {
+      "repeat": "last-wins",
+      "pair": ["-19", "-18"]
+    },
+    "Service.NoExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.NoNewPrivileges": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.NonBlocking": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.NotifyAccess": {
+      "repeat": "last-wins",
+      "pair": ["exec", "all"]
+    },
+    "Service.OOMPolicy": {
+      "repeat": "last-wins",
+      "pair": ["continue", "stop"]
+    },
+    "Service.OOMRules": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.OOMScoreAdjust": {
+      "repeat": "last-wins",
+      "pair": ["-999", "-998"]
+    },
+    "Service.OpenFile": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.PAMName": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.PIDFile": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.PassEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.PrivateDevices": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.PrivateIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.PrivateMounts": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.PrivateNetwork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.PrivateTmp": {
+      "repeat": "last-wins",
+      "pair": ["connected", "disconnected"]
+    },
+    "Service.PrivateUsers": {
+      "repeat": "last-wins",
+      "pair": ["self", "identity"]
+    },
+    "Service.ProtectClock": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.ProtectControlGroups": {
+      "repeat": "last-wins",
+      "pair": ["private", "strict"]
+    },
+    "Service.ProtectHome": {
+      "repeat": "last-wins",
+      "pair": ["read-only", "tmpfs"]
+    },
+    "Service.ProtectKernelLogs": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.ProtectKernelModules": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.ProtectKernelTunables": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.ProtectProc": {
+      "repeat": "last-wins",
+      "pair": ["invisible", "ptraceable"]
+    },
+    "Service.ProtectSystem": {
+      "repeat": "last-wins",
+      "pair": ["full", "strict"]
+    },
+    "Service.ReadOnlyDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.ReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.ReadWriteDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.ReadWritePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.RebootArgument": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.ReloadSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Service.RemainAfterExit": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.RemoveIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.Restart": {
+      "repeat": "last-wins",
+      "pair": ["on-failure", "on-abnormal"]
+    },
+    "Service.RestartForceExitStatus": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.RestartKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Service.RestartMaxDelaySec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.RestartPreventExitStatus": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.RestartRandomizedDelaySec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.RestartSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.RestartSteps": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.RestrictAddressFamilies": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["AF_INET", "AF_UNIX"]
+    },
+    "Service.RestrictFileSystems": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RestrictNetworkInterfaces": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RestrictRealtime": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.RestrictSUIDSGID": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.RootDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RootDirectoryStartOnly": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.RootEphemeral": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.RootHash": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RootHashSignature": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RootImage": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RootImageOptions": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RootMStack": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RootVerity": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RuntimeDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.RuntimeDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.RuntimeDirectoryPreserve": {
+      "repeat": "last-wins",
+      "pair": ["restart", "on-success"]
+    },
+    "Service.RuntimeMaxSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.RuntimeRandomizedExtraSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.SELinuxContext": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.SendSIGHUP": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.SetLoginEnvironment": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.Slice": {
+      "repeat": "last-wins",
+      "pair": ["aa.slice", "bb.slice"]
+    },
+    "Service.SmackProcessLabel": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.SocketBindAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.SocketBindDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.Sockets": {
+      "repeat": "append",
+      "pair": ["aa.socket", "bb.socket"]
+    },
+    "Service.StandardInputData": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["0011", "0022"]
+    },
+    "Service.StandardInputText": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.StartLimitAction": {
+      "repeat": "last-wins",
+      "pair": ["exit-force", "reboot"]
+    },
+    "Service.StartLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StartLimitInterval": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StartupAllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.StartupAllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.StartupCPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Service.StartupIOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Service.StartupMemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StartupMemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StartupMemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StartupMemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StartupMemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StateDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.StateDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.StateDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.StateDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.SuccessExitStatus": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Service.SupplementaryGroups": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Service.SyslogFacility": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.SyslogIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.SyslogLevel": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.SystemCallArchitectures": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["x86-64", "arm64"]
+    },
+    "Service.SystemCallErrorNumber": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.SystemCallFilter": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Service.SystemCallLog": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Service.TTYPath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.TTYReset": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.TTYVHangup": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.TTYVTDisallocate": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Service.TasksMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.TemporaryFileSystem": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Service.TimeoutAbortSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.TimeoutCleanSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.TimeoutSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.TimeoutStartSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.TimeoutStopSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.TimerSlackNSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.Type": {
+      "repeat": "last-wins",
+      "pair": ["simple", "forking"]
+    },
+    "Service.UMask": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Service.USBFunctionDescriptors": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.USBFunctionStrings": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.UnsetEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.User": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Service.UserNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.UtmpIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Service.WatchdogSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Service.WorkingDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Slice.ActivatingConcurrencyMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.AllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Slice.AllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Slice.BindNetworkInterface": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Slice.CPUPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.CPUPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Slice.CPUQuota": {
+      "repeat": "last-wins",
+      "pair": ["10%", "20%"]
+    },
+    "Slice.CPUQuotaPeriodSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.CPUSetPartition": {
+      "repeat": "last-wins",
+      "pair": ["member", "root"]
+    },
+    "Slice.CPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Slice.ConcurrencyHardMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.ConcurrencySoftMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.CoredumpReceive": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Slice.DeviceAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null r", "/dev/zero w"]
+    },
+    "Slice.DisableControllers": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["cpu", "memory"]
+    },
+    "Slice.IOAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Slice.IODeviceLatencyTargetSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Slice.IODeviceWeight": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 10", "/dev/zero 20"]
+    },
+    "Slice.IOPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.IOPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Slice.IOReadBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Slice.IOReadIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Slice.IOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Slice.IOWriteBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Slice.IOWriteIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Slice.IPAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Slice.IPAddressAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Slice.IPAddressDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Slice.IPEgressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Slice.IPIngressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Slice.ManagedOOMMemoryPressureDurationSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.ManagedOOMMemoryPressureLimit": {
+      "repeat": "last-wins",
+      "pair": ["10%", "20%"]
+    },
+    "Slice.MemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.MemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.MemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.MemoryMin": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.MemoryPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.MemoryPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Slice.MemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.MemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.OOMRules": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Slice.RestrictNetworkInterfaces": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Slice.SocketBindAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Slice.SocketBindDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Slice.StartupAllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Slice.StartupAllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Slice.StartupCPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Slice.StartupIOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Slice.StartupMemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.StartupMemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.StartupMemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.StartupMemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.StartupMemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Slice.TasksMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.Accept": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.AllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.AllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.AmbientCapabilities": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.Backlog": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.BindIPv6Only": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Socket.BindLogSockets": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.BindNetworkInterface": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.BindPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.BindReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.BindToDevice": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.Broadcast": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.CPUAffinity": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.CPUPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.CPUPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Socket.CPUQuota": {
+      "repeat": "last-wins",
+      "pair": ["10%", "20%"]
+    },
+    "Socket.CPUQuotaPeriodSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.CPUSchedulingPolicy": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.CPUSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.CPUSchedulingResetOnFork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.CPUSetPartition": {
+      "repeat": "last-wins",
+      "pair": ["member", "root"]
+    },
+    "Socket.CPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Socket.CacheDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.CacheDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.CacheDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.CacheDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.CapabilityBoundingSet": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.ConfigurationDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ConfigurationDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.CoredumpFilter": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.CoredumpReceive": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.DeferAcceptSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.DeferTriggerMaxSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.DelegateNamespaces": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.DeviceAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null r", "/dev/zero w"]
+    },
+    "Socket.DirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.DisableControllers": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["cpu", "memory"]
+    },
+    "Socket.DynamicUser": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.Environment": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["A=1", "B=2"]
+    },
+    "Socket.EnvironmentFile": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.ExecSearchPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ExecStartPost": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ExecStartPre": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ExecStopPost": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ExecStopPre": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ExtensionDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.ExtensionImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.FileDescriptorName": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.FinalKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.FlushPending": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.FreeBind": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.Group": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.IOAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.IODeviceLatencyTargetSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Socket.IODeviceWeight": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 10", "/dev/zero 20"]
+    },
+    "Socket.IOPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.IOPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Socket.IOReadBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Socket.IOReadIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Socket.IOSchedulingClass": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.IOSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.IOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Socket.IOWriteBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Socket.IOWriteIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Socket.IPAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.IPAddressAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Socket.IPAddressDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Socket.IPCNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.IPEgressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.IPIngressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.IPTOS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.IPTTL": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.ImportCredential": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Socket.InaccessibleDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.InaccessiblePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.KeepAlive": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.KeepAliveIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.KeepAliveProbes": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.KeepAliveTimeSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.KeyringMode": {
+      "repeat": "last-wins",
+      "pair": ["inherit", "private"]
+    },
+    "Socket.KillMode": {
+      "repeat": "last-wins",
+      "pair": ["mixed", "none"]
+    },
+    "Socket.KillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Socket.LimitAS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitCORE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitCPU": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitDATA": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitFSIZE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitLOCKS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitMEMLOCK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitMSGQUEUE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitNICE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitNOFILE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitNPROC": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitRSS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitRTPRIO": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitRTTIME": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitSIGPENDING": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LimitSTACK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.ListenDatagram": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ListenFIFO": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ListenMessageQueue": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ListenNetlink": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.ListenSequentialPacket": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ListenSpecial": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ListenStream": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.ListenUSBFunction": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.LockPersonality": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.LogExtraFields": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["A=1", "B=2"]
+    },
+    "Socket.LogFilterPatterns": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.LogLevelMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LogNamespace": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.LogRateLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LogRateLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LogsDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.LogsDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.LogsDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.LogsDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.Mark": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MaxConnections": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MaxConnectionsPerSource": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MemoryDenyWriteExecute": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.MemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MemoryKSM": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.MemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MemoryMin": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MemoryPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MemoryPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Socket.MemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MemoryTHP": {
+      "repeat": "last-wins",
+      "pair": ["madvise", "system"]
+    },
+    "Socket.MemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MessageQueueMaxMessages": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MessageQueueMessageSize": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.MountAPIVFS": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.MountImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa:/cc", "/bb:/dd"]
+    },
+    "Socket.NUMAMask": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.NUMAPolicy": {
+      "repeat": "last-wins",
+      "pair": ["default", "preferred"]
+    },
+    "Socket.NetworkNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.Nice": {
+      "repeat": "last-wins",
+      "pair": ["-19", "-18"]
+    },
+    "Socket.NoDelay": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.NoExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.NoNewPrivileges": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.OOMScoreAdjust": {
+      "repeat": "last-wins",
+      "pair": ["-999", "-998"]
+    },
+    "Socket.PAMName": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.PassCredentials": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PassEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.PassFileDescriptorsToExec": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PassPIDFD": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PassPacketInfo": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PassSecurity": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PipeSize": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.PollLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.PollLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["5s", "7s"]
+    },
+    "Socket.Priority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.PrivateDevices": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PrivateIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PrivateMounts": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PrivateNetwork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.PrivateTmp": {
+      "repeat": "last-wins",
+      "pair": ["connected", "disconnected"]
+    },
+    "Socket.PrivateUsers": {
+      "repeat": "last-wins",
+      "pair": ["self", "identity"]
+    },
+    "Socket.ProtectClock": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.ProtectControlGroups": {
+      "repeat": "last-wins",
+      "pair": ["private", "strict"]
+    },
+    "Socket.ProtectHome": {
+      "repeat": "last-wins",
+      "pair": ["read-only", "tmpfs"]
+    },
+    "Socket.ProtectKernelLogs": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.ProtectKernelModules": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.ProtectKernelTunables": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.ProtectProc": {
+      "repeat": "last-wins",
+      "pair": ["invisible", "ptraceable"]
+    },
+    "Socket.ProtectSystem": {
+      "repeat": "last-wins",
+      "pair": ["full", "strict"]
+    },
+    "Socket.ReadOnlyDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.ReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.ReadWriteDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.ReadWritePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.ReceiveBuffer": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.RemoveIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.RemoveOnStop": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.RestartKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Socket.RestrictAddressFamilies": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["AF_INET", "AF_UNIX"]
+    },
+    "Socket.RestrictFileSystems": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RestrictNetworkInterfaces": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RestrictRealtime": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.RestrictSUIDSGID": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.ReusePort": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.RootDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RootEphemeral": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.RootHash": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RootHashSignature": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RootImage": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RootImageOptions": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RootMStack": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RootVerity": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RuntimeDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.RuntimeDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.RuntimeDirectoryPreserve": {
+      "repeat": "last-wins",
+      "pair": ["restart", "on-success"]
+    },
+    "Socket.SELinuxContext": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.SendBuffer": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.SendSIGHUP": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.Service": {
+      "repeat": "last-wins",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Socket.SetLoginEnvironment": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.Slice": {
+      "repeat": "last-wins",
+      "pair": ["aa.slice", "bb.slice"]
+    },
+    "Socket.SmackLabel": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.SmackLabelIPIn": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.SmackLabelIPOut": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.SmackProcessLabel": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.SocketBindAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.SocketBindDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.SocketGroup": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.SocketMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.SocketUser": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.StandardInputData": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["0011", "0022"]
+    },
+    "Socket.StandardInputText": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.StartupAllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.StartupAllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Socket.StartupCPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Socket.StartupIOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Socket.StartupMemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.StartupMemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.StartupMemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.StartupMemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.StartupMemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.StateDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.StateDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.StateDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.StateDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.SupplementaryGroups": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Socket.Symlinks": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.SyslogFacility": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.SyslogIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.SyslogLevel": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.SystemCallArchitectures": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["x86-64", "arm64"]
+    },
+    "Socket.SystemCallErrorNumber": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.SystemCallFilter": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Socket.SystemCallLog": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Socket.TCPCongestion": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.TTYPath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.TTYReset": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.TTYVHangup": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.TTYVTDisallocate": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.TasksMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.TemporaryFileSystem": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Socket.TimeoutCleanSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.TimeoutSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.TimerSlackNSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.Transparent": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Socket.TriggerLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.TriggerLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["5s", "7s"]
+    },
+    "Socket.UMask": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Socket.UnsetEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.User": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Socket.UserNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.UtmpIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.WatchdogSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Socket.WorkingDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Socket.Writable": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.AllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.AllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.AmbientCapabilities": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.BindLogSockets": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.BindNetworkInterface": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Swap.BindPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.BindReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.CPUAffinity": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.CPUPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.CPUPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Swap.CPUQuota": {
+      "repeat": "last-wins",
+      "pair": ["10%", "20%"]
+    },
+    "Swap.CPUQuotaPeriodSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.CPUSchedulingPolicy": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.CPUSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.CPUSchedulingResetOnFork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.CPUSetPartition": {
+      "repeat": "last-wins",
+      "pair": ["member", "root"]
+    },
+    "Swap.CPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Swap.CacheDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.CacheDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.CacheDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.CacheDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.CapabilityBoundingSet": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.ConfigurationDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.ConfigurationDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.CoredumpFilter": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Swap.CoredumpReceive": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.DelegateNamespaces": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.DeviceAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null r", "/dev/zero w"]
+    },
+    "Swap.DisableControllers": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["cpu", "memory"]
+    },
+    "Swap.DynamicUser": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.Environment": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["A=1", "B=2"]
+    },
+    "Swap.EnvironmentFile": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.ExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.ExecSearchPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.ExtensionDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.ExtensionImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.FinalKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.Group": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Swap.IOAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.IODeviceLatencyTargetSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Swap.IODeviceWeight": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/dev/null 10", "/dev/zero 20"]
+    },
+    "Swap.IOPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.IOPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Swap.IOReadBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Swap.IOReadIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Swap.IOSchedulingClass": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.IOSchedulingPriority": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.IOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Swap.IOWriteBandwidthMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Swap.IOWriteIOPSMax": {
+      "repeat": "append",
+      "resets": true,
+      "keyed": "last-wins",
+      "pair": ["/dev/null 1M", "/dev/zero 2M"]
+    },
+    "Swap.IPAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.IPAddressAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Swap.IPAddressDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "Swap.IPCNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.IPEgressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.IPIngressFilterPath": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.ImportCredential": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Swap.InaccessibleDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.InaccessiblePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.KeyringMode": {
+      "repeat": "last-wins",
+      "pair": ["inherit", "private"]
+    },
+    "Swap.KillMode": {
+      "repeat": "last-wins",
+      "pair": ["mixed", "none"]
+    },
+    "Swap.KillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Swap.LimitAS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitCORE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitCPU": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitDATA": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitFSIZE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitLOCKS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitMEMLOCK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitMSGQUEUE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitNICE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitNOFILE": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitNPROC": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitRSS": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitRTPRIO": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitRTTIME": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitSIGPENDING": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LimitSTACK": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LockPersonality": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.LogExtraFields": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["A=1", "B=2"]
+    },
+    "Swap.LogFilterPatterns": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.LogLevelMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LogNamespace": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Swap.LogRateLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LogRateLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LogsDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.LogsDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.LogsDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.LogsDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MemoryDenyWriteExecute": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.MemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MemoryKSM": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.MemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MemoryMin": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MemoryPressureThresholdSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MemoryPressureWatch": {
+      "repeat": "last-wins",
+      "pair": ["no", "yes"]
+    },
+    "Swap.MemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MemoryTHP": {
+      "repeat": "last-wins",
+      "pair": ["madvise", "system"]
+    },
+    "Swap.MemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.MountAPIVFS": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.MountImages": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa:/cc", "/bb:/dd"]
+    },
+    "Swap.NUMAMask": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.NUMAPolicy": {
+      "repeat": "last-wins",
+      "pair": ["default", "preferred"]
+    },
+    "Swap.NetworkNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.Nice": {
+      "repeat": "last-wins",
+      "pair": ["-19", "-18"]
+    },
+    "Swap.NoExecPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.NoNewPrivileges": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.OOMScoreAdjust": {
+      "repeat": "last-wins",
+      "pair": ["-999", "-998"]
+    },
+    "Swap.Options": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.PAMName": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.PassEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.Priority": {
+      "repeat": "last-wins",
+      "pair": ["0", "1"]
+    },
+    "Swap.PrivateDevices": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.PrivateIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.PrivateMounts": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.PrivateNetwork": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.PrivateTmp": {
+      "repeat": "last-wins",
+      "pair": ["connected", "disconnected"]
+    },
+    "Swap.PrivateUsers": {
+      "repeat": "last-wins",
+      "pair": ["self", "identity"]
+    },
+    "Swap.ProtectClock": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.ProtectControlGroups": {
+      "repeat": "last-wins",
+      "pair": ["private", "strict"]
+    },
+    "Swap.ProtectHome": {
+      "repeat": "last-wins",
+      "pair": ["read-only", "tmpfs"]
+    },
+    "Swap.ProtectKernelLogs": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.ProtectKernelModules": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.ProtectKernelTunables": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.ProtectProc": {
+      "repeat": "last-wins",
+      "pair": ["invisible", "ptraceable"]
+    },
+    "Swap.ProtectSystem": {
+      "repeat": "last-wins",
+      "pair": ["full", "strict"]
+    },
+    "Swap.ReadOnlyDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.ReadOnlyPaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.ReadWriteDirectories": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.ReadWritePaths": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.RemoveIPC": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.RestartKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Swap.RestrictAddressFamilies": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["AF_INET", "AF_UNIX"]
+    },
+    "Swap.RestrictFileSystems": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RestrictNetworkInterfaces": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RestrictRealtime": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.RestrictSUIDSGID": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.RootDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RootEphemeral": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.RootHash": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RootHashSignature": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RootImage": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RootImageOptions": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RootMStack": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RootVerity": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RuntimeDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.RuntimeDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.RuntimeDirectoryPreserve": {
+      "repeat": "last-wins",
+      "pair": ["restart", "on-success"]
+    },
+    "Swap.SELinuxContext": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.SendSIGHUP": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.SetLoginEnvironment": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.Slice": {
+      "repeat": "last-wins",
+      "pair": ["aa.slice", "bb.slice"]
+    },
+    "Swap.SmackProcessLabel": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.SocketBindAllow": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.SocketBindDeny": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.StandardInputData": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["0011", "0022"]
+    },
+    "Swap.StandardInputText": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.StartupAllowedCPUs": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.StartupAllowedMemoryNodes": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Swap.StartupCPUWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Swap.StartupIOWeight": {
+      "repeat": "last-wins",
+      "pair": ["2", "3"]
+    },
+    "Swap.StartupMemoryHigh": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.StartupMemoryLow": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.StartupMemoryMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.StartupMemorySwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.StartupMemoryZSwapMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.StateDirectory": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.StateDirectoryAccounting": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.StateDirectoryMode": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.StateDirectoryQuota": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.SupplementaryGroups": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["aa", "bb"]
+    },
+    "Swap.SyslogFacility": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.SyslogIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.SyslogLevel": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.SystemCallArchitectures": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["x86-64", "arm64"]
+    },
+    "Swap.SystemCallErrorNumber": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.SystemCallFilter": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Swap.SystemCallLog": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["@clock", "@cpu-emulation"]
+    },
+    "Swap.TTYPath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.TTYReset": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.TTYVHangup": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.TTYVTDisallocate": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Swap.TasksMax": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.TemporaryFileSystem": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/aa", "/bb"]
+    },
+    "Swap.TimeoutCleanSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.TimeoutSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.TimerSlackNSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.UMask": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Swap.UnsetEnvironment": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.User": {
+      "repeat": "last-wins",
+      "pair": ["aa", "bb"]
+    },
+    "Swap.UserNamespacePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.UtmpIdentifier": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.WatchdogSignal": {
+      "repeat": "last-wins",
+      "pair": ["0011", "0022"]
+    },
+    "Swap.What": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Swap.WorkingDirectory": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Timer.AccuracySec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Timer.DeferReactivation": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Timer.FixedRandomDelay": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Timer.OnActiveSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Timer.OnBootSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Timer.OnCalendar": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["*-*-* 01:00:00", "*-*-* 02:00:00"]
+    },
+    "Timer.OnClockChange": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Timer.OnStartupSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Timer.OnTimezoneChange": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Timer.OnUnitActiveSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Timer.OnUnitInactiveSec": {
+      "repeat": "append",
+      "resets": true,
+      "pair": ["1", "2"]
+    },
+    "Timer.Persistent": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Timer.RandomizedDelaySec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Timer.RandomizedOffsetSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Timer.Unit": {
+      "repeat": "first-wins",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Timer.WakeSystem": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.After": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.AllowIsolate": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.Before": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.BindTo": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.BindsTo": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.Conflicts": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.Description": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Unit.FailureAction": {
+      "repeat": "last-wins",
+      "pair": ["exit-force", "reboot"]
+    },
+    "Unit.FailureActionExitStatus": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Unit.IgnoreOnIsolate": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.JobRunningTimeoutSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Unit.JobTimeoutAction": {
+      "repeat": "last-wins",
+      "pair": ["exit-force", "reboot"]
+    },
+    "Unit.JobTimeoutRebootArgument": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Unit.JobTimeoutSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Unit.JoinsNamespaceOf": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.OnFailure": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.OnFailureIsolate": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.OnFailureJobMode": {
+      "repeat": "last-wins",
+      "pair": ["fail", "lenient"]
+    },
+    "Unit.OnSuccess": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.OnSuccessJobMode": {
+      "repeat": "last-wins",
+      "pair": ["replace", "replace-irreversibly"]
+    },
+    "Unit.PartOf": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.PropagateReloadFrom": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.PropagateReloadTo": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.PropagatesReloadTo": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.PropagatesStopTo": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.RebootArgument": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Unit.RefuseManualStart": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.RefuseManualStop": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.ReloadPropagatedFrom": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.Requires": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.RequiresMountsFor": {
+      "repeat": "append",
+      "pair": ["/aa", "/bb"]
+    },
+    "Unit.RequiresOverridable": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.Requisite": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.RequisiteOverridable": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.SourcePath": {
+      "repeat": "last-wins",
+      "pair": ["/bin/true a", "/bin/true b"]
+    },
+    "Unit.StartLimitAction": {
+      "repeat": "last-wins",
+      "pair": ["exit-force", "reboot"]
+    },
+    "Unit.StartLimitBurst": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Unit.StartLimitInterval": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Unit.StartLimitIntervalSec": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Unit.StopPropagatedFrom": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.StopWhenUnneeded": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.SuccessAction": {
+      "repeat": "last-wins",
+      "pair": ["exit-force", "reboot"]
+    },
+    "Unit.SuccessActionExitStatus": {
+      "repeat": "last-wins",
+      "pair": ["1", "2"]
+    },
+    "Unit.SurviveFinalKillSignal": {
+      "repeat": "last-wins",
+      "pair": ["yes", "no"]
+    },
+    "Unit.Upholds": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.Wants": {
+      "repeat": "append",
+      "pair": ["aa.service", "bb.service"]
+    },
+    "Unit.WantsMountsFor": {
+      "repeat": "append",
+      "pair": ["/aa", "/bb"]
+    }
+  }
+}

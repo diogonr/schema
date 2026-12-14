@@ -662,9 +662,56 @@ async function reader(files) {
     const type = labelled.get(parser);
     return type && { type };
   }
+  // How lines that repeat a key combine, as its parser's source reads: `append` where a line adds to a list or a set,
+  // `append-empty-resets` where an empty one also clears it, `last-wins` otherwise. Only a first guess: the running
+  // systemd decides (oracle.cjs), and this answers for the keys it cannot try. Undefined for an unknown parser.
+  function repeat(parser, seen = new Set()) {
+    if (seen.has(parser)) return;
+    seen.add(parser);
+    // The parsers a macro makes store one value.
+    if (source.parsers.has(parser)) return 'last-wins';
+    const all = source.functions.get(parser);
+    if (!all) return;
+    const found = all.find(({ file }) => /^src\/(?:core|shared)\//.test(file)) || all[0];
+    const code = found.code();
+    const rvalue = found.params[found.params.indexOf('rvalue')] || 'rvalue';
+    const calls = [...descendants(code)].filter(node => node.type === 'call_expression' && !logs(node));
+    const names = calls.map(callee).filter(Boolean);
+    const appends = names.some(name => APPENDS.test(name));
+    // A parser that hands the value to another one combines lines as that one does.
+    const handed = [...new Set(names.filter(name => name.startsWith('config_parse_') && name !== parser))];
+    if (!appends && handed.length === 1) return repeat(handed[0], seen);
+    if (!appends) return 'last-wins';
+    // `if (isempty(rvalue)) { … }`: a branch that frees, clears or assigns resets what earlier lines added.
+    const resets = calls
+      .filter(
+        call => callee(call) === 'isempty' && call.childForFieldName('arguments').namedChildren[0]?.text === rvalue,
+      )
+      .map(call => {
+        let node = call.parent;
+        while (node && node.type !== 'if_statement' && node.type !== 'compound_statement') node = node.parent;
+        return node?.type === 'if_statement' ? node.childForFieldName('consequence') : undefined;
+      })
+      .filter(Boolean)
+      .some(branch =>
+        [...descendants(branch)].some(
+          node =>
+            node.type === 'assignment_expression' ||
+            (node.type === 'call_expression' && !logs(node) && RESETS.test(callee(node) || '')),
+        ),
+      );
+    return resets ? 'append-empty-resets' : 'append';
+  }
+
   // `used` lists the files the answers so far came from.
-  return Object.assign(parserSchema, { used });
+  return Object.assign(parserSchema, { used, repeat });
 }
+
+// Calls that add one more item to what earlier lines stored.
+const APPENDS =
+  /^(?:strv_(?:extend|push|consume|env_merge|env_replace)\w*|(?:ordered_)?(?:set|hashmap)_(?:ensure_)?(?:put|consume)\w*|LIST_(?:APPEND|PREPEND|INSERT_AFTER)|GREEDY_REALLOC\w*|\w+_append\w*|cpu_set_add\w*|bitmap_set|unit_add_(?:two_)?dependenc\w*|set_merge)$/;
+// Calls that drop what earlier lines stored.
+const RESETS = /free|clear|reset|_done$|unset|_zero|empty/;
 
 // A row of a ConfigTableItem array, `{ "Sleep", "AllowSuspend", config_parse_tristate, 0, &x }`: the section, the key,
 // the parser and its first argument. A comment may stand before the parser.
