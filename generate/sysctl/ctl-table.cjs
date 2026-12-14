@@ -301,4 +301,4 @@ function read(files) {
   return keys;
 }
 
-module.exports = { read, evaluate };
+module.exports = { read, evaluate, uncomment, closing, split };
