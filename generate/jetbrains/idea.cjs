@@ -1,7 +1,0 @@
-// idea: see ../jetbrains.cjs.
-const path = require('node:path');
-const jetbrains = require('../jetbrains.cjs');
-
-const main = (version, out = path.join(__dirname, '../../jetbrains/idea')) => jetbrains.main('IIU', version, out);
-module.exports = { main };
-if (require.main === module) main(process.argv[2]);
