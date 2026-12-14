@@ -159,6 +159,21 @@ test('verify: rejects invalid schemas, dangling references and variants that dis
     /differ|different/,
   );
   assert.throws(() => equivalent(full, { $schema, properties: {} }), /different/);
+  // One schema of `allOf` beside a type, and one branch of `anyOf` holding both, accept the same.
+  const a = { type: 'string' };
+  equivalent(
+    { $schema, properties: { x: { type: 'object', allOf: [{ properties: { a } }] } } },
+    { $schema, properties: { x: { anyOf: [{ type: 'object', properties: { a } }] } } },
+  );
+  // `additionalProperties` judges only the names listed beside it: split from them, it refuses more.
+  assert.throws(
+    () =>
+      equivalent(
+        { $schema, properties: { x: { additionalProperties: false, allOf: [{ properties: { a } }] } } },
+        { $schema, properties: { x: { additionalProperties: false, properties: { a } } } },
+      ),
+    /different/,
+  );
 });
 
 test('published schemas: valid offline, and each lean variant accepts what its full one does', () => {
@@ -178,10 +193,15 @@ test('published schemas: valid offline, and each lean variant accepts what its f
       if (variants.nested) validate(strict(lenient(load('nested'))));
       equivalent(full, lean);
       if (variants.nested) {
-        const raw = load('full');
+        const loaded = load('full');
+        // A root without a type is written as one branch per type, its keys in the object branch.
+        const raw =
+          loaded.properties || loaded.allOf
+            ? loaded
+            : loaded.anyOf?.find(branch => branch.type === 'object' && (branch.properties || branch.allOf)) || loaded;
         // Properties past a few hundred are split into groups under `allOf`.
         const full = {
-          ...raw,
+          ...loaded,
           properties: Object.assign({}, raw.properties, ...(raw.allOf || []).map(branch => branch.properties)),
         };
         // Each leaf names its key in `$comment`, or in `x-path` in files built before.
