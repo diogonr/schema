@@ -1243,6 +1243,8 @@ int config_parse_x(const char *rvalue) {
   assert.throws(() => enumOf('')('config_parse_x'), /Unknown enum/);
   const computed = 'static const char *const x_table[] = { name() };\nDEFINE_STRING_TABLE_LOOKUP(x, X);\n';
   assert.throws(() => enumOf(computed)('config_parse_x'), /Unknown entry/);
+});
+
 test('git: takes types, values and ranges from the C source', () => {
   const { read } = require('../generate/git/source.cjs');
   const source = read({

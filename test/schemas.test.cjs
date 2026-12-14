@@ -4,6 +4,8 @@ const { minimize, fold } = require('../lib/minimize.cjs');
 const { flag } = require('../lib/schema.cjs');
 const { validate, equivalent, resolve } = require('../lib/verify.cjs');
 const { published } = require('../lib/corpus.cjs');
+const { strict } = require('../lib/strict.cjs');
+const { lenient } = require('../lib/lenient.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -107,8 +109,8 @@ test('nest: splits dotted keys and keeps a value that is also a parent under _',
     properties: { 'a.b': { type: 'boolean' }, 'a.b.c': { type: 'string' } },
   });
   const b = nested.properties.a.properties.b;
-  assert.deepEqual(b.properties._, { type: 'boolean', 'x-path': 'a.b' });
-  assert.deepEqual(b.properties.c, { type: 'string', 'x-path': 'a.b.c' });
+  assert.deepEqual(b.properties._, { type: 'boolean', $comment: 'a.b' });
+  assert.deepEqual(b.properties.c, { type: 'string', $comment: 'a.b.c' });
 });
 
 test('nest: a closed schema with patterns is opened when they are dropped', () => {
@@ -135,7 +137,7 @@ test('minimize: inlines the metaschema, and refuses other references out of the 
     ]),
     'r',
   );
-  validate(out);
+  validate(strict(out));
   const accepts = new Ajv({ strict: false }).compile(out);
   assert.equal(accepts({ schema: { type: 'string' } }), true);
   assert.equal(accepts({ schema: { type: 'nothing' } }), false);
@@ -164,11 +166,26 @@ test('published schemas: valid offline, and each lean variant accepts what its f
   assert.ok(all.length > 50);
   for (const { app, name, variants } of all) {
     const load = variant => JSON.parse(fs.readFileSync(variants[variant], 'utf8'));
+    // Both variants as `write` makes them from the full schema now, so a file published before a change of the build
+    // is checked as its next build will be.
+    const url = `file:///${name}`;
+    const open = new Map([[url, lenient(load('full'))]]);
+    const prefix = `${app}_${name}`;
     try {
-      for (const variant of Object.keys(variants)) validate(load(variant));
-      equivalent(load('full'), load('lean'));
+      const full = strict(minimize(open, url, { docs: true, prefix }));
+      const lean = strict(minimize(open, url, { docs: false, prefix }));
+      for (const schema of [full, lean]) validate(schema);
+      if (variants.nested) validate(strict(lenient(load('nested'))));
+      equivalent(full, lean);
       if (variants.nested) {
-        const full = load('full');
+        const raw = load('full');
+        // Properties past a few hundred are split into groups under `allOf`.
+        const full = {
+          ...raw,
+          properties: Object.assign({}, raw.properties, ...(raw.allOf || []).map(branch => branch.properties)),
+        };
+        // Each leaf names its key in `$comment`, or in `x-path` in files built before.
+        const keyOf = node => node.$comment ?? node['x-path'];
         // git's keys are listed a second time in lower case.
         const members = node => {
           const names = Object.keys(node.properties || {});
@@ -177,18 +194,17 @@ test('published schemas: valid offline, and each lean variant accepts what its f
           );
         };
         const walk = node => {
-          if (node['x-path'] !== undefined) {
+          if (keyOf(node) !== undefined) {
             const value = resolve(
               full,
-              `#/properties/${encodeURIComponent(node['x-path'].replace(/~/g, '~0').replace(/\//g, '~1'))}`,
+              `#/properties/${encodeURIComponent(keyOf(node).replace(/~/g, '~0').replace(/\//g, '~1'))}`,
             );
-            const { 'x-path': key, ...rest } = node;
-            assert.deepEqual(rest, value.$ref ? { allOf: [value] } : value, key);
+            const { $comment, 'x-path': path, ...rest } = node;
+            assert.deepEqual(rest, value.$ref ? { allOf: [value] } : value, keyOf(node));
           } else for (const child of members(node)) walk(child);
         };
         const paths = [];
-        const collect = node =>
-          node['x-path'] !== undefined ? paths.push(node['x-path']) : members(node).forEach(collect);
+        const collect = node => (keyOf(node) !== undefined ? paths.push(keyOf(node)) : members(node).forEach(collect));
         walk(load('nested'));
         collect(load('nested'));
         assert.deepEqual(paths.sort(), Object.keys(full.properties).sort());
@@ -209,10 +225,10 @@ test('nest: every key is reachable by its x-path, prefixes, `_` segments, slashe
   });
   const found = {};
   const walk = node =>
-    node['x-path'] !== undefined ? (found[node['x-path']] = node.const) : Object.values(node.properties).forEach(walk);
+    node.$comment !== undefined ? (found[node.$comment] = node.const) : Object.values(node.properties).forEach(walk);
   walk(nested);
   assert.deepEqual(found, Object.fromEntries(keys.map(key => [key, key])));
-  assert.equal(nested.properties.a.properties.___['x-path'], 'a');
+  assert.equal(nested.properties.a.properties.___['$comment'], 'a');
 });
 
 test('write: the same input in another order gives the same bytes, and annotations survive', () => {
@@ -278,4 +294,53 @@ test('minimize: definitions of two schemas have different names', () => {
   };
   assert.deepEqual(names('kde_dolphinrc'), ['kde_dolphinrc_0']);
   assert.deepEqual(names('kde_kwalletrc'), ['kde_kwalletrc_0']);
+});
+
+test('strict: what SchemaStore refuses is rewritten, and SchemaStore validates the result', () => {
+  const { schemastore } = require('../lib/verify.cjs');
+  const $schema = 'http://json-schema.org/draft-07/schema#';
+  const many = Object.fromEntries(Array.from({ length: 1200 }, (_, i) => [`k${i}`, { type: 'string' }]));
+  const out = strict({
+    $schema,
+    type: 'object',
+    required: ['k7'],
+    allowComments: true,
+    properties: {
+      ...many,
+      union: { type: ['string', 'integer'], minLength: 1 },
+      old: { type: 'string', description: 'The old way.', deprecationMessage: 'Use new.' },
+      colour: { type: 'string', format: 'color' },
+      when: { type: 'string', format: 'date-time' },
+      mine: { type: 'string', 'x-origin': 'source', caseSensitive: false },
+    },
+  });
+  assert.equal(out.allowComments, undefined);
+  // The required name stays beside `required`; the rest go in groups of 500.
+  assert.deepEqual(Object.keys(out.properties), ['k7']);
+  assert.deepEqual(
+    out.allOf.map(group => Object.keys(group.properties).length),
+    [500, 500, 204],
+  );
+  const property = name => out.allOf.find(group => group.properties[name]).properties[name];
+  assert.deepEqual(property('union'), { anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }] });
+  assert.deepEqual(property('old'), {
+    type: 'string',
+    deprecated: true,
+    description: 'DEPRECATED. Use new. The old way.',
+  });
+  assert.deepEqual(property('colour'), { type: 'string' });
+  assert.deepEqual(property('when'), { type: 'string', format: 'date-time' });
+  assert.deepEqual(property('mine'), { type: 'string' });
+  const accepts = schemastore().compile(out);
+  assert.equal(accepts({ k7: 'a', union: 3, when: '2026-12-14T00:00:00Z', unknown: 1 }), true);
+  assert.equal(accepts({ union: '' }), false);
+  assert.equal(accepts({ k900: 1 }), false);
+  // Where a schema checks the names not listed, every name stays listed.
+  const map = strict({ type: 'object', properties: many, additionalProperties: { type: 'integer' } });
+  assert.equal(
+    Object.values(map.properties).every(value => value === true),
+    true,
+  );
+  const checks = schemastore().compile(map);
+  assert.deepEqual([checks({ k1: 'a', other: 1 }), checks({ k1: 1 }), checks({ other: 'a' })], [true, false, false]);
 });
