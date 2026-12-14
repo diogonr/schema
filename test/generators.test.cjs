@@ -1266,4 +1266,10 @@ gui.editor::
   assert.equal(properties['push.default']['x-origin'], 'source');
   assert.equal(properties['gui.editor']['x-origin'], 'documentation');
   assert.equal(properties['gui.editor'].type, 'boolean');
+  const stored = read({
+    'y.c':
+      'static int f(const char *var, const char *value)\n{\n\tif (!strcmp(var, "repack.cruftwindow"))\n\t\treturn git_config_string(&window, var, value);\n\treturn 0;\n}\n',
+  });
+  const late = gitConfig.convert(['repack.cruftWindow::\n\tText.\n'], {}, stored).properties['repack.cruftWindow'];
+  assert.deepEqual(late, { description: 'Text.', 'x-origin': 'source' });
 });

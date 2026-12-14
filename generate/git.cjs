@@ -181,11 +181,23 @@ function lookup(key, source) {
   return name.includes('*') ? [...source].filter(([other]) => matching(name, other)).map(([, entry]) => entry) : [];
 }
 
+// git stores these as text and reads them later: numbers that another command parses, and a word list in which `false`
+// is one. "string" would refuse what a writer may well put there, so they stay untyped.
+const READ_LATER = new Set(
+  [
+    'apply.ignoreWhitespace',
+    'repack.cruftDepth',
+    'repack.cruftThreads',
+    'repack.cruftWindow',
+    'repack.cruftWindowMemory',
+  ].map(key => key.toLowerCase()),
+);
+
 // The type the source gives a key, unless all it says is "text" and the documentation says more.
 function typed(key, source, documented) {
   const found = lookup(key, source).map(schemaOf);
   const strong = found.filter(entry => entry.strong);
-  const chosen = strong.length ? strong : documented ? [] : found;
+  const chosen = strong.length ? strong : documented || READ_LATER.has(key.toLowerCase()) ? [] : found;
   if (!chosen.length) return { ...(documented && { type: documented }) };
   // Names that are read differently share nothing.
   return chosen.every(entry => constraints(entry.schema) === constraints(chosen[0].schema)) ? chosen[0].schema : {};
