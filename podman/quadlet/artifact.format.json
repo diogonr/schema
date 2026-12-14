@@ -1,0 +1,118 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "systemd",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "Artifact": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Artifact="
+    },
+    "AuthFile": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#AuthFile="
+    },
+    "CertDir": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#CertDir="
+    },
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Artifact"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#ContainersConfModule="
+    },
+    "Creds": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Creds="
+    },
+    "DecryptionKey": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DecryptionKey="
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DefaultDependencies="
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#GlobalArgs="
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#PodmanArgs="
+    },
+    "Quiet": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Quiet="
+    },
+    "Retry": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Retry="
+    },
+    "RetryDelay": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#RetryDelay="
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#ServiceName="
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#SetMountsDependency="
+    },
+    "TLSVerify": {
+      "repeat": "last-wins",
+      "scope": [
+        "Artifact"
+      ],
+      "x-docs": "podman-systemd.unit(5)#TLSVerify="
+    }
+  }
+}

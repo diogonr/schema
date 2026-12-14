@@ -1,0 +1,224 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "systemd",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "AddHost": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#AddHost="
+    },
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#ContainersConfModule="
+    },
+    "DNS": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DNS="
+    },
+    "DNSOption": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DNSOption="
+    },
+    "DNSSearch": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DNSSearch="
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DefaultDependencies="
+    },
+    "ExitPolicy": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#ExitPolicy="
+    },
+    "GIDMap": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#GIDMap="
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#GlobalArgs="
+    },
+    "HostName": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#HostName="
+    },
+    "IP": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#IP="
+    },
+    "IP6": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#IP6="
+    },
+    "Label": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Label="
+    },
+    "Network": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Network="
+    },
+    "NetworkAlias": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#NetworkAlias="
+    },
+    "PodName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#PodName="
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#PodmanArgs="
+    },
+    "PublishPort": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#PublishPort="
+    },
+    "RemapGid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ]
+    },
+    "RemapUid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ]
+    },
+    "RemapUidSize": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ]
+    },
+    "RemapUsers": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ]
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#ServiceName="
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#SetMountsDependency="
+    },
+    "ShmSize": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#ShmSize="
+    },
+    "StopTimeout": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#StopTimeout="
+    },
+    "SubGIDMap": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#SubGIDMap="
+    },
+    "SubUIDMap": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#SubUIDMap="
+    },
+    "UIDMap": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#UIDMap="
+    },
+    "UserNS": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#UserNS="
+    },
+    "Volume": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Volume="
+    }
+  }
+}

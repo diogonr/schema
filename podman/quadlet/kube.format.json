@@ -1,0 +1,155 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "systemd",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "AutoUpdate": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#AutoUpdate="
+    },
+    "ConfigMap": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#ConfigMap="
+    },
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#ContainersConfModule="
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DefaultDependencies="
+    },
+    "ExitCodePropagation": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#ExitCodePropagation="
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#GlobalArgs="
+    },
+    "KubeDownForce": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#KubeDownForce="
+    },
+    "LogDriver": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#LogDriver="
+    },
+    "LogOpt": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ]
+    },
+    "Network": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Network="
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#PodmanArgs="
+    },
+    "PublishPort": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#PublishPort="
+    },
+    "RemapGid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ]
+    },
+    "RemapUid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ]
+    },
+    "RemapUidSize": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ]
+    },
+    "RemapUsers": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ]
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#ServiceName="
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#SetMountsDependency="
+    },
+    "SetWorkingDirectory": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#SetWorkingDirectory="
+    },
+    "UserNS": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-docs": "podman-systemd.unit(5)#UserNS="
+    },
+    "Yaml": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#Yaml="
+    }
+  }
+}

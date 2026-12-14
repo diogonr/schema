@@ -1,0 +1,138 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "systemd",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Volume"
+      ],
+      "x-value": "path",
+      "x-docs": "podman-systemd.unit(5)#ContainersConfModule="
+    },
+    "Copy": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Copy="
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#DefaultDependencies="
+    },
+    "Device": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Device="
+    },
+    "Driver": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Driver="
+    },
+    "GID": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#GID="
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#GlobalArgs="
+    },
+    "Group": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Group="
+    },
+    "Image": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-value": "image",
+      "x-docs": "podman-systemd.unit(5)#Image="
+    },
+    "Label": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Label="
+    },
+    "Options": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Options="
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#PodmanArgs="
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#ServiceName="
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-docs": "podman-systemd.unit(5)#SetMountsDependency="
+    },
+    "Type": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#Type="
+    },
+    "UID": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#UID="
+    },
+    "User": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#User="
+    },
+    "VolumeName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-docs": "podman-systemd.unit(5)#VolumeName="
+    }
+  }
+}

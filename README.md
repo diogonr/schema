@@ -117,6 +117,14 @@ key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `
 `node test/oracle/pg_hba.cjs` checks `postgres/pg_hba` against the server itself: it puts many records into the
 `pg_hba.conf` of a PostgreSQL in Docker and compares what `pg_hba_file_rules` rejects with what the schema does.
 
+The systemd unit types (`service`, `socket`, `mount`, …) and the Quadlet units have one too. An ini file's keys stand
+under sections, which `scope` names. systemd's rules come from systemd itself:
+[`generate/systemd/oracle.cjs`](generate/systemd/oracle.cjs) builds the release from its tag in a container, runs it as
+PID 1, and reads what units that repeat each key hold with `systemctl show`. That needs Docker; what it saw is kept in
+`generate/systemd/repeat/VERSION.json`, and a key it could not try (absent there) takes the rule the parser's C source
+gives. `node test/oracle/systemd.cjs` checks `systemd/` against the running release. Quadlet's rules come from
+how `quadlet.go` reads each key (`LookupAll` adds lines and an empty one clears them; `Lookup` takes the last).
+
 ## Caddyfile view
 
 `caddy/caddyfile` describes a Caddyfile as nested objects: `global` is the global options block, `(name)` a snippet,
