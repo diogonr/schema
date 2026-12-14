@@ -1,9 +1,10 @@
 // ClickHouse publishes no schema. Its settings are declared in C++ tables, and users.d is read by UsersConfigParser.
 // Both schemas describe the configuration as YAML, or XML turned into JSON: elements are keys, attributes `@name`.
-const path = require('node:path');
-const { DIALECT, emit } = require('../lib/emit.ts');
-const { download, github } = require('../lib/upstream.ts');
-const { parse, matches, match } = require('../lib/source.ts');
+import type { Schema } from '../lib/emit.ts';
+import { check, cli, defineGenerator } from '../lib/generator.ts';
+import { deprecated, document, many } from '../lib/shape.ts';
+import { match, matches, type Node, parse } from '../lib/source.ts';
+import { githubReleases, numeric, type Release } from '../lib/versions.ts';
 
 const REPOSITORY = 'ClickHouse/ClickHouse';
 const SOURCES = {
@@ -17,6 +18,14 @@ const SOURCES = {
   defines: 'src/Core/Defines.h',
   s3: 'src/IO/S3Defines.h',
 };
+type Sources = Partial<Record<keyof typeof SOURCES, string>>;
+
+// shared: a field of a syntax node that its grammar always gives.
+function field(node: Node, name: string): Node {
+  const found = node.childForFieldName(name);
+  if (!found) throw new Error(`No ${name} in ${node.type} at line ${node.startPosition.row + 1}`);
+  return found;
+}
 
 // A macro's body is text to the grammar, which ends it at the first line without a backslash. C++ ends it at the first
 // line end outside a token: the descriptions are raw strings over many lines. Such a body is found again from the
@@ -31,7 +40,7 @@ const LONG_TOKEN = '[(raw_string_literal) (string_literal) (char_literal) (comme
 
 // Where the directive whose body starts at `start` ends: the first line end that is neither inside a token nor
 // escaped by a backslash.
-async function directiveEnd(source, start) {
+async function directiveEnd(source: string, start: number): Promise<number> {
   const rest = source.slice(start);
   const tokens = matches(await parse('cpp', rest), LONG_TOKEN)
     .map(({ token }) => token)
@@ -47,14 +56,27 @@ async function directiveEnd(source, start) {
 }
 
 // Blanks [start, end) of `text`, keeping its line ends and so every position.
-const blank = (text, start, end) =>
+const blank = (text: string, start: number, end: number): string =>
   text.slice(0, start) + text.slice(start, end).replace(/[^\n]/g, ' ') + text.slice(end);
 
-// The file without its macros' bodies, parsed, and each body parsed on its own: { root, macros: [{ name, at, body }] },
-// `at` being where the name is.
-async function preprocess(source) {
+interface Macro {
+  name: string;
+  // Where the name is.
+  at: number;
+  start: number;
+  end: number;
+  body: Node;
+}
+// A file with its macros' bodies parsed on their own.
+interface Preprocessed {
+  // The file without its macros' bodies.
+  root: Node;
+  macros: Macro[];
+}
+
+async function preprocess(source: string): Promise<Preprocessed> {
   let masked = source;
-  const found = new Map();
+  const found = new Map<number, Omit<Macro, 'body'>>();
   for (let cut = true; cut; ) {
     cut = false;
     for (const { name, body } of matches(await parse('cpp', masked), DEFINE)) {
@@ -71,26 +93,29 @@ async function preprocess(source) {
       }
     }
   }
-  const macros = [...found.values()].sort((a, b) => a.start - b.start);
-  for (const { start, end } of macros) masked = blank(masked, start, end);
-  for (const macro of macros) macro.body = await parse('cpp', source.slice(macro.start, macro.end));
+  const ordered = [...found.values()].sort((a, b) => a.start - b.start);
+  for (const { start, end } of ordered) masked = blank(masked, start, end);
+  const macros: Macro[] = [];
+  for (const macro of ordered)
+    macros.push({ ...macro, body: await parse('cpp', source.slice(macro.start, macro.end)) });
   return { root: await parse('cpp', masked), macros };
 }
 
 // The arguments of a call by position, each a node or undefined when empty. Comments are left out.
-function callArguments(list) {
-  const found = [[]];
+function callArguments(list: Node): (Node | undefined)[] {
+  const found: Node[][] = [[]];
   for (const child of list.children) {
     if (child.type === ',') found.push([]);
-    else if (child.isNamed && child.type !== 'comment') found.at(-1).push(child);
+    else if (child.isNamed && child.type !== 'comment') found[found.length - 1].push(child);
   }
   return found.map(([node]) => node);
 }
 
-// Escapes as C++ reads them, as far as the descriptions use them.
-const unescape = text => text.replace(/\\([\s\S])/g, (_, c) => ({ n: '\n', t: '\t', '\n': '' })[c] ?? c);
+// shared: a C++ string literal's text, with the escapes the descriptions use (`\n`, `\t`, a line continuation).
+const unescape = (text: string): string =>
+  text.replace(/\\([\s\S])/g, (_, c: string) => ({ n: '\n', t: '\t', '\n': '' })[c] ?? c);
 // The text of one string literal; a raw string is as written.
-function stringText(node) {
+function stringText(node: Node): string {
   if (node.type === 'raw_string_literal')
     return node.namedChildren.find(child => child.type === 'raw_string_content')?.text ?? '';
   return node.namedChildren
@@ -101,7 +126,7 @@ function stringText(node) {
 }
 const STRING_TYPES = ['string_literal', 'raw_string_literal'];
 // The string literals of an argument joined, or undefined when it has none.
-function literalText(node) {
+function literalText(node: Node | undefined): string | undefined {
   if (!node) return undefined;
   if (STRING_TYPES.includes(node.type)) return stringText(node);
   const parts = node.namedChildren.map(literalText).filter(part => part !== undefined);
@@ -119,7 +144,7 @@ const DECLARING = [
 const CALL = '(call_expression function: (identifier) @macro arguments: (argument_list) @arguments)';
 
 // A declaration starts with a type and a name.
-function declares(args) {
+function declares(args: (Node | undefined)[]): boolean {
   if (args.length < 3) return false;
   const [type, name] = args;
   return (
@@ -131,10 +156,17 @@ function declares(args) {
   );
 }
 
+interface Declaration {
+  macro: string;
+  // The macro's arguments: type, name, default, description and so on.
+  args: (Node | undefined)[];
+  at: number;
+}
 // The arguments of every call of a declaring macro, in the order of the file.
-function calls({ root, macros }) {
-  const found = [];
-  for (const [tree, offset] of [[root, 0], ...macros.map(macro => [macro.body, macro.start])]) {
+function calls({ root, macros }: Preprocessed): Declaration[] {
+  const found: Declaration[] = [];
+  const trees: [Node, number][] = [[root, 0], ...macros.map((macro): [Node, number] => [macro.body, macro.start])];
+  for (const [tree, offset] of trees) {
     for (const { macro, arguments: list } of matches(tree, CALL)) {
       if (!DECLARING.includes(macro.text)) continue;
       const args = callArguments(list);
@@ -147,26 +179,28 @@ function calls({ root, macros }) {
 }
 
 // `constexpr Type NAME = value;` in a namespace or a function, or `static constexpr …` in a class: the name and value.
-function constant(node) {
+function constant(node: Node): { name: string; value: Node } | undefined {
   const constexpr = node.namedChildren.some(child => child.type === 'type_qualifier' && child.text === 'constexpr');
   const declarator = node.childForFieldName('declarator');
   if (!constexpr || !declarator) return;
   if (node.type === 'field_declaration') {
     const value = node.childForFieldName('default_value');
-    return value && { name: declarator.text, value };
+    return value ? { name: declarator.text, value } : undefined;
   }
   const name = declarator.childForFieldName('declarator');
   const value = declarator.childForFieldName('value');
-  return declarator.type === 'init_declarator' && name?.type === 'identifier' && value && { name: name.text, value };
+  if (declarator.type === 'init_declarator' && name?.type === 'identifier' && value) return { name: name.text, value };
 }
 
 // Calls `visit` with each node of the branches taken when nothing is defined: `#if X` and `#ifdef X` are false,
 // `#if !X` and `#ifndef X` true, and each `#elif` or `#else` the opposite of the branch before it.
-function taken(node, visit) {
+function taken(node: { namedChildren: Node[] }, visit: (node: Node) => void): void {
   for (const child of node.namedChildren) {
     if (child.type === 'preproc_if' || child.type === 'preproc_ifdef') {
-      const condition = child.childForFieldName('condition');
-      const negated = child.type === 'preproc_if' ? condition.text.startsWith('!') : child.child(0).text === '#ifndef';
+      const negated =
+        child.type === 'preproc_if'
+          ? field(child, 'condition').text.startsWith('!')
+          : child.child(0)?.text === '#ifndef';
       branch(child, negated, visit);
     } else {
       visit(child);
@@ -174,23 +208,24 @@ function taken(node, visit) {
     }
   }
 }
-function branch(node, on, visit) {
-  const skip = ['condition', 'name', 'alternative'].map(field => node.childForFieldName(field)?.id);
+function branch(node: Node, on: boolean, visit: (node: Node) => void): void {
+  const skip = ['condition', 'name', 'alternative'].map(name => node.childForFieldName(name)?.id);
   if (on) taken({ namedChildren: node.namedChildren.filter(child => !skip.includes(child.id)) }, visit);
   const alternative = node.childForFieldName('alternative');
   if (alternative) branch(alternative, !on, visit);
 }
 
 // Constants as if built without sanitizers, for Linux, outside ClickHouse Cloud: name to expression node.
-function constants({ root, macros }) {
-  const found = new Map();
+function constants({ root, macros }: Preprocessed): Map<string, Node> {
+  const found = new Map<string, Node>();
   const bodies = new Map(macros.map(macro => [macro.at, macro.body]));
   taken(root, node => {
     if (node.type === 'preproc_def') {
+      const name = field(node, 'name');
       // A body of one expression, which the grammar reads as a statement.
-      const body = bodies.get(node.childForFieldName('name').startIndex)?.namedChildren;
+      const body = bodies.get(name.startIndex)?.namedChildren;
       if (body?.length === 1 && body[0].type === 'expression_statement' && body[0].namedChildCount === 1)
-        found.set(node.childForFieldName('name').text, body[0].namedChild(0));
+        found.set(name.text, body[0].namedChild(0) as Node);
     } else if (node.type === 'declaration' || node.type === 'field_declaration') {
       const declared = constant(node);
       if (declared) found.set(declared.name, declared.value);
@@ -199,32 +234,36 @@ function constants({ root, macros }) {
   return found;
 }
 
-const UNITS = { KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4 };
+const UNITS: Record<string, number> = { KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4 };
 // The spelling of a number: hexadecimal, or the digits of a decimal and its suffix (`1ULL`, `0.5l`).
 const HEXADECIMAL = /^0x[\da-f]+[ul]*$/i;
 const DECIMAL = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?[ulf]*$/i;
 
-// The value of a number literal, with a unit such as `10_MiB`, or undefined.
-function number(node) {
-  if (node.type === 'user_defined_literal') {
-    const [digits, suffix] = node.namedChildren;
-    const unit = UNITS[suffix?.text.slice(1)];
-    const value = digits?.type === 'number_literal' && suffix?.text.startsWith('_') && unit && number(digits);
-    return value === undefined || value === false ? undefined : value * unit;
-  }
-  // The grammar reads a sign into the literal. The quote of 1'000 separates digits.
-  if (node.text.startsWith('-')) {
-    const value = number({ text: node.text.slice(1) });
+// The value of a number as written, or undefined. The grammar reads a sign into the literal, and the quote of 1'000
+// separates digits.
+function numberValue(written: string): number | undefined {
+  if (written.startsWith('-')) {
+    const value = numberValue(written.slice(1));
     return value === undefined ? value : -value;
   }
-  const text = node.text.replaceAll("'", '');
+  const text = written.replaceAll("'", '');
   if (HEXADECIMAL.test(text)) return Number(text.replace(/[ul]+$/i, ''));
   const decimal = text.match(DECIMAL);
   return decimal ? Number(decimal[1] + (decimal[2] || '')) : undefined;
 }
 
+// The value of a number literal, with a unit such as `10_MiB`, or undefined.
+function number(node: Node): number | undefined {
+  if (node.type !== 'user_defined_literal') return numberValue(node.text);
+  const [digits, suffix] = node.namedChildren;
+  const unit = UNITS[suffix?.text.slice(1)];
+  if (digits?.type !== 'number_literal' || !suffix?.text.startsWith('_') || !unit) return undefined;
+  const value = numberValue(digits.text);
+  return value === undefined ? undefined : value * unit;
+}
+
 // The last name of `A::B::c`, or undefined for anything else.
-function member(node) {
+function member(node: Node | null | undefined): string | undefined {
   if (node?.type !== 'qualified_identifier') return undefined;
   const scope = node.childForFieldName('scope');
   if (scope && scope.type !== 'namespace_identifier') return undefined;
@@ -232,15 +271,15 @@ function member(node) {
   return name?.type === 'identifier' ? name.text : member(name);
 }
 
-// The value of a constant arithmetic expression of `<<`, `+ -`, `* /` and signs, or undefined.
-function evaluate(node, names, seen = new Set()) {
+// shared: the value of a C++ constant arithmetic expression of `<<`, `+ -`, `* /` and signs, or undefined.
+function evaluate(node: Node, names: Map<string, Node>, seen = new Set<string>()): number | undefined {
   const value = compute(node, names, seen);
   // Larger integers would be rounded.
   return value === undefined || Number.isNaN(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER ? undefined : value;
 }
-function compute(node, names, seen) {
+function compute(node: Node | null, names: Map<string, Node>, seen: Set<string>): number | undefined {
   if (!node) return undefined;
-  const operand = field => compute(node.childForFieldName(field), names, seen);
+  const operand = (side: string) => compute(node.childForFieldName(side), names, seen);
   switch (node.type) {
     case 'number_literal':
     case 'user_defined_literal':
@@ -249,21 +288,24 @@ function compute(node, names, seen) {
       return node.namedChildCount === 1 ? compute(node.namedChild(0), names, seen) : undefined;
     case 'unary_expression': {
       const value = operand('argument');
-      return node.childForFieldName('operator').text === '-' && value !== undefined ? -value : undefined;
+      return field(node, 'operator').text === '-' && value !== undefined ? -value : undefined;
     }
     case 'binary_expression': {
       const [left, right] = [operand('left'), operand('right')];
       if (left === undefined || right === undefined) return undefined;
-      const operator = node.childForFieldName('operator').text;
+      const operator = field(node, 'operator').text;
       if (operator === '<<') return left * 2 ** right;
-      return { '+': left + right, '-': left - right, '*': left * right, '/': left / right }[operator];
+      return ({ '+': left + right, '-': left - right, '*': left * right, '/': left / right } as Record<string, number>)[
+        operator
+      ];
     }
     case 'identifier':
     case 'qualified_identifier': {
       // A named constant; one defined by itself has none.
       const name = node.type === 'identifier' ? node.text : member(node);
-      if (!names.has(name) || seen.has(name)) return undefined;
-      return evaluate(names.get(name), names, new Set([...seen, name]));
+      const named = name === undefined ? undefined : names.get(name);
+      if (!name || !named || seen.has(name)) return undefined;
+      return evaluate(named, names, new Set([...seen, name]));
     }
     default:
       return undefined;
@@ -275,9 +317,16 @@ const ENUMERATION = `(call_expression
   function: (identifier) @macro (#match? @macro "^IMPLEMENT_SETTING_(MULTI_)?ENUM$")
   arguments: (argument_list . (identifier) @type (initializer_list) @list))`;
 
+interface Enumeration {
+  // A setting that holds several of the names.
+  multi: boolean;
+  names: string[];
+  // The name of each member.
+  members: Map<string | undefined, string>;
+}
 // The accepted names of each enumeration that lists them, and the name of each member.
-function enumerations(root) {
-  const found = new Map();
+function enumerations(root: Node): Map<string, Enumeration> {
+  const found = new Map<string, Enumeration>();
   for (const { macro, type, list } of matches(root, ENUMERATION)) {
     // `{"fast", Mode::FAST}`
     const pairs = list.namedChildren
@@ -287,7 +336,10 @@ function enumerations(root) {
         ([name, value]) =>
           name.type === 'string_literal' && ['identifier', 'qualified_identifier'].includes(value.type),
       )
-      .map(([name, value]) => [stringText(name), value.type === 'identifier' ? value.text : member(value)]);
+      .map(([name, value]): [string, string | undefined] => [
+        stringText(name),
+        value.type === 'identifier' ? value.text : member(value),
+      ]);
     const names = [...new Set(pairs.map(([name]) => name))];
     // Reversed, so that the first name of a member is the one the Map keeps.
     const members = new Map(pairs.reverse().map(([name, value]) => [value, name]));
@@ -297,8 +349,8 @@ function enumerations(root) {
 }
 
 // An element may carry attributes instead of, or beside, its text: `{"@from_env": "PORT"}`.
-const ATTRIBUTES = { '^(@|#text$)': { type: ['string', 'boolean', 'number', 'null'] } };
-const scalar = (type, rest) => ({
+const ATTRIBUTES: Schema = { '^(@|#text$)': { type: ['string', 'boolean', 'number', 'null'] } };
+const scalar = (type: string | string[], rest?: Schema): Schema => ({
   type: [...[type].flat(), 'object'],
   ...rest,
   patternProperties: ATTRIBUTES,
@@ -308,9 +360,9 @@ const scalar = (type, rest) => ({
 const INTEGER = '^\\s*[+-]?[0-9]+(\\.[0-9]*)?([eE]\\+?[0-9]+)?([KMGTPE]i?)?\\s*$';
 const FLOAT = '^\\s*[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?\\s*$';
 const BOOLEAN = '^([01]|[Tt][Rr][Uu][Ee]|[Ff][Aa][Ll][Ss][Ee])$';
-const orAuto = pattern => `${pattern.slice(0, -1)}|^[Aa][Uu][Tt][Oo]`;
+const orAuto = (pattern: string): string => `${pattern.slice(0, -1)}|^[Aa][Uu][Tt][Oo]`;
 
-function typed(type, enums) {
+function typed(type: string, enums: Map<string, Enumeration>): Schema {
   const known = enums.get(type);
   if (known && !known.multi && known.names.length) {
     return { anyOf: [{ type: 'string', enum: known.names }, scalar([])] };
@@ -336,7 +388,12 @@ function typed(type, enums) {
 const NUMERIC_TYPE = /^(Bool|U?Int|NonZero|Float|Double|Seconds|Milliseconds|MaxThreads)/;
 
 // The default of a setting as written in C++, or undefined when it is not certain. `all` are the constants.
-function defaultValue(type, fallback, enums, all) {
+function defaultValue(
+  type: string,
+  fallback: Node | undefined,
+  enums: Map<string, Enumeration>,
+  all: Map<string, Node>,
+): string | number | boolean | undefined {
   if (!fallback) return undefined;
   if ([...STRING_TYPES, 'concatenated_string'].includes(fallback.type)) return literalText(fallback);
   if (fallback.type === 'true' || fallback.type === 'false') {
@@ -352,12 +409,12 @@ function defaultValue(type, fallback, enums, all) {
   }
   if (type === 'String') {
     // A named constant that is a plain string literal.
-    const constant = fallback.type === 'identifier' && all.get(fallback.text);
-    const plain =
-      constant?.type === 'string_literal' && constant.namedChildren.every(part => part.type === 'string_content');
-    return plain ? stringText(constant) : undefined;
+    const named = fallback.type === 'identifier' ? all.get(fallback.text) : undefined;
+    const plain = named?.type === 'string_literal' && named.namedChildren.every(part => part.type === 'string_content');
+    return plain ? stringText(named) : undefined;
   }
-  if (enums.has(type)) return enums.get(type).members.get(member(fallback));
+  const known = enums.get(type);
+  if (known) return known.members.get(member(fallback));
   if (NUMERIC_TYPE.test(type)) {
     const value = evaluate(fallback, all);
     if (value === undefined) return value;
@@ -369,7 +426,7 @@ function defaultValue(type, fallback, enums, all) {
 }
 
 // The description of a declaration, or what an obsolete macro stands for.
-function describeSetting(macro, args) {
+function describeSetting(macro: string, args: (Node | undefined)[]): string | undefined {
   if (!macro.startsWith('MAKE_')) return literalText(args[3])?.trim() || undefined;
   const effect = macro.startsWith('MAKE_OBSOLETE') ? 'does nothing' : 'belongs in the server configuration';
   return `Obsolete setting, ${effect}.`;
@@ -378,9 +435,16 @@ function describeSetting(macro, args) {
 // A name `OBSOLETE` in the flags, as in `SettingsTierType::OBSOLETE`.
 const OBSOLETE_FLAG = '((identifier) @flag (#eq? @flag "OBSOLETE"))';
 
-// One declaration as { name, path, aliases, schema }.
-function setting({ macro, args }, enums, all) {
-  const [type, name, fallback] = args;
+interface Setting {
+  name: string;
+  // Where a server setting sits in the nested configuration.
+  path?: string;
+  aliases: string[];
+  schema: Schema;
+}
+
+function setting({ macro, args }: Declaration, enums: Map<string, Enumeration>, all: Map<string, Node>): Setting {
+  const [type, name, fallback] = args as Node[];
   const made = macro.startsWith('MAKE_');
   // Some are declared with their own text and only marked by the tier.
   const obsolete = made || (args[4] && !!match(args[4], OBSOLETE_FLAG));
@@ -389,44 +453,46 @@ function setting({ macro, args }, enums, all) {
   // Server settings follow their flags with the path of a nested element; the others with an alias.
   const nestedPath = macro === 'DECLARE' ? literalText(args[5]) : undefined;
   const alias = macro === 'DECLARE_WITH_ALIAS' && args[5]?.type === 'identifier' ? args[5].text : undefined;
+  const schema: Schema = {
+    ...typed(type.text, enums),
+    ...(description && { description }),
+    ...(value !== undefined && { default: value }),
+  };
   return {
     name: name.text,
     path: nestedPath,
     aliases: alias ? [alias] : [],
-    schema: {
-      ...typed(type.text, enums),
-      ...(description && { description }),
-      ...(value !== undefined && { default: value }),
-      ...(obsolete && { deprecated: true, deprecationMessage: made ? description : 'Obsolete setting.' }),
-    },
+    schema: obsolete ? deprecated(schema, made ? description : 'Obsolete setting.') : schema,
   };
 }
 
 // The settings of one source file.
-async function settings(source, enums, names) {
+async function settings(source: string, enums: Map<string, Enumeration>, names: Map<string, Node>): Promise<Setting[]> {
   const file = await preprocess(source);
   const all = new Map([...names, ...constants(file)]);
   return calls(file).map(call => setting(call, enums, all));
 }
 
-const object = (properties, rest) => ({ type: 'object', properties, ...rest });
+const object = (properties: Record<string, Schema>, rest?: Schema): Schema => ({ type: 'object', properties, ...rest });
 // An empty element is `null` in YAML and an empty text in XML.
-const section = rest => ({ type: ['object', 'null', 'string'], maxLength: 0, ...rest });
-const map = (name, items = { $ref: `#/definitions/${name}` }) => section({ additionalProperties: items });
-const byName = list =>
+const section = (rest: Schema): Schema => ({ type: ['object', 'null', 'string'], maxLength: 0, ...rest });
+const map = (name: string | null, items: Schema = { $ref: `#/definitions/${name}` }): Schema =>
+  section({ additionalProperties: items });
+const byName = (list: Setting[]): Record<string, Schema> =>
   Object.fromEntries(list.flatMap(({ name, aliases, schema }) => [name, ...aliases].map(key => [key, schema])));
 // A list in XML is a repeated element, in YAML an array or one value.
-const list = () => ({ anyOf: [scalar('string'), { type: 'array', items: scalar('string') }] });
+const list = (): Schema => many(scalar('string'));
 
-// `declared` holds the settings of each source file.
-function server(declared) {
-  const properties = {};
+type Declared = Record<'server' | 'mergeTree' | 'coordination' | 'settings' | 'formats', Setting[]>;
+
+function server(declared: Declared): Schema {
+  const properties: Record<string, Schema> = {};
   for (const setting of declared.server) {
     const keys = setting.path ? setting.path.split('.') : [setting.name];
     if (setting.path === 'config-file') continue;
     let node = properties;
     for (const key of keys.slice(0, -1)) node = (node[key] ||= object({})).properties;
-    for (const key of [keys.at(-1), ...(setting.path ? [] : setting.aliases)]) node[key] = setting.schema;
+    for (const key of [keys.at(-1) as string, ...(setting.path ? [] : setting.aliases)]) node[key] = setting.schema;
   }
   const mergeTree = byName(declared.mergeTree);
   if (Object.keys(mergeTree).length) {
@@ -436,29 +502,28 @@ function server(declared) {
   if (Object.keys(coordination).length) {
     (properties.keeper_server ||= object({})).properties.coordination_settings = object(coordination);
   }
-  return {
-    $schema: DIALECT,
+  return document({
     title: 'ClickHouse server configuration',
-    ...object(properties),
+    properties,
     definitions: { mergeTree: object(mergeTree) },
-  };
+  });
 }
 
 // An XML attribute of a section.
-const ATTRIBUTE_KEYS = { '^@': ATTRIBUTES['^(@|#text$)'] };
-const described = (schema, description) => ({ ...schema, description });
-const anyScalar = () => scalar(['string', 'number', 'boolean', 'null']);
+const ATTRIBUTE_KEYS: Schema = { '^@': ATTRIBUTES['^(@|#text$)'] };
+const described = (schema: Schema, description: string): Schema => ({ ...schema, description });
+const anyScalar = (): Schema => scalar(['string', 'number', 'boolean', 'null']);
 // Sections whose keys are the user's own and hold one value or a list.
-const lists = () => section({ additionalProperties: list() });
+const lists = (): Schema => section({ additionalProperties: list() });
 
 // A settings profile: every query setting, and the constraints on them.
-function profileSchema(settingProperties) {
+function profileSchema(settingProperties: Record<string, Schema>): Schema {
   const value = anyScalar();
   const constraint = object(
     {
       min: value,
       max: value,
-      disallowed: { anyOf: [value, { type: 'array', items: value }] },
+      disallowed: many(value),
       readonly: {},
       const: {},
       changeable_in_readonly: {},
@@ -481,7 +546,14 @@ function profileSchema(settingProperties) {
   });
 }
 
-function userSchema({ bool, integer, text }) {
+// The schemas of a boolean, an integer and a text.
+interface Scalars {
+  bool: Schema;
+  integer: Schema;
+  text: Schema;
+}
+
+function userSchema({ bool, integer, text }: Scalars): Schema {
   const auth = {
     no_password: scalar(['string', 'null']),
     password: described(text, 'Password in plain text.'),
@@ -521,7 +593,7 @@ function userSchema({ bool, integer, text }) {
 }
 
 // `quotaTypes` are the resources a quota limits.
-function quotaSchema(quotaTypes, { bool, integer }) {
+function quotaSchema(quotaTypes: string[], { bool, integer }: Scalars): Schema {
   const limit = () => scalar(['number', 'string']);
   const interval = object(
     {
@@ -541,7 +613,7 @@ function quotaSchema(quotaTypes, { bool, integer }) {
       keyed_by_normalized_query_hash: {},
       ipv4_prefix_bits: integer,
       ipv6_prefix_bits: integer,
-      interval: { anyOf: [interval, { type: 'array', items: interval }] },
+      interval: many(interval),
     },
     patternProperties: { '^interval.': interval },
   });
@@ -553,7 +625,7 @@ const QUOTA_TYPE = `(call_expression
   arguments: (argument_list . (string_literal) @name))`;
 
 // `quotas` is the syntax tree of QuotaDefs.cpp.
-function users(declared, quotas, enums) {
+function users(declared: Declared, quotas: Node, enums: Map<string, Enumeration>): Schema {
   const quotaTypes = matches(quotas, QUOTA_TYPE)
     .map(({ name }) => stringText(name))
     .filter(name => /^[A-Z_0-9]+$/.test(name))
@@ -563,10 +635,8 @@ function users(declared, quotas, enums) {
     integer: typed('UInt64', enums),
     text: typed('String', enums),
   };
-  return {
-    $schema: DIALECT,
+  return document({
     title: 'ClickHouse users configuration',
-    type: 'object',
     properties: {
       profiles: map('profile'),
       users: map('user'),
@@ -578,101 +648,61 @@ function users(declared, quotas, enums) {
       user: userSchema(types),
       quota: quotaSchema(quotaTypes, types),
     },
-  };
+  });
 }
 
-// `sources` holds the text of each file of SOURCES.
-async function convert(sources) {
-  const all = {
-    server: '',
-    settings: '',
-    formats: '',
-    mergeTree: '',
-    coordination: '',
-    enums: '',
-    quotas: '',
-    defines: '',
-    s3: '',
-    ...sources,
-  };
-  const enums = enumerations(await parse('cpp', all.enums));
+// `sources` holds the text of each file of SOURCES; one left out is empty.
+export async function convert(sources: Sources): Promise<{ server: Schema; users: Schema }> {
+  const all = { ...(Object.fromEntries(Object.keys(SOURCES).map(key => [key, ''])) as Sources), ...sources };
+  const enums = enumerations(await parse('cpp', all.enums as string));
   const names = constants(await preprocess(`${all.defines}\n${all.s3}`));
-  const declared = {};
-  for (const key of ['server', 'mergeTree', 'coordination', 'settings', 'formats'])
-    declared[key] = await settings(all[key], enums, names);
-  return { server: server(declared), users: users(declared, await parse('cpp', all.quotas), enums) };
+  const declared = {} as Declared;
+  for (const key of ['server', 'mergeTree', 'coordination', 'settings', 'formats'] as const)
+    declared[key] = await settings(all[key] as string, enums, names);
+  return { server: server(declared), users: users(declared, await parse('cpp', all.quotas as string), enums) };
 }
 
 const TAG = /^v\d+\.\d+\.\d+\.\d+-(stable|lts)$/;
-const newestFirst = (a, b) => b.localeCompare(a, undefined, { numeric: true });
-async function releases(since) {
-  const found = [];
-  for (let page = 1; page <= 5; page++) {
-    const batch = await github(`${REPOSITORY}/releases?per_page=100&page=${page}`);
-    found.push(...batch.filter(release => !release.draft && TAG.test(release.tag_name)));
-    if (batch.length < 100 || Date.parse(batch.at(-1).published_at) < since) break;
-  }
-  return found;
-}
-async function recent(since) {
-  // Several branches release every day, so never look back further than a month.
-  since = Math.max(since, Date.now() - 31 * 86_400_000);
-  const all = await releases(since);
-  const found = all.filter(release => Date.parse(release.published_at) >= since).map(release => release.tag_name);
-  const list = found.length
-    ? found
-    : all
-        .map(release => release.tag_name)
-        .sort(newestFirst)
-        .slice(0, 1);
-  if (!list.length) throw new Error('No ClickHouse release');
+const releases = githubReleases(REPOSITORY, {
+  versioning: numeric,
+  filter: release => TAG.test(release.tag_name),
+  prerelease: () => false,
+  pages: 5,
+});
+
+// The newest release of each line, such as `v25.8`, among the month's. Several branches release every day, so a
+// release older than a month counts only when nothing newer exists.
+async function versions(since: number): Promise<Release[]> {
+  const cutoff = Math.max(since, Date.now() - 31 * 86_400_000);
+  const all = await releases(cutoff);
+  const recent = all.filter(release => (release.published ?? 0) >= cutoff);
+  const lines = new Map<string, Release>();
   // Each release line gets many patches: only the newest of each.
-  const lines = new Map();
-  for (const version of list.sort(newestFirst)) {
-    const line = version.match(/^v\d+\.\d+/)[0];
-    if (!lines.has(line)) lines.set(line, version);
+  for (const release of recent.length ? recent : all.slice(0, 1)) {
+    const line = (release.version.match(/^v\d+\.\d+/) as RegExpMatchArray)[0];
+    if (!lines.has(line)) lines.set(line, release);
   }
-  return [...lines.values()].map(version => ({ version, prerelease: false }));
+  return [...lines.values()];
 }
 
-// Throws when the schemas are evidently incomplete; returns the counts.
-function checkComplete(schemas) {
-  const count = schema => Object.keys(schema.properties).length;
-  const {
-    definitions: { profile, quota },
-  } = schemas.users;
-  const mergeTree = schemas.server.definitions.mergeTree;
-  const counts = { server: count(schemas.server), mergeTree: count(mergeTree), profile: count(profile) };
-  const expected = [
-    schemas.server.properties.max_server_memory_usage,
-    schemas.server.properties.logger,
-    profile.properties.max_threads,
-    profile.properties.input_format_parallel_parsing,
-    quota.properties.interval.anyOf[0].properties.read_rows,
-  ];
-  if (counts.server < 300 || counts.profile < 1500 || counts.mergeTree < 250 || !expected.every(Boolean)) {
-    throw new Error(
-      `Incomplete parse: ${counts.server} server keys, ${counts.profile} profile keys, ${counts.mergeTree} MergeTree settings`,
-    );
-  }
-  return counts;
-}
+const generator = defineGenerator({
+  app: 'clickhouse',
+  repository: REPOSITORY,
+  versions,
+  sources: SOURCES,
+  convert: async files => ({ schemas: await convert(files) }),
+  expect: output => [
+    ...check({ server: { keys: 300, has: ['max_server_memory_usage', 'logger'] } }, output).problems,
+    ...check({ server: { at: '/definitions/mergeTree', keys: 250 } }, output).problems,
+    ...check(
+      { users: { at: '/definitions/profile', keys: 1500, has: ['max_threads', 'input_format_parallel_parsing'] } },
+      output,
+    ).problems,
+    ...check({ users: { at: '/definitions/quota/properties/interval/anyOf/0', has: ['read_rows'] } }, output).problems,
+  ],
+  license: 'LICENSE',
+  source: context => context.raw('src'),
+});
 
-async function main(version, out = path.join(__dirname, '../clickhouse')) {
-  // The newest by number: patches of older branches are released later.
-  version ||= (await releases(Date.now() - 31 * 86_400_000)).map(release => release.tag_name).sort(newestFirst)[0];
-  if (!version) throw new Error('No ClickHouse release');
-  const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
-  const sources = Object.fromEntries(
-    await Promise.all(Object.entries(SOURCES).map(async ([key, file]) => [key, await download(`${base}/${file}`)])),
-  );
-  const license = await download(`${base}/LICENSE`);
-  const schemas = await convert(sources);
-  const counts = checkComplete(schemas);
-  emit(out, { schemas, license, version, source: `${base}/src` });
-  console.log(
-    `clickhouse ${version}: ${counts.server} server keys, ${counts.mergeTree} MergeTree settings, ${counts.profile} profile keys`,
-  );
-}
-module.exports = { convert, main, recent };
-if (require.main === module) main(process.argv[2]);
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);

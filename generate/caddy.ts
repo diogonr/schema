@@ -2,23 +2,31 @@
 // the IDs their CaddyModule methods return, keys from the `json:` tags of their structs and module slots from the
 // `caddy:"namespace=… inline_key=…"` tags (`config`); directives, global options, matchers and subdirectives from the
 // Caddyfile registrations and the `case` labels of the functions that parse them (`caddyfile`).
-const path = require('node:path');
-const semver = require('semver');
-const JSZip = require('jszip');
-const { DIALECT, emit } = require('../lib/emit.ts');
-const { bytes, github } = require('../lib/upstream.ts');
-const { choose } = require('../lib/versions.ts');
-const go = require('./caddy/go.cjs');
-const { matches, string: literal } = require('../lib/source.ts');
+import type { Schema } from '../lib/emit.ts';
+import { check, cli, defineGenerator } from '../lib/generator.ts';
+import { tags } from '../lib/go.ts';
+import { deprecated, document, integer, many } from '../lib/shape.ts';
+import { args, children, string as literal, matches, type Node } from '../lib/source.ts';
+import { githubReleases, semverVersioning } from '../lib/versions.ts';
+import * as go from './caddy/go.ts';
+import {
+  type Field,
+  type FuncEntry,
+  field,
+  type GoType,
+  type Index,
+  type Source,
+  type TypeDeclaration,
+} from './caddy/go.ts';
 
 const REPOSITORY = 'caddyserver/caddy';
 const MODULE = 'github.com/caddyserver/caddy/v2';
 // Directories that are not part of a Caddy build.
 const SKIP = /(^|\/)(testdata|testmocks|caddytest)(\/|$)/;
 
-// Go doc text as plain text: paragraphs joined into lines, indented blocks kept as they are.
-function text(comment) {
-  const out = [];
+// shared: Go doc text as plain text, paragraphs joined into lines and indented blocks kept as they are.
+function text(comment: string): string {
+  const out: string[] = [];
   for (const line of comment.split('\n')) {
     const last = out.at(-1);
     if (!line.trim()) out.push('');
@@ -32,26 +40,21 @@ function text(comment) {
     .trim();
 }
 const DEPRECATED = /^Deprecated:/m;
-const documented = (schema, comment) => {
-  const description = text(comment || '');
-  return {
-    ...schema,
-    ...(description && { description }),
-    ...(DEPRECATED.test(comment || '') && { deprecated: true }),
-  };
-};
+function documented(schema: Schema, comment: string): Schema {
+  const description = text(comment);
+  const described = { ...schema, ...(description && { description }) };
+  return DEPRECATED.test(comment) ? deprecated(described) : described;
+}
 
-// The matches of a query under each of `nodes`, in order.
-const within = (nodes, query) => nodes.flatMap(node => matches(node, query));
-// Whether node `inner` lies inside node `outer`.
-const contains = (outer, inner) => inner.startIndex >= outer.startIndex && inner.endIndex <= outer.endIndex;
-// The arguments of a call, comments left out.
-const argumentsOf = call => call.childForFieldName('arguments').namedChildren.filter(node => node.type !== 'comment');
-const STRING = /^(interpreted|raw)_string_literal$/;
+// shared: the matches of a query under each of several nodes, in order.
+const within = (nodes: Node[], query: string) => nodes.flatMap(node => matches(node, query));
+// shared: whether node `inner` lies inside node `outer`.
+const contains = (outer: Node, inner: Node) => inner.startIndex >= outer.startIndex && inner.endIndex <= outer.endIndex;
+const STRING_NODE = /^(interpreted|raw)_string_literal$/;
 // The operands of a sum, `"a." + b` being ["a.", b], left to right.
-const terms = node =>
-  node.type === 'binary_expression' && node.childForFieldName('operator').text === '+'
-    ? [...terms(node.childForFieldName('left')), ...terms(node.childForFieldName('right'))]
+const terms = (node: Node): Node[] =>
+  node.type === 'binary_expression' && field(node, 'operator').text === '+'
+    ? [...terms(field(node, 'left')), ...terms(field(node, 'right'))]
     : [node];
 
 // `ID: "http.handlers." + "x"` in a CaddyModule method.
@@ -61,18 +64,31 @@ const MODULE_ID =
 const CREATED = `
   (call_expression function: (identifier) @new (#eq? @new "new") arguments: (argument_list . (_) @type)) @at
   (unary_expression operator: "&" operand: (composite_literal type: [(type_identifier) (qualified_type)] @type)) @at`;
-// A type or a value named with or without a package: { qualifier, name }.
-function qualified(node) {
+interface Created {
+  new?: Node;
+  type: Node;
+  at: Node;
+}
+// A type or a value named with or without a package.
+function qualified(node: Node): { qualifier: string; name: string } | undefined {
   if (/^(type_identifier|identifier)$/.test(node.type)) return { qualifier: '', name: node.text };
-  if (node.type === 'qualified_type')
-    return { qualifier: node.childForFieldName('package').text, name: node.childForFieldName('name').text };
-  if (node.type === 'selector_expression' && node.childForFieldName('operand').type === 'identifier')
-    return { qualifier: node.childForFieldName('operand').text, name: node.childForFieldName('field').text };
+  if (node.type === 'qualified_type') return { qualifier: field(node, 'package').text, name: field(node, 'name').text };
+  if (node.type === 'selector_expression' && field(node, 'operand').type === 'identifier')
+    return { qualifier: field(node, 'operand').text, name: field(node, 'field').text };
 }
 
-// Every module: { id, dir, name (the Go type), doc }.
-function modules(index) {
-  const out = new Map();
+interface CaddyModule {
+  id: string;
+  dir: string;
+  // The Go type.
+  name: string;
+  doc: string;
+}
+type Modules = Map<string, CaddyModule>;
+
+// Every module, by ID.
+function modules(index: Index): Modules {
+  const out: Modules = new Map();
   for (const pkg of index.packages.values()) {
     if (SKIP.test(pkg.dir)) continue;
     for (const [receiver, methods] of pkg.methods) {
@@ -81,18 +97,18 @@ function modules(index) {
       const value = matches(method.body, MODULE_ID)[0]?.value;
       // The literal start of the ID; one built at run time, such as a config adapter's, has none.
       const parts = value ? terms(value) : [];
-      const end = parts.findIndex(part => !STRING.test(part.type));
+      const end = parts.findIndex(part => !STRING_NODE.test(part.type));
       const literals = end < 0 ? parts : parts.slice(0, end);
       if (!literals.length) continue;
-      const id = literals.map(literal).join('');
+      const id = literals.map(part => literal(part)).join('');
       // The type New returns, which is the receiver's in all but a few.
       let name = receiver,
         dir = pkg.dir;
-      const created = matches(method.body, CREATED).sort((a, b) => a.at.startIndex - b.at.startIndex)[0];
+      const created = matches<Created>(method.body, CREATED).sort((a, b) => a.at.startIndex - b.at.startIndex)[0];
       const type = created && qualified(created.type);
       if (type) {
         const found = go.where(index, method.file, type.qualifier);
-        if (found.dir !== undefined) {
+        if ('dir' in found) {
           dir = found.dir;
           name = type.name;
         }
@@ -103,23 +119,23 @@ function modules(index) {
   }
   return new Map([...out].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
-const namespace = id => (id.includes('.') ? id.slice(0, id.lastIndexOf('.')) : '');
-const short = id => id.slice(id.lastIndexOf('.') + 1);
-const inNamespace = (all, ns) => [...all.keys()].filter(id => namespace(id) === ns);
+const namespace = (id: string) => (id.includes('.') ? id.slice(0, id.lastIndexOf('.')) : '');
+const short = (id: string) => id.slice(id.lastIndexOf('.') + 1);
+const inNamespace = (all: Modules, ns: string) => [...all.keys()].filter(id => namespace(id) === ns);
 
-const { tags } = require('../lib/go.ts');
-const options = tag =>
+// The `key=value` pairs of a `caddy:"…"` tag.
+const options = (tag: string): Record<string, string> =>
   Object.fromEntries(
     tag
       .split(' ')
       .filter(Boolean)
       .map(pair => [pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1)]),
   );
-const exported = name => /^\p{Lu}/u.test(name);
+const exported = (name: string) => /^\p{Lu}/u.test(name);
 
-const string = { type: 'string' };
-const integer = { type: 'integer' };
-const DURATION = {
+const STRING: Schema = { type: 'string' };
+const INTEGER: Schema = integer();
+const DURATION: Schema = {
   anyOf: [
     {
       type: 'string',
@@ -129,62 +145,63 @@ const DURATION = {
     { type: 'integer', description: 'Nanoseconds.' },
   ],
 };
+const HEADERS: Schema = { type: 'object', additionalProperties: { type: ['array', 'null'], items: STRING } };
 // Types outside the module, by import path and name. Any other is left open.
-const EXTERNAL = {
+const EXTERNAL: Record<string, Schema> = {
   'time.Duration': { type: 'integer', description: 'Nanoseconds.' },
   'time.Time': { type: 'string', format: 'date-time' },
   'encoding/json.RawMessage': {},
-  'net/http.Header': { type: 'object', additionalProperties: { type: ['array', 'null'], items: string } },
-  'net/url.Values': { type: 'object', additionalProperties: { type: ['array', 'null'], items: string } },
-  'net.IP': string,
+  'net/http.Header': HEADERS,
+  'net/url.Values': HEADERS,
+  'net.IP': STRING,
   'net.IPNet': { type: 'object' },
-  'net/netip.Addr': string,
-  'net/netip.Prefix': string,
-  'net/netip.AddrPort': string,
-  'math/big.Int': integer,
-  'os.FileMode': integer,
-  'io/fs.FileMode': integer,
+  'net/netip.Addr': STRING,
+  'net/netip.Prefix': STRING,
+  'net/netip.AddrPort': STRING,
+  'math/big.Int': INTEGER,
+  'os.FileMode': INTEGER,
+  'io/fs.FileMode': INTEGER,
 };
 // Embedded types with no exported fields.
 const EMPTY = /^(sync\.\w+|sync\/atomic\.\w+|context\.Context)$/;
 // Repository types that decode themselves, by `dir.Name`. Others that do and are not here are left open.
-const DECODERS = {
+const DECODERS: Record<string, Schema> = {
   '.Duration': DURATION,
   'modules/caddyhttp.WeakString': {
     type: ['string', 'number', 'boolean', 'null'],
     description: 'Any value, read as text.',
   },
-  'modules/caddyhttp.StringArray': { anyOf: [string, { type: 'array', items: string }] },
+  'modules/caddyhttp.StringArray': many(STRING),
   'modules/caddyhttp.MatchExpression': {
     anyOf: [
-      string,
+      STRING,
       {
         type: 'object',
-        properties: { expr: string, name: string },
+        properties: { expr: STRING, name: STRING },
         required: ['expr', 'name'],
         additionalProperties: false,
       },
     ],
   },
   'modules/caddytls.bigInt': { type: 'string', pattern: '^[+-]?[0-9]+$' },
-  'modules/caddytls.PublicKeyAlgorithm': string,
-  'modules/caddypki/acmeserver.ACMEChallenge': string,
+  'modules/caddytls.PublicKeyAlgorithm': STRING,
+  'modules/caddypki/acmeserver.ACMEChallenge': STRING,
   'modules/logging.fileMode': { type: 'string', pattern: '^[0-7]{1,4}$' },
 };
-const ID = {
+const ID: Schema = {
   type: ['string', 'number'],
   description: 'An ID for this object, to reach it by `/id/…` in the admin API. Caddy removes it before reading.',
 };
-const BASIC = {
-  string,
+const BASIC: Record<string, Schema> = {
+  string: STRING,
   bool: { type: 'boolean' },
   float32: { type: 'number' },
   float64: { type: 'number' },
   any: {},
   error: {},
-  ...Object.fromEntries(['int', 'int8', 'int16', 'int32', 'int64', 'rune'].map(name => [name, integer])),
+  ...Object.fromEntries(['int', 'int8', 'int16', 'int32', 'int64', 'rune'].map(name => [name, INTEGER])),
   ...Object.fromEntries(
-    ['uint', 'uint8', 'uint16', 'uint32', 'uint64', 'uintptr', 'byte'].map(name => [name, { ...integer, minimum: 0 }]),
+    ['uint', 'uint8', 'uint16', 'uint32', 'uint64', 'uintptr', 'byte'].map(name => [name, integer({ unsigned: true })]),
   ),
 };
 
@@ -193,20 +210,39 @@ const UNMARSHAL_INTO = `(call_expression
   function: (selector_expression operand: (identifier) field: (field_identifier) @name (#eq? @name "Unmarshal"))
   arguments: (argument_list . (identifier) . (unary_expression operator: "&" operand: (_) @target))) @call`;
 
+type NameType = Extract<GoType, { kind: 'name' }>;
+// What a name refers to: a basic type, a type outside the module (`external`), or one in it.
+type Target = { basic: string } | { external: string } | { dir: string; name: string };
+// How a module slot holds its modules: one raw message, a list of them or a map of them.
+type Form = 'raw' | { list: Form } | { map: Form };
+
+// The type a name refers to in a file.
+function resolve(index: Index, node: NameType, file: Source): Target {
+  if (!node.pkg && BASIC[node.name]) return { basic: node.name };
+  const at = go.where(index, file, node.pkg);
+  return 'external' in at ? { external: `${at.external}.${node.name}` } : { dir: at.dir, name: node.name };
+}
+
+interface Config {
+  schema: Schema;
+  // The Go types that decode themselves or are outside the module, which the schema leaves open.
+  open: string[];
+}
+
 // The JSON config: the struct `caddy.Config` and every module reachable from it. Definitions are named for what they
 // are, so that generated types read well: a module by its ID (`http.handlers.reverse_proxy`), a module slot by its
 // namespace (`http.handlers`), any other type by its Go package and name (`caddyhttp.Route`). A slot that names its
 // module by an inline key is a union of the modules Caddy ships, each with that key as a constant, which code generators
 // turn into a discriminated union, and of one for plugins (`http.handlers.plugin`) that takes any other name. Modules by
 // name, such as apps, accept ones Caddy does not ship too.
-function config(index, found = modules(index)) {
-  const definitions = {};
-  const open = new Set();
-  const pending = [];
+export function config(index: Index, found: Modules = modules(index)): Config {
+  const definitions: Record<string, Schema> = {};
+  const open = new Set<string>();
+  const pending: (() => void)[] = [];
   // Modules and slots, which come first, so that a module's name wins over its Go type's where both are one schema.
-  const leading = new Set();
-  const ref = key => ({ $ref: `#/definitions/${key}` });
-  const define = (key, build) => {
+  const leading = new Set<string>();
+  const ref = (key: string): Schema => ({ $ref: `#/definitions/${key}` });
+  const define = (key: string, build: () => Schema): Schema => {
     if (!(key in definitions)) {
       definitions[key] = {};
       Object.assign(definitions[key], build());
@@ -215,37 +251,31 @@ function config(index, found = modules(index)) {
   };
   // `modules/caddyhttp/reverseproxy` and `Handler` are `reverseproxy.Handler`, the root package's types `caddy.…`, and
   // the whole directory where two packages share a name.
-  const goKeys = new Map();
-  const taken = new Set();
-  const goKey = (dir, name) => {
-    const qualified = `${dir}.${name}`;
-    if (!goKeys.has(qualified)) {
-      let key = `${dir.split('/').pop() || 'caddy'}.${name}`;
+  const goKeys = new Map<string, string>();
+  const taken = new Set<string>();
+  const goKey = (dir: string, name: string): string => {
+    const qualifiedName = `${dir}.${name}`;
+    let key = goKeys.get(qualifiedName);
+    if (!key) {
+      key = `${dir.split('/').pop() || 'caddy'}.${name}`;
       if (taken.has(key)) key = `${dir.replace(/\//g, '.')}.${name}`;
       taken.add(key);
-      goKeys.set(qualified, key);
+      goKeys.set(qualifiedName, key);
     }
-    return goKeys.get(qualified);
+    return key;
   };
   // The root namespace holds the apps; a namespace that is also a module's ID, such as a filter encoder's, is set apart.
-  const slotKey = ns => (!ns ? 'apps' : found.has(ns) ? `${ns}.modules` : ns);
+  const slotKey = (ns: string) => (!ns ? 'apps' : found.has(ns) ? `${ns}.modules` : ns);
   // What each module and slot was defined as, so that one used two ways is not given the other's schema.
-  const forms = new Map();
-  const once = (key, form) => {
+  const forms = new Map<string, string>();
+  const once = (key: string, form: string) => {
     if (forms.has(key) && forms.get(key) !== form) throw new Error(`${key} is both ${forms.get(key)} and ${form}`);
     forms.set(key, form);
     leading.add(key);
   };
-  const declaration = (dir, name) => index.packages.get(dir)?.types.get(name);
+  const declaration = (dir: string, name: string) => index.packages.get(dir)?.types.get(name);
 
-  // The type a name refers to in a file: { dir, name } in the module, or { external }.
-  const resolve = (node, file) => {
-    if (!node.pkg && BASIC[node.name]) return { basic: node.name };
-    const at = go.where(index, file, node.pkg);
-    return at.external ? { external: `${at.external}.${node.name}` } : { dir: at.dir, name: node.name };
-  };
-
-  function schema(node, file) {
+  function schema(node: GoType, file: Source): Schema {
     switch (node.kind) {
       case 'ptr':
         return schema(node.elem, file);
@@ -264,11 +294,11 @@ function config(index, found = modules(index)) {
         };
       }
       case 'struct':
-        return struct(node, file);
+        return struct(node.fields, file);
       case 'name': {
-        const target = resolve(node, file);
-        if (target.basic) return BASIC[target.basic];
-        if (target.external) {
+        const target = resolve(index, node, file);
+        if ('basic' in target) return BASIC[target.basic];
+        if ('external' in target) {
           if (EXTERNAL[target.external]) return EXTERNAL[target.external];
           open.add(target.external);
           return {};
@@ -280,93 +310,97 @@ function config(index, found = modules(index)) {
     }
   }
 
-  function named(dir, name) {
-    const qualified = `${dir}.${name}`;
+  // `return json.Unmarshal(data, &m.Field)` decodes into one field, as that field.
+  function decodedAsField(method: FuncEntry, declared: TypeDeclaration): Schema | undefined {
+    const call = matches<{ target: Node; call: Node }>(method.body, UNMARSHAL_INTO)[0];
+    if (!call || declared.type.kind !== 'struct') return;
+    const statement = call.call.parent;
+    const returned = statement?.type === 'expression_list' && statement.parent?.type === 'return_statement';
+    if (!returned || call.target.type !== 'selector_expression') return;
+    const name = field(call.target, 'field').text;
+    const decoded = declared.type.fields.find(candidate => candidate.names.includes(name));
+    if (!decoded) return;
+    const tag = tags(decoded.tag);
+    return tag.caddy !== undefined
+      ? slot(decoded.type, declared.file, options(tag.caddy))
+      : schema(decoded.type, declared.file);
+  }
+
+  function named(dir: string, name: string): Schema {
+    const qualifiedName = `${dir}.${name}`;
     return define(goKey(dir, name), () => {
       const declared = declaration(dir, name);
       if (!declared) {
-        open.add(qualified);
+        open.add(qualifiedName);
         return {};
       }
-      const methods = index.packages.get(dir).methods.get(name) || new Map();
-      let out;
-      if (DECODERS[qualified]) out = DECODERS[qualified];
-      else if (methods.has('UnmarshalJSON')) {
-        // `return json.Unmarshal(data, &m.Field)` decodes into one field, as that field.
-        const call = matches(methods.get('UnmarshalJSON').body, UNMARSHAL_INTO)[0];
-        const target = call?.target;
-        const returned =
-          call?.call.parent.type === 'expression_list' && call.call.parent.parent.type === 'return_statement';
-        const named = returned && target.type === 'selector_expression' && target.childForFieldName('field').text;
-        const field =
-          named && declared.type.kind === 'struct'
-            ? declared.type.fields.find(f => f.names.includes(named))
-            : undefined;
-        if (field) {
-          const tag = tags(field.tag);
-          out =
-            tag.caddy !== undefined
-              ? slot(field.type, declared.file, options(tag.caddy))
-              : schema(field.type, declared.file);
-        } else {
-          open.add(qualified);
-          out = {};
-        }
-      } else if (methods.has('UnmarshalText')) out = string;
-      else if (declared.type.kind === 'struct') out = struct(declared.type, declared.file);
+      const methods = index.packages.get(dir)?.methods.get(name) || new Map<string, FuncEntry>();
+      let out: Schema;
+      const unmarshalJSON = methods.get('UnmarshalJSON');
+      if (DECODERS[qualifiedName]) out = DECODERS[qualifiedName];
+      else if (unmarshalJSON) {
+        const decoded = decodedAsField(unmarshalJSON, declared);
+        if (!decoded) open.add(qualifiedName);
+        out = decoded ?? {};
+      } else if (methods.has('UnmarshalText')) out = STRING;
+      else if (declared.type.kind === 'struct') out = struct(declared.type.fields, declared.file);
       else out = schema(declared.type, declared.file);
       return documented(out, declared.doc);
     });
   }
 
   // A field's key and schema, or undefined for one JSON skips.
-  function member(field, file) {
-    const tag = tags(field.tag);
+  function member(decoded: Field, file: Source): { json: string; schema: Schema } | undefined {
+    const tag = tags(decoded.tag);
     const [json, ...flags] = (tag.json ?? '').split(',');
     if (json === '-' && !flags.length) return;
-    let value = tag.caddy !== undefined ? slot(field.type, file, options(tag.caddy)) : schema(field.type, file);
+    let value = tag.caddy !== undefined ? slot(decoded.type, file, options(tag.caddy)) : schema(decoded.type, file);
     if (flags.includes('string')) value = { type: 'string', description: 'A value written as a JSON string.' };
-    return { json, schema: documented(value, field.doc) };
+    return { json, schema: documented(value, decoded.doc) };
   }
 
+  interface Fields {
+    properties: Record<string, Schema>;
+    // Whether other keys may be there: an embedded type the schema cannot see.
+    open: boolean;
+  }
   // Fields, those of embedded structs promoted, as JSON reads them.
-  function fields(node, file, out = { properties: {}, open: false }, depth = 0) {
-    const embedded = [];
-    for (const field of node.fields) {
-      if (field.embedded) {
-        embedded.push(field);
+  function fields(list: Field[], file: Source, out: Fields = { properties: {}, open: false }, depth = 0): Fields {
+    const embedded: Field[] = [];
+    for (const decoded of list) {
+      if (decoded.embedded) {
+        embedded.push(decoded);
         continue;
       }
-      for (const name of field.names) {
+      for (const name of decoded.names) {
         if (!exported(name)) continue;
-        const found = member(field, file);
+        const found = member(decoded, file);
         if (found) {
           const json = found.json || name;
           if (!(json in out.properties)) out.properties[json] = found.schema;
         }
       }
     }
-    for (const field of embedded) {
-      const tag = tags(field.tag);
-      const json = (tag.json ?? '').split(',')[0];
+    for (const decoded of embedded) {
+      const json = (tags(decoded.tag).json ?? '').split(',')[0];
       if (json === '-') continue;
-      const base = field.type.kind === 'ptr' ? field.type.elem : field.type;
+      const base = decoded.type.kind === 'ptr' ? decoded.type.elem : decoded.type;
       if (base.kind !== 'name') continue;
       if (json) {
-        const found = member(field, file);
+        const found = member(decoded, file) as { schema: Schema };
         if (!(json in out.properties)) out.properties[json] = found.schema;
         continue;
       }
-      const target = resolve(base, file);
-      if (target.external) {
+      const target = resolve(index, base, file);
+      if ('external' in target) {
         if (!EMPTY.test(target.external)) {
           open.add(target.external);
           out.open = true;
         }
         continue;
       }
-      const declared = target.dir !== undefined && declaration(target.dir, target.name);
-      if (declared?.type.kind === 'struct' && depth < 8) fields(declared.type, declared.file, out, depth + 1);
+      const declared = 'dir' in target ? declaration(target.dir, target.name) : undefined;
+      if (declared?.type.kind === 'struct' && depth < 8) fields(declared.type.fields, declared.file, out, depth + 1);
       else if (declared && exported(base.name) && !(base.name in out.properties))
         out.properties[base.name] = schema(base, file);
       else if (!declared) out.open = true;
@@ -374,8 +408,8 @@ function config(index, found = modules(index)) {
     return out;
   }
 
-  function struct(node, file) {
-    const { properties, open: unknown } = fields(node, file);
+  function struct(list: Field[], file: Source): Schema {
+    const { properties, open: unknown } = fields(list, file);
     return {
       type: 'object',
       properties: { ...properties, '@id': ID },
@@ -383,33 +417,37 @@ function config(index, found = modules(index)) {
     };
   }
 
+  // How a slot's Go type holds its modules.
+  function formOf(node: GoType, file: Source): Form {
+    if (node.kind === 'ptr') return formOf(node.elem, file);
+    if (node.kind === 'slice') return { list: formOf(node.elem, file) };
+    if (node.kind === 'map') return { map: formOf(node.value, file) };
+    if (node.kind !== 'name') throw new Error(`Unknown module slot type ${node.kind}`);
+    const target = resolve(index, node, file);
+    if ('external' in target && target.external === 'encoding/json.RawMessage') return 'raw';
+    const declared = 'dir' in target ? declaration(target.dir, target.name) : undefined;
+    if (!declared) throw new Error(`Unknown module slot type ${node.name}`);
+    return formOf(declared.type, declared.file);
+  }
+
   // A module slot, by the shape of its Go type: a raw message holds one module, a slice many, a map many by key.
-  function slot(node, file, { namespace: ns = '', inline_key: inline }) {
-    const shape = (node, file) => {
-      if (node.kind === 'ptr') return shape(node.elem, file);
-      if (node.kind === 'slice') return { list: shape(node.elem, file) };
-      if (node.kind === 'map') return { map: shape(node.value, file) };
-      if (node.kind !== 'name') throw new Error(`Unknown module slot type ${node.kind}`);
-      const target = resolve(node, file);
-      if (target.external === 'encoding/json.RawMessage') return 'raw';
-      const declared = target.dir !== undefined && declaration(target.dir, target.name);
-      if (!declared) throw new Error(`Unknown module slot type ${node.name}`);
-      return shape(declared.type, declared.file);
-    };
-    const build = form => {
+  function slot(node: GoType, file: Source, tag: Record<string, string>): Schema {
+    const ns = tag.namespace ?? '';
+    const inline = tag.inline_key;
+    const build = (form: Form): Schema => {
       if (form === 'raw') {
         if (!inline) throw new Error(`Module slot of ${ns} without inline_key`);
         return inlined(ns, inline);
       }
-      if (form.list) return { type: 'array', items: build(form.list) };
+      if ('list' in form) return { type: 'array', items: build(form.list) };
       if (form.map === 'raw' && !inline) return moduleMap(ns);
       return { type: 'object', additionalProperties: build(form.map) };
     };
-    return build(shape(node, file));
+    return build(formOf(node, file));
   }
 
   // One module named by its `inline` key: a union of those Caddy ships and one for plugins.
-  function inlined(ns, inline) {
+  function inlined(ns: string, inline: string): Schema {
     const key = slotKey(ns);
     once(key, `a slot by ${inline}`);
     return define(key, () => {
@@ -420,7 +458,7 @@ function config(index, found = modules(index)) {
   }
   // A module Caddy does not ship, from a plugin: any object whose inline key names none it does. Code generators type
   // it as an object with only that key, which leaves the shipped modules' own fields checked.
-  function unshipped(ns, inline, names) {
+  function unshipped(ns: string, inline: string, names: string[]): Schema {
     let key = `${ns}.plugin`;
     while (found.has(key) || key in definitions) key += '_';
     leading.add(key);
@@ -438,15 +476,15 @@ function config(index, found = modules(index)) {
     }));
   }
   // A module's config: its struct, with an inline key that key's constant added and required.
-  function value(id, inline) {
-    const module = found.get(id);
+  function value(id: string, inline?: string): Schema {
+    const module = found.get(id) as CaddyModule;
     const base = named(module.dir, module.name);
     once(id, inline ? `a module by ${inline}` : 'a module by name');
     if (!(id in definitions)) {
       definitions[id] = {};
       pending.push(() => {
-        const resolved = definitions[base.$ref.split('/').pop()];
-        const tag = { [inline]: { const: short(id) } };
+        const resolved = definitions[(base.$ref as string).split('/').pop() as string];
+        const tag = { [inline as string]: { const: short(id) } };
         definitions[id] = !inline
           ? { ...resolved }
           : resolved.properties
@@ -470,7 +508,7 @@ function config(index, found = modules(index)) {
     return ref(id);
   }
   // Modules by name, the name being the key. Others are accepted unchecked.
-  function moduleMap(ns) {
+  function moduleMap(ns: string): Schema {
     const key = slotKey(ns);
     once(key, 'a map of modules');
     return define(key, () => ({
@@ -482,20 +520,18 @@ function config(index, found = modules(index)) {
 
   const root = named('', 'Config');
   for (const fill of pending) fill();
-  const top = definitions[root.$ref.split('/').pop()];
+  const top = definitions[(root.$ref as string).split('/').pop() as string];
   const ordered = Object.fromEntries(
-    [...Object.entries(definitions)].sort(([a], [b]) => leading.has(b) - leading.has(a)),
+    [...Object.entries(definitions)].sort(([a], [b]) => Number(leading.has(b)) - Number(leading.has(a))),
   );
   return {
-    schema: {
-      $schema: DIALECT,
+    schema: document({
       title: 'Caddy JSON config',
       ...top,
       description: `${top.description}\n\nModules Caddy does not ship are accepted unchecked.`,
       definitions: ordered,
-    },
+    }),
     open: [...open].sort(),
-    modules: found,
   };
 }
 
@@ -515,29 +551,53 @@ const ADDRESS = `(unary_expression operator: "&" operand: [
   (selector_expression) @type
 ])`;
 
-// The name a call calls, and the package qualifier before it, if any; nothing for a call of what an expression gives.
-function callee(call) {
+// shared: the name a call calls, and the package qualifier before it, if any; nothing for a call of what an expression
+// gives.
+function callee(call: Node): { name: string; qualifier: string; at: Node } | undefined {
   if (call.childForFieldName('type_arguments')) return;
-  const fn = call.childForFieldName('function');
+  const fn = field(call, 'function');
   if (fn.type === 'identifier') return { name: fn.text, qualifier: '', at: fn };
   const operand = fn.childForFieldName('operand');
   if (operand?.type !== 'identifier') return;
-  const field = fn.childForFieldName('field');
-  return { name: field.text, qualifier: operand.text, at: field };
+  const name = field(fn, 'field');
+  return { name: name.text, qualifier: operand.text, at: name };
 }
 // The names of the functions and methods called under `nodes`.
-const calledNames = nodes =>
-  within(nodes, CALL).map(({ function: fn }) => (fn.type === 'identifier' ? fn : fn.childForFieldName('field')).text);
+const calledNames = (nodes: Node[]) =>
+  within(nodes, CALL).map(({ function: fn }) => (fn.type === 'identifier' ? fn : field(fn, 'field')).text);
+// The statements of a block.
+const statements = (block: Node): Node[] => {
+  const list = block.namedChildren.find(child => child?.type === 'statement_list');
+  return list ? children(list) : [];
+};
 
-// The Caddyfile parsers. A block is { subs: Map name → block, routes, doc }: `subs` are the `case` labels of the
-// switch a `for d.NextBlock(…)` loop runs, and `routes` says the block holds directives (a subroute).
-function parsers(index, found) {
+// What a Caddyfile directive or subdirective reads: `subs` are the `case` labels of the switch a `for d.NextBlock(…)`
+// loop runs, and `routes` says the block holds directives (a subroute).
+interface Block {
+  subs: Map<string, Block>;
+  routes: boolean;
+  // The comment that shows the syntax: an indented block.
+  doc: string;
+}
+// A parser: a function or method, or the body of a function literal.
+interface CaddyfileParser {
+  body: Node;
+  file: Source;
+  doc: string;
+  name?: string;
+}
+// What a parser calls: the module IDs of an `UnmarshalModule` call, or another function.
+type Called = { at: number } & ({ modules: string[]; dynamic: boolean } | { func: FuncEntry; name?: string });
+
+// The Caddyfile parsers.
+function parsers(index: Index, found: Modules) {
   const SUBROUTE = new Set(['ParseSegmentAsSubroute', 'parseSegmentAsConfig']);
-  const empty = () => ({ subs: new Map(), routes: false, doc: '' });
-  const merge = (into, from) => {
+  const empty = (): Block => ({ subs: new Map(), routes: false, doc: '' });
+  const merge = (into: Block, from: Block): Block => {
     for (const [name, child] of from.subs) {
-      if (!into.subs.has(name)) into.subs.set(name, child);
-      else if (into.subs.get(name) !== child) merge(into.subs.get(name), child);
+      const known = into.subs.get(name);
+      if (!known) into.subs.set(name, child);
+      else if (known !== child) merge(known, child);
     }
     into.routes ||= from.routes;
     into.doc ||= from.doc;
@@ -545,27 +605,25 @@ function parsers(index, found) {
   };
   // The module IDs of caddyfile.UnmarshalModule(d, "namespace.name"), or of (d, "namespace." + name), whose name the
   // block gives. The ID may be a variable set before: modID := "namespace." + name.
-  function unmarshalled(call, nodes) {
-    let id = argumentsOf(call)[1];
-    if (id?.type === 'identifier' && argumentsOf(call).length === 2) {
+  function unmarshalled(call: Node, nodes: Node[]) {
+    const given = args(call);
+    let id: Node | undefined = given[1];
+    if (id?.type === 'identifier' && given.length === 2) {
+      const name = id.text;
       const set = within(nodes, SET)
-        .filter(({ name, at }) => name.text === id.text && at.startIndex < call.startIndex)
+        .filter(candidate => candidate.name.text === name && candidate.at.startIndex < call.startIndex)
         .sort((a, b) => b.at.startIndex - a.at.startIndex)[0];
       if (set) id = set.value;
     }
     const [first, ...rest] = id ? terms(id) : [];
-    if (!first || !STRING.test(first.type)) return;
+    if (!first || !STRING_NODE.test(first.type)) return;
     const dynamic = rest.length > 0;
-    const value = literal(first);
-    return { modules: dynamic ? inNamespace(found, value.replace(/\.$/, '')) : [value], dynamic };
+    const prefix = literal(first);
+    return { modules: dynamic ? inNamespace(found, prefix.replace(/\.$/, '')) : [prefix], dynamic };
   }
   // Functions `nodes` call, and the UnmarshalCaddyfile methods of the types they create when they call one, in order.
-  function callees(nodes, file) {
-    const out = [];
-    const pkgOf = qualifier => {
-      const at = go.where(index, file, qualifier);
-      return at.dir !== undefined ? index.packages.get(at.dir) : undefined;
-    };
+  function callees(nodes: Node[], file: Source): Called[] {
+    const out: Called[] = [];
     for (const { call } of within(nodes, CALL)) {
       const called = callee(call);
       if (!called) continue;
@@ -574,7 +632,7 @@ function parsers(index, found) {
         if (ids) out.push({ ...ids, at: called.at.startIndex });
         continue;
       }
-      const func = (called.qualifier ? pkgOf(called.qualifier) : index.packages.get(file.dir))?.funcs.get(called.name);
+      const func = go.packageOf(index, file, called.qualifier)?.funcs.get(called.name);
       if (func) out.push({ func, name: called.name, at: called.at.startIndex });
     }
     if (calledNames(nodes).includes('UnmarshalCaddyfile')) {
@@ -586,65 +644,67 @@ function parsers(index, found) {
         ...within(nodes, ADDRESS).map(({ type }) => ({ at: type, type })),
       ];
       for (const { at, type } of created) {
-        const named = qualified(type);
-        const pkg = named && (named.qualifier ? pkgOf(named.qualifier) : index.packages.get(file.dir));
-        const method = pkg?.methods.get(named.name)?.get('UnmarshalCaddyfile');
+        const typed = qualified(type);
+        const method =
+          typed && go.packageOf(index, file, typed.qualifier)?.methods.get(typed.name)?.get('UnmarshalCaddyfile');
         if (method) out.push({ func: method, at: at.startIndex });
       }
     }
     return out.sort((a, b) => a.at - b.at);
   }
-  const memo = new Map();
-  const module = id => {
+  const memo = new Map<CaddyfileParser, Block>();
+  const module = (id: string): Block => {
     const entry = found.get(id);
     const method = entry && index.packages.get(entry.dir)?.methods.get(entry.name)?.get('UnmarshalCaddyfile');
     return method ? func(method) : empty();
   };
-  function func(entry) {
-    if (memo.has(entry)) return memo.get(entry);
+  function func(entry: CaddyfileParser): Block {
+    const known = memo.get(entry);
+    if (known) return known;
     const node = empty();
     memo.set(entry, node);
     merge(node, range([entry.body], entry.file, 0));
-    // The comment that shows the syntax: an indented block.
     if (/^\t/m.test(entry.doc)) node.doc = entry.doc;
     return node;
   }
   // What `nodes` read: the blocks of their own loops, else those of what they call.
-  function range(nodes, file, depth) {
+  function range(nodes: Node[], file: Source, depth: number): Block {
     const node = empty();
-    const loops = [];
+    const loops: Node[] = [];
     for (const { loop: statement } of within(nodes, '(for_statement) @loop')) {
       if (loops.some(outer => contains(outer, statement))) continue;
-      const body = statement.childForFieldName('body');
-      const header = statement.namedChildren.filter(child => child.id !== body.id);
+      const body = field(statement, 'body');
+      const header = children(statement).filter(child => child.id !== body.id);
       if (!within(header, NEXT_BLOCK).length) continue;
       loops.push(statement);
       merge(node, loop(statements(body), file, depth));
     }
     if (calledNames(nodes).some(name => SUBROUTE.has(name))) node.routes = true;
     if (!loops.length && depth < 4) {
-      for (const callee of callees(nodes, file)) {
-        if (callee.modules) callee.modules.forEach(id => merge(node, module(id)));
-        else if (!SUBROUTE.has(callee.name))
-          merge(node, depth ? range([callee.func.body], callee.func.file, depth + 1) : func(callee.func));
+      for (const called of callees(nodes, file)) {
+        if ('modules' in called) called.modules.forEach(id => merge(node, module(id)));
+        else if (!called.name || !SUBROUTE.has(called.name))
+          merge(node, depth ? range([called.func.body], called.func.file, depth + 1) : func(called.func));
       }
     }
     return node;
   }
   // The body of a NextBlock loop: the labels of its first switch, each with what its case reads.
-  function loop(nodes, file, depth) {
+  function loop(nodes: Node[], file: Source, depth: number): Block {
     const node = empty();
     const statement = nodes.find(child => /^(expression|type)_switch_statement$/.test(child.type));
     if (!statement) return range(nodes, file, depth + 1);
-    for (const label of statement.namedChildren) {
+    for (const label of children(statement)) {
       if (!/^(expression_case|type_case|default_case)$/.test(label.type)) continue;
-      const values =
-        label.type === 'expression_case' ? [label.childForFieldName('value')] : label.childrenForFieldName('type');
-      const code = label.namedChildren.filter(child => !values.some(value => value.id === child.id));
+      const values = (
+        label.type === 'expression_case' ? [label.childForFieldName('value')] : label.childrenForFieldName('type')
+      ).filter((value): value is Node => value !== null);
+      const code = children(label).filter(child => !values.some(value => value.id === child.id));
       if (label.type === 'default_case') {
         // Modules named by the subdirective: caddyfile.UnmarshalModule(d, "namespace." + name).
-        for (const callee of callees(code, file).filter(callee => callee.dynamic)) {
-          for (const id of callee.modules) node.subs.set(short(id), module(id));
+        for (const called of callees(code, file)) {
+          if ('modules' in called && called.dynamic)
+            for (const id of called.modules) node.subs.set(short(id), module(id));
         }
         continue;
       }
@@ -656,29 +716,26 @@ function parsers(index, found) {
     }
     return node;
   }
-  return { func, module, range, empty };
+  return { func, module, range };
 }
-// The statements of a block.
-const statements = block => block.namedChildren.find(child => child.type === 'statement_list')?.namedChildren || [];
 
 // Registered directives and global options: Map name → the parser's func, or the body of a function literal.
-function registrations(index, kind) {
-  const out = new Map();
+function registrations(index: Index, kind: string[]): Map<string, CaddyfileParser> {
+  const out = new Map<string, CaddyfileParser>();
   for (const pkg of index.packages.values()) {
     if (SKIP.test(pkg.dir)) continue;
     for (const entry of pkg.all) {
       for (const { call } of matches(entry.body, CALL)) {
         const called = callee(call);
-        const [name, parser] = argumentsOf(call);
-        if (!called || !kind.includes(called.name) || !STRING.test(name?.type)) continue;
+        const [name, parser] = args(call);
+        if (!called || !kind.includes(called.name) || !(name && STRING_NODE.test(name.type))) continue;
         if (parser?.type === 'func_literal') {
-          out.set(literal(name), { body: parser.childForFieldName('body'), file: entry.file, doc: '' });
+          out.set(literal(name), { body: field(parser, 'body'), file: entry.file, doc: '' });
           continue;
         }
         const target = parser && qualified(parser);
         if (!target) continue;
-        const where = target.qualifier ? go.where(index, entry.file, target.qualifier) : { dir: pkg.dir };
-        const func = index.packages.get(where.dir)?.funcs.get(target.name);
+        const func = go.packageOf(index, entry.file, target.qualifier)?.funcs.get(target.name);
         if (func && !out.has(literal(name))) out.set(literal(name), func);
       }
     }
@@ -689,40 +746,41 @@ function registrations(index, kind) {
 // The Caddyfile as nested objects: { global: {option: value}, "(snippet)": block, "site address": block }. A block maps
 // directives and `@matcher` definitions to values; a value is `true` (no arguments), one argument, a list of them, an
 // object of subdirectives with its arguments under `args`, or a list of those for a repeated directive.
-function caddyfile(index, found = modules(index)) {
-  const read = parsers(index, found);
-  const definitions = {};
-  const ref = name => ({ $ref: `#/definitions/${name}` });
-  const scalar = { type: ['string', 'number'] };
-  const args = {
+export function caddyfile(index: Index, found: Modules = modules(index)): Schema {
+  const parsed = parsers(index, found);
+  const definitions: Record<string, Schema> = {};
+  const ref = (name: string): Schema => ({ $ref: `#/definitions/${name}` });
+  const scalar: Schema = { type: ['string', 'number'] };
+  const argsSchema: Schema = {
     description: 'Arguments on the line of the directive.',
-    anyOf: [scalar, { type: 'array', items: scalar }],
+    ...many(scalar),
   };
   definitions.any = {
     type: ['boolean', 'string', 'number', 'array', 'object'],
     description: 'A directive Caddy does not ship, from a plugin.',
   };
-  const syntax = doc => {
+  const syntax = (doc: string): string[] => {
     const lines = doc.split('\n');
     const start = lines.findIndex(line => line.startsWith('\t'));
     return start < 0 ? [] : lines.slice(start).filter(line => line.startsWith('\t'));
   };
   // Lines of a syntax block that start with the subdirective's name.
-  const lineOf = (lines, name) =>
+  const lineOf = (lines: string[], name: string) =>
     lines
       .map(line => line.trim())
       .filter(line => line === name || line.startsWith(`${name} `))
       .join('\n');
-  const describe = (schema, doc) => {
-    const description = text(doc || '');
+  const describe = (schema: Schema, doc: string): Schema => {
+    const description = text(doc);
     return description ? { ...schema, description } : schema;
   };
   let count = 0;
-  const seen = new Map();
+  const seen = new Map<Block, string>();
   // A block's object, its subdirectives typed.
-  function block(node, lines) {
-    if (node.routes) return { allOf: [ref('site')], properties: { args } };
-    if (seen.has(node)) return ref(seen.get(node));
+  function block(node: Block, lines: string[]): Schema {
+    if (node.routes) return { allOf: [ref('site')], properties: { args: argsSchema } };
+    const known = seen.get(node);
+    if (known) return ref(known);
     const name = `block${count++}`;
     seen.set(node, name);
     const subs = [...node.subs.keys()].sort();
@@ -730,15 +788,17 @@ function caddyfile(index, found = modules(index)) {
     definitions[name] = {
       type: 'object',
       properties: {
-        args,
-        ...Object.fromEntries(subs.map(sub => [sub, describe(value(node.subs.get(sub), inner), lineOf(lines, sub))])),
+        args: argsSchema,
+        ...Object.fromEntries(
+          subs.map(sub => [sub, describe(value(node.subs.get(sub) as Block, inner), lineOf(lines, sub))]),
+        ),
       },
       patternProperties: { '^@': {} },
     };
     return ref(name);
   }
   // A directive's value, alone or repeated.
-  function value(node, lines = []) {
+  function value(node: Block, lines: string[] = []): Schema {
     const inner = node.doc ? syntax(node.doc) : lines;
     if (!node.subs.size && !node.routes) return ref('plain');
     const object = block(node, inner);
@@ -756,15 +816,18 @@ function caddyfile(index, found = modules(index)) {
       { type: 'object' },
     ],
   };
-  const map = (registered, extra = {}) => {
-    const properties = {};
+  const map = (
+    registered: Map<string, CaddyfileParser>,
+    extra: Record<string, Schema> = {},
+  ): Record<string, Schema> => {
+    const properties: Record<string, Schema> = {};
     for (const [name, entry] of registered) {
-      const node = entry.name ? read.func(entry) : read.range([entry.body], entry.file, 1);
+      const node = entry.name ? parsed.func(entry) : parsed.range([entry.body], entry.file, 1);
       properties[name] = describe(value(node), node.doc || entry.doc);
     }
     return { ...extra, ...properties };
   };
-  const IMPORT = {
+  const IMPORT: Schema = {
     allOf: [ref('plain')],
     description:
       'import <pattern> [<args...>] [{ <blocks...> }]\n\nThe tokens of a snippet, or of the files matching a pattern.',
@@ -772,15 +835,15 @@ function caddyfile(index, found = modules(index)) {
   const directives = map(registrations(index, ['RegisterDirective', 'RegisterHandlerDirective']), { import: IMPORT });
   const options = map(registrations(index, ['RegisterGlobalOption']), { import: IMPORT });
   // Request matchers: the http.matchers modules, `not` holding more of them.
-  const matchers = {};
+  const matchers: Record<string, Schema> = {};
   for (const id of inNamespace(found, 'http.matchers')) {
-    const node = read.module(id);
+    const node = parsed.module(id);
     matchers[short(id)] = describe(
-      short(id) === 'not' ? { anyOf: [ref('matcher'), { type: 'array', items: ref('matcher') }] } : value(node),
-      node.doc || found.get(id).doc,
+      short(id) === 'not' ? many(ref('matcher')) : value(node),
+      node.doc || (found.get(id) as CaddyModule).doc,
     );
   }
-  const open = (properties, extra) => ({
+  const open = (properties: Record<string, Schema>, extra?: Record<string, Schema>): Schema => ({
     type: 'object',
     properties,
     ...(extra && { patternProperties: extra }),
@@ -788,74 +851,55 @@ function caddyfile(index, found = modules(index)) {
   });
   definitions.matcher = {
     description: 'A named request matcher: matchers by name, all of which must match, or a CEL expression.',
-    anyOf: [string, open(matchers)],
+    anyOf: [STRING, open(matchers)],
   };
   definitions.site = open(directives, { '^@.': ref('matcher') });
   // A snippet may hold anything it is imported into, so it only types what it knows.
   definitions.snippet = { type: 'object', properties: directives, patternProperties: { '^@.': ref('matcher') } };
-  return {
-    $schema: DIALECT,
+  return document({
     title: 'Caddyfile',
     description:
       'A Caddyfile as nested objects: `global` holds the global options, `(name)` a snippet, `&(name)` a named route, and any other key is a site address. Directives Caddy does not ship are accepted.',
-    type: 'object',
     properties: {
       global: { description: 'The global options block.', ...open(options) },
     },
     patternProperties: { '^\\(.+\\)$': ref('snippet'), '^&\\(.+\\)$': ref('site') },
     additionalProperties: ref('site'),
     definitions,
-  };
+  });
 }
 
 // Both schemas from the source files: Map path → text.
-async function convert(files) {
+export async function convert(files: Map<string, string>): Promise<{ config: Config; caddyfile: Schema }> {
   const index = await go.read(new Map([...files].filter(([file]) => !SKIP.test(file))), MODULE);
   const found = modules(index);
   return { config: config(index, found), caddyfile: caddyfile(index, found) };
 }
 
-// Releases, newest version first.
-async function releases() {
-  return (await github(`${REPOSITORY}/releases?per_page=100`))
-    .filter(item => !item.draft && semver.valid(item.tag_name))
-    .map(item => ({
-      version: item.tag_name,
-      prerelease: item.prerelease || !!semver.prerelease(item.tag_name),
-      published: Date.parse(item.published_at),
-    }))
-    .sort((a, b) => semver.rcompare(a.version, b.version));
-}
-const recent = async since => choose(await releases(), since, 'Caddy');
+const generator = defineGenerator({
+  app: 'caddy',
+  repository: REPOSITORY,
+  versions: githubReleases(REPOSITORY, { versioning: semverVersioning }),
+  // The sources are every Go file of a release, read from its archive.
+  ref: release => `refs/tags/${release.version}`,
+  sources: {},
+  async convert(_, context) {
+    const files = await context.tree(file => file.endsWith('.go') || file === 'LICENSE', { archive: 'zip' });
+    const { config: json, caddyfile: schema } = await convert(files);
+    return {
+      schemas: { caddyfile: schema, config: json.schema },
+      named: ['config'],
+      details: { license: `${REPOSITORY} ${context.release.version}\n\n${files.get('LICENSE')}`, open: json.open },
+    };
+  },
+  expect: output => [
+    ...check({ caddyfile: { at: '/definitions/site', keys: 40, has: ['reverse_proxy'] } }, output).problems,
+    ...check({ caddyfile: { at: '/properties/global', keys: 30 } }, output).problems,
+    // Each module is a definition.
+    ...(Object.keys(output.schemas.config?.definitions ?? {}).length < 100 ? ['config: fewer than 100 modules'] : []),
+  ],
+  source: context => `https://codeload.github.com/${REPOSITORY}/zip/${context.ref}`,
+});
 
-async function main(version, out = path.join(__dirname, '../caddy')) {
-  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'Caddy')[0].version;
-  const source = `https://codeload.github.com/${REPOSITORY}/zip/refs/tags/${version}`;
-  const zip = await JSZip.loadAsync(await bytes(source));
-  const files = new Map();
-  let license;
-  for (const entry of Object.values(zip.files)) {
-    if (entry.dir) continue;
-    const file = entry.name.slice(entry.name.indexOf('/') + 1);
-    if (file.endsWith('.go')) files.set(file, await entry.async('string'));
-    else if (file === 'LICENSE') license = await entry.async('string');
-  }
-  const { config: json, caddyfile: schema } = await convert(files);
-  const directives = Object.keys(schema.definitions.site.properties).length;
-  const options = Object.keys(schema.properties.global.properties).length;
-  if (json.modules.size < 100 || directives < 40 || options < 30 || !schema.definitions.site.properties.reverse_proxy)
-    throw new Error(`Incomplete parse: ${json.modules.size} modules, ${directives} directives, ${options} options`);
-  emit(out, {
-    schemas: { caddyfile: schema, config: json.schema },
-    named: ['config'],
-    license: `${REPOSITORY} ${version}\n\n${license}`,
-    version,
-    source,
-    open: json.open,
-  });
-  console.log(
-    `caddy ${version}: ${json.modules.size} modules, ${directives} directives, ${options} global options; open: ${json.open.join(', ')}`,
-  );
-}
-module.exports = { config, caddyfile, convert, modules, text, main, recent };
-if (require.main === module) main(process.argv[2]);
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);
