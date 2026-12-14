@@ -217,6 +217,76 @@ SSHCONF_STRARRAY(allow_users, num_allow_users, AllowUsers, SSHCFG_ALL, SSHCFG_CO
   });
 });
 
+test('openssh: what sshd -T showed decides a keyword, and marks it observed', () => {
+  const keys = {
+    PidFile: { repeat: 'first-wins', 'x-source': 'source', 'x-value': 'path', 'x-docs': 'sshd_config(5)#PidFile' },
+    AllowUsers: { repeat: 'append', 'x-source': 'source', scope: ['Match'] },
+    AuthenticationMethods: { repeat: 'first-wins', 'x-source': 'source', scope: ['Match'], join: ' ' },
+    StreamLocalBindMask: { repeat: 'last-wins', 'x-source': 'source', scope: ['Match'] },
+    UsePAM: { repeat: 'first-wins', 'x-source': 'source' },
+    Banner: { repeat: 'first-wins', 'x-source': 'source', scope: ['Match'] },
+    Include: { repeat: 'append', 'x-source': 'source', scope: ['Match'] },
+  };
+  const { keys: out, contradicted } = openssh.confirm(keys, {
+    PidFile: { repeat: 'first-wins', match: false, pair: ['/a', '/b'] },
+    AllowUsers: { repeat: 'append', match: true, pair: ['a', 'b'] },
+    AuthenticationMethods: { repeat: 'first-wins', match: true, join: ' ', pair: ['publickey', 'password'] },
+    // sshd showed otherwise: what it showed wins.
+    StreamLocalBindMask: { repeat: 'first-wins', match: true, pair: ['0111', '0222'] },
+    // Neither taken nor refused in a Match block: the scope is untested.
+    Banner: { repeat: 'first-wins', pair: ['/a', '/b'] },
+    // Not a rule a format file has.
+    Include: { repeat: 'not append', match: true },
+  });
+  assert.deepEqual(out.PidFile, {
+    repeat: 'first-wins',
+    'x-source': 'observed',
+    'x-value': 'path',
+    'x-docs': 'sshd_config(5)#PidFile',
+  });
+  assert.deepEqual(out.AllowUsers, { repeat: 'append', 'x-source': 'observed', scope: ['Match'] });
+  assert.deepEqual(out.AuthenticationMethods, {
+    repeat: 'first-wins',
+    'x-source': 'observed',
+    scope: ['Match'],
+    join: ' ',
+  });
+  assert.deepEqual(out.StreamLocalBindMask, { repeat: 'first-wins', 'x-source': 'observed', scope: ['Match'] });
+  // Keywords sshd could not show keep what servconf.c reads.
+  for (const name of ['UsePAM', 'Banner', 'Include']) assert.deepEqual(out[name], keys[name]);
+  assert.deepEqual(contradicted, { StreamLocalBindMask: 'repeat last-wins -> first-wins' });
+});
+
+test('openssh: reads what sshd -T showed from the release record, and asks only without one', async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sshd-record-'));
+  const record = path.join(directory, 'V_1_0_P1.json');
+  const answer = { version: 'V_1_0_P1', observed: { PidFile: { repeat: 'first-wins', match: false } }, untested: [] };
+  let asked = 0;
+  const observe = async () => {
+    asked++;
+    return answer;
+  };
+  // An injected oracle is not recorded.
+  assert.deepEqual(await openssh.observed('V_1_0_P1', {}, { observe, record }), answer);
+  assert.equal(asked, 1);
+  assert.ok(!fs.existsSync(record));
+  fs.writeFileSync(record, JSON.stringify(answer));
+  assert.deepEqual(await openssh.observed('V_1_0_P1', {}, { observe, record }), answer);
+  assert.equal(asked, 1);
+  // A record names the release it was asked of.
+  await assert.rejects(openssh.observed('V_2_0_P1', {}, { observe, record: path.join(directory, 'x.json') }));
+  fs.rmSync(directory, { recursive: true, force: true });
+});
+
+test('openssh: the record of the published release confirms most sshd keywords', () => {
+  const published = load(path.join(ROOT, 'openssh/versions.json')).versions[0].version;
+  const file = path.join(ROOT, 'generate/openssh/observed', `${published}.json`);
+  assert.ok(fs.existsSync(file), `no record of sshd ${published}`);
+  const { version, observed } = load(file);
+  assert.equal(version, published);
+  assert.ok(Object.keys(observed).length > 90);
+});
+
 test('format: a release whose format file changed is not the one its tag holds', () => {
   const { holds } = require('../lib/tag.cjs');
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'holds-'));

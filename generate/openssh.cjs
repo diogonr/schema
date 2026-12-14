@@ -1,6 +1,8 @@
 // OpenSSH has no schema for sshd_config and ssh_config. The keywords come from the parser's tables, their types from
 // what its switch does with the argument, and their descriptions from the manual pages.
+const fs = require('node:fs');
 const path = require('node:path');
+const oracle = require('./openssh/oracle.cjs');
 const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
 const { parse, matches, match, string } = require('../lib/source.cjs');
 
@@ -453,7 +455,7 @@ async function read(source, page, title, header = '') {
     const { repeat, ...value } = BLOCKS.includes(opcode) ? { repeat: 'append' } : rule(code, labels);
     keys[name] = {
       repeat,
-      // Read from servconf.c; test/oracle/sshd.cjs checks them against `sshd -T`, but not as part of the build.
+      // Read from servconf.c; confirm() marks those `sshd -T` showed.
       'x-source': 'source',
       ...(/\bSSHCFG_(MATCH|ALL)\b/.test(table.flags.get(lower)) && { scope: ['Match'] }),
       // An array of a keyword whose lines do not add up is the values of one line, separated by spaces.
@@ -509,6 +511,65 @@ function summarise(name, schema) {
   return `${all.length} keywords (${enums} enums)`;
 }
 
+// Where what sshd showed is kept, by release: building and running it takes a while.
+const RECORDS = path.join(__dirname, 'openssh/observed');
+const recordFile = version => path.join(RECORDS, `${version}.json`);
+
+// What `sshd -T` showed for each keyword of sshd_config, as oracle.observe() answers it. Read from the release's
+// record, else asked of the release built in a container and recorded.
+async function observed(version, schema, { observe = oracle.observe, record = recordFile(version) } = {}) {
+  if (fs.existsSync(record)) return JSON.parse(fs.readFileSync(record, 'utf8'));
+  if (observe === oracle.observe && !oracle.available())
+    throw new Error(`No ${path.relative(process.cwd(), record)} and no Docker to run sshd ${version} in`);
+  const sshd = observe === oracle.observe ? oracle.container(version) : { stop() {} };
+  let found;
+  try {
+    found = await observe(sshd, schema, { log: message => console.log(`sshd ${version}: ${message}`) });
+  } finally {
+    sshd.stop();
+  }
+  if (found.version !== version) throw new Error(`Asked sshd ${version}, but ${found.version} answered`);
+  if (observe === oracle.observe) {
+    fs.mkdirSync(path.dirname(record), { recursive: true });
+    fs.writeFileSync(record, `${JSON.stringify(found, null, 2)}\n`);
+  }
+  return found;
+}
+
+// The rules each repeat may be.
+const REPEATS = new Set(['first-wins', 'last-wins', 'append', 'keyed-first-wins']);
+
+// The keys of sshd_config with what sshd showed in place of what servconf.c reads, and `x-source: observed`, where sshd
+// showed both how lines combine and whether the keyword may stand in a Match block, and kept both values of a line
+// that joins them. The rest keep servconf.c's. Answers { keys, contradicted }: the keywords where sshd showed
+// otherwise, with what changed.
+function confirm(keys, seen = {}) {
+  const contradicted = {};
+  const out = {};
+  for (const [name, entry] of Object.entries(keys)) {
+    const shown = seen[name];
+    if (!shown || !REPEATS.has(shown.repeat) || shown.match === undefined || shown.join === false) {
+      out[name] = entry;
+      continue;
+    }
+    const { repeat, 'x-source': _, scope, join, ...rest } = entry;
+    out[name] = {
+      repeat: shown.repeat,
+      'x-source': 'observed',
+      ...(shown.match && { scope: ['Match'] }),
+      ...(shown.join && { join: shown.join }),
+      ...rest,
+    };
+    const changes = [];
+    if (repeat !== shown.repeat) changes.push(`repeat ${repeat} -> ${shown.repeat}`);
+    if (Boolean(scope?.includes('Match')) !== shown.match) changes.push(`Match ${!shown.match} -> ${shown.match}`);
+    if ((join ?? false) !== (shown.join ?? false))
+      changes.push(`join ${JSON.stringify(join ?? null)} -> ${JSON.stringify(shown.join ?? null)}`);
+    if (changes.length) contradicted[name] = changes.join(', ');
+  }
+  return { keys: out, contradicted };
+}
+
 async function main(version, out = path.join(__dirname, '../openssh')) {
   version ||= (await tags())[0];
   const get = file => download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`);
@@ -526,11 +587,16 @@ async function main(version, out = path.join(__dirname, '../openssh')) {
     const { schema, keys } = await read(code, await get(`${name}.5`), name, header);
     summaries.push(`${name} ${summarise(name, schema)}`);
     schemas[name] = schema;
-    // sshd -T checks sshd's rules; ssh_config's wait for an oracle of their own.
-    if (name === 'sshd_config') formats[name] = { syntax: 'openssh', upstream: { url: upstream, version }, keys };
+    // sshd -T decides sshd's rules where it shows them; ssh_config's wait for an oracle of their own.
+    if (name === 'sshd_config') {
+      const confirmed = confirm(keys, (await observed(version, schema)).observed);
+      for (const [keyword, change] of Object.entries(confirmed.contradicted))
+        console.log(`openssh ${version}: sshd -T shows ${keyword} otherwise than servconf.c: ${change}`);
+      formats[name] = { syntax: 'openssh', upstream: { url: upstream, version }, keys: confirmed.keys };
+    }
   }
   emit(out, { schemas, formats, version, source: upstream });
   console.log(`openssh ${version}: ${summaries.join(', ')}`);
 }
-module.exports = { convert, read, main, recent };
+module.exports = { convert, read, main, recent, observed, confirm };
 if (require.main === module) main(process.argv[2]);
