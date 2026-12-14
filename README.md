@@ -109,10 +109,11 @@ upstream settings a generator skipped.
 
 A schema checks the JSON view of a file, not how that view is written back as the file, and SchemaStore's validator
 refuses keywords it does not know. So `NAME.format.json`, beside the schema and listed in `metadata.json`, says per
-key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `append-empty-resets` or
-`keyed-first-wins`), what separates an array's items written on one line (`join`), the blocks it may stand in (`scope`), what its value is (`x-value`: `path`, `unit`, `image` or
-`command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). So far
-`openssh/sshd_config` has one, read from `servconf.c`; `node test/oracle/sshd.cjs` checks it against `sshd -T`.
+key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `append-empty-resets`, `keyed-first-wins` or
+`keyed-last-wins`), whether that rule was seen on the program itself or only read from its source (`x-source`: `observed` or
+`source`), what separates an array's items written on one line (`join`), the blocks it may stand in (`scope`), what its value is (`x-value`: `path`, `unit`, `image` or
+`command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). `openssh/sshd_config` has one, read from `servconf.c` (`node test/oracle/sshd.cjs` checks it against `sshd -T`), and so does each
+systemd unit type, its rules shown by a running systemd where it can show them.
 
 `node test/oracle/pg_hba.cjs` checks `postgres/pg_hba` against the server itself: it puts many records into the
 `pg_hba.conf` of a PostgreSQL in Docker and compares what `pg_hba_file_rules` rejects with what the schema does.

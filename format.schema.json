@@ -57,13 +57,22 @@
       "properties": {
         "repeat": {
           "type": "string",
-          "description": "How lines that repeat the key combine. first-wins: the first line counts and later ones are ignored. last-wins: the last line counts. append: every line adds its values. append-empty-resets: as append, and an empty value drops what came before; a writer renders \"\" as that reset. keyed-first-wins: the first word of the value names an entry, and the first line for each name counts. Where the schema allows an array, append, append-empty-resets and keyed-first-wins write one line per item (sshd's Port [22, 2222] is `Port 22` and `Port 2222`); the other rules write the items on one line, separated by `join` (sshd's AuthorizedKeysFile [\".ssh/authorized_keys\", \".ssh/authorized_keys2\"] is `AuthorizedKeysFile .ssh/authorized_keys .ssh/authorized_keys2`).",
+          "description": "How lines that repeat the key combine. first-wins: the first line counts and later ones are ignored. last-wins: the last line counts. append: every line adds its values. append-empty-resets: as append, and an empty value drops what came before; a writer renders \"\" as that reset. keyed-first-wins: the first word of the value names an entry, and the first line for each name counts. keyed-last-wins: the first word of the value, or the text before `=`, names an entry, the last line for each name counts, and an empty value drops every entry before it (systemd's Environment=A=1 then Environment=A=2 leaves A=2). Where the schema allows an array, append, append-empty-resets, keyed-first-wins and keyed-last-wins write one line per item (sshd's Port [22, 2222] is `Port 22` and `Port 2222`); the other rules write the items on one line, separated by `join` (sshd's AuthorizedKeysFile [\".ssh/authorized_keys\", \".ssh/authorized_keys2\"] is `AuthorizedKeysFile .ssh/authorized_keys .ssh/authorized_keys2`).",
           "enum": [
             "first-wins",
             "last-wins",
             "append",
             "append-empty-resets",
-            "keyed-first-wins"
+            "keyed-first-wins",
+            "keyed-last-wins"
+          ]
+        },
+        "x-source": {
+          "type": "string",
+          "description": "How the key's repeat and scope rules were decided. observed: the program itself showed them, run on lines that repeat the key and place it in each block. source: only a reading of the program's source gives them; treat them as advisory.",
+          "enum": [
+            "observed",
+            "source"
           ]
         },
         "join": {

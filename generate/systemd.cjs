@@ -598,6 +598,7 @@ function unitFormats(version, table, decided, pages, schemas) {
         const since = documented?.since.get(id);
         const entry = {
           repeat: found.rule,
+          'x-source': found.decided === 'source' ? 'source' : 'observed',
           scope: [section],
           ...(value && { 'x-value': value }),
           ...(page && { 'x-docs': `${page}(${documented.volume || 5})#${key}=` }),
@@ -608,7 +609,14 @@ function unitFormats(version, table, decided, pages, schemas) {
           throw new Error(
             `${file}: ${key} is ${before.repeat} in [${before.scope}] and ${entry.repeat} in [${section}]`,
           );
-        keysOf[key] = before ? { ...before, scope: [...before.scope, section] } : entry;
+        // A key in several sections is observed only where systemd showed its rule in every one of them.
+        keysOf[key] = before
+          ? {
+              ...before,
+              ...(entry['x-source'] === 'source' && { 'x-source': 'source' }),
+              scope: [...before.scope, section],
+            }
+          : entry;
       }
     }
     formats[file] = {

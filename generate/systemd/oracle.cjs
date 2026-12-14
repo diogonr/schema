@@ -180,6 +180,7 @@ function classify(seen, { valid = false } = {}) {
 // The rule a format file writes: systemd's per-name rule where the format has a word for it.
 function rule({ repeat, resets, keyed }) {
   if (keyed === 'first-wins' && !resets) return 'keyed-first-wins';
+  if (keyed === 'last-wins' && resets) return 'keyed-last-wins';
   if (repeat === 'append' && resets) return 'append-empty-resets';
   return repeat;
 }

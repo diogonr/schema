@@ -244,7 +244,7 @@
     "decided": "systemd"
   },
   "Mount.Environment": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Mount.EnvironmentFile": {
@@ -304,11 +304,11 @@
     "decided": "systemd"
   },
   "Mount.IOReadBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Mount.IOReadIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Mount.IOSchedulingClass": {
@@ -324,11 +324,11 @@
     "decided": "systemd"
   },
   "Mount.IOWriteBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Mount.IOWriteIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Mount.IPAccounting": {
@@ -1248,11 +1248,11 @@
     "decided": "systemd [Slice]"
   },
   "Scope.IOReadBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd [Slice]"
   },
   "Scope.IOReadIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd [Slice]"
   },
   "Scope.IOWeight": {
@@ -1260,11 +1260,11 @@
     "decided": "systemd [Slice]"
   },
   "Scope.IOWriteBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd [Slice]"
   },
   "Scope.IOWriteIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd [Slice]"
   },
   "Scope.IPAccounting": {
@@ -1680,7 +1680,7 @@
     "decided": "systemd"
   },
   "Service.Environment": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Service.EnvironmentFile": {
@@ -1788,11 +1788,11 @@
     "decided": "systemd"
   },
   "Service.IOReadBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Service.IOReadIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Service.IOSchedulingClass": {
@@ -1808,11 +1808,11 @@
     "decided": "systemd"
   },
   "Service.IOWriteBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Service.IOWriteIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Service.IPAccounting": {
@@ -2820,11 +2820,11 @@
     "decided": "systemd"
   },
   "Slice.IOReadBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Slice.IOReadIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Slice.IOWeight": {
@@ -2832,11 +2832,11 @@
     "decided": "systemd"
   },
   "Slice.IOWriteBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Slice.IOWriteIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Slice.IPAccounting": {
@@ -3244,7 +3244,7 @@
     "decided": "systemd"
   },
   "Socket.Environment": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Socket.EnvironmentFile": {
@@ -3328,11 +3328,11 @@
     "decided": "systemd"
   },
   "Socket.IOReadBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Socket.IOReadIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Socket.IOSchedulingClass": {
@@ -3348,11 +3348,11 @@
     "decided": "systemd"
   },
   "Socket.IOWriteBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Socket.IOWriteIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Socket.IPAccounting": {
@@ -4484,7 +4484,7 @@
     "decided": "systemd"
   },
   "Swap.Environment": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Swap.EnvironmentFile": {
@@ -4540,11 +4540,11 @@
     "decided": "systemd"
   },
   "Swap.IOReadBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Swap.IOReadIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Swap.IOSchedulingClass": {
@@ -4560,11 +4560,11 @@
     "decided": "systemd"
   },
   "Swap.IOWriteBandwidthMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Swap.IOWriteIOPSMax": {
-    "repeat": "append-empty-resets",
+    "repeat": "keyed-last-wins",
     "decided": "systemd"
   },
   "Swap.IPAccounting": {

@@ -203,8 +203,18 @@ SSHCONF_STRING(pid_file, PidFile, SSHCFG_GLOBAL, SSHCFG_COPY_NONE) \\
 SSHCONF_STRARRAY(allow_users, num_allow_users, AllowUsers, SSHCFG_ALL, SSHCFG_COPY_MATCH)
 `;
   const { keys } = await openssh.read(source, PAGE, 'sshd_config', header);
-  assert.deepEqual(keys.PidFile, { repeat: 'first-wins', 'x-value': 'path', 'x-docs': 'sshd_config(5)#PidFile' });
-  assert.deepEqual(keys.AllowUsers, { repeat: 'append', scope: ['Match'], 'x-docs': 'sshd_config(5)#AllowUsers' });
+  assert.deepEqual(keys.PidFile, {
+    repeat: 'first-wins',
+    'x-source': 'source',
+    'x-value': 'path',
+    'x-docs': 'sshd_config(5)#PidFile',
+  });
+  assert.deepEqual(keys.AllowUsers, {
+    repeat: 'append',
+    'x-source': 'source',
+    scope: ['Match'],
+    'x-docs': 'sshd_config(5)#AllowUsers',
+  });
 });
 
 test('format: a release whose format file changed is not the one its tag holds', () => {
