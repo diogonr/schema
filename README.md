@@ -115,7 +115,7 @@ key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `
 `command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). `openssh/sshd_config` has one, its rules shown by `sshd -T` of the release, built in a container, where it can show them and read from `servconf.c` where it cannot (`node test/oracle/sshd.cjs` checks it against this machine's sshd), and so does each
 systemd unit type, its rules shown by a running systemd where it can show them.
 
-`node test/oracle/pg_hba.cjs` checks `postgres/pg_hba` against the server itself: it puts many records into the
+`node test/oracle/pg_hba.ts` checks `postgres/pg_hba` against the server itself: it puts many records into the
 `pg_hba.conf` of a PostgreSQL in Docker and compares what `pg_hba_file_rules` rejects with what the schema does.
 
 The systemd unit types (`service`, `socket`, `mount`, …) have one too. An ini file's keys stand

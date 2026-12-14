@@ -1,19 +1,19 @@
 // Checks pg_hba.schema.json against a real PostgreSQL in Docker: many records go into one pg_hba.conf, and
 // `pg_hba_file_rules` says for each line whether the server can read it. The schema must accept a record exactly when
-// the server does. `node test/oracle/pg_hba.cjs [SCHEMA]` checks that schema, or the published one; it prints the
+// the server does. `node test/oracle/pg_hba.ts [SCHEMA]` checks that schema, or the published one; it prints the
 // mismatches and exits 1 when there is one. Without Docker it skips.
 //
 // Left out, as a schema of SchemaStore keeps them open for later releases: types, methods, options and values that the
 // release does not list. What depends on the build of the server is skipped by its own error, and what no schema can
 // see (a regular expression that does not compile, a file that is missing) is not generated.
-const fs = require('node:fs');
-const path = require('node:path');
-const { spawnSync } = require('node:child_process');
-const Ajv = require('ajv');
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Ajv } from 'ajv';
+import { load, ROOT } from '../../lib/repo.ts';
 
-const ROOT = path.join(__dirname, '../..');
 const IMAGE = () =>
-  `postgres:${require(path.join(ROOT, 'postgres/metadata.json')).version.slice('REL_'.length).replace('_', '.')}`;
+  `postgres:${load(path.join(ROOT, 'postgres/metadata.json')).version.slice('REL_'.length).replace('_', '.')}`;
 
 const TYPES = ['local', 'host', 'hostssl', 'hostnossl', 'hostgssenc', 'hostnogssenc'];
 const METHODS = [
@@ -50,7 +50,7 @@ const ADDRESSES = [
 ];
 const NETMASKS = [undefined, '255.0.0.0', 'ffff::', 'nothing'];
 const LDAP = { ldapserver: 'ldap.example.com', ldapbasedn: 'dc=example' };
-const OPTIONS = [
+const OPTIONS: (Record<string, string> | undefined)[] = [
   undefined,
   { map: 'm' },
   { clientcert: 'verify-ca' },
@@ -79,11 +79,32 @@ const OPTIONS = [
   { issuer: 'https://example.com', scope: 'openid', map: 'm', delegate_ident_mapping: '1' },
   { issuer: 'https://example.com', scope: 'openid', 'validator.foo': 'bar' },
 ];
-const NAMES = ['all', 'sameuser', 'replication', '+group', '/^db\\d+$', ['a', 'b']];
+const NAMES: (string | string[])[] = ['all', 'sameuser', 'replication', '+group', '/^db\\d+$', ['a', 'b']];
+
+// One record of the file, as the schema reads it.
+type Name = string | string[];
+interface HbaRecord {
+  type: string;
+  database: Name;
+  user: Name;
+  address?: string;
+  netmask?: string;
+  method: string;
+  options?: Options;
+}
+type Options = Record<string, string>;
 
 // Every type and method with every option, every type with every address, and every name form.
-function* records() {
-  const record = (type, method, address, netmask, options, database = 'all', user = 'all') => ({
+export function* records(): Generator<HbaRecord> {
+  const record = (
+    type: string,
+    method: string,
+    address?: string,
+    netmask?: string,
+    options?: Options,
+    database: Name = 'all',
+    user: Name = 'all',
+  ): HbaRecord => ({
     type,
     database,
     user,
@@ -104,18 +125,20 @@ function* records() {
   for (const name of NAMES) yield record('local', 'trust', undefined, undefined, undefined, name, name);
 }
 
-const quoted = value => (/[\s",#=]/.test(value) && !/^"/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
-const list = value => [value].flat().map(quoted).join(',');
-function line({ type, database, user, address, netmask, method, options }) {
+const quoted = (value: string): string =>
+  /[\s",#=]/.test(value) && !/^"/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+const list = (value: Name): string => [value].flat().map(quoted).join(',');
+export function line({ type, database, user, address, netmask, method, options }: HbaRecord): string {
   const given = Object.entries(options ?? {}).map(([name, value]) => `${name}=${quoted(String(value))}`);
   return [type, list(database), list(user), address, netmask, method, ...given].filter(Boolean).join(' ');
 }
 
-const docker = (args, input) => spawnSync('docker', args, { encoding: 'utf8', input, maxBuffer: 1 << 26 });
+const docker = (args: string[], input?: string) =>
+  spawnSync('docker', args, { encoding: 'utf8', input, maxBuffer: 1 << 26 });
 const pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
 
 // Line number to the server's error, or null, for the lines of one file.
-function server(lines) {
+function server(lines: string[]): { skipped: string } | { errors: Map<number, string | null> } {
   const started = docker([
     'run',
     '--detach',
@@ -137,7 +160,8 @@ function server(lines) {
   if (started.status !== 0) return { skipped: `docker run: ${started.stderr.trim()}` };
   const id = started.stdout.trim();
   try {
-    const psql = sql => docker(['exec', id, 'psql', '-U', 'postgres', '-h', '127.0.0.1', '-At', '-F', '\t', '-c', sql]);
+    const psql = (sql: string) =>
+      docker(['exec', id, 'psql', '-U', 'postgres', '-h', '127.0.0.1', '-At', '-F', '\t', '-c', sql]);
     let ready = false;
     for (let i = 0; i < 120 && !ready; i++, pause()) ready = psql('select 1').status === 0;
     if (!ready) return { skipped: 'PostgreSQL did not start' };
@@ -174,14 +198,15 @@ function server(lines) {
 // Errors of the build and of the server's settings, not of the record.
 const ENVIRONMENT = /not supported by this build|oauth_validator_libraries|not supported on this platform/;
 
-function oracle(file = path.join(ROOT, 'postgres/pg_hba.schema.json')) {
+export function oracle(file = path.join(ROOT, 'postgres/pg_hba.schema.json')) {
   if (docker(['info']).status !== 0) return { skipped: 'no Docker' };
   const all = [...records()];
-  const { skipped, errors } = server(all.map(line));
-  if (skipped) return { skipped };
+  const served = server(all.map(line));
+  if ('skipped' in served) return served;
+  const { errors } = served;
   const schema = JSON.parse(fs.readFileSync(file, 'utf8'));
   const validate = new Ajv({ strict: false, logger: false }).compile(schema);
-  const mismatches = [];
+  const mismatches: string[] = [];
   let checked = 0,
     rejected = 0;
   for (const [i, record] of all.entries()) {
@@ -196,10 +221,9 @@ function oracle(file = path.join(ROOT, 'postgres/pg_hba.schema.json')) {
   return { image: IMAGE(), file, checked, rejected, mismatches };
 }
 
-module.exports = { oracle, records, line };
-if (require.main === module) {
+if (import.meta.main) {
   const result = oracle(process.argv[2] && path.resolve(process.argv[2]));
-  if (result.skipped) console.log(`Skipped: ${result.skipped}`);
+  if ('skipped' in result) console.log(`Skipped: ${result.skipped}`);
   else {
     console.log(`${result.image} on ${result.file}: ${result.checked} records checked, ${result.rejected} rejected`);
     for (const mismatch of result.mismatches.slice(0, 100)) console.log(mismatch);

@@ -1,30 +1,32 @@
 // SchemaStore's authoring rules on strictness: a user upgrades a program without repinning its schema, so a key or a
 // value this release does not list must not fail. https://github.com/SchemaStore/schemastore/blob/master/CONTRIBUTING.md
-const { isObject, MAPS, LISTS, SINGLE } = require('./minimize.ts');
+import type { Schema } from './emit.ts';
+import { isObject, LISTS, MAPS, SINGLE } from './minimize.ts';
 
 // The mark on a branch this module adds, which the published schemas keep: `$comment` is the one free keyword
 // SchemaStore's validator allows. A consumer that pins a release reads such a branch as not from upstream.
-const LENIENT = 'lenient';
-const fallback = type => ({ type, $comment: LENIENT });
+export const LENIENT = 'lenient';
+const fallback = (type: string): Schema => ({ type, $comment: LENIENT });
 
 const LABELS = ['enum', 'const', 'enumDescriptions', 'markdownEnumDescriptions', 'enumItemLabels'];
 
 // The types of the values a schema lists that need a fallback. Booleans and null have no other values to come.
-function listed(node) {
+function listed(node: unknown): string[] {
   if (!isObject(node)) return [];
-  const values = 'const' in node ? [node.const] : node.enum || [];
-  return [...new Set(values.map(value => typeof value).filter(type => type === 'string' || type === 'number'))];
+  const values: unknown[] = 'const' in node ? [node.const] : node.enum || [];
+  const types = values.map(value => typeof value).filter(type => type === 'string' || type === 'number');
+  return [...new Set(types)];
 }
 // Whether a branch accepts every value of a type.
-const accepts = (node, type) =>
+const accepts = (node: unknown, type: string): boolean =>
   isObject(node) &&
-  [].concat(node.type ?? []).includes(type) &&
+  ([] as string[]).concat(node.type ?? []).includes(type) &&
   Object.keys(node).every(key => ['type', 'description', 'title', '$comment'].includes(key));
 
 // `union` says that the node is a branch of an `anyOf`, which then takes the fallback itself.
-function lenient(node, union = false) {
+export function lenient(node: Schema, union = false): Schema {
   if (!isObject(node)) return node;
-  const out = {};
+  const out: Schema = {};
   for (const [key, value] of Object.entries(node)) {
     if ((key === 'additionalProperties' || key === 'unevaluatedProperties') && value === false) continue;
     // A closed list of key names is a closed object.
@@ -33,7 +35,7 @@ function lenient(node, union = false) {
     if (key === 'not' || key === 'if') out[key] = value;
     else if (MAPS.has(key) || key === 'definitions' || key === '$defs')
       out[key] = Object.fromEntries(
-        Object.entries(value).map(([name, child]) => [name, Array.isArray(child) ? child : lenient(child)]),
+        Object.entries<Schema>(value).map(([name, child]) => [name, Array.isArray(child) ? child : lenient(child)]),
       );
     else if (Array.isArray(value) && (LISTS.has(key) || key === 'items'))
       out[key] = value.map(child => lenient(child, key === 'anyOf' || key === 'oneOf'));
@@ -47,12 +49,14 @@ function lenient(node, union = false) {
     delete out.oneOf;
   }
   if (out.anyOf) {
-    const missing = [...new Set(out.anyOf.flatMap(listed))].filter(type => !out.anyOf.some(b => accepts(b, type)));
+    const missing = [...new Set<string>(out.anyOf.flatMap(listed))].filter(
+      type => !out.anyOf.some((branch: Schema) => accepts(branch, type)),
+    );
     out.anyOf = [...out.anyOf, ...missing.map(fallback)];
   }
   const types = union ? [] : listed(out);
   if (!types.length) return out;
-  const values = {};
+  const values: Schema = {};
   for (const key of LABELS)
     if (key in out) {
       values[key] = out[key];
@@ -63,5 +67,3 @@ function lenient(node, union = false) {
   else out.anyOf = branches;
   return out;
 }
-
-module.exports = { lenient, LENIENT };
