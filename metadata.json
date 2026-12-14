@@ -8,33 +8,33 @@
     "thirdPartyExtensions": false
   },
   "generator": {
-    "revision": "a4aa80c448e4e6fc7e2f069d9b7b1fe211d37b220bc2bb45f743b8b9f8cad97c",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "settings registry of a running VS Code"
   },
   "coverage": {
     "machine": {
       "properties": 5776,
       "untyped": 4,
-      "undescribed": 54,
-      "open": 53
+      "undescribed": 53,
+      "open": 164
     },
     "profile": {
       "properties": 5770,
       "untyped": 4,
-      "undescribed": 54,
-      "open": 53
+      "undescribed": 53,
+      "open": 164
     },
     "user": {
       "properties": 6002,
       "untyped": 4,
-      "undescribed": 56,
-      "open": 55
+      "undescribed": 55,
+      "open": 169
     },
     "workspace": {
       "properties": 5744,
       "untyped": 4,
-      "undescribed": 54,
-      "open": 52
+      "undescribed": 53,
+      "open": 163
     }
   },
   "files": [
