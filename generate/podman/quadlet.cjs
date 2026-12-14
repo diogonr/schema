@@ -2,6 +2,7 @@
 // or integers; the man pages describe them. A schema describes the JSON view of the file: { Section: { Key: value(s) } }.
 const path = require('node:path');
 const { DIALECT, download, emit, github, release } = require('../../lib/schema.cjs');
+const { parse, matches, match, string } = require('../../lib/source.cjs');
 
 const REPOSITORY = 'containers/podman';
 // Unit type to the fewest keys its section may have.
@@ -10,40 +11,65 @@ const TYPES = { container: 70, network: 12, volume: 10, image: 12, build: 18, po
 const MIXED = { 'Container.Notify': ['boolean', 'string'] };
 const title = name => name[0].toUpperCase() + name.slice(1);
 
-// `KeyImage = "Image" // comment`: the Go constant, the key and the rest of the line.
-const KEY_CONSTANT = /^\s*(Key\w+)\s*=\s*"(\w+)"(.*)$/gm;
-// An entry of a set of keys, `KeyImage: true`.
-const KEY_ENTRY = /\b(Key\w+):/g;
-// `ContainerGroup: { GroupName: …, XGroupName: …, SupportedKeys: map[string]bool{…}`: the group and its keys.
-const GROUP = /\b(\w+)Group: \{\s*GroupName:[^\n]*\s*XGroupName:[^\n]*\s*SupportedKeys: map\[string\]bool\{([^}]*)\}/g;
-const QUADLET_KEYS = /supportedQuadletKeys = map\[string\]bool\{([^}]*)\}/;
+// `KeyImage = "Image"`: the Go constant and the key.
+const KEY_CONSTANT = `(const_spec
+  name: (identifier) @id (#match? @id "^Key")
+  value: (expression_list . (interpreted_string_literal) @name .))`;
+// `ContainerGroup: { …, SupportedKeys: map[string]bool{…} }` in the table of groups: the group and its keys.
+const GROUP = `(keyed_element
+  key: (literal_element (identifier) @group (#match? @group "Group$"))
+  value: (literal_element (literal_value (keyed_element
+    key: (literal_element (identifier) @field (#eq? @field "SupportedKeys"))
+    value: (literal_element (composite_literal body: (literal_value) @keys))))))`;
+// `supportedQuadletKeys = map[string]bool{…}`.
+const QUADLET_KEYS = `(var_spec
+  name: (identifier) @name (#eq? @name "supportedQuadletKeys")
+  value: (expression_list (composite_literal body: (literal_value) @keys)))`;
+// The keys of a map literal that are key constants: `KeyImage: true`.
+const KEY_ENTRY = '(keyed_element key: (literal_element (identifier) @id (#match? @id "^Key")))';
 // `.LookupBoolean(ContainerGroup, KeyNotify`: how the value is read, the group argument and the key.
-const TYPED_LOOKUP = /\.Lookup(Boolean|BooleanWithDefault|Int|Uint32)\((\w+), (Key\w+|"\w+")/g;
-// `boolKeys := map[string]string{…}` passed to `lookupAndAddBoolean(unit, ContainerGroup,`.
-const BOOLEAN_KEYS = /boolKeys := map\[string\]string\{([^}]*)\}\s*lookupAndAddBoolean\(\w+, (\w+),/g;
+const TYPED_LOOKUP = `(call_expression
+  function: (selector_expression
+    field: (field_identifier) @method (#match? @method "^Lookup(Boolean|BooleanWithDefault|Int|Uint32)$"))
+  arguments: (argument_list . (identifier) @group . [(identifier) (interpreted_string_literal)] @key))`;
+// `boolKeys := map[string]string{…}`, which the next statement passes to `lookupAndAddBoolean(unit, ContainerGroup,`.
+const BOOLEAN_KEYS = `(short_var_declaration
+  left: (expression_list (identifier) @name (#eq? @name "boolKeys"))
+  right: (expression_list (composite_literal body: (literal_value) @keys))) @declaration`;
 
-// The key constants, and those a comment deprecates.
-function keyConstants(source) {
+// The key constants, and those a comment on their line deprecates.
+function keyConstants(root) {
   const constants = new Map(),
     deprecated = new Set();
-  for (const [, id, name, comment] of source.matchAll(KEY_CONSTANT)) {
-    constants.set(id, name);
-    if (/\/\/\s*deprecated/i.test(comment)) deprecated.add(name);
+  for (const { id, name } of matches(root, KEY_CONSTANT)) {
+    const key = string(name);
+    if (!/^\w+$/.test(key)) continue;
+    constants.set(id.text, key);
+    const comment = id.parent.nextSibling;
+    if (
+      comment?.type === 'comment' &&
+      comment.startPosition.row === id.endPosition.row &&
+      /^\/\/\s*deprecated/i.test(comment.text)
+    )
+      deprecated.add(key);
   }
   return { constants, deprecated };
 }
 
+// The constants of the keys of a map literal.
+const entries = keys => matches(keys, KEY_ENTRY).map(({ id }) => id.text);
+
 // Section to its supported keys.
-function supportedKeys(source, constants) {
-  const names = body =>
-    [...body.matchAll(KEY_ENTRY)].map(([, id]) => {
+function supportedKeys(root, constants) {
+  const names = keys =>
+    entries(keys).map(id => {
       if (!constants.has(id)) throw new Error(`Unknown key constant: ${id}`);
       return constants.get(id);
     });
   const sections = new Map();
-  for (const [, group, body] of source.matchAll(GROUP)) sections.set(group, names(body));
-  const quadlet = source.match(QUADLET_KEYS);
-  if (quadlet) sections.set('Quadlet', names(quadlet[1]));
+  for (const { group, keys } of matches(root, GROUP)) sections.set(group.text.replace(/Group$/, ''), names(keys));
+  const quadlet = match(root, QUADLET_KEYS);
+  if (quadlet) sections.set('Quadlet', names(quadlet.keys));
   return sections;
 }
 
@@ -53,23 +79,32 @@ const lookupType = method => {
 };
 
 // "Group.Key" to type; the group is "*" where shared code reads the key for any group.
-function keyTypes(source, constants) {
+function keyTypes(root, constants) {
   const types = new Map();
-  // `key` is a constant or a quoted name.
-  const typed = (group, key, type) => types.set(`${group}.${constants.get(key) || key.replaceAll('"', '')}`, type);
+  // `key` is a constant or a key's name.
+  const typed = (group, key, type) => types.set(`${group}.${constants.get(key) || key}`, type);
   const groupOf = id => id.match(/^([A-Z]\w*)Group$/)?.[1] || '*';
-  for (const [, method, id, key] of source.matchAll(TYPED_LOOKUP)) typed(groupOf(id), key, lookupType(method));
-  for (const [, body, id] of source.matchAll(BOOLEAN_KEYS)) {
-    for (const [, key] of body.matchAll(KEY_ENTRY)) typed(groupOf(id), key, 'boolean');
+  for (const { method, group, key } of matches(root, TYPED_LOOKUP)) {
+    const name = key.type === 'identifier' ? key.text : string(key);
+    if (key.type === 'identifier' ? !/^Key/.test(name) : !/^\w+$/.test(name)) continue;
+    typed(groupOf(group.text), name, lookupType(method.text.slice('Lookup'.length)));
+  }
+  for (const { keys, declaration } of matches(root, BOOLEAN_KEYS)) {
+    const call = declaration.nextNamedSibling?.namedChild(0);
+    if (call?.type !== 'call_expression' || call.childForFieldName('function').text !== 'lookupAndAddBoolean') continue;
+    const group = call.childForFieldName('arguments').namedChild(1);
+    if (group?.type !== 'identifier') continue;
+    for (const id of entries(keys)) typed(groupOf(group.text), id, 'boolean');
   }
   return types;
 }
 
 // The supported keys and the typed ones, per section.
-function keys(source) {
-  const { constants, deprecated } = keyConstants(source);
-  const sections = supportedKeys(source, constants);
-  const types = keyTypes(source, constants);
+async function keys(source) {
+  const root = await parse('go', source);
+  const { constants, deprecated } = keyConstants(root);
+  const sections = supportedKeys(root, constants);
+  const types = keyTypes(root, constants);
   return { sections, types, deprecated };
 }
 
@@ -167,8 +202,8 @@ function section(name, described, { sections, types, deprecated }) {
 }
 
 // `source` is quadlet.go, `docs` maps a unit type (or `quadlet`) to markdown, `options` an option name to its file.
-function convert(source, docs = {}, options = {}) {
-  const parsed = keys(source);
+async function convert(source, docs = {}, options = {}) {
+  const parsed = await keys(source);
   const { sections } = parsed;
   const shared = describe(docs.quadlet || '', options, 'quadlet');
   const unitSchema = type => {
@@ -229,7 +264,7 @@ async function main(version, out = path.join(__dirname, '../../podman/quadlet'))
   const options = Object.fromEntries(
     await Promise.all([...names].map(async name => [name, await download(`${markdown}/options/${name}.md`)])),
   );
-  const schemas = convert(source, docs, options);
+  const schemas = await convert(source, docs, options);
   const counts = [];
   for (const [type, minimum] of Object.entries(TYPES)) {
     // Older releases lack the newer unit types.

@@ -3,6 +3,8 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, download, github, emit, newestStable } = require('../../lib/schema.cjs');
+const { parse } = require('../../lib/source.cjs');
+const go = require('../../lib/go.cjs');
 
 const REPOSITORY = 'grafana/grafana';
 
@@ -119,15 +121,15 @@ function comments(sample) {
   return found;
 }
 
-// A field of a struct with a `yaml` tag, such as ``Name values.StringValue `yaml:"name"` ``: the Go type and the key.
-const YAML_FIELD = /^\s+\w+\s+(\S+)\s+`[^`]*yaml:"([^",]+)[^`]*`/gm;
-
-// The keys of a Go struct, by their `yaml` tags.
-function fields(source, struct) {
-  const declaration = new RegExp(`^type ${struct} struct \\{\\n([\\s\\S]*?)^\\}`, 'm');
-  const body = source.match(declaration)?.[1];
-  if (!body) throw new Error(`No struct ${struct}`);
-  return [...body.matchAll(YAML_FIELD)].map(([, kind, key]) => [key, kind]);
+// The keys of a Go struct, by their `yaml` tags: [key, Go type], such as ['name', 'values.StringValue'].
+function fields(root, struct) {
+  const type = go.types(root).get(struct)?.childForFieldName('type');
+  if (type?.type !== 'struct_type') throw new Error(`No struct ${struct}`);
+  return go
+    .fields(type)
+    .map(field => [go.tags(field.tag).yaml?.split(',')[0], field])
+    .filter(([key, field]) => key && field.names.length === 1)
+    .map(([key, field]) => [key, field.type.text]);
 }
 
 // How values.go reads each kind, environment variables expanded. Its strings also take numbers and booleans.
@@ -140,11 +142,11 @@ const VALUES = {
   StringMapValue: { type: 'object', additionalProperties: SCALAR },
   JSONSliceValue: { type: 'array', items: { type: 'object' } },
 };
-function object(source, struct, described) {
+function object(root, struct, described) {
   return {
     type: 'object',
     properties: Object.fromEntries(
-      fields(source, struct).map(([key, kind]) => {
+      fields(root, struct).map(([key, kind]) => {
         const schema = VALUES[kind.replace(/^values\./, '')];
         if (!schema) throw new Error(`Unknown type of ${struct}.${key}: ${kind}`);
         const description = described.get(key);
@@ -163,24 +165,24 @@ const document = (title, properties) => ({
 });
 const list = items => ({ type: ['array', 'null'], items });
 
-function datasources(source, sample) {
+function datasources(root, sample) {
   const described = comments(sample);
   return document('Grafana data source provisioning', {
     prune: { type: 'boolean', description: 'Delete the provisioned data sources that are no longer in any file.' },
-    datasources: list(object(source, 'upsertDataSourceFromConfigV1', described)),
-    deleteDatasources: list(object(source, 'deleteDatasourceConfigV1', described)),
+    datasources: list(object(root, 'upsertDataSourceFromConfigV1', described)),
+    deleteDatasources: list(object(root, 'deleteDatasourceConfigV1', described)),
   });
 }
-function dashboards(source, sample) {
-  return document('Grafana dashboard provisioning', { providers: list(object(source, 'configs', comments(sample))) });
+function dashboards(root, sample) {
+  return document('Grafana dashboard provisioning', { providers: list(object(root, 'configs', comments(sample))) });
 }
 
 // The inputs are the texts of conf/defaults.ini, the two types.go and the two sample.yaml.
-function convert(input) {
+async function convert(input) {
   return new Map([
     ['grafana', ini(input.ini)],
-    ['datasources', datasources(input.datasourceTypes, input.datasourceSample)],
-    ['dashboards', dashboards(input.dashboardTypes, input.dashboardSample)],
+    ['datasources', datasources(await parse('go', input.datasourceTypes), input.datasourceSample)],
+    ['dashboards', dashboards(await parse('go', input.dashboardTypes), input.dashboardSample)],
   ]);
 }
 
@@ -235,7 +237,7 @@ async function main(version, out = path.join(__dirname, '../../grafana/grafana')
     await Promise.all(Object.entries(FILES).map(async ([key, file]) => [key, await download(`${base}/${file}`)])),
   );
   const license = await download(`${base}/LICENSE`);
-  const documents = convert(input);
+  const documents = await convert(input);
   const { sections, keys, counts } = checkComplete(documents);
   emit(out, { schemas: Object.fromEntries(documents), license, version, source: `${base}/conf/defaults.ini` });
   console.log(

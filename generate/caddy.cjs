@@ -7,6 +7,7 @@ const semver = require('semver');
 const JSZip = require('jszip');
 const { DIALECT, bytes, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
 const go = require('./caddy/go.cjs');
+const { matches, string: literal } = require('../lib/source.cjs');
 
 const REPOSITORY = 'caddyserver/caddy';
 const MODULE = 'github.com/caddyserver/caddy/v2';
@@ -38,6 +39,35 @@ const documented = (schema, comment) => {
   };
 };
 
+// The matches of a query under each of `nodes`, in order.
+const within = (nodes, query) => nodes.flatMap(node => matches(node, query));
+// Whether node `inner` lies inside node `outer`.
+const contains = (outer, inner) => inner.startIndex >= outer.startIndex && inner.endIndex <= outer.endIndex;
+// The arguments of a call, comments left out.
+const argumentsOf = call => call.childForFieldName('arguments').namedChildren.filter(node => node.type !== 'comment');
+const STRING = /^(interpreted|raw)_string_literal$/;
+// The operands of a sum, `"a." + b` being ["a.", b], left to right.
+const terms = node =>
+  node.type === 'binary_expression' && node.childForFieldName('operator').text === '+'
+    ? [...terms(node.childForFieldName('left')), ...terms(node.childForFieldName('right'))]
+    : [node];
+
+// `ID: "http.handlers." + "x"` in a CaddyModule method.
+const MODULE_ID =
+  '(keyed_element key: (literal_element (identifier) @key (#eq? @key "ID")) value: (literal_element (_) @value))';
+// `new(T)` and `&T{…}`, with or without a package: the type the method creates.
+const CREATED = `
+  (call_expression function: (identifier) @new (#eq? @new "new") arguments: (argument_list . (_) @type)) @at
+  (unary_expression operator: "&" operand: (composite_literal type: [(type_identifier) (qualified_type)] @type)) @at`;
+// A type or a value named with or without a package: { qualifier, name }.
+function qualified(node) {
+  if (/^(type_identifier|identifier)$/.test(node.type)) return { qualifier: '', name: node.text };
+  if (node.type === 'qualified_type')
+    return { qualifier: node.childForFieldName('package').text, name: node.childForFieldName('name').text };
+  if (node.type === 'selector_expression' && node.childForFieldName('operand').type === 'identifier')
+    return { qualifier: node.childForFieldName('operand').text, name: node.childForFieldName('field').text };
+}
+
 // Every module: { id, dir, name (the Go type), doc }.
 function modules(index) {
   const out = new Map();
@@ -46,29 +76,23 @@ function modules(index) {
     for (const [receiver, methods] of pkg.methods) {
       const method = methods.get('CaddyModule');
       if (!method) continue;
-      const body = method.body;
-      const at = body.findIndex((token, i) => token.v === 'ID' && go.is(body[i + 1], ':'));
-      if (at < 0 || body[at + 2].t !== 'str') continue; // built at run time, such as config adapters
-      let id = '';
-      for (let i = at + 2; body[i]?.t === 'str'; i += 2) {
-        id += body[i].v;
-        if (!go.is(body[i + 1], '+')) break;
-      }
+      const value = matches(method.body, MODULE_ID)[0]?.value;
+      // The literal start of the ID; one built at run time, such as a config adapter's, has none.
+      const parts = value ? terms(value) : [];
+      const end = parts.findIndex(part => !STRING.test(part.type));
+      const literals = end < 0 ? parts : parts.slice(0, end);
+      if (!literals.length) continue;
+      const id = literals.map(literal).join('');
       // The type New returns, which is the receiver's in all but a few.
       let name = receiver,
         dir = pkg.dir;
-      const created = body.findIndex(
-        (token, i) =>
-          (token.v === 'new' && go.is(body[i + 1], '(')) ||
-          (go.is(token, '&') && body[i + 1]?.t === 'id' && (go.is(body[i + 2], '{') || go.is(body[i + 4], '{'))),
-      );
-      if (created >= 0) {
-        const start = created + (body[created].v === 'new' ? 2 : 1);
-        const qualified = go.is(body[start + 1], '.');
-        const found = go.where(index, method.file, qualified ? body[start].v : '');
+      const created = matches(method.body, CREATED).sort((a, b) => a.at.startIndex - b.at.startIndex)[0];
+      const type = created && qualified(created.type);
+      if (type) {
+        const found = go.where(index, method.file, type.qualifier);
         if (found.dir !== undefined) {
           dir = found.dir;
-          name = body[qualified ? start + 2 : start].v;
+          name = type.name;
         }
       }
       const declared = index.packages.get(dir)?.types.get(name);
@@ -81,8 +105,7 @@ const namespace = id => (id.includes('.') ? id.slice(0, id.lastIndexOf('.')) : '
 const short = id => id.slice(id.lastIndexOf('.') + 1);
 const inNamespace = (all, ns) => [...all.keys()].filter(id => namespace(id) === ns);
 
-const tags = tag =>
-  Object.fromEntries([...tag.matchAll(/(\w+):"((?:[^"\\]|\\.)*)"/g)].map(([, key, value]) => [key, value]));
+const { tags } = require('../lib/go.cjs');
 const options = tag =>
   Object.fromEntries(
     tag
@@ -162,6 +185,11 @@ const BASIC = {
     ['uint', 'uint8', 'uint16', 'uint32', 'uint64', 'uintptr', 'byte'].map(name => [name, { ...integer, minimum: 0 }]),
   ),
 };
+
+// `pkg.Unmarshal(data, &target)`, as in `return json.Unmarshal(data, &m.Field)`.
+const UNMARSHAL_INTO = `(call_expression
+  function: (selector_expression operand: (identifier) field: (field_identifier) @name (#eq? @name "Unmarshal"))
+  arguments: (argument_list . (identifier) . (unary_expression operator: "&" operand: (_) @target))) @call`;
 
 // The JSON config: the struct `caddy.Config` and every module reachable from it. Definitions are named for what they
 // are, so that generated types read well: a module by its ID (`http.handlers.reverse_proxy`), a module slot by its
@@ -263,11 +291,14 @@ function config(index, found = modules(index)) {
       if (DECODERS[qualified]) out = DECODERS[qualified];
       else if (methods.has('UnmarshalJSON')) {
         // `return json.Unmarshal(data, &m.Field)` decodes into one field, as that field.
-        const body = methods.get('UnmarshalJSON').body;
-        const at = body.findIndex((t, i) => t.v === 'Unmarshal' && go.is(body[i + 4], '&'));
+        const call = matches(methods.get('UnmarshalJSON').body, UNMARSHAL_INTO)[0];
+        const target = call?.target;
+        const returned =
+          call?.call.parent.type === 'expression_list' && call.call.parent.parent.type === 'return_statement';
+        const named = returned && target.type === 'selector_expression' && target.childForFieldName('field').text;
         const field =
-          at >= 0 && go.is(body[at - 3], 'return') && declared.type.kind === 'struct'
-            ? declared.type.fields.find(f => f.names.includes(body[at + 7]?.v))
+          named && declared.type.kind === 'struct'
+            ? declared.type.fields.find(f => f.names.includes(named))
             : undefined;
         if (field) {
           const tag = tags(field.tag);
@@ -293,13 +324,8 @@ function config(index, found = modules(index)) {
     if (json === '-' && !flags.length) return;
     let value = tag.caddy !== undefined ? slot(field.type, file, options(tag.caddy)) : schema(field.type, file);
     if (flags.includes('string')) value = { type: 'string', description: 'A value written as a JSON string.' };
-    return { json, schema: documented(value, go_doc(file, field.line)) };
+    return { json, schema: documented(value, field.doc) };
   }
-  const go_doc = (file, line) => {
-    const lines = [];
-    for (let l = line - 1; file.comments.has(l); l--) lines.unshift(file.comments.get(l).replace(/^ /, ''));
-    return lines.join('\n');
-  };
 
   // Fields, those of embedded structs promoted, as JSON reads them.
   function fields(node, file, out = { properties: {}, open: false }, depth = 0) {
@@ -471,10 +497,39 @@ function config(index, found = modules(index)) {
   };
 }
 
+// A call of a function or method: what is called, by name or after a dot.
+const CALL = '(call_expression function: [(identifier) (selector_expression)] @function) @call';
+// A selector `x.NextBlock`, as in a loop over a block: `for d.NextBlock(0) {`.
+const NEXT_BLOCK = '(selector_expression field: (field_identifier) @field (#eq? @field "NextBlock"))';
+// `id := "namespace." + name`, `id = …` or `var id = …`: where a variable is set.
+const SET = `
+  (short_var_declaration left: (expression_list (identifier) @name .) right: (expression_list . (_) @value)) @at
+  (assignment_statement left: (expression_list (identifier) @name .) right: (expression_list . (_) @value)) @at
+  (var_spec name: (identifier) @name . value: (expression_list . (_) @value)) @at`;
+// `&T{…}` or `&x`, with or without a package.
+const ADDRESS = `(unary_expression operator: "&" operand: [
+  (composite_literal type: [(type_identifier) (qualified_type)] @type)
+  (identifier) @type
+  (selector_expression) @type
+])`;
+
+// The name a call calls, and the package qualifier before it, if any; nothing for a call of what an expression gives.
+function callee(call) {
+  if (call.childForFieldName('type_arguments')) return;
+  const fn = call.childForFieldName('function');
+  if (fn.type === 'identifier') return { name: fn.text, qualifier: '', at: fn };
+  const operand = fn.childForFieldName('operand');
+  if (operand?.type !== 'identifier') return;
+  const field = fn.childForFieldName('field');
+  return { name: field.text, qualifier: operand.text, at: field };
+}
+// The names of the functions and methods called under `nodes`.
+const calledNames = nodes =>
+  within(nodes, CALL).map(({ function: fn }) => (fn.type === 'identifier' ? fn : fn.childForFieldName('field')).text);
+
 // The Caddyfile parsers. A block is { subs: Map name → block, routes, doc }: `subs` are the `case` labels of the
 // switch a `for d.NextBlock(…)` loop runs, and `routes` says the block holds directives (a subroute).
 function parsers(index, found) {
-  const { is, skip } = go;
   const SUBROUTE = new Set(['ParseSegmentAsSubroute', 'parseSegmentAsConfig']);
   const empty = () => ({ subs: new Map(), routes: false, doc: '' });
   const merge = (into, from) => {
@@ -486,56 +541,56 @@ function parsers(index, found) {
     into.doc ||= from.doc;
     return into;
   };
-  // Functions a token range calls, and the UnmarshalCaddyfile methods of the types it creates when it calls one.
-  function callees(tokens, file) {
+  // The module IDs of caddyfile.UnmarshalModule(d, "namespace.name"), or of (d, "namespace." + name), whose name the
+  // block gives. The ID may be a variable set before: modID := "namespace." + name.
+  function unmarshalled(call, nodes) {
+    let id = argumentsOf(call)[1];
+    if (id?.type === 'identifier' && argumentsOf(call).length === 2) {
+      const set = within(nodes, SET)
+        .filter(({ name, at }) => name.text === id.text && at.startIndex < call.startIndex)
+        .sort((a, b) => b.at.startIndex - a.at.startIndex)[0];
+      if (set) id = set.value;
+    }
+    const [first, ...rest] = id ? terms(id) : [];
+    if (!first || !STRING.test(first.type)) return;
+    const dynamic = rest.length > 0;
+    const value = literal(first);
+    return { modules: dynamic ? inNamespace(found, value.replace(/\.$/, '')) : [value], dynamic };
+  }
+  // Functions `nodes` call, and the UnmarshalCaddyfile methods of the types they create when they call one, in order.
+  function callees(nodes, file) {
     const out = [];
-    const unmarshals = tokens.some((t, i) => t.v === 'UnmarshalCaddyfile' && is(tokens[i + 1], '('));
     const pkgOf = qualifier => {
       const at = go.where(index, file, qualifier);
       return at.dir !== undefined ? index.packages.get(at.dir) : undefined;
     };
-    for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i];
-      if (token.t !== 'id') continue;
-      const qualified = is(tokens[i - 1], '.') && tokens[i - 2]?.t === 'id';
-      if (is(tokens[i + 1], '(') && !(is(tokens[i - 1], '.') && !qualified)) {
-        if (token.v === 'UnmarshalModule') {
-          // caddyfile.UnmarshalModule(d, "namespace.name") or (d, "namespace." + name).
-          let id = tokens[i + 4],
-            after = tokens[i + 5];
-          // Or a variable set from a literal before: modID := "namespace." + name.
-          if (id?.t === 'id' && is(after, ')')) {
-            for (let k = i - 1; k > 1; k--) {
-              if (
-                tokens[k - 2].v === id.v &&
-                (is(tokens[k - 1], ':=') || is(tokens[k - 1], '=')) &&
-                tokens[k].t === 'str'
-              ) {
-                [id, after] = [tokens[k], tokens[k + 1]];
-                break;
-              }
-            }
-          }
-          if (id?.t === 'str') {
-            const dynamic = is(after, '+');
-            out.push({ modules: dynamic ? inNamespace(found, id.v.replace(/\.$/, '')) : [id.v], dynamic });
-          }
-          continue;
-        }
-        const pkg = qualified ? pkgOf(tokens[i - 2].v) : index.packages.get(file.dir);
-        const func = pkg?.funcs.get(token.v);
-        if (func) out.push({ func, name: token.v });
+    for (const { call } of within(nodes, CALL)) {
+      const called = callee(call);
+      if (!called) continue;
+      if (called.name === 'UnmarshalModule') {
+        const ids = unmarshalled(call, nodes);
+        if (ids) out.push({ ...ids, at: called.at.startIndex });
+        continue;
       }
-      if (!unmarshals) continue;
-      // new(T), &T{…}, T{…}, with or without a package.
-      const start = token.v === 'new' && is(tokens[i + 1], '(') ? i + 2 : is(tokens[i - 1], '&') ? i : -1;
-      if (start < 0 || tokens[start]?.t !== 'id') continue;
-      const dotted = is(tokens[start + 1], '.');
-      const pkg = dotted ? pkgOf(tokens[start].v) : index.packages.get(file.dir);
-      const method = pkg?.methods.get(tokens[dotted ? start + 2 : start].v)?.get('UnmarshalCaddyfile');
-      if (method) out.push({ func: method });
+      const func = (called.qualifier ? pkgOf(called.qualifier) : index.packages.get(file.dir))?.funcs.get(called.name);
+      if (func) out.push({ func, name: called.name, at: called.at.startIndex });
     }
-    return out;
+    if (calledNames(nodes).includes('UnmarshalCaddyfile')) {
+      // new(T), &T{…}, with or without a package.
+      const created = [
+        ...within(nodes, CREATED)
+          .filter(({ new: isNew }) => isNew)
+          .map(({ new: at, type }) => ({ at, type })),
+        ...within(nodes, ADDRESS).map(({ type }) => ({ at: type, type })),
+      ];
+      for (const { at, type } of created) {
+        const named = qualified(type);
+        const pkg = named && (named.qualifier ? pkgOf(named.qualifier) : index.packages.get(file.dir));
+        const method = pkg?.methods.get(named.name)?.get('UnmarshalCaddyfile');
+        if (method) out.push({ func: method, at: at.startIndex });
+      }
+    }
+    return out.sort((a, b) => a.at - b.at);
   }
   const memo = new Map();
   const module = id => {
@@ -547,102 +602,82 @@ function parsers(index, found) {
     if (memo.has(entry)) return memo.get(entry);
     const node = empty();
     memo.set(entry, node);
-    merge(node, range(entry.body, entry.file, 0));
+    merge(node, range([entry.body], entry.file, 0));
     // The comment that shows the syntax: an indented block.
     if (/^\t/m.test(entry.doc)) node.doc = entry.doc;
     return node;
   }
-  // What a token range reads: the blocks of its own loops, else those of what it calls.
-  function range(tokens, file, depth) {
+  // What `nodes` read: the blocks of their own loops, else those of what they call.
+  function range(nodes, file, depth) {
     const node = empty();
-    let loops = 0;
-    for (let i = 0; i < tokens.length; i++) {
-      if (!is(tokens[i], 'for')) continue;
-      let j = i + 1;
-      while (j < tokens.length && !is(tokens[j], '{')) j++;
-      const header = tokens.slice(i, j);
-      if (!header.some((t, k) => t.v === 'NextBlock' && is(header[k - 1], '.'))) continue;
-      const end = skip(tokens, j);
-      loops++;
-      merge(node, loop(tokens.slice(j + 1, end - 1), file, depth));
-      i = end - 1;
+    const loops = [];
+    for (const { loop: statement } of within(nodes, '(for_statement) @loop')) {
+      if (loops.some(outer => contains(outer, statement))) continue;
+      const body = statement.childForFieldName('body');
+      const header = statement.namedChildren.filter(child => child.id !== body.id);
+      if (!within(header, NEXT_BLOCK).length) continue;
+      loops.push(statement);
+      merge(node, loop(statements(body), file, depth));
     }
-    if (tokens.some((t, i) => SUBROUTE.has(t.v) && is(tokens[i + 1], '('))) node.routes = true;
-    if (!loops && depth < 4) {
-      for (const callee of callees(tokens, file)) {
+    if (calledNames(nodes).some(name => SUBROUTE.has(name))) node.routes = true;
+    if (!loops.length && depth < 4) {
+      for (const callee of callees(nodes, file)) {
         if (callee.modules) callee.modules.forEach(id => merge(node, module(id)));
         else if (!SUBROUTE.has(callee.name))
-          merge(node, depth ? range(callee.func.body, callee.func.file, depth + 1) : func(callee.func));
+          merge(node, depth ? range([callee.func.body], callee.func.file, depth + 1) : func(callee.func));
       }
     }
     return node;
   }
   // The body of a NextBlock loop: the labels of its first switch, each with what its case reads.
-  function loop(tokens, file, depth) {
+  function loop(nodes, file, depth) {
     const node = empty();
-    let i = 0;
-    for (; i < tokens.length; i++) {
-      if (tokens[i].t === 'op' && OPEN_BRACKETS.has(tokens[i].v)) i = skip(tokens, i) - 1;
-      else if (is(tokens[i], 'switch')) break;
-    }
-    if (i >= tokens.length) return range(tokens, file, depth + 1);
-    let open = i;
-    while (!is(tokens[open], '{')) open++;
-    const end = skip(tokens, open);
-    const body = tokens.slice(open + 1, end - 1);
-    const labels = [];
-    for (let k = 0; k < body.length; k++) {
-      if (body[k].t === 'op' && OPEN_BRACKETS.has(body[k].v)) k = skip(body, k) - 1;
-      else if (is(body[k], 'case') || is(body[k], 'default')) {
-        const names = [];
-        let m = k + 1;
-        for (; m < body.length && !is(body[m], ':'); m++) if (body[m].t === 'str') names.push(body[m].v);
-        labels.push({ names, start: m + 1, at: k, fallback: is(body[k], 'default') });
-      }
-    }
-    labels.forEach((label, n) => {
-      const code = body.slice(label.start, labels[n + 1]?.at ?? body.length);
-      if (label.fallback) {
+    const statement = nodes.find(child => /^(expression|type)_switch_statement$/.test(child.type));
+    if (!statement) return range(nodes, file, depth + 1);
+    for (const label of statement.namedChildren) {
+      if (!/^(expression_case|type_case|default_case)$/.test(label.type)) continue;
+      const values =
+        label.type === 'expression_case' ? [label.childForFieldName('value')] : label.childrenForFieldName('type');
+      const code = label.namedChildren.filter(child => !values.some(value => value.id === child.id));
+      if (label.type === 'default_case') {
         // Modules named by the subdirective: caddyfile.UnmarshalModule(d, "namespace." + name).
         for (const callee of callees(code, file).filter(callee => callee.dynamic)) {
           for (const id of callee.modules) node.subs.set(short(id), module(id));
         }
-        return;
+        continue;
       }
+      const names = within(values, '[(interpreted_string_literal) (raw_string_literal)] @name').map(({ name }) =>
+        literal(name),
+      );
       const child = range(code, file, depth + 1);
-      for (const name of label.names) node.subs.set(name, child);
-    });
+      for (const name of names) node.subs.set(name, child);
+    }
     return node;
   }
   return { func, module, range, empty };
 }
-const OPEN_BRACKETS = new Set(['(', '[', '{']);
+// The statements of a block.
+const statements = block => block.namedChildren.find(child => child.type === 'statement_list')?.namedChildren || [];
 
-// Registered directives and global options: Map name → the parser's func, or a token range of a literal.
+// Registered directives and global options: Map name → the parser's func, or the body of a function literal.
 function registrations(index, kind) {
   const out = new Map();
   for (const pkg of index.packages.values()) {
     if (SKIP.test(pkg.dir)) continue;
     for (const entry of pkg.all) {
-      const body = entry.body;
-      for (let i = 0; i < body.length; i++) {
-        if (!kind.includes(body[i].v) || !go.is(body[i + 1], '(') || body[i + 2]?.t !== 'str') continue;
-        const name = body[i + 2].v;
-        let at = i + 4;
-        if (go.is(body[at], 'func')) {
-          let open = at;
-          while (!go.is(body[open], '{')) open = go.is(body[open], '(') ? go.skip(body, open) : open + 1;
-          out.set(name, { body: body.slice(open, go.skip(body, open)), file: entry.file, doc: '' });
+      for (const { call } of matches(entry.body, CALL)) {
+        const called = callee(call);
+        const [name, parser] = argumentsOf(call);
+        if (!called || !kind.includes(called.name) || !STRING.test(name?.type)) continue;
+        if (parser?.type === 'func_literal') {
+          out.set(literal(name), { body: parser.childForFieldName('body'), file: entry.file, doc: '' });
           continue;
         }
-        let target = pkg;
-        if (go.is(body[at + 1], '.')) {
-          const where = go.where(index, entry.file, body[at].v);
-          target = index.packages.get(where.dir);
-          at += 2;
-        }
-        const func = target?.funcs.get(body[at].v);
-        if (func && !out.has(name)) out.set(name, func);
+        const target = parser && qualified(parser);
+        if (!target) continue;
+        const where = target.qualifier ? go.where(index, entry.file, target.qualifier) : { dir: pkg.dir };
+        const func = index.packages.get(where.dir)?.funcs.get(target.name);
+        if (func && !out.has(literal(name))) out.set(literal(name), func);
       }
     }
   }
@@ -722,7 +757,7 @@ function caddyfile(index, found = modules(index)) {
   const map = (registered, extra = {}) => {
     const properties = {};
     for (const [name, entry] of registered) {
-      const node = entry.name ? read.func(entry) : read.range(entry.body, entry.file, 1);
+      const node = entry.name ? read.func(entry) : read.range([entry.body], entry.file, 1);
       properties[name] = describe(value(node), node.doc || entry.doc);
     }
     return { ...extra, ...properties };
@@ -772,8 +807,8 @@ function caddyfile(index, found = modules(index)) {
 }
 
 // Both schemas from the source files: Map path → text.
-function convert(files) {
-  const index = go.read(new Map([...files].filter(([file]) => !SKIP.test(file))), MODULE);
+async function convert(files) {
+  const index = await go.read(new Map([...files].filter(([file]) => !SKIP.test(file))), MODULE);
   const found = modules(index);
   return { config: config(index, found), caddyfile: caddyfile(index, found) };
 }
@@ -803,7 +838,7 @@ async function main(version, out = path.join(__dirname, '../caddy')) {
     if (file.endsWith('.go')) files.set(file, await entry.async('string'));
     else if (file === 'LICENSE') license = await entry.async('string');
   }
-  const { config: json, caddyfile: schema } = convert(files);
+  const { config: json, caddyfile: schema } = await convert(files);
   const directives = Object.keys(schema.definitions.site.properties).length;
   const options = Object.keys(schema.properties.global.properties).length;
   if (json.modules.size < 100 || directives < 40 || options < 30 || !schema.definitions.site.properties.reverse_proxy)

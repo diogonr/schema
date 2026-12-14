@@ -4,6 +4,8 @@
 const path = require('node:path');
 const toml = require('smol-toml');
 const { DIALECT, download, release, emit } = require('../../lib/schema.cjs');
+const { parse, matches } = require('../../lib/source.cjs');
+const go = require('../../lib/go.cjs');
 
 // The JSON type of a parsed TOML value; an array takes that of its first item.
 function typeOf(value) {
@@ -87,64 +89,86 @@ function convert(text, title) {
   return { $schema: DIALECT, title, ...root };
 }
 
-// The structs of Go sources as { name: [{ key, type, description }] }, by their toml tags. An anonymous struct is named
-// for its field, and one that only embeds another is that other.
-function structs(source) {
-  const out = {};
-  const flat = source
-    .replace(/(\w+)\s+struct\s*\{\s*(\w+)\s*\}/g, '$1 $2')
-    .replace(/^\t(\w+) struct \{\n([\s\S]*?)^\t\} (`.*`)$/gm, (_, name, body, tag) => {
-      out[`anonymous${name}`] = fields(body.replace(/^\t/gm, ''));
-      return `\t${name} anonymous${name} ${tag}`;
-    });
-  for (const [, name, body] of flat.matchAll(/^type (\w+) struct \{\n([\s\S]*?)^\}/gm)) out[name] = fields(body);
-  return out;
-}
-function fields(body) {
-  const out = [];
-  let docs = [];
-  for (const line of body.split('\n')) {
-    const comment = line.match(/^\t\/\/ ?(.*)$/);
-    if (comment) {
-      docs.push(comment[1]);
-      continue;
+// The structs of Go sources as { name: [{ key, type, description }] }, by their toml tags; `type` is the field's type
+// node. An anonymous struct is named for its field. `methods` holds `Type.Method` of each method, and `basic` the type
+// that a named non-struct type stands for.
+function structs(roots) {
+  const out = {},
+    basic = {},
+    methods = new Set();
+  const fields = struct =>
+    go
+      .fields(struct)
+      .map(field => ({ field, key: go.tags(field.tag).toml?.split(',')[0] }))
+      .filter(({ field, key }) => field.names.length === 1 && key && key !== '-')
+      .map(({ field, key }) => {
+        let type = field.type;
+        // A struct of its own, such as `Storage struct { … }`, that is more than another embedded.
+        if (type.type === 'struct_type' && !embeds(type)) {
+          out[`anonymous${field.names[0]}`] = fields(type);
+          type = { anonymous: `anonymous${field.names[0]}` };
+        }
+        return { type, key, description: field.doc.trim() };
+      });
+  for (const root of roots) {
+    for (const [name, spec] of go.types(root)) {
+      const type = spec.childForFieldName('type');
+      if (type.type === 'struct_type' && !embeds(type)) out[name] = fields(type);
+      else basic[name] ??= embeds(type) || type;
     }
-    const field = line.match(/^\t\w+\s+(\S+)\s+`.*\btoml:"([^",]*)/);
-    if (field?.[2] && field[2] !== '-')
-      out.push({ type: field[1], key: field[2], description: docs.join('\n').trim() });
-    docs = [];
+    for (const { type, name } of matches(
+      root,
+      '(method_declaration receiver: (parameter_list (parameter_declaration type: [(type_identifier) @type (pointer_type (type_identifier) @type)])) name: (field_identifier) @name)',
+    ))
+      methods.add(`${type.text}.${name.text}`);
   }
-  return out;
+  return { types: out, basic, methods };
 }
 
-// `*Name`, `pkg.Name` → Name.
-const named = type => type.replace(/^\*/, '').replace(/^\w+\./, '');
+// The one type a struct only embeds, as in `struct{ OverlayOptionsConfig }`, which stands for that type.
+function embeds(struct) {
+  const all = struct.type === 'struct_type' && go.fields(struct);
+  return all?.length === 1 && !all[0].names.length && !all[0].tag ? all[0].type : undefined;
+}
+
+// A type node without its pointer.
+const bare = type => (type.type === 'pointer_type' ? bare(type.namedChild(0)) : type);
+// The struct a field's type names: `*Name`, `pkg.Name` → Name. A map or a list names none.
+function named(type) {
+  if (type.anonymous) return type.anonymous;
+  const node = bare(type);
+  if (node.type === 'qualified_type') return node.childForFieldName('name').text;
+  if (node.type === 'type_identifier') return node.text;
+  const embedded = embeds(node);
+  return embedded && named(embedded);
+}
 
 // The schema of a Go type as TOML writes it.
-function goType(type, types, source) {
-  const bare = type.replace(/^\*/, '');
-  const list = bare.match(/^\[\](.+)$/);
-  if (list) return { type: 'array', items: goType(list[1], types, source) };
-  const map = bare.match(/^map\[string\](.+)$/);
-  if (map) return { type: 'object', additionalProperties: goType(map[1], types, source) };
-  if (bare === 'configfile.Slice') return { type: 'array', items: { type: 'string' } };
-  if (bare === 'string' || bare === 'types.IPNet') return { type: 'string' };
-  if (bare === 'bool') return { type: 'boolean' };
-  if (bare === 'os.FileMode' || /^u?int(8|16|32|64)?$/.test(bare)) return { type: 'integer' };
-  const name = named(bare);
-  if (types[name])
+function goType(type, known) {
+  const node = type.anonymous ? type : bare(type);
+  if (node.type === 'slice_type') return { type: 'array', items: goType(node.childForFieldName('element'), known) };
+  if (node.type === 'map_type' && node.childForFieldName('key').text === 'string')
+    return { type: 'object', additionalProperties: goType(node.childForFieldName('value'), known) };
+  const text = node.text;
+  if (text === 'configfile.Slice') return { type: 'array', items: { type: 'string' } };
+  if (text === 'string' || text === 'types.IPNet') return { type: 'string' };
+  if (text === 'bool') return { type: 'boolean' };
+  if (text === 'os.FileMode' || /^u?int(8|16|32|64)?$/.test(text)) return { type: 'integer' };
+  const name = named(node);
+  if (!name) throw new Error(`Unknown Go type ${text}`);
+  if (known.types[name])
     return {
       type: 'object',
-      properties: Object.fromEntries(types[name].map(field => [field.key, goField(field, types, source)])),
+      properties: Object.fromEntries(known.types[name].map(field => [field.key, goField(field, known)])),
     };
   // A type that reads its own text, or a name for a basic type.
-  if (new RegExp(`func \\(\\w+ \\*?${name}\\) UnmarshalText\\(`).test(source)) return { type: 'string' };
-  const basic = source.match(new RegExp(`^type ${name} (\\w+)$`, 'm'))?.[1];
-  if (!basic) throw new Error(`Unknown Go type ${type}`);
-  return goType(basic, types, source);
+  if (known.methods.has(`${name}.UnmarshalText`)) return { type: 'string' };
+  const basic = known.basic[name];
+  if (basic?.type !== 'type_identifier') throw new Error(`Unknown Go type ${text}`);
+  return goType(basic, known);
 }
-const goField = ({ type, description }, types, source) => ({
-  ...goType(type, types, source),
+const goField = ({ type, description }, known) => ({
+  ...goType(type, known),
   ...(description && { description }),
 });
 
@@ -156,7 +180,8 @@ function relocate(node, type, types, outer = []) {
     if (!child.properties) continue;
     // A map has keys of the user's naming, so no struct.
     const field = own.get(key);
-    relocate(child, field && !/^\*?(map|\[\])/.test(field.type) ? named(field.type) : undefined, types, here);
+    const list = field && !field.type.anonymous && /^(map_type|slice_type)$/.test(bare(field.type).type);
+    relocate(child, field && !list ? named(field.type) : undefined, types, here);
   }
   for (const [key, schema] of Object.entries(node.properties || {})) {
     if (own.has(key)) continue;
@@ -180,12 +205,12 @@ function complete(node, expected) {
   }
 }
 
-// The schema of an example file, held to the struct `root` of the Go `source` that decodes it.
-function merge(schema, source, root) {
-  const types = structs(source);
-  if (!types[root]) throw new Error(`No Go struct ${root}`);
-  relocate(schema, root, types);
-  complete(schema, goType(root, types, source));
+// The schema of an example file, held to the struct `root` of the Go sources that decode it.
+async function merge(schema, sources, root) {
+  const known = structs(await Promise.all([sources].flat().map(source => parse('go', source))));
+  if (!known.types[root]) throw new Error(`No Go struct ${root}`);
+  relocate(schema, root, known.types);
+  complete(schema, goType({ anonymous: root }, known));
   return schema;
 }
 
@@ -210,7 +235,7 @@ async function main(commit, out = path.join(__dirname, '../../podman/containers'
     const schema = convert(await fetched(example), `${name}.conf`);
     const count = Object.keys(schema.properties[expected]?.properties || {}).length;
     if (count < 8) throw new Error(`Incomplete ${name}.conf parse: ${count} keys in [${expected}]`);
-    schemas[name] = merge(schema, source.join('\n'), root);
+    schemas[name] = await merge(schema, source, root);
   }
   emit(out, { schemas, version: commit, source: `https://github.com/containers/container-libs/tree/${commit}` });
   console.log(`containers ${commit}: ${Object.keys(schemas).join(', ')}`);
