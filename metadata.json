@@ -3,7 +3,7 @@
   "version": "REL_19_0",
   "source": "https://codeload.github.com/postgres/postgres/tar.gz/refs/tags/REL_19_0",
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "GUC tables, hba.c and fe-connect.c"
   },
   "sources": [
@@ -14,28 +14,28 @@
   ],
   "coverage": {
     "pg_hba": {
-      "properties": 86,
-      "untyped": 28,
-      "undescribed": 46,
-      "open": 47
+      "properties": 82,
+      "untyped": 0,
+      "undescribed": 0,
+      "open": 48
     },
     "pg_ident": {
       "properties": 9,
       "untyped": 0,
       "undescribed": 3,
-      "open": 0
+      "open": 4
     },
     "pg_service": {
       "properties": 50,
       "untyped": 0,
       "undescribed": 0,
-      "open": 0
+      "open": 1
     },
     "postgresql": {
       "properties": 414,
       "untyped": 0,
       "undescribed": 0,
-      "open": 0
+      "open": 1
     }
   },
   "files": [
