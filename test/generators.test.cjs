@@ -1135,3 +1135,35 @@ test('lenient: opens closed objects and gives every list of values a fallback', 
   assert.deepEqual(out.properties.kind, { anyOf: [{ const: 'a' }, { const: 'b' }, { type: 'string' }] });
   assert.deepEqual(out.properties.flag, { enum: [true, false] });
 });
+test('strict: passes Ajv strict mode and accepts the same values', () => {
+  const Ajv = require('ajv');
+  const { strict } = require('../lib/strict.cjs');
+  const schema = {
+    type: 'object',
+    properties: {
+      size: { type: ['integer', 'string'], minimum: 0, pattern: '^[0-9]+$' },
+      flag: { pattern: '^x', anyOf: [{ type: 'boolean' }, { type: 'string' }] },
+      a_one: { type: 'string' },
+    },
+    patternProperties: { '^a_': { minLength: 2, type: 'string' } },
+  };
+  const out = strict(schema);
+  const before = new Ajv({ strict: false }).compile(schema);
+  const after = new Ajv({ strict: true }).compile(out);
+  for (const value of [
+    { size: 1 },
+    { size: -1 },
+    { size: '12' },
+    { size: 'x' },
+    { size: true },
+    { flag: true },
+    { flag: 'xy' },
+    { flag: 'no' },
+    { flag: 1 },
+    { a_one: 'ab' },
+    { a_one: 'a' },
+    { a_two: 'a' },
+    { a_two: 'ab' },
+  ])
+    assert.equal(after(value), before(value), JSON.stringify(value));
+});
