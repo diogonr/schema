@@ -74,82 +74,13 @@ async function generatorOf(app: string): Promise<{ declared: Generator } | { leg
   return { legacy: (await import(path.join(ROOT, 'generate', `${folder(app)}.cjs`))).default };
 }
 
-// [{ version, prerelease }] of one app. An app with nothing this month offers its newest release.
+// [{ version, prerelease }] of one app: those released this month, else its newest stable release.
 export async function versions(app: string, since: number): Promise<Release[]> {
   const generator = await generatorOf(app);
-  const { choose, githubReleases, newestTag } = await versioning();
+  const { choose } = await versioning();
   if ('declared' in generator) return choose(await generator.declared.versions(since), since, generator.declared.app);
-  const { download, github } = await upstream();
-  const fromGithub = async (
-    repository: string,
-    prerelease?: (r: { name: string | null; prerelease: boolean }) => boolean,
-  ) =>
-    (await githubReleases(repository, { filter: r => r.tag_name !== 'tip', prerelease })(since))
-      .filter(r => (r.published ?? 0) >= since)
-      .map(({ version, prerelease }) => ({ version, prerelease }));
-  const jetbrains = async (code: string) => (await import('../generate/jetbrains.cjs')).default.recent(code, since);
-  const special: Record<string, () => Promise<Release[]>> = {
-    vscode: async () => {
-      const insider = JSON.parse(
-        await download('https://update.code.visualstudio.com/api/releases/insider?released=true'),
-      )[0];
-      return [...(await fromGithub('microsoft/vscode')), { version: insider, prerelease: true }];
-    },
-    chromium: async () => {
-      const found: Release[] = [];
-      for (const channel of ['stable', 'beta', 'dev']) {
-        const url = `https://versionhistory.googleapis.com/v1/chrome/platforms/linux/channels/${channel}/versions/all/releases?pageSize=200&order_by=starttime%20desc`;
-        const { releases } = JSON.parse(await download(url)) as {
-          releases: { version: string; serving: { startTime: string } }[];
-        };
-        for (const { version, serving } of releases) {
-          if (Date.parse(serving.startTime) >= since) found.push({ version, prerelease: channel !== 'stable' });
-        }
-      }
-      return found;
-    },
-    // Nightly and Beta builds are releases whose name says so; the flag is not reliable.
-    brave: () => fromGithub('brave/brave-browser', r => !r.name?.startsWith('Release')),
-    ghostty: () => fromGithub('ghostty-org/ghostty'),
-    topgrade: () => fromGithub('topgrade-rs/topgrade'),
-    containers: async () => [
-      {
-        version: await newestTag('containers/container-libs', { prefix: 'common/v', prerelease: true }),
-        prerelease: false,
-      },
-    ],
-    goland: () => jetbrains('GO'),
-    idea: () => jetbrains('IIU'),
-    // Elsewhere than Linux, Zed exports from the installed app, whatever its version: none is asked for, and the export
-    // says which it was.
-    zed: async () =>
-      process.platform !== 'linux'
-        ? [{ version: '', prerelease: false }]
-        : (await fromGithub('zed-industries/zed')).map(({ version, prerelease }) => ({
-            version: version.replace(/^v/, ''),
-            prerelease,
-          })),
-  };
-  // The other apps' generators list their own versions.
-  const recent = generator.legacy.recent;
-  const list = await (special[app]?.() ?? recent?.(since) ?? []);
-  if (!list.length) {
-    const repository = ({ ghostty: 'ghostty-org/ghostty', topgrade: 'topgrade-rs/topgrade' } as Record<string, string>)[
-      app
-    ];
-    if (repository) return [{ version: await newestTag(repository), prerelease: false }];
-    if (app === 'brave')
-      return [
-        {
-          version: (await github<{ tag_name: string }>('brave/brave-browser/releases/latest')).tag_name,
-          prerelease: false,
-        },
-      ];
-  }
-  // One channel may repeat another's version; the stable entry wins.
-  const unique = new Map<string, Release>();
-  for (const entry of list) if (!unique.has(entry.version) || !entry.prerelease) unique.set(entry.version, entry);
-  return [...unique.values()];
+  // A legacy generator's `recent` already chose.
+  return (await generator.legacy.recent?.(since)) ?? [];
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
