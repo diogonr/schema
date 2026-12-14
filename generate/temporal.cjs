@@ -2,66 +2,47 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { parse, matches, string: literal } = require('../lib/source.cjs');
 
 const REPOSITORY = 'temporalio/temporal';
 
-// A Go string, raw string or rune literal, as a regex source.
-const LITERAL = /"(?:\\.|[^"\\\n])*"|`[^`]*`|'(?:\\.|[^'\\\n])*'/.source;
-const EVERY_LITERAL = new RegExp(LITERAL, 'g');
-// A literal (group 1), a run of `//` lines (group 2) or a `/* */` comment. Comments and literals are matched together,
-// so that neither is read inside the other.
-const LITERAL_OR_COMMENT = new RegExp(`(${LITERAL})|((?:\\/\\/[^\\n]*\\n\\s*)+)|\\/\\*[\\s\\S]*?\\*\\/`, 'g');
-
 // The text of a run of `//` lines from its `Deprecated` line on, if it has one.
-const deprecationNote = comment => comment?.replace(/^\s*\/\/ ?/gm, '').match(/^Deprecated\b[\s\S]*/m)?.[0];
+const deprecationNote = lines => lines.join('\n').match(/^Deprecated\b[\s\S]*/m)?.[0];
 
-// A comment that deprecates a setting stays, as a marker in front of it: U+0001, the note encoded, U+0001.
-const uncomment = source =>
-  source.replace(LITERAL_OR_COMMENT, (_, literal, comment) => {
-    if (literal) return literal;
-    const note = deprecationNote(comment);
-    return note ? `\u0001${encodeURIComponent(note.replace(/\s+/g, ' ').trim())}\u0001 ` : ' ';
-  });
-
-// The arguments of the call whose `(` ends at `start`, split at the commas outside brackets and literals.
-function args(source, start) {
-  const found = [];
-  const token = new RegExp(`${LITERAL}|[([{}\\])]|,`, 'g');
-  token.lastIndex = start;
-  let depth = 0,
-    from = start,
-    match;
-  while ((match = token.exec(source))) {
-    const text = match[0];
-    if ('([{'.includes(text)) depth++;
-    else if (depth && ')]}'.includes(text)) depth--;
-    else if (!depth && (text === ',' || text === ')')) {
-      found.push(source.slice(from, match.index).trim());
-      from = token.lastIndex;
-      if (text === ')') return found.filter(Boolean);
-    }
+// The `//` comments right before a node, with no code between, as lines without `//`.
+function commentsBefore(node) {
+  const lines = [];
+  for (let comment = node.previousSibling; comment?.type === 'comment'; comment = comment.previousSibling) {
+    if (!comment.text.startsWith('//')) break;
+    lines.unshift(comment.text.replace(/^\/\/ ?/, ''));
   }
-  throw new Error('Unclosed call');
+  return lines;
 }
 
-// The value of one literal; a raw string is kept as written.
-function contents(literal) {
-  const body = literal.slice(1, -1);
-  if (literal[0] === '`') return body;
-  return body.replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] || c);
-}
+// The arguments of a call, comments left out.
+const argumentsOf = call => call.childForFieldName('arguments').namedChildren.filter(node => node.type !== 'comment');
 
 // A Go string, or several added up; nothing when an expression takes part.
-function string(text) {
-  const parts = text?.match(EVERY_LITERAL);
-  if (!parts || text.replace(EVERY_LITERAL, '').replace(/[\s+]/g, '')) return;
-  return parts.map(contents).join('');
+function string(node) {
+  if (/^(interpreted|raw)_string_literal$/.test(node?.type)) return literal(node);
+  if (node?.type !== 'binary_expression' || node.childForFieldName('operator').text !== '+') return;
+  const [left, right] = [string(node.childForFieldName('left')), string(node.childForFieldName('right'))];
+  if (left !== undefined && right !== undefined) return left + right;
 }
-// `10 * 1024` or `1_000`.
-function number(text) {
-  const factors = text.split('*').map(part => part.trim().replaceAll('_', ''));
-  if (factors.every(part => /^-?\d+(\.\d+)?(e\d+)?$/.test(part)))
-    return factors.reduce((product, part) => product * Number(part), 1);
+// `10 * 1024`, `-5` or `1_000`.
+function number(node) {
+  if (/^(int|float)_literal$/.test(node?.type)) {
+    const text = node.text.replaceAll('_', '');
+    if (/^\d+(\.\d+)?(e\d+)?$/.test(text)) return Number(text);
+  }
+  if (node?.type === 'unary_expression' && node.childForFieldName('operator').text === '-') {
+    const operand = node.childForFieldName('operand');
+    if (/^(int|float)_literal$/.test(operand.type)) return -number(operand);
+  }
+  if (node?.type === 'binary_expression' && node.childForFieldName('operator').text === '*') {
+    const [left, right] = [number(node.childForFieldName('left')), number(node.childForFieldName('right'))];
+    if (left !== undefined && right !== undefined) return left * right;
+  }
 }
 
 // Nanoseconds in each unit of Go's `time` package.
@@ -75,25 +56,33 @@ const DURATION_UNITS = [
   ['us', 1e3],
   ['ns', 1],
 ];
-// `time.Second` or `10 * time.Second`.
-const COUNT_TIMES_UNIT = /^(?:([\d_]+)\s*\*\s*)?time\.(\w+)$/;
-// `time.Second * 10`.
-const UNIT_TIMES_COUNT = /^time\.(\w+)\s*\*\s*([\d_]+)$/;
+// A `time` unit such as `time.Second`: its name.
+function timeUnit(node) {
+  if (node?.type !== 'selector_expression' || node.childForFieldName('operand').text !== 'time') return;
+  return node.childForFieldName('field').text;
+}
 
-// The count and unit of a `time` expression.
-function timeParts(text) {
-  const before = text.match(COUNT_TIMES_UNIT);
-  if (before) return { count: before[1], unit: before[2] };
-  const after = text.match(UNIT_TIMES_COUNT);
-  if (after) return { count: after[2], unit: after[1] };
+// The count and unit of a `time` expression: `time.Second`, `10 * time.Second` or `time.Second * 10`.
+function timeParts(node) {
+  const unit = timeUnit(node);
+  if (unit) return { count: '1', unit };
+  if (node?.type !== 'binary_expression' || node.childForFieldName('operator').text !== '*') return;
+  const [left, right] = [node.childForFieldName('left'), node.childForFieldName('right')];
+  for (const [count, other] of [
+    [left, right],
+    [right, left],
+  ]) {
+    if (count.type === 'int_literal' && /^[\d_]+$/.test(count.text) && timeUnit(other))
+      return { count: count.text, unit: timeUnit(other) };
+  }
 }
 
 // A Go duration expression as a string such as `10s`, in the largest unit that keeps it whole.
-function duration(text) {
-  if (text === '0') return '0s';
-  const parts = timeParts(text);
+function duration(node) {
+  if (node?.text === '0') return '0s';
+  const parts = timeParts(node);
   if (!parts || !UNITS[parts.unit]) return;
-  const total = Number((parts.count || '1').replaceAll('_', '')) * UNITS[parts.unit];
+  const total = Number(parts.count.replaceAll('_', '')) * UNITS[parts.unit];
   for (const [unit, size] of DURATION_UNITS) {
     if (total % size === 0) return `${total / size}${unit}`;
   }
@@ -110,9 +99,9 @@ const TYPES = {
   Duration: { anyOf: [{ type: 'number' }, { type: 'string', pattern: DURATION }] },
   Map: { type: 'object' },
 };
-function boolean(text) {
-  if (text === 'true') return true;
-  if (text === 'false') return false;
+function boolean(node) {
+  if (node?.type === 'true') return true;
+  if (node?.type === 'false') return false;
 }
 // The value of a default written as a literal, for each type.
 const literalDefault = {
@@ -121,7 +110,7 @@ const literalDefault = {
   Float: number,
   String: string,
   Duration: duration,
-  Map: text => (/\{\s*\}$/.test(text) ? {} : undefined),
+  Map: node => (node?.type === 'composite_literal' && !node.childForFieldName('body').namedChildCount ? {} : undefined),
 };
 
 // Constraint names are matched whatever their case, and an unknown one fails the load.
@@ -145,11 +134,23 @@ const constraints = {
 // The YAML loader ignores other fields of an entry.
 const list = value => ({ type: ['array', 'null'], items: { type: 'object', properties: { value, constraints } } });
 
+// A call or a conversion, such as `StaticGradualChange(true)` or `StaticGradualChange[int](0)`: the name of what is
+// called and its arguments.
+function called(node) {
+  if (node?.type === 'call_expression')
+    return { name: node.childForFieldName('function').text, args: argumentsOf(node) };
+  if (node?.type === 'type_conversion_expression') {
+    const type = node.childForFieldName('type');
+    const name = (type.type === 'generic_type' ? type.childForFieldName('type') : type).text;
+    return { name, args: [node.childForFieldName('operand')] };
+  }
+}
+
 // The schema of a gradual change, whose default is the call `def`.
 function gradualChange(def) {
   // A plain value, or a map saying how to change from one to another.
-  const base = def.match(/\((.*)\)$/s)?.[1];
-  const value = literalDefault.Bool(base) ?? number(base ?? '');
+  const base = called(def)?.args[0];
+  const value = literalDefault.Bool(base) ?? number(base);
   let plain;
   if (typeof value === 'boolean') plain = TYPES.Bool;
   else if (typeof value === 'number') plain = TYPES.Int;
@@ -157,11 +158,16 @@ function gradualChange(def) {
   return { schema, value };
 }
 
+// A slice type, `[]T`.
+const sliceType = node => node?.childForFieldName('type')?.type === 'slice_type';
+
 // The schema of a `[]T{…}` default; only the values of a `[]string` are read.
 function sliceDefault(def) {
   const schema = { type: ['array', 'null'] };
-  if (!/^\[\]string\{[^{}]*\}$/.test(def)) return { schema };
-  const value = [...def.matchAll(/"((?:\\.|[^"\\\n])*)"/g)].map(match => match[1]);
+  const values = def.type === 'composite_literal' && def.childForFieldName('body').namedChildren;
+  const ofStrings = values && def.childForFieldName('type').childForFieldName('element').text === 'string';
+  const value = ofStrings && values.map(element => string(element.namedChild(0)));
+  if (!value || value.includes(undefined)) return { schema };
   return { schema, value };
 }
 
@@ -174,35 +180,47 @@ function setting(kind, suffix, parts) {
   // Its default is a list of values under constraints, which is not read.
   if (suffix === 'WithConstrainedDefault') return { schema: type || {}, description };
   if (type) return { schema: type, description, value: literalDefault[kind](def) };
-  if (/^ConvertGradualChange\b/.test(parts[1])) return { ...gradualChange(def), description };
-  if (/^\[\]/.test(def)) return { ...sliceDefault(def), description };
+  if (called(parts[1])?.name === 'ConvertGradualChange') return { ...gradualChange(def), description };
+  if (sliceType(def)) return { ...sliceDefault(def), description };
   return { schema: {}, description };
 }
 
-// A declaration such as `Name = NewNamespaceDurationSetting(`: the groups are the deprecation note before the name or
-// before the call, what the setting is filtered by, its type and the variant of the constructor.
-const SETTING =
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: U+0001 marks the comments `uncomment` kept
-  /(?:\u0001([^\u0001]*)\u0001\s*)?(?:\b\w+\s*=\s*|\b)(?:\u0001([^\u0001]*)\u0001\s*)?\bNew(Global|NamespaceID|Namespace|TaskQueue|ShardID|TaskType|Destination|ChasmTaskType)(Bool|Int|Float|String|Duration|Map|Typed)Setting(WithConstrainedDefault|WithConverter)?(?:\[[^(]*\])?\(/g;
+// A constructor such as `NewNamespaceDurationSetting`: what the setting is filtered by, its type and the variant.
+const CONSTRUCTOR =
+  /^New(Global|NamespaceID|Namespace|TaskQueue|ShardID|TaskType|Destination|ChasmTaskType)(Bool|Int|Float|String|Duration|Map|Typed)Setting(WithConstrainedDefault|WithConverter)?$/;
+// A call of one, with or without type arguments.
+const SETTING = '(call_expression function: (identifier) @constructor (#match? @constructor "^New.+Setting")) @call';
+
+// The declaration or statement a call is part of, whose comments are above it.
+function statement(node) {
+  let at = node;
+  while (
+    at.parent &&
+    !/^(var_spec_list|var_declaration|const_declaration|statement_list|block|source_file)$/.test(at.parent.type)
+  )
+    at = at.parent;
+  // A lone `var x = …` has its comments above the declaration.
+  return at.parent?.type === 'var_declaration' ? at.parent : at;
+}
 
 // Why a setting is deprecated: its comment, or a description that starts by saying so.
 function deprecation(note, description) {
-  if (note) return decodeURIComponent(note);
+  if (note) return note.replace(/\s+/g, ' ').trim();
   if (/^deprecated\b/i.test(description?.trim() || '')) return description.trim();
 }
 
-function convert(text) {
-  const source = uncomment(text);
+async function convert(text) {
+  const root = await parse('go', text);
   const properties = {};
-  const pattern = new RegExp(SETTING);
-  let match;
-  while ((match = pattern.exec(source))) {
-    const [, before, after, scope, kind, suffix] = match;
-    const parts = args(source, pattern.lastIndex);
+  for (const { constructor, call } of matches(root, SETTING)) {
+    const found = constructor.text.match(CONSTRUCTOR);
+    if (!found) continue;
+    const [, scope, kind, suffix] = found;
+    const parts = argumentsOf(call);
     const key = string(parts[0]);
-    if (key === undefined) throw new Error(`A key is not a literal: ${parts[0]}`);
+    if (key === undefined) throw new Error(`A key is not a literal: ${parts[0]?.text}`);
     const { schema, description, value } = setting(kind, suffix, parts);
-    const message = deprecation(before || after, description);
+    const message = deprecation(deprecationNote(commentsBefore(statement(call))), description);
     properties[key] = {
       ...list(schema),
       description: [description?.trim(), scope !== 'Global' && `Filtered by: ${scope}.`].filter(Boolean).join('\n\n'),
@@ -236,7 +254,7 @@ async function main(version, out = path.join(__dirname, '../temporal')) {
   version ||= newestStable(await releases(), 'Temporal');
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const source = `${raw}/common/dynamicconfig/constants.go`;
-  const schema = convert(await download(source));
+  const schema = await convert(await download(source));
   const count = Object.keys(schema.properties).length;
   if (count < 400 || !schema.properties['frontend.rps'] || !schema.properties['history.persistenceMaxQPS'])
     throw new Error(`Incomplete constants.go parse: ${count} settings`);

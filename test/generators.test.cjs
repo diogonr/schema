@@ -198,12 +198,13 @@ Service.ExecStart, config_parse_exec, 0, 0
   assert.equal(properties.ExecStart.description, 'Runs it.');
   assert.deepEqual(properties.SendSIGHUP.anyOf[0], { type: 'boolean' });
 });
-test('quadlet: reads supported keys, types and descriptions', () => {
-  const { container } = quadlet.convert(
+test('quadlet: reads supported keys, types and descriptions', async () => {
+  const { container } = await quadlet.convert(
     `const (
 	KeyImage    = "Image"
 	KeyReadOnly = "ReadOnly"
 )
+var groupsInfo = map[string]*GroupInfo{
 	ContainerGroup: {
 		GroupName:  ContainerGroup,
 		XGroupName: XContainerGroup,
@@ -212,7 +213,10 @@ test('quadlet: reads supported keys, types and descriptions', () => {
 			KeyReadOnly: true,
 		},
 	},
+}
+func convert() {
 	readOnly, ok := container.LookupBoolean(ContainerGroup, KeyReadOnly)
+}
 `,
     { container: '@@option quadlet:image\n' },
     { image: '<< if is_quadlet >>\n### `Image=name`\n<< else >>\n#### --image\n<< endif >>\n\nThe image.\n' },
@@ -296,7 +300,7 @@ const struct options_table_entry options_table[] = {
   assert.equal(properties['after-new-window'].anyOf.length, 2);
   assert.ok('^@' in patternProperties);
 });
-test('containers: the Go structs add missing keys and move those upstream shows under the wrong table', () => {
+test('containers: the Go structs add missing keys and move those upstream shows under the wrong table', async () => {
   const schema = containers.convert(
     `[engine]
 
@@ -321,7 +325,7 @@ type Destination struct {
 	URI string \`toml:"uri"\`
 }
 `;
-  const { engine } = containers.merge(schema, source, 'Config').properties;
+  const { engine } = (await containers.merge(schema, source, 'Config')).properties;
   assert.deepEqual(engine.properties.volume_path, { type: 'string', description: 'Directory of volumes.' });
   assert.deepEqual(engine.properties.locks, { type: 'integer', description: 'Locks.' });
   assert.deepEqual(engine.properties.destinations.properties, {});
@@ -674,7 +678,7 @@ test('freedesktop: reads desktop entry tables and environment defaults', () => {
   assert.equal(environment.properties.XDG_DATA_HOME.default, '$HOME/x');
 });
 
-test('nats: reads types and strictness from the parser', () => {
+test('nats: reads types and strictness from the parser', async () => {
   const source = `
 func parseServiceLatency(v any) {
 	v, ok := latency["subject"]
@@ -688,14 +692,14 @@ func (o *Options) processConfigFileLine(k string, v any) {
 	}
 }
 `;
-  const schema = require('../generate/nats/server.cjs').convert([source]).get('server');
+  const schema = (await require('../generate/nats/server.cjs').convert([source])).get('server');
   assert.deepEqual(schema.properties.port, { type: 'integer' });
   assert.equal(schema.additionalProperties, false);
 });
 
-test('temporal: types a setting and keeps unknown keys', () => {
+test('temporal: types a setting and keeps unknown keys', async () => {
   const validate = new Ajv({ strict: false }).compile(
-    require('../generate/temporal.cjs').convert('A = NewNamespaceDurationSetting("a.b", time.Minute, `A`)'),
+    await require('../generate/temporal.cjs').convert('A = NewNamespaceDurationSetting("a.b", time.Minute, `A`)'),
   );
   assert.ok(validate({ 'a.b': [{ value: '1d', constraints: { Namespace: 'x' } }], other: [{ value: 1 }] }));
   assert.ok(!validate({ 'a.b': [{ value: true }] }));
@@ -770,18 +774,18 @@ test('macos: takes only keys and types from a preference manifest', () => {
   assert.deepEqual(macos.manifest(parsed), { d: { 'A & B': { type: 'number' } } });
 });
 
-test('grafana: typed defaults, expansions, dynamic sections', () => {
+test('grafana: typed defaults, expansions, dynamic sections', async () => {
   const grafana = require('../generate/grafana/grafana.cjs');
   const s = name => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
-  const schema = grafana
-    .convert({
+  const schema = (
+    await grafana.convert({
       ini: '[server]\nhttp_port = 3000\n',
       datasourceSample: '',
       dashboardSample: '',
       datasourceTypes: s('upsertDataSourceFromConfigV1') + s('deleteDatasourceConfigV1'),
       dashboardTypes: s('configs'),
     })
-    .get('grafana');
+  ).get('grafana');
   const validate = new Ajv({ strict: false }).compile(schema);
   assert.ok(validate({ server: { http_port: '${PORT}' }, 'auth.x': { a: 'b' } }));
   assert.ok(!validate({ server: { http_port: 'many' } }));

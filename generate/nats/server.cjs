@@ -3,113 +3,69 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../../lib/schema.cjs');
+const { parse, matches, string: literal } = require('../../lib/source.cjs');
 
 const REPOSITORY = 'nats-io/nats-server';
 const SOURCES = ['server/opts.go', 'server/ocsp_peer.go', 'server/ocsp_responsecache.go'];
 
-// A Go string, rune or raw literal: "a \" b", 'x', `any
-// text`.
-const STRING_OR_RUNE = String.raw`"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'`;
-const RAW = '`[^`]*`';
-const LITERAL = `${STRING_OR_RUNE}|${RAW}`;
-const EVERY_LITERAL = new RegExp(LITERAL, 'g');
-// A literal (kept in group 1, so that "http://x" is not cut), a `// line` comment or a `/* block */` comment.
-const LITERAL_OR_COMMENT = new RegExp(String.raw`(${LITERAL})|\/\/.*|\/\*[\s\S]*?\*\/`, 'g');
+// Function and method declarations: the name and the body.
+const FUNCTION = `
+  (function_declaration name: (identifier) @name body: (block) @body)
+  (method_declaration name: (field_identifier) @name body: (block) @body)`;
 
-// The same length as the literal, with only its quotes left: "a{b" becomes "___".
-const blank = literal => literal[0] + '_'.repeat(literal.length - 2) + literal[0];
-
-// Go source with comments removed. A copy with the insides of literals blanked keeps brace counting honest.
-function prepare(source) {
-  const code = source.replace(LITERAL_OR_COMMENT, (_, literal) => literal || ' ');
-  const mask = code.replace(EVERY_LITERAL, blank);
-  return { code, mask };
-}
-
-// The end of the block whose `{` is at or after `from`.
-function close(mask, from) {
-  let depth = 0;
-  for (let i = mask.indexOf('{', from); i < mask.length; i++) {
-    if (mask[i] === '{') depth++;
-    else if (mask[i] === '}') {
-      depth--;
-      if (!depth) return i + 1;
-    }
-  }
-  throw new Error('Unbalanced braces');
-}
-
-// The same part of both copies of a source.
-const slice = ({ code, mask }, start, end) => ({ code: code.slice(start, end), mask: mask.slice(start, end) });
-
-// `func name(` or `func (o *Options) name(`.
-const FUNCTION = /^func (?:\([^)]*\) )?(\w+)\(/gm;
-// The brace that ends a line.
-const BODY_OPENING = /\{[ \t]*\n/;
-
-// Function name to its body.
-function functions(source) {
-  const all = prepare(source);
+// Function name to its body. A later file declares a name over an earlier one.
+function functions(roots) {
   const found = new Map();
-  for (const match of all.mask.matchAll(FUNCTION)) {
-    // The body opens with the brace that ends a line; `interface{}` in the signature does not.
-    const open = match.index + all.mask.slice(match.index).search(BODY_OPENING);
-    const end = close(all.mask, open);
-    found.set(match[1], slice(all, open, end));
-  }
+  for (const root of roots) for (const { name, body } of matches(root, FUNCTION)) found.set(name.text, body);
   return found;
 }
 
-// `switch k {` or `switch strings.ToLower(mk) {`; a type switch does not match.
-const KEY_SWITCH = /\bswitch (strings\.ToLower\(\w+\)|\w+) \{/g;
-// A brace, or the label of a case: `case "a", "b":` (literals blanked: `case "_", "_":`) or `default:`.
-const BRACE_OR_LABEL = /[{}]|^[ \t]*(?:case ((?:"_*"(?:,\s*)?)+)|default):/gm;
-const QUOTED = /"([^"]*)"/g;
+// The matches of a query under each of `nodes`, in order.
+const within = (nodes, query) => nodes.flatMap(node => matches(node, query));
+// Whether a pattern matches under any of `nodes`.
+const has = (nodes, query) => within(nodes, query).length > 0;
 
-// The labels of a `switch` body that are not inside a nested block. `names` is undefined for `default`.
-function caseLabels(inner) {
-  const labels = [];
-  let depth = 0;
-  for (const match of inner.mask.matchAll(BRACE_OR_LABEL)) {
-    const [token, quotedNames] = match;
-    if (token === '{') depth++;
-    else if (token === '}') depth--;
-    else if (!depth) {
-      const start = match.index;
-      const end = start + token.length;
-      // The names are read from the code: the mask has blanked them.
-      const names = quotedNames && [...inner.code.slice(start, end).matchAll(QUOTED)].map(name => name[1]);
-      labels.push({ start, body: end, names });
+// `switch k {` or `switch strings.ToLower(mk) {`; a type switch is another node.
+const KEY_SWITCH = `
+  (expression_switch_statement value: (identifier) @subject) @switch
+  (expression_switch_statement
+    value: (call_expression
+      function: (selector_expression operand: (identifier) @strings (#eq? @strings "strings")
+        field: (field_identifier) @lower (#eq? @lower "ToLower"))
+      arguments: (argument_list . (identifier) .)) @subject) @switch`;
+
+// The cases of a switch body: { names, nodes } with `names` undefined for `default`. Only a case of string literals is
+// a label: another case, such as `case x:`, is read as part of the case before it.
+function caseBodies(node) {
+  const cases = [];
+  for (const child of node.namedChildren) {
+    if (child.type === 'default_case') {
+      cases.push({ names: undefined, nodes: child.namedChildren });
+      continue;
     }
+    if (child.type !== 'expression_case') continue;
+    const values = child.childForFieldName('value').namedChildren;
+    const statements = child.namedChildren.filter(part => part.type !== 'expression_list');
+    if (values.every(value => value.type === 'interpreted_string_literal'))
+      cases.push({ names: values.map(literal), nodes: statements });
+    else cases.at(-1)?.nodes.push(child);
   }
-  return labels;
+  return cases;
 }
 
-// Each case of a `switch` body: its names and the code up to the next label.
-function caseBodies(inner) {
-  const labels = caseLabels(inner);
-  return labels.map((label, i) => {
-    const end = labels[i + 1]?.start ?? inner.code.length;
-    return { names: label.names, ...slice(inner, label.body, end) };
-  });
-}
-
-// The `switch` statements over a key, each with its cases at their own depth.
-function switches(body) {
+// The `switch` statements over a key under `nodes`, each with its cases.
+function switches(nodes) {
   const found = [];
-  for (const match of body.mask.matchAll(KEY_SWITCH)) {
-    const [opening, subject] = match;
-    const end = close(body.mask, match.index);
-    const inner = slice(body, match.index + opening.length, end - 1);
-    const cases = caseBodies(inner);
-    const hasNamedCase = cases.some(item => item.names);
-    if (hasNamedCase) found.push({ insensitive: subject.startsWith('strings.'), cases, start: match.index });
+  for (const { switch: statement, subject } of within(nodes, KEY_SWITCH)) {
+    if (statement.childForFieldName('initializer')) continue;
+    const cases = caseBodies(statement);
+    if (cases.some(item => item.names)) found.push({ insensitive: subject.type === 'call_expression', cases });
   }
   return found;
 }
 
 // The key switch of a function: the one with the most cases.
-const keySwitch = body => switches(body).sort((a, b) => b.cases.length - a.cases.length)[0];
+const keySwitch = body => switches([body]).sort((a, b) => b.cases.length - a.cases.length)[0];
 
 const string = { type: 'string' },
   boolean = { type: 'boolean' },
@@ -154,96 +110,135 @@ const list = items => ({ type: 'array', items });
 const either = (...anyOf) => ({ anyOf });
 const map = values => ({ type: 'object', additionalProperties: values });
 
-// What a `default` case says when it refuses unknown keys, such as `err := &unknownConfigFieldErr{` or
-// `return &configErr{tk, "unsupported field"}`.
-const REFUSES_UNKNOWN = /unknownConfigFieldErr|[Uu]nknown field|return .*&configErr|unsupported field/;
+// What a `default` case does when it refuses unknown keys, such as `err := &unknownConfigFieldErr{` or
+// `return &configErr{tk, "unsupported field"}`: the type it makes, a return of `&configErr{…}`, or what it says.
+const REFUSES_UNKNOWN = `
+  ((type_identifier) @type (#eq? @type "unknownConfigFieldErr"))
+  (return_statement (expression_list (unary_expression operator: "&"
+    operand: (composite_literal type: (type_identifier) @error (#eq? @error "configErr")))))
+  ((interpreted_string_literal) @message (#match? @message "[Uu]nknown field|unsupported field"))`;
+// A call of `IsUsedVariable`, which lets a key that names a variable through.
+const USED_VARIABLE = `(call_expression
+  function: (selector_expression field: (field_identifier) @name (#eq? @name "IsUsedVariable")))`;
 
 // Whether unknown keys are refused, and the patterns that still let some through.
 function strictness(found, fallback, names) {
-  const closed = REFUSES_UNKNOWN.test(fallback);
+  const closed = has(fallback, REFUSES_UNKNOWN);
   const patterns = {};
   if (closed) {
     // The parser folds case, and lets an unknown key pass when it is a variable used elsewhere.
     if (found.insensitive) patterns[`^(${names.map(insensitive).join('|')})$`] = {};
-    if (fallback.includes('IsUsedVariable'))
+    if (has(fallback, USED_VARIABLE))
       patterns['^[A-Z_][A-Z0-9_]*$'] = { description: 'A variable, referenced elsewhere as $NAME.' };
   }
   return { closed, patterns };
 }
 
-// `v, ok := m["name"]`, or with another variable in front of `ok`.
-const LOOKUP = /\b\w+, ok :?= \w+\["(\w+)"\]|\bv, ok :?= \w+\["(\w+)"\]/g;
-// The type assertion on a looked-up value: `v.(int64)`.
-const LOOKUP_ASSERTION = /\.\((int64|string|bool)\)/;
+// `v, ok := m["name"]`, or `=`: the statement and the name.
+const LOOKUP = `
+  ([(short_var_declaration left: (expression_list . (identifier) . (identifier) @ok .)
+      right: (expression_list . (index_expression operand: (identifier) index: (interpreted_string_literal) @name) .))
+    (assignment_statement left: (expression_list . (identifier) . (identifier) @ok .)
+      right: (expression_list . (index_expression operand: (identifier) index: (interpreted_string_literal) @name) .))
+   ] @lookup (#eq? @ok "ok"))`;
+// A type assertion such as `v.(int64)`: its operand and type.
+const ASSERTION = '(type_assertion_expression operand: (_) @operand type: (_) @type) @assertion';
+// A name, such as that of a called function, as an identifier or after a dot.
+const NAME = '[(identifier) (field_identifier)] @name';
 
-// The value of a looked-up key, from the code between its lookup and the next one.
-function lookedUpValue(code) {
-  if (code.includes('parseDuration')) return duration;
-  const asserted = code.match(LOOKUP_ASSERTION);
-  return asserted ? { type: TYPES[asserted[1]] } : {};
+// The value of a looked-up key, from the code between its lookup and the next one: the nodes that start there.
+function lookedUpValue(nodes, from, to) {
+  const inside = node => node.startIndex >= from && node.startIndex < to;
+  if (within(nodes, NAME).some(({ name }) => inside(name) && name.text === 'parseDuration')) return duration;
+  const asserted = within(nodes, ASSERTION)
+    .filter(({ assertion, type }) => inside(assertion) && ['int64', 'string', 'bool'].includes(type.text))
+    .sort((a, b) => a.type.startIndex - b.type.startIndex)[0];
+  return asserted ? { type: TYPES[asserted.type.text] } : {};
 }
 
 // Keys that are looked up by name, not switched over: every value is optional and nothing is refused.
-function lookups(code) {
-  const found = [...code.matchAll(LOOKUP)];
+function lookups(nodes) {
+  const found = within(nodes, LOOKUP).filter(({ name }) => /^\w+$/.test(literal(name)));
   if (!found.length) return found.length;
-  const properties = found.map((match, i) => {
-    const name = match[1] || match[2];
-    const part = code.slice(match.index, found[i + 1]?.index);
-    return [name, lookedUpValue(part)];
-  });
+  const properties = found.map(({ lookup, name }, i) => [
+    literal(name),
+    lookedUpValue(nodes, lookup.startIndex, found[i + 1]?.lookup.startIndex ?? Number.POSITIVE_INFINITY),
+  ]);
   return { type: 'object', properties: Object.fromEntries(properties) };
 }
 
-// A call of a parser, such as `parseTLS(` or `getStorageSize(`, but not `x.parseFoo(`.
-const PARSER_CALL = /(?<![.\w])((?:parse|getTLS|getStorage)\w*)\(/g;
+// A call of a function by its name, such as `parseTLS(`, but not `x.parseFoo(`.
+const CALL = '(call_expression function: (identifier) @name)';
+// A call of a method or of a function of a package: `time.ParseDuration(`.
+const QUALIFIED_CALL = `(call_expression
+  function: (selector_expression operand: (identifier) @operand field: (field_identifier) @name))`;
+// A parser, such as `parseTLS` or `getStorageSize`.
+const PARSER = /^(parse|getTLS|getStorage)/;
 // `parseURL` and `parseCipher` check a string the case asserts itself.
 const CHECKS = ['parseURL', 'parseCipher', 'parseCurvePreferences', 'parseInt'];
 
+// The functions called under `nodes`, by name, in order.
+const calls = nodes => within(nodes, CALL).map(({ name }) => name.text);
+// Whether `nodes` call `operand.name(`, or `name(` of any operand.
+const callsMethod = (nodes, name, operand) =>
+  within(nodes, QUALIFIED_CALL).some(found => found.name.text === name && (!operand || found.operand.text === operand));
+
 // The parsers a case calls that decide what its value may be.
-function calledParsers(mask) {
-  const names = [...mask.matchAll(PARSER_CALL)].map(match => match[1]);
-  return names.filter(name => !CHECKS.includes(name));
-}
+const calledParsers = nodes => calls(nodes).filter(name => PARSER.test(name) && !CHECKS.includes(name));
 
 // `switch v := v.(type) {`, over a value rather than a key.
-const TYPE_SWITCH = /switch (?:\w+ := )?(?:v|mv|dmv)\.\(type\) \{/;
-// A `default` that reports the other types. `[^]` is any character, newlines included.
-// biome-ignore lint/correctness/noEmptyCharacterClassInRegex: see above
-const REPORTING_DEFAULT = /default:[^]*?(configErr|Errorf)/;
-// `case int64:` or `case []any, []string:`.
-const TYPE_CASE = /case ([^:"]+):/g;
+const TYPE_SWITCH = '(type_switch_statement value: (identifier) @value (#match? @value "^(v|mv|dmv)$")) @switch';
+// A `default` that reports the other types.
+const REPORTS = `
+  ((identifier) @name (#eq? @name "configErr"))
+  ((type_identifier) @name (#eq? @name "configErr"))
+  ((field_identifier) @name (#eq? @name "Errorf"))`;
 
 // The JSON types named by the cases of a type switch, in order and without repeats.
-function switchedTypes(text) {
-  const goTypes = [...text.matchAll(TYPE_CASE)].flatMap(match => match[1].split(', ')).filter(type => TYPES[type]);
+function switchedTypes(statement) {
+  const goTypes = statement.namedChildren
+    .filter(child => child.type === 'type_case')
+    .flatMap(child => child.childrenForFieldName('type').map(type => type.text))
+    .filter(type => TYPES[type]);
   const known = [...new Set(goTypes)];
   return [...new Set(known.map(type => TYPES[type]))];
 }
 
-// An assertion such as `v.(string)` or `mv.(map[string]any)`.
-const ASSERTION = /\b(?:v|mv|dmv|pv|r|iv|uv)\.\((int64|string|bool|\[\]any|map\[string\]any)\)/g;
+// An assertion such as `v.(string)` or `mv.(map[string]any)` on a value being read.
+const ASSERTED = ['v', 'mv', 'dmv', 'pv', 'r', 'iv', 'uv'];
+const ASSERTED_TYPES = ['int64', 'string', 'bool', '[]any', 'map[string]any'];
+// The types the values under `nodes` are asserted to be, in order.
+const assertions = nodes =>
+  within(nodes, ASSERTION)
+    .filter(({ operand, type }) => ASSERTED.includes(operand.text) && ASSERTED_TYPES.includes(type.text))
+    .map(({ type }) => type.text);
+// Whether anything under `nodes` is asserted to be `type`.
+const asserts = (nodes, type) => within(nodes, ASSERTION).some(found => found.type.text === type);
+
+// A comparison `x > limit`: the left side and the limit.
+const GREATER = '(binary_expression left: (_) @left operator: ">" right: (_) @right)';
 
 // The range a case checks a number against.
-function bounds(code) {
+function bounds(nodes) {
   const range = {};
-  if (code.includes('> 1<<31-1')) range.maximum = 2147483647;
-  if (code.includes('n > math.MaxUint8')) Object.assign(range, { minimum: 1, maximum: 255 });
-  if (code.includes('> 0xFFFF')) Object.assign(range, { minimum: 0, maximum: 65535 });
+  for (const { left, right } of within(nodes, GREATER)) {
+    if (right.text === '1<<31-1') range.maximum = 2147483647;
+    if (left.text === 'n' && right.text === 'math.MaxUint8') Object.assign(range, { minimum: 1, maximum: 255 });
+    if (right.text === '0xFFFF') Object.assign(range, { minimum: 0, maximum: 65535 });
+  }
   return range;
 }
 
 // The value of a case that calls no parser: its type assertions say what it takes.
-function assertedValue({ code, mask }) {
-  // The mask blanks literals only, so type names read the same there.
-  const asserted = [...new Set([...mask.matchAll(ASSERTION)].map(match => match[1]))];
-  if (asserted.includes('[]any')) return /\.\(string\)/.test(code) ? strings : { type: 'array' };
+function assertedValue(nodes) {
+  const asserted = [...new Set(assertions(nodes))];
+  if (asserted.includes('[]any')) return asserts(nodes, 'string') ? strings : { type: 'array' };
   if (asserted.length !== 1) return {};
-  return { type: TYPES[asserted[0]], ...bounds(code) };
+  return { type: TYPES[asserted[0]], ...bounds(nodes) };
 }
 
-function server(sources) {
-  const all = new Map(sources.flatMap(source => [...functions(source)]));
+function server(roots) {
+  const all = functions(roots);
   const definitions = {};
 
   const body = name => {
@@ -255,10 +250,10 @@ function server(sources) {
   function object(found) {
     const properties = {};
     const names = [];
-    let fallback = '';
+    let fallback = [];
     for (const item of found.cases) {
       if (!item.names) {
-        fallback = item.code;
+        fallback = item.nodes;
         continue;
       }
       const [first, ...others] = item.names;
@@ -313,8 +308,12 @@ function server(sources) {
   ];
 
   const writeDeadlinePolicy = () => {
-    const { code } = body('parseWriteDeadlinePolicy');
-    const values = [...code.matchAll(/case "(\w+)":/g)].map(match => match[1]);
+    const values = matches(
+      body('parseWriteDeadlinePolicy'),
+      '(expression_case value: (expression_list . (interpreted_string_literal) @value .))',
+    )
+      .map(({ value }) => literal(value))
+      .filter(value => /^\w+$/.test(value));
     return { type: 'string', enum: values };
   };
 
@@ -356,54 +355,57 @@ function server(sources) {
   };
 
   // The value of a case with a type switch. `nested` is the key switch inside it, if any.
-  function typeSwitched({ code, mask }, start, called, nested) {
-    const end = close(mask, start);
-    const text = code.slice(start, end);
+  function typeSwitched(statement, called, nested) {
     // A type switch is exhaustive only when its `default` reports the other types.
-    if (!REPORTING_DEFAULT.test(text)) return {};
+    const fallback = matches(statement, '(default_case) @fallback')[0]?.fallback;
+    if (!fallback || !matches(statement, REPORTS).some(({ name }) => name.startIndex > fallback.startIndex)) return {};
 
     const branch = type => {
       if (type === 'array') {
-        const ofStrings = /\.\(string\)|parseURLs|\[\]string/.test(text);
+        const ofStrings =
+          asserts([statement], 'string') ||
+          calls([statement]).includes('parseURLs') ||
+          has([statement], '(slice_type element: (type_identifier) @element (#eq? @element "string"))');
         return ofStrings ? strings : { type };
       }
       if (type !== 'object') return { type };
       if (nested) return object(nested);
       const parser = called.find(name => /^parseOCSP/.test(name));
-      return parser ? PARSERS[parser]() : lookups(text) || { type };
+      return parser ? PARSERS[parser]() : lookups([statement]) || { type };
     };
 
-    const union = switchedTypes(text).map(branch);
+    const union = switchedTypes(statement).map(branch);
     return union.length > 1 ? either(...union) : union[0] || {};
   }
 
   // The schema of the value one case of a key switch reads.
   function infer(item, key) {
-    const { code, mask } = item;
-    const called = calledParsers(mask);
+    const { nodes } = item;
+    const called = calledParsers(nodes);
     const unknown = called.find(name => !PARSERS[name]);
     if (unknown) throw new Error(`Unknown parser ${unknown} of "${key}"`);
     if (MAPS[key]) return map(MAPS[key]);
     // Only a switch inside a loop reads keys; the others read values.
-    const loops = /\brange\b/.test(mask);
-    const nested = loops ? switches(item).find(found => found.cases.length > 1) : undefined;
+    const loops = has(nodes, '(range_clause) @range');
+    const nested = loops ? switches(nodes).find(found => found.cases.length > 1) : undefined;
     if (VALUES[key]) return VALUES[key];
-    if (/processDest\(/.test(mask)) return string;
-    const types = mask.match(TYPE_SWITCH);
-    if (types) return typeSwitched(item, types.index, called, nested);
+    if (calls(nodes).includes('processDest') || callsMethod(nodes, 'processDest')) return string;
+    const types = within(nodes, TYPE_SWITCH)[0];
+    if (types) return typeSwitched(types.switch, called, nested);
     if (nested) {
-      const isList = /\.\(\[\]any\)/.test(mask);
+      const isList = asserts(nodes, '[]any');
       return isList ? list(object(nested)) : object(nested);
     }
     if (called.includes('parseURLs') && called.includes('parseURL')) return either(string, strings);
     if (called.length) return PARSERS[called[0]]();
-    if (/time\.ParseDuration/.test(code)) return { type: 'string', description: 'A Go duration such as "2m".' };
-    if (/setJetStreamEkCipher/.test(code)) return string;
-    return assertedValue(item);
+    if (callsMethod(nodes, 'ParseDuration', 'time'))
+      return { type: 'string', description: 'A Go duration such as "2m".' };
+    if (within(nodes, NAME).some(({ name }) => name.text === 'setJetStreamEkCipher')) return string;
+    return assertedValue(nodes);
   }
 
   // Latency is read by lookups, and its subject is required.
-  definitions.latency = { ...lookups(body('parseServiceLatency').code), required: ['subject'] };
+  definitions.latency = { ...lookups([body('parseServiceLatency')]), required: ['subject'] };
   const root = object(keySwitch(body('processConfigFileLine')));
   return {
     $schema: DIALECT,
@@ -414,7 +416,8 @@ function server(sources) {
   };
 }
 
-const convert = sources => new Map([['server', server(sources)]]);
+const convert = async sources =>
+  new Map([['server', server(await Promise.all(sources.map(source => parse('go', source))))]]);
 
 // Releases, newest version first.
 async function releases() {
@@ -433,7 +436,7 @@ async function main(version, out = path.join(__dirname, '../../nats/server')) {
   version ||= newestStable(await releases(), 'nats-server');
   const raw = (repository, tag, file) => `https://raw.githubusercontent.com/${repository}/${tag}/${file}`;
   const sources = await Promise.all(SOURCES.map(file => download(raw(REPOSITORY, version, file))));
-  const documents = convert(sources);
+  const documents = await convert(sources);
   const root = documents.get('server').properties;
   const count = Object.keys(root).length;
   const expected = ['port', 'jetstream', 'accounts', 'authorization', 'tls'];

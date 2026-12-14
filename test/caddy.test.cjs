@@ -192,8 +192,8 @@ func parseGrace(d *caddyfile.Dispenser, _ any) (any, error) { return nil, nil }
 
 const compile = schema => new Ajv({ strict: false }).compile(schema);
 
-test('caddy config: modules by inline key as a union, by name open, closed structs, readable names', () => {
-  const { config } = caddy.convert(SOURCE);
+test('caddy config: modules by inline key as a union, by name open, closed structs, readable names', async () => {
+  const { config } = await caddy.convert(SOURCE);
   assert.deepEqual(config.open, []);
   const valid = compile(config.schema);
   const handler = { handler: 'static', body: 'hi', status: 200 };
@@ -214,8 +214,10 @@ test('caddy config: modules by inline key as a union, by name open, closed struc
   assert.ok(definitions['caddy.AdminConfig'].properties.old.deprecated);
 });
 
-test('caddy caddyfile: directives, subdirectives and options typed, plugins and unlisted names accepted', () => {
-  const schema = caddy.caddyfile(require('../generate/caddy/go.cjs').read(SOURCE, 'github.com/caddyserver/caddy/v2'));
+test('caddy caddyfile: directives, subdirectives and options typed, plugins and unlisted names accepted', async () => {
+  const schema = caddy.caddyfile(
+    await require('../generate/caddy/go.cjs').read(SOURCE, 'github.com/caddyserver/caddy/v2'),
+  );
   const valid = compile(schema);
   const file = view(`{
 	grace 10s
@@ -243,7 +245,7 @@ example.com {
 
 // With CADDY_SOURCE set to an unpacked Caddy release, both schemas are generated from it and checked against the
 // adapter tests: the JSON halves against `config`, the Caddyfile halves in the nested view against `caddyfile`.
-test('caddy: the adapter tests of a Caddy release validate', { skip: !process.env.CADDY_SOURCE }, () => {
+test('caddy: the adapter tests of a Caddy release validate', { skip: !process.env.CADDY_SOURCE }, async () => {
   const root = process.env.CADDY_SOURCE;
   const files = new Map();
   const walk = dir => {
@@ -254,7 +256,7 @@ test('caddy: the adapter tests of a Caddy release validate', { skip: !process.en
     }
   };
   walk('');
-  const schemas = caddy.convert(files);
+  const schemas = await caddy.convert(files);
   const config = compile(schemas.config.schema);
   const caddyfile = compile(schemas.caddyfile);
   const dir = path.join(root, 'caddytest/integration/caddyfile_adapt');
