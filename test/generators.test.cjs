@@ -594,8 +594,8 @@ test('macos: reads options per domain and leaves rewritten values untyped', () =
   assert.deepEqual(properties['com.apple.dock'].properties.spacer, {});
 });
 
-test('kitty: reads options, choices and deprecations from definition.py', () => {
-  const { properties } = require('../generate/kitty.cjs').convert(
+test('kitty: reads options, choices and deprecations from definition.py', async () => {
+  const { properties } = await require('../generate/kitty.cjs').convert(
     `opt('allow', 'no', choices=('no', 'yes'), long_text='''
 See :opt:\`size\`.
 ''')
@@ -796,8 +796,8 @@ test('grafana: typed defaults, expansions, dynamic sections', async () => {
   assert.ok(!validate({ server: { http_port: 'many' } }));
 });
 
-test('clickhouse: reads setting tables and enums', () => {
-  const { users } = require('../generate/clickhouse.cjs').convert({
+test('clickhouse: reads setting tables and enums', async () => {
+  const { users } = await require('../generate/clickhouse.cjs').convert({
     settings: `DECLARE_WITH_ALIAS(Mode, mode, Mode::FAST, "Mode.", 0, speed)\n MAKE_OBSOLETE(M, Bool, old, true)`,
     enums: 'IMPLEMENT_SETTING_ENUM(Mode, X, {{"fast", Mode::FAST}, {"slow", Mode::SLOW}})',
   });
@@ -809,7 +809,7 @@ test('clickhouse: reads setting tables and enums', () => {
   assert.ok(!validate({ profiles: { a: { mode: 'medium' } } }));
 });
 
-test('litellm: typed keys take os.environ references', () => {
+test('litellm: typed keys take os.environ references', async () => {
   const stub = (name, body = 'x: int') => `class ${name}:\n    ${body}\n`;
   const files = {
     'litellm/proxy/proxy_server.py': '\n',
@@ -829,7 +829,9 @@ test('litellm: typed keys take os.environ references', () => {
     'litellm/router.py': 'def _router_init(self):\n    pass\n',
     'litellm/caching/caching.py': 'class Cache:\n    def __init__(\n        self,\n    ):\n        pass\n',
   };
-  const validate = new Ajv({ strict: false }).compile(require('../generate/litellm.cjs').convert(file => files[file]));
+  const validate = new Ajv({ strict: false }).compile(
+    await require('../generate/litellm.cjs').convert(file => files[file]),
+  );
   assert.ok(validate({ general_settings: { port: 'os.environ/PORT' } }));
   assert.ok(!validate({ general_settings: { port: 'eighty' } }));
 });

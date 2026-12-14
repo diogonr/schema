@@ -4,161 +4,153 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { Parser } = require('web-tree-sitter');
 const { DIALECT, bytes, github, download, emit } = require('../lib/schema.cjs');
+const { grammar, matches, match } = require('../lib/source.cjs');
 
 const REPOSITORY = 'BerriAI/litellm';
 
-// Python string literals, as regex sources.
-const TRIPLE_QUOTED = String.raw`"{3}[\s\S]*?"{3}|'{3}[\s\S]*?'{3}`;
-const QUOTED = String.raw`"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'`;
-
-// What matters when joining lines: a string (group 1), a `# comment` (2), an opening (3) or closing (4) bracket, and a
-// line end, with or without a `\` continuation (5).
-const NOT_STRINGS = String.raw`(#[^\n]*)|([([{])|([)\]}])|(\\\n|\n)`;
-const TOKEN = new RegExp(`(${TRIPLE_QUOTED}|${QUOTED})|${NOT_STRINGS}`, 'g');
-
-// Logical lines: comments dropped, bracketed and triple-quoted text joined.
-function lines(source) {
-  const found = [];
-  let line = '',
-    last = 0,
-    depth = 0;
-  const end = () => {
-    const text = line.trim();
-    if (text) found.push({ indent: line.length - line.trimStart().length, text });
-    line = '';
-  };
-  for (const match of source.matchAll(TOKEN)) {
-    const [all, string, comment, open, close, newline] = match;
-    line += source.slice(last, match.index);
-    last = match.index + all.length;
-    if (comment) continue;
-    if (newline) {
-      if (depth) line += ' ';
-      else end();
-      continue;
-    }
-    if (open) depth++;
-    if (close) depth--;
-    line += string || all;
-  }
-  line += source.slice(last);
-  end();
-  return found;
+// Python source as syntax trees. The grammar loads once, asynchronously; parsing is synchronous after that, as types
+// are read recursively and a quoted forward reference is parsed where it is met.
+let parser;
+async function loadGrammar() {
+  if (parser) return;
+  const language = await grammar('python');
+  parser = new Parser();
+  parser.setLanguage(language);
 }
-
-// A string (skipped over), a bracket, or one of the separators `split` is asked for.
-const SPLIT_TOKEN = /"{3}[\s\S]*?"{3}|'{3}[\s\S]*?'{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[([{]|[)\]}]|[,|=:]/g;
-
-// `text` cut at the separator where it stands outside brackets and strings.
-function split(text, separator) {
-  const parts = [];
-  let depth = 0,
-    start = 0;
-  for (const match of text.matchAll(SPLIT_TOKEN)) {
-    const [token] = match;
-    if ('([{'.includes(token)) depth++;
-    else if (')]}'.includes(token)) depth--;
-    else if (!depth && token === separator) {
-      parts.push(text.slice(start, match.index).trim());
-      start = match.index + 1;
-    }
-  }
-  parts.push(text.slice(start).trim());
-  return parts.filter(Boolean);
+function parse(text) {
+  if (!parser) throw new Error('The Python grammar is not loaded');
+  return parser.parse(text);
 }
 
 const unescape = text => text.replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] ?? c);
 
-// One literal with an optional `r`, `b` or `u` prefix; group 1 is the literal with its quotes.
-const LITERAL = new RegExp(`[rbu]?(${TRIPLE_QUOTED}|${QUOTED})`, 'g');
-const TRIPLE_START = /^("{3}|'{3})/;
-
-// The text inside the quotes. Triple-quoted text is kept as written.
-const contents = quoted => (TRIPLE_START.test(quoted) ? quoted.slice(3, -3) : unescape(quoted.slice(1, -1)));
-
-// The value of adjacent string literals, possibly in parentheses, or nothing when an expression takes part.
-function literal(text = '') {
-  const bare = text.trim().replace(/^\(([\s\S]*)\)$/, '$1');
-  const found = [...bare.matchAll(LITERAL)].map(([, quoted]) => contents(quoted));
-  const onlyLiterals = !bare.replace(LITERAL, '').trim();
-  if (found.length && onlyLiterals) return found.join('');
+// The text of one string literal with no prefix or an `r`, `b` or `u` one; triple-quoted text is kept as written.
+// Undefined for an f-string and any other prefix.
+function stringValue(node) {
+  const start = node.namedChildren.find(child => child.type === 'string_start');
+  const end = node.namedChildren.find(child => child.type === 'string_end');
+  if (!start || !end) return undefined;
+  const quote = start.text.match(/["']+$/)[0];
+  if (!['', 'r', 'b', 'u'].includes(start.text.slice(0, -quote.length))) return undefined;
+  const inner = node.text.slice(start.text.length, node.text.length - end.text.length);
+  return quote.length === 3 ? inner : unescape(inner);
 }
 
-// A whole or decimal number.
+// The value of adjacent string literals, possibly in parentheses, or nothing for any other expression.
+function literal(node) {
+  if (node?.type === 'parenthesized_expression' && node.namedChildCount === 1) node = node.namedChild(0);
+  if (node?.type === 'string') return stringValue(node);
+  if (node?.type !== 'concatenated_string') return undefined;
+  const parts = node.namedChildren.filter(part => part.type === 'string').map(stringValue);
+  return parts.includes(undefined) ? undefined : parts.join('');
+}
+
+// A whole or decimal number, as written.
 const NUMBER = /^-?\d+(\.\d+)?$/;
 const BOOLEANS = { True: true, False: false };
+const NUMERIC = ['integer', 'float', 'unary_operator'];
 
 // A default written as a string, number or boolean literal; undefined for anything else.
-function constant(text) {
-  const string = literal(text);
+function constant(node) {
+  const string = literal(node);
   if (string !== undefined) return string;
-  return NUMBER.test(text) ? Number(text) : BOOLEANS[text];
+  if (NUMERIC.includes(node.type)) return NUMBER.test(node.text) ? Number(node.text) : undefined;
+  return node.type === 'true' || node.type === 'false' ? BOOLEANS[node.text] : undefined;
 }
 
 const clean = text => text?.replace(/[ \t]*\n[ \t]*/g, '\n').trim() || undefined;
 
-// `from a.b import (c, d as e)`
-const IMPORT = /^from\s+([\w.]+)\s+import\s+\(?([^)]*)\)?$/;
-// `class Name(Base):` or `def name(args) -> Type:`. Groups: keyword, name and what the parentheses hold.
-const BLOCK = /^(class|def|async def)\s+(\w+)\s*(?:\(([\s\S]*?)\))?\s*(?:->[\s\S]*?)?:$/;
-// The name a module-level assignment or annotation starts with.
-const ASSIGNED_NAME = /^(\w+)\s*(?::|$)/;
+// The statements of a block, without comments.
+const statements = block => (block ? block.namedChildren.filter(child => child.type !== 'comment') : []);
 
-// The names an import line brings in, by the name they have here.
-function addImports(imports, from, list) {
-  for (const item of split(list, ',')) {
-    const [name, alias = name] = item.split(/\s+as\s+/);
-    imports.set(alias, { from, name });
-  }
+// The text of a `"""docstring"""` statement, or undefined for any other statement.
+function docstring(statement) {
+  const [expression] = statement?.type === 'expression_statement' ? statement.namedChildren : [];
+  const string = ['string', 'concatenated_string'].includes(expression?.type) && expression.text.startsWith('"""');
+  return string && statement.namedChildCount === 1 ? literal(expression) : undefined;
 }
 
-// The lines indented under line `at`, and of those the direct children.
-function blockBody(all, at) {
-  const body = [];
-  for (let j = at + 1; j < all.length && all[j].indent > all[at].indent; j++) body.push(all[j]);
-  return body.filter(line => line.indent === body[0].indent).map(line => line.text);
+// The assignment or annotation a statement is: `name: annotation = value`. A chained `a = b = c` assigns `b`.
+function assignment(statement) {
+  const [node] = statement?.type === 'expression_statement' ? statement.namedChildren : [];
+  if (node?.type !== 'assignment') return undefined;
+  let value = node.childForFieldName('right') ?? undefined;
+  if (value?.type === 'assignment') value = value.childForFieldName('left');
+  return { name: node.childForFieldName('left'), annotation: node.childForFieldName('type') ?? undefined, value };
 }
 
-// What a module declares: { classes, functions, values, imports }, each a Map by name.
-function parseModule(source) {
-  const module = { classes: new Map(), functions: new Map(), values: new Map(), imports: new Map() };
-  const all = lines(source);
-  // The top-level class the current line is under.
+// A parameter of a signature: { name, annotation, value, text }. The name of `*args` and `**kwargs` keeps its stars.
+function parameter(node) {
+  if (node.type === 'identifier') return { name: node.text, text: node.text };
+  const name = node.childForFieldName('name') ?? node.namedChildren.find(child => child.type === 'identifier');
+  return {
+    name: ['identifier', 'typed_parameter', 'default_parameter', 'typed_default_parameter'].includes(node.type)
+      ? name?.text
+      : node.text,
+    annotation: node.childForFieldName('type') ?? undefined,
+    value: node.childForFieldName('value') ?? undefined,
+    text: node.text,
+  };
+}
+
+const CLASS = '(class_definition name: (identifier) @name body: (block) @body) @definition';
+const FUNCTION =
+  '(function_definition name: (identifier) @name parameters: (parameters) @parameters body: (block) @body)';
+const IMPORT = '(import_from_statement module_name: (_) @from) @statement';
+
+// The top-level class a definition is in, at any depth, or undefined.
+function topLevelClass(node) {
   let owner;
-  for (let i = 0; i < all.length; i++) {
-    const { indent, text } = all[i];
-    const imported = text.match(IMPORT);
-    if (imported) {
-      addImports(module.imports, imported[1], imported[2]);
-      continue;
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    const outer = parent.parent?.type === 'decorated_definition' ? parent.parent.parent : parent.parent;
+    if (parent.type === 'class_definition' && outer?.type === 'module') owner = parent.childForFieldName('name').text;
+  }
+  return owner;
+}
+
+// What a module declares: { classes, functions, values, imports }, each a Map by name. Classes and functions are read
+// at any depth, the first of a name kept; values only at the top.
+function parseModule(source) {
+  const root = parse(source).rootNode;
+  const module = { classes: new Map(), functions: new Map(), values: new Map(), imports: new Map() };
+  for (const { from, statement } of matches(root, IMPORT)) {
+    for (const name of statement.childrenForFieldName('name')) {
+      const aliased = name.type === 'aliased_import';
+      const imported = aliased ? name.childForFieldName('name').text : name.text;
+      module.imports.set(aliased ? name.childForFieldName('alias').text : imported, {
+        from: from.text,
+        name: imported,
+      });
     }
-    const block = text.match(BLOCK);
-    if (block) {
-      const [, kind, name, args = ''] = block;
-      const inner = blockBody(all, i);
-      if (!indent) owner = kind === 'class' ? name : undefined;
-      if (kind === 'class') {
-        if (!module.classes.has(name)) module.classes.set(name, { bases: split(args, ','), body: inner });
-      } else {
-        const doc = inner[0]?.startsWith('"""') ? literal(inner[0]) : undefined;
-        const found = { params: split(args, ','), doc };
-        // Methods by their top-level class, so that two `__init__`s stay apart.
-        const key = indent && owner ? `${owner}.${name}` : name;
-        if (!module.functions.has(key)) module.functions.set(key, found);
-      }
-      continue;
-    }
-    if (indent) continue;
-    const [left, right] = split(text, '=');
-    const name = left?.match(ASSIGNED_NAME)?.[1];
-    if (name && !module.values.has(name)) module.values.set(name, { annotation: split(left, ':')[1], value: right });
+  }
+  for (const { name, body, definition } of matches(root, CLASS)) {
+    if (module.classes.has(name.text)) continue;
+    const bases = definition.childForFieldName('superclasses');
+    module.classes.set(name.text, {
+      bases: bases ? bases.namedChildren.filter(base => !['comment', 'keyword_argument'].includes(base.type)) : [],
+      body: statements(body),
+    });
+  }
+  for (const { name, parameters, body } of matches(root, FUNCTION)) {
+    // Methods by their top-level class, so that two `__init__`s stay apart.
+    const owner = topLevelClass(name.parent);
+    const key = owner ? `${owner}.${name.text}` : name.text;
+    if (module.functions.has(key)) continue;
+    const params = parameters.namedChildren.filter(child => child.type !== 'comment').map(parameter);
+    module.functions.set(key, { params, doc: docstring(statements(body)[0]) });
+  }
+  for (const statement of statements(root)) {
+    const found = assignment(statement);
+    if (found?.name.type === 'identifier' && !module.values.has(found.name.text))
+      module.values.set(found.name.text, { annotation: found.annotation, value: found.value });
   }
   return module;
 }
 
 // Types that no YAML document can hold: dropped from unions.
-const OPAQUE = /^(httpx\.\w+|SDKTimeout|ModelResponse|Exception|Callable|CustomLogger|BaseModel)(\[|$)/;
+const OPAQUE = /^(httpx\.\w+|SDKTimeout|ModelResponse|Exception|Callable|CustomLogger|BaseModel)$/;
 const SIMPLE = {
   str: 'string',
   bool: 'boolean',
@@ -200,38 +192,94 @@ function importedPath(file, from) {
   return path.posix.join(path.posix.dirname(file), '../'.repeat(dots - 1), below);
 }
 
-// A type annotation such as `Optional[str]` or `typing.Dict[str, int]`: the name and what the brackets hold.
-const GENERIC = /^([\w.]+)\s*(?:\[([\s\S]*)\])?$/;
 // Wrappers whose first argument is the type.
 const WRAPPERS = ['Annotated', 'Required', 'NotRequired', 'ReadOnly', 'Final', 'ClassVar'];
 const LIST_TYPES = /^(list|List|Sequence|set|Set|frozenset|tuple|Tuple)$/;
 const DICT_TYPES = /^(dict|Dict|Mapping|MutableMapping)$/;
 
-// One value of a `Literal[…]`.
-function literalValue(arg) {
-  return literal(arg) ?? (/^-?\d+$/.test(arg) ? Number(arg) : BOOLEANS[arg]);
+// An annotation without the grammar's `type` wrapper.
+function bare(node) {
+  while (node?.type === 'type' && node.namedChildCount === 1) node = node.namedChild(0);
+  return node;
 }
 
-// `model_config = ConfigDict(extra="forbid")`
-const MODEL_CONFIG_EXTRA = /^model_config\s*=[\s\S]*?extra\s*=\s*["'](\w+)["']/;
-const FIELD_CALL = /^Field\(([\s\S]*)\)$/;
-// `keyword=value`, but not `a == b`.
-const KEYWORD_ARGUMENT = /^(\w+)\s*=(?!=)\s*([\s\S]*)$/;
+// The dotted name of `a.b.c`, or undefined for any other expression.
+function dotted(node) {
+  if (node?.type === 'identifier') return node.text;
+  if (node?.type !== 'attribute') return undefined;
+  const object = dotted(node.childForFieldName('object'));
+  return object && `${object}.${node.childForFieldName('attribute').text}`;
+}
+
+// A type's name and what its brackets hold: `Optional[str]` is { name: 'Optional', args: [str] }. Undefined for what
+// is not a name.
+function generic(node) {
+  node = bare(node);
+  if (['none', 'true', 'false'].includes(node?.type)) return { name: node.text, args: [] };
+  if (node?.type === 'generic_type') {
+    const [name, parameters] = node.namedChildren;
+    const found = dotted(name);
+    return found && { name: found, args: parameters?.namedChildren.filter(arg => arg.type !== 'comment') ?? [] };
+  }
+  if (node?.type === 'subscript') {
+    const found = dotted(node.childForFieldName('value'));
+    return found && { name: found, args: node.childrenForFieldName('subscript') };
+  }
+  const found = dotted(node);
+  return found && { name: found, args: [] };
+}
+
+// The members of `a | b | c`.
+function members(node) {
+  node = bare(node);
+  if (node?.type === 'binary_operator' && node.childForFieldName('operator').text === '|')
+    return [...members(node.childForFieldName('left')), ...members(node.childForFieldName('right'))];
+  if (node?.type === 'union_type') return node.namedChildren.flatMap(members);
+  return [node];
+}
+
+// The expression a forward reference such as `"Optional[Foo]"` quotes, or undefined.
+function unquoted(node) {
+  const text = literal(node);
+  if (text === undefined) return undefined;
+  const root = parse(text).rootNode;
+  const [statement] = root.namedChildren;
+  if (root.hasError || root.namedChildCount !== 1 || statement.type !== 'expression_statement') return undefined;
+  return statement.namedChildCount === 1 ? statement.namedChild(0) : undefined;
+}
+const isString = node => ['string', 'concatenated_string'].includes(bare(node)?.type);
+
+// One value of a `Literal[…]`.
+function literalValue(arg) {
+  arg = bare(arg);
+  const text = literal(arg);
+  if (text !== undefined) return text;
+  if (NUMERIC.includes(arg.type)) return /^-?\d+$/.test(arg.text) ? Number(arg.text) : undefined;
+  return arg.type === 'true' || arg.type === 'false' ? BOOLEANS[arg.text] : undefined;
+}
+
+// `model_config = ConfigDict(extra="forbid")`: the value of `extra`.
+const EXTRA = '(keyword_argument name: (identifier) @name (#eq? @name "extra") value: (string) @value)';
+// `Field(default, description=…, ge=…)`
+const isField = node => node?.type === 'call' && node.childForFieldName('function').text === 'Field';
 // Pydantic's bounds and the JSON Schema keywords for them.
 const BOUNDS = { ge: 'minimum', le: 'maximum', gt: 'exclusiveMinimum', lt: 'exclusiveMaximum' };
 
 // What `Field(default, description=…, ge=…)` says.
-function fieldCall(args) {
+function fieldCall(call) {
   let fallback, description;
   const constraints = {};
-  for (const argument of split(args, ',')) {
+  for (const argument of call.childForFieldName('arguments').namedChildren) {
+    if (argument.type === 'comment') continue;
     // A positional argument is the default.
-    const [, keyword, value] = argument.match(KEYWORD_ARGUMENT) || [, 'default', argument];
+    const named = argument.type === 'keyword_argument';
+    const keyword = named ? argument.childForFieldName('name').text : 'default';
+    const value = named ? argument.childForFieldName('value') : argument;
     if (keyword === 'default') fallback = value;
     if (keyword === 'description') description = literal(value);
     if (keyword === 'pattern' && literal(value)) constraints.pattern = literal(value);
     const bound = BOUNDS[keyword];
-    if (bound && /^-?[\d.]+$/.test(value)) constraints[bound] = Number(value);
+    if (bound && NUMERIC.includes(value.type) && /^-?[\d.]+$/.test(value.text)) constraints[bound] = Number(value.text);
   }
   return { fallback, description, constraints };
 }
@@ -244,11 +292,10 @@ function constrained(schema, constraints) {
 }
 
 // The last part of a base class name, without type arguments: `typing.Generic[T]` is Generic.
-const baseName = base =>
-  base
-    .replace(/\[[\s\S]*$/, '')
-    .split('.')
-    .pop();
+function baseName(base) {
+  const name = dotted(base.type === 'subscript' ? base.childForFieldName('value') : base);
+  return name?.split('.').pop();
+}
 
 function reader(read) {
   const cache = new Map();
@@ -281,8 +328,8 @@ function reader(read) {
   const active = new Set();
 
   // `a | b`, the members no YAML document can hold left out.
-  function unionType(file, members) {
-    const kept = members.filter(member => !OPAQUE.test(member.replace(/["']/g, '')));
+  function unionType(file, all) {
+    const kept = all.filter(member => !OPAQUE.test(generic(isString(member) ? unquoted(bare(member)) : member)?.name));
     return kept.length ? union(kept.map(member => type(file, member))) : {};
   }
 
@@ -297,28 +344,36 @@ function reader(read) {
       if (found.module.classes.has(found.name)) return classType(found.file, found.name);
       const { annotation, value } = found.module.values.get(found.name);
       // A module value is a type only when it is not annotated as something else.
-      if (!value || (annotation && !/TypeAlias/.test(annotation))) return {};
+      const alias = annotation && match(annotation, '((identifier) @name (#eq? @name "TypeAlias"))');
+      if (!value || (annotation && !alias)) return {};
       return type(found.file, value);
     } finally {
       active.delete(key);
     }
   }
 
-  // A type annotation as a schema; `{}` for what is not certain.
-  function type(file, text) {
-    if (!text) return {};
-    text = text.trim();
-    // A forward reference is the annotation in quotes.
-    if (/^["']/.test(text) && literal(text) !== undefined) text = literal(text);
-    const members = split(text, '|');
-    if (members.length > 1) return unionType(file, members);
-    const [, name, inner] = text.match(GENERIC) || [];
+  // A type annotation as a schema; `{}` for what is not certain. A forward reference is the annotation in quotes.
+  function type(file, node) {
+    node = bare(node);
+    if (!node) return {};
+    if (isString(node)) {
+      const quoted = unquoted(node);
+      return quoted ? annotationType(file, quoted) : {};
+    }
+    return annotationType(file, node);
+  }
+  function annotationType(file, node) {
+    const all = members(node);
+    if (all.length > 1) return unionType(file, all);
+    const { name, args } = generic(node) || {};
     if (!name) return {};
-    const args = inner === undefined ? [] : split(inner, ',');
     const short = name.replace(/^(typing|typing_extensions)\./, '');
     if (SIMPLE[short]) return { type: SIMPLE[short] };
     if (short === 'Optional') return union([type(file, args[0]), { type: 'null' }]);
-    if (short === 'Union') return type(file, args.join(' | '));
+    if (short === 'Union') {
+      const flat = args.flatMap(members);
+      return flat.length > 1 ? unionType(file, flat) : type(file, flat[0]);
+    }
     if (WRAPPERS.includes(short)) return type(file, args[0]);
     if (short === 'Literal') {
       const values = args.map(literalValue);
@@ -326,7 +381,7 @@ function reader(read) {
     }
     if (LIST_TYPES.test(short)) {
       // A fixed-length tuple is a list too.
-      const items = args.length === 1 || args[1] === '...' ? env(type(file, args[0])) : {};
+      const items = args.length === 1 || bare(args[1])?.type === 'ellipsis' ? env(type(file, args[0])) : {};
       return { type: 'array', ...(Object.keys(items).length && { items }) };
     }
     if (DICT_TYPES.test(short)) {
@@ -336,37 +391,38 @@ function reader(read) {
     return namedType(file, short);
   }
 
-  // One annotated attribute of a class body as a property. `next` is the line after it, which may be its docstring.
+  // One annotated attribute of a class body as a property. `next` is the statement after it, which may be its
+  // docstring.
   function field(file, annotation, right, next) {
     let description,
       fallback = right,
       constraints = {};
-    const call = right?.match(FIELD_CALL);
-    if (call) ({ fallback, description, constraints } = fieldCall(call[1]));
-    if (next?.startsWith('"""')) description ||= literal(next);
+    if (isField(right)) ({ fallback, description, constraints } = fieldCall(right));
+    description ||= docstring(next);
     const schema = constrained(type(file, annotation), constraints);
-    const value = fallback && constant(fallback);
+    const value = fallback ? constant(fallback) : undefined;
     return property(schema, clean(description), value);
   }
 
   // Adds what a class declares in its own body to `result`.
   function ownFields(file, body, result) {
-    if (body[0]?.startsWith('"""')) result.doc = clean(literal(body[0]));
+    const doc = docstring(body[0]);
+    if (doc !== undefined) result.doc = clean(doc);
     for (let i = 0; i < body.length; i++) {
-      const config = body[i].match(MODEL_CONFIG_EXTRA);
-      if (config) result.extra = config[1];
-      // `attribute: annotation = right`
-      const [left, right] = split(body[i], '=');
-      const [attribute, annotation] = split(left || '', ':');
-      if (!/^[a-zA-Z]\w*$/.test(attribute || '') || attribute === 'model_config') continue;
+      const found = assignment(body[i]);
+      if (found?.name.type !== 'identifier') continue;
+      const { name, annotation, value } = found;
+      const extra = name.text === 'model_config' && !annotation && value && match(value, EXTRA)?.value;
+      if (extra && /^\w+$/.test(stringValue(extra))) result.extra = stringValue(extra);
+      if (!/^[a-zA-Z]\w*$/.test(name.text) || name.text === 'model_config') continue;
       if (!annotation) {
         // The member of an enum.
-        const value = literal(right);
-        if (value !== undefined) result.enum.push(value);
+        const member = value && literal(value);
+        if (member !== undefined) result.enum.push(member);
         continue;
       }
-      if (/^ClassVar\b/.test(annotation)) continue;
-      result.properties.set(attribute, field(file, annotation, right, body[i + 1]));
+      if (generic(annotation)?.name === 'ClassVar') continue;
+      result.properties.set(name.text, field(file, annotation, value, body[i + 1]));
     }
   }
 
@@ -374,6 +430,7 @@ function reader(read) {
   function inheritedFields(file, bases, result, seen) {
     for (const base of bases) {
       const short = baseName(base);
+      if (!short) continue;
       if (/^(Enum|StrEnum|TypedDict)$/.test(short)) result.kind ||= short.replace('StrEnum', 'Enum');
       if (short === 'str') result.text = true;
       if (!find(file, short)?.module.classes.has(short)) continue;
@@ -411,7 +468,7 @@ function reader(read) {
       ...(found.extra === 'forbid' && { additionalProperties: false }),
     };
   }
-  return { load, need, find, type, fields };
+  return { load, need, find, type, namedType, fields };
 }
 
 function property(schema, description, value) {
@@ -464,11 +521,31 @@ const INIT = 'litellm/__init__.py';
 const CACHE = 'litellm/caching/caching.py';
 const GUARDRAILS = 'litellm/types/guardrails.py';
 
+// `name.get("key")` and `name["key"]`, where name may be an attribute such as `self.name`.
+const LOOKUP = `
+  (call
+    function: (attribute object: (_) @object attribute: (identifier) @method (#eq? @method "get"))
+    arguments: (argument_list . (string) @key))
+  (subscript value: (_) @object subscript: (string) @key)`;
+const KEY = /^[a-z]\w*$/;
+
 // The keys the `sources` look up in the dictionary `name`, as `name.get("key")` or `name["key"]`. They are untyped
-// unless something else declares them.
+// unless something else declares them. A source is read only if it names the dictionary at all.
 function lookups(name, sources) {
-  const lookup = new RegExp(`\\b${name}(?:\\.get\\(|\\[)\\s*["']([a-z]\\w*)["']`, 'g');
-  return sources.flatMap(source => [...(source || '').matchAll(lookup)].map(match => [match[1], {}]));
+  const named = node =>
+    node.text === name || (node.type === 'attribute' && node.childForFieldName('attribute').text === name);
+  const found = [];
+  for (const source of sources) {
+    if (!source?.includes(name)) continue;
+    const tree = parse(source);
+    for (const { object, key } of matches(tree.rootNode, LOOKUP)) {
+      const text = stringValue(key);
+      if ((object.type === 'identifier' || object.type === 'attribute') && named(object) && KEY.test(text ?? ''))
+        found.push([text, {}]);
+    }
+    tree.delete();
+  }
+  return found;
 }
 
 // An entry of model_list.
@@ -506,7 +583,7 @@ const ROUTER_SIGNATURES = [
 function routerSignature(load) {
   for (const [file, name] of ROUTER_SIGNATURES) {
     const found = load(file)?.functions.get(name);
-    if (found && !found.params.some(parameter => parameter.startsWith('*args'))) return [file, found];
+    if (found && !found.params.some(parameter => parameter.text.startsWith('*args'))) return [file, found];
   }
   throw new Error('No Router signature');
 }
@@ -519,12 +596,9 @@ function routerSettings({ load, type, fields }) {
   const [file, init] = routerSignature(load);
   const docs = documented(init.doc);
   const router = {};
-  for (const parameter of init.params) {
-    // `name: annotation = value`
-    const [left, value] = split(parameter, '=');
-    const [name, annotation] = split(left, ':');
-    if (!/^\w+$/.test(name) || ['self', 'model_list'].includes(name) || PROGRAM_ONLY.test(annotation)) continue;
-    const fallback = value && constant(value);
+  for (const { name, annotation, value } of init.params) {
+    if (!/^\w+$/.test(name) || ['self', 'model_list'].includes(name) || PROGRAM_ONLY.test(annotation?.text)) continue;
+    const fallback = value ? constant(value) : undefined;
     router[name] = property(type(file, annotation), clean(docs.get(name)), fallback);
   }
   add(router, fields(ROUTER_TYPES, 'UpdateRouterConfig').properties);
@@ -534,9 +608,9 @@ function routerSettings({ load, type, fields }) {
 }
 
 // The callback settings, which take the names of the built-in loggers as examples.
-function callbackSettings({ find, type }) {
+function callbackSettings({ find, namedType }) {
   const literals = find(INIT, '_custom_logger_compatible_callbacks_literal');
-  const known = literals ? type(INIT, literals.name).enum : undefined;
+  const known = literals ? namedType(INIT, literals.name).enum : undefined;
   const callbacks = { type: 'array', items: { ...text, ...(known && { examples: known }) } };
   return {
     success_callback: callbacks,
@@ -550,25 +624,25 @@ function callbackSettings({ find, type }) {
   };
 }
 
-// The body of the parentheses of `Cache.__init__`.
-const CACHE_CONSTRUCTOR = /^class Cache\b[\s\S]*?^ {4}def __init__\(([\s\S]*?)\n {4}\)(?: -> None)?:/m;
-
 // cache_params are the arguments of Cache.
-function cacheParams({ need, type }, read) {
-  const constructor = need(CACHE).classes.has('Cache') && read(CACHE).match(CACHE_CONSTRUCTOR)?.[1];
+function cacheParams({ need, type }) {
+  const module = need(CACHE);
+  const constructor = module.classes.has('Cache') && module.functions.get('Cache.__init__');
   if (!constructor) throw new Error('No Cache signature');
-  // Comments and line breaks are dropped by joining the signature into one logical line.
-  const signature = lines(`(${constructor})`)[0].text.slice(1, -1);
   const cache = {};
-  for (const parameter of split(signature, ',')) {
-    const [name, annotation] = split(split(parameter, '=')[0], ':');
+  for (const { name, annotation } of constructor.params) {
     if (/^\w+$/.test(name) && name !== 'self') cache[name] = property(type(CACHE, annotation));
   }
   return cache;
 }
 
-// litellm_settings are set as attributes of the `litellm` module.
-function moduleSettings(source, read, proxy) {
+// `key == "name"`
+const COMPARED = `(comparison_operator
+  (identifier) @subject (#eq? @subject "key")
+  (string) @value)`;
+
+// litellm_settings are set as attributes of the `litellm` module. `proxy` is the text of proxy_server.py.
+function moduleSettings(source, proxy) {
   const settings = {};
   for (const [name, { annotation, value }] of source.need(INIT).values) {
     if (!/^[a-z]\w*$/.test(name) || value === undefined) continue;
@@ -580,9 +654,15 @@ function moduleSettings(source, read, proxy) {
     { type: ['boolean', 'string'] },
     'Drop the parameters a model does not take instead of failing.',
   );
-  settings.cache_params = object(cacheParams(source, read));
+  settings.cache_params = object(cacheParams(source));
   add(settings, lookups('litellm_settings', [proxy]));
-  const compared = [...proxy.matchAll(/\bkey == "([a-z]\w*)"/g)].map(match => [match[1], {}]);
+  const tree = parse(proxy);
+  const compared = matches(tree.rootNode, COMPARED)
+    .filter(({ subject }) => subject.nextSibling?.text === '==')
+    .map(({ value }) => stringValue(value))
+    .filter(name => KEY.test(name ?? ''))
+    .map(name => [name, {}]);
+  tree.delete();
   add(settings, compared);
   return settings;
 }
@@ -620,7 +700,8 @@ const CREDENTIAL = object(
 );
 
 // `read(path)` gives a source file of the repository, or undefined. `others` are further files that look up settings.
-function convert(read, others = []) {
+async function convert(read, others = []) {
+  await loadGrammar();
   const source = reader(read);
   const proxy = read(PROXY);
   if (!proxy) throw new Error(`Missing ${PROXY}`);
@@ -631,7 +712,7 @@ function convert(read, others = []) {
     Object.fromEntries(source.fields('litellm/proxy/_types.py', 'ConfigGeneralSettings').properties),
     lookups('general_settings', [proxy, ...others.map(read)]),
   );
-  const settings = moduleSettings(source, read, proxy);
+  const settings = moduleSettings(source, proxy);
   const guardrail = guardrailSchema(source);
   const searchTool = searchToolSchema(source);
 
@@ -698,7 +779,7 @@ function keyCounts({ properties }) {
 }
 
 // The schema of the package in `archive`, a tarball of the repository unpacked under `directory`.
-function convertArchive(archive, directory, version) {
+async function convertArchive(archive, directory, version) {
   // The package alone, which leaves `enterprise/` in the archive.
   const root = `litellm-${version.replace(/^v/, '')}`;
   execFileSync('tar', ['-xzf', archive, '-C', directory, `${root}/litellm`]);
@@ -722,7 +803,7 @@ async function main(version, out = path.join(__dirname, '../litellm')) {
   try {
     const archive = path.join(directory, 'source.tar.gz');
     fs.writeFileSync(archive, await bytes(source));
-    schema = convertArchive(archive, directory, version);
+    schema = await convertArchive(archive, directory, version);
     licence = await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/LICENSE`);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
