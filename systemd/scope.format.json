@@ -8,6 +8,7 @@
   "keys": {
     "After": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -19,6 +20,7 @@
     },
     "AllowIsolate": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -29,6 +31,7 @@
     },
     "AllowedCPUs": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -39,6 +42,7 @@
     },
     "AllowedMemoryNodes": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -49,6 +53,7 @@
     },
     "AssertACPower": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -59,6 +64,7 @@
     },
     "AssertArchitecture": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -69,6 +75,7 @@
     },
     "AssertCPUFeature": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -79,6 +86,7 @@
     },
     "AssertCPUPressure": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -89,6 +97,7 @@
     },
     "AssertCPUs": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -99,6 +108,7 @@
     },
     "AssertCapability": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -109,6 +119,7 @@
     },
     "AssertControlGroupController": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -119,6 +130,7 @@
     },
     "AssertCredential": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -129,6 +141,7 @@
     },
     "AssertDirectoryNotEmpty": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -140,6 +153,7 @@
     },
     "AssertEnvironment": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -150,6 +164,7 @@
     },
     "AssertFileIsExecutable": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -161,6 +176,7 @@
     },
     "AssertFileNotEmpty": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -172,6 +188,7 @@
     },
     "AssertFirstBoot": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -182,6 +199,7 @@
     },
     "AssertFraction": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -192,6 +210,7 @@
     },
     "AssertGroup": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -202,6 +221,7 @@
     },
     "AssertHost": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -212,6 +232,7 @@
     },
     "AssertIOPressure": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -222,6 +243,7 @@
     },
     "AssertKernelCommandLine": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -232,6 +254,7 @@
     },
     "AssertKernelModuleLoaded": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -242,6 +265,7 @@
     },
     "AssertKernelVersion": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -252,6 +276,7 @@
     },
     "AssertMachineTag": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -262,6 +287,7 @@
     },
     "AssertMemory": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -272,6 +298,7 @@
     },
     "AssertMemoryPressure": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -282,6 +309,7 @@
     },
     "AssertNeedsUpdate": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -293,6 +321,7 @@
     },
     "AssertOSRelease": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -303,6 +332,7 @@
     },
     "AssertPathExists": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -314,6 +344,7 @@
     },
     "AssertPathExistsGlob": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -325,6 +356,7 @@
     },
     "AssertPathIsDirectory": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -336,6 +368,7 @@
     },
     "AssertPathIsEncrypted": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -347,6 +380,7 @@
     },
     "AssertPathIsMountPoint": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -358,6 +392,7 @@
     },
     "AssertPathIsReadWrite": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -369,6 +404,7 @@
     },
     "AssertPathIsSocket": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -380,6 +416,7 @@
     },
     "AssertPathIsSymbolicLink": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -391,6 +428,7 @@
     },
     "AssertSecurity": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -401,6 +439,7 @@
     },
     "AssertUser": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -411,6 +450,7 @@
     },
     "AssertVersion": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -421,6 +461,7 @@
     },
     "AssertVirtualization": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -431,6 +472,7 @@
     },
     "BPFProgram": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -441,6 +483,7 @@
     },
     "Before": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -452,6 +495,7 @@
     },
     "BindNetworkInterface": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -462,6 +506,7 @@
     },
     "BindTo": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -469,6 +514,7 @@
     },
     "BindsTo": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -480,42 +526,49 @@
     },
     "BlockIOAccounting": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "BlockIODeviceWeight": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "BlockIOReadBandwidth": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "BlockIOWeight": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "BlockIOWriteBandwidth": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "CPUAccounting": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "CPUPressureThresholdSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -526,6 +579,7 @@
     },
     "CPUPressureWatch": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -536,6 +590,7 @@
     },
     "CPUQuota": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -546,6 +601,7 @@
     },
     "CPUQuotaPeriodSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -556,6 +612,7 @@
     },
     "CPUSetPartition": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -566,12 +623,14 @@
     },
     "CPUShares": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "CPUWeight": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -582,6 +641,7 @@
     },
     "CollectMode": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -592,6 +652,7 @@
     },
     "ConditionACPower": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -602,6 +663,7 @@
     },
     "ConditionArchitecture": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -612,6 +674,7 @@
     },
     "ConditionCPUFeature": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -622,6 +685,7 @@
     },
     "ConditionCPUPressure": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -632,6 +696,7 @@
     },
     "ConditionCPUs": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -642,6 +707,7 @@
     },
     "ConditionCapability": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -652,6 +718,7 @@
     },
     "ConditionControlGroupController": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -662,6 +729,7 @@
     },
     "ConditionCredential": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -672,6 +740,7 @@
     },
     "ConditionDirectoryNotEmpty": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -683,6 +752,7 @@
     },
     "ConditionEnvironment": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -693,6 +763,7 @@
     },
     "ConditionFileIsExecutable": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -704,6 +775,7 @@
     },
     "ConditionFileNotEmpty": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -715,6 +787,7 @@
     },
     "ConditionFirmware": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -725,6 +798,7 @@
     },
     "ConditionFirstBoot": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -735,6 +809,7 @@
     },
     "ConditionFraction": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -745,6 +820,7 @@
     },
     "ConditionGroup": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -755,6 +831,7 @@
     },
     "ConditionHost": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -765,6 +842,7 @@
     },
     "ConditionIOPressure": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -775,6 +853,7 @@
     },
     "ConditionKernelCommandLine": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -785,6 +864,7 @@
     },
     "ConditionKernelModuleLoaded": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -795,6 +875,7 @@
     },
     "ConditionKernelVersion": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -805,6 +886,7 @@
     },
     "ConditionMachineTag": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -815,6 +897,7 @@
     },
     "ConditionMemory": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -825,6 +908,7 @@
     },
     "ConditionMemoryPressure": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -835,6 +919,7 @@
     },
     "ConditionNeedsUpdate": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -846,6 +931,7 @@
     },
     "ConditionOSRelease": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -856,6 +942,7 @@
     },
     "ConditionPathExists": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -867,6 +954,7 @@
     },
     "ConditionPathExistsGlob": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -878,6 +966,7 @@
     },
     "ConditionPathIsDirectory": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -889,6 +978,7 @@
     },
     "ConditionPathIsEncrypted": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -900,6 +990,7 @@
     },
     "ConditionPathIsMountPoint": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -911,6 +1002,7 @@
     },
     "ConditionPathIsReadWrite": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -922,6 +1014,7 @@
     },
     "ConditionPathIsSocket": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -933,6 +1026,7 @@
     },
     "ConditionPathIsSymbolicLink": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -944,6 +1038,7 @@
     },
     "ConditionSecurity": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -954,6 +1049,7 @@
     },
     "ConditionUser": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -964,6 +1060,7 @@
     },
     "ConditionVersion": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -974,6 +1071,7 @@
     },
     "ConditionVirtualization": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -984,6 +1082,7 @@
     },
     "Conflicts": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -995,6 +1094,7 @@
     },
     "CoredumpReceive": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1005,6 +1105,7 @@
     },
     "DefaultDependencies": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -1015,24 +1116,28 @@
     },
     "DefaultMemoryLow": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "DefaultMemoryMin": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "DefaultStartupMemoryLow": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "Delegate": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1043,6 +1148,7 @@
     },
     "DelegateSubgroup": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1053,6 +1159,7 @@
     },
     "Description": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1063,6 +1170,7 @@
     },
     "DeviceAllow": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1073,6 +1181,7 @@
     },
     "DevicePolicy": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1083,6 +1192,7 @@
     },
     "DisableControllers": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1093,6 +1203,7 @@
     },
     "Documentation": {
       "repeat": "append-empty-resets",
+      "x-source": "source",
       "scope": [
         "Unit"
       ],
@@ -1103,6 +1214,7 @@
     },
     "FailureAction": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1113,6 +1225,7 @@
     },
     "FailureActionExitStatus": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1123,6 +1236,7 @@
     },
     "FinalKillSignal": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1133,6 +1247,7 @@
     },
     "IOAccounting": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1143,6 +1258,7 @@
     },
     "IODeviceLatencyTargetSec": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1153,6 +1269,7 @@
     },
     "IODeviceWeight": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1163,6 +1280,7 @@
     },
     "IOPressureThresholdSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1173,6 +1291,7 @@
     },
     "IOPressureWatch": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1182,7 +1301,8 @@
       ]
     },
     "IOReadBandwidthMax": {
-      "repeat": "append-empty-resets",
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1192,7 +1312,8 @@
       ]
     },
     "IOReadIOPSMax": {
-      "repeat": "append-empty-resets",
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1203,6 +1324,7 @@
     },
     "IOWeight": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1212,7 +1334,8 @@
       ]
     },
     "IOWriteBandwidthMax": {
-      "repeat": "append-empty-resets",
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1222,7 +1345,8 @@
       ]
     },
     "IOWriteIOPSMax": {
-      "repeat": "append-empty-resets",
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1233,6 +1357,7 @@
     },
     "IPAccounting": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1243,6 +1368,7 @@
     },
     "IPAddressAllow": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1253,6 +1379,7 @@
     },
     "IPAddressDeny": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1263,6 +1390,7 @@
     },
     "IPEgressFilterPath": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1273,6 +1401,7 @@
     },
     "IPIngressFilterPath": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1283,6 +1412,7 @@
     },
     "IgnoreOnIsolate": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1293,12 +1423,14 @@
     },
     "IgnoreOnSnapshot": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Unit"
       ]
     },
     "JobRunningTimeoutSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1309,6 +1441,7 @@
     },
     "JobTimeoutAction": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1319,6 +1452,7 @@
     },
     "JobTimeoutRebootArgument": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1329,6 +1463,7 @@
     },
     "JobTimeoutSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1339,6 +1474,7 @@
     },
     "JoinsNamespaceOf": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1350,6 +1486,7 @@
     },
     "KillMode": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1360,6 +1497,7 @@
     },
     "KillSignal": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1370,6 +1508,7 @@
     },
     "ManagedOOMMemoryPressure": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1380,6 +1519,7 @@
     },
     "ManagedOOMMemoryPressureDurationSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1390,6 +1530,7 @@
     },
     "ManagedOOMMemoryPressureLimit": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1400,6 +1541,7 @@
     },
     "ManagedOOMPreference": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1410,6 +1552,7 @@
     },
     "ManagedOOMSwap": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1420,6 +1563,7 @@
     },
     "MemoryAccounting": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1430,6 +1574,7 @@
     },
     "MemoryHigh": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1440,12 +1585,14 @@
     },
     "MemoryLimit": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "MemoryLow": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1456,6 +1603,7 @@
     },
     "MemoryMax": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1466,6 +1614,7 @@
     },
     "MemoryMin": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1476,6 +1625,7 @@
     },
     "MemoryPressureThresholdSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1486,6 +1636,7 @@
     },
     "MemoryPressureWatch": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1496,6 +1647,7 @@
     },
     "MemorySwapMax": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1506,6 +1658,7 @@
     },
     "MemoryZSwapMax": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1516,6 +1669,7 @@
     },
     "MemoryZSwapWriteback": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1526,6 +1680,7 @@
     },
     "NFTSet": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1536,18 +1691,21 @@
     },
     "NetClass": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "OOMPolicy": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ]
     },
     "OOMRules": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1558,6 +1716,7 @@
     },
     "OnFailure": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1569,12 +1728,14 @@
     },
     "OnFailureIsolate": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ]
     },
     "OnFailureJobMode": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1585,6 +1746,7 @@
     },
     "OnSuccess": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1596,6 +1758,7 @@
     },
     "OnSuccessJobMode": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1606,6 +1769,7 @@
     },
     "PartOf": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1617,6 +1781,7 @@
     },
     "PropagateReloadFrom": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1624,6 +1789,7 @@
     },
     "PropagateReloadTo": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1631,6 +1797,7 @@
     },
     "PropagatesReloadTo": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1642,6 +1809,7 @@
     },
     "PropagatesStopTo": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1653,6 +1821,7 @@
     },
     "RebootArgument": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1663,6 +1832,7 @@
     },
     "RefuseManualStart": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1673,6 +1843,7 @@
     },
     "RefuseManualStop": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1683,6 +1854,7 @@
     },
     "ReloadPropagatedFrom": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1694,6 +1866,7 @@
     },
     "Requires": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1705,6 +1878,7 @@
     },
     "RequiresMountsFor": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1716,6 +1890,7 @@
     },
     "RequiresOverridable": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1723,6 +1898,7 @@
     },
     "Requisite": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1734,6 +1910,7 @@
     },
     "RequisiteOverridable": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1741,6 +1918,7 @@
     },
     "RestartKillSignal": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1751,6 +1929,7 @@
     },
     "RestrictNetworkInterfaces": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1761,6 +1940,7 @@
     },
     "RuntimeMaxSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1771,6 +1951,7 @@
     },
     "RuntimeRandomizedExtraSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1781,6 +1962,7 @@
     },
     "SendSIGHUP": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1791,6 +1973,7 @@
     },
     "SendSIGKILL": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -1801,6 +1984,7 @@
     },
     "Slice": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1812,6 +1996,7 @@
     },
     "SocketBindAllow": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1822,6 +2007,7 @@
     },
     "SocketBindDeny": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1832,6 +2018,7 @@
     },
     "SourcePath": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1843,6 +2030,7 @@
     },
     "StartLimitAction": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1853,6 +2041,7 @@
     },
     "StartLimitBurst": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1863,12 +2052,14 @@
     },
     "StartLimitInterval": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ]
     },
     "StartLimitIntervalSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1879,6 +2070,7 @@
     },
     "StartupAllowedCPUs": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1889,6 +2081,7 @@
     },
     "StartupAllowedMemoryNodes": {
       "repeat": "append-empty-resets",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1899,18 +2092,21 @@
     },
     "StartupBlockIOWeight": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "StartupCPUShares": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ]
     },
     "StartupCPUWeight": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1921,6 +2117,7 @@
     },
     "StartupIOWeight": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1931,6 +2128,7 @@
     },
     "StartupMemoryHigh": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1941,6 +2139,7 @@
     },
     "StartupMemoryLow": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1951,6 +2150,7 @@
     },
     "StartupMemoryMax": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1961,6 +2161,7 @@
     },
     "StartupMemorySwapMax": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1971,6 +2172,7 @@
     },
     "StartupMemoryZSwapMax": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -1981,6 +2183,7 @@
     },
     "StopPropagatedFrom": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -1992,6 +2195,7 @@
     },
     "StopWhenUnneeded": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -2002,6 +2206,7 @@
     },
     "SuccessAction": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -2012,6 +2217,7 @@
     },
     "SuccessActionExitStatus": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -2022,6 +2228,7 @@
     },
     "SurviveFinalKillSignal": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -2032,6 +2239,7 @@
     },
     "TasksAccounting": {
       "repeat": "last-wins",
+      "x-source": "source",
       "scope": [
         "Scope"
       ],
@@ -2042,6 +2250,7 @@
     },
     "TasksMax": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
@@ -2052,12 +2261,14 @@
     },
     "TimeoutStopSec": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ]
     },
     "Upholds": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -2069,6 +2280,7 @@
     },
     "Wants": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -2080,6 +2292,7 @@
     },
     "WantsMountsFor": {
       "repeat": "append",
+      "x-source": "observed",
       "scope": [
         "Unit"
       ],
@@ -2091,6 +2304,7 @@
     },
     "WatchdogSignal": {
       "repeat": "last-wins",
+      "x-source": "observed",
       "scope": [
         "Scope"
       ],
