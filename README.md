@@ -123,7 +123,9 @@ under sections, which `scope` names. systemd's rules come from systemd itself:
 [`generate/systemd/oracle.cjs`](generate/systemd/oracle.cjs) builds the release from its tag in a container, runs it as
 PID 1, and reads what units that repeat each key hold with `systemctl show`. That needs Docker; what it saw is kept in
 `generate/systemd/repeat/VERSION.json`, and a key it could not try (absent there) takes the rule the parser's C source
-gives. `node test/oracle/systemd.cjs` checks `systemd/` against the running release.
+gives. `node test/oracle/systemd.cjs` checks `systemd/` against the running release. In a unit type's schema, a key whose lines do not
+add up (`last-wins`, `first-wins`) takes one value, not an array, where systemd showed that rule (`x-source` observed); a key
+whose rule only the source reading gives keeps the array.
 
 ## Caddyfile view
 

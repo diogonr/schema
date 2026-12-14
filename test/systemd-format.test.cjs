@@ -154,6 +154,41 @@ test('systemd: writes a format file per unit type from what systemd showed, else
   verifyFormat({ $schema: 's', ...service, keys: service.keys }, schemas.service, 'service.format.json');
 });
 
+test('systemd: a key that keeps one line takes one value, only where systemd showed it', () => {
+  const value = { type: 'string' };
+  const property = description => ({ anyOf: [value, { type: 'array', items: value }], description });
+  const schemas = {
+    service: {
+      properties: {
+        Service: {
+          properties: {
+            Type: property('Type'),
+            ExecStart: property('ExecStart'),
+            KillMode: property('KillMode'),
+            User: property('User'),
+          },
+        },
+        Unit: { properties: { Description: property('Description') } },
+      },
+    },
+  };
+  const keys = {
+    Type: { repeat: 'last-wins', 'x-source': 'observed', scope: ['Service'] },
+    ExecStart: { repeat: 'append-empty-resets', 'x-source': 'observed', scope: ['Service'] },
+    KillMode: { repeat: 'first-wins', 'x-source': 'observed', scope: ['Service'] },
+    User: { repeat: 'last-wins', 'x-source': 'source', scope: ['Service'] },
+    Description: { repeat: 'last-wins', 'x-source': 'observed', scope: ['Unit'] },
+  };
+  const kept = systemd.narrow(schemas, { service: { keys } });
+  const { Service, Unit } = schemas.service.properties;
+  assert.deepEqual(Service.properties.Type, { type: 'string', description: 'Type' });
+  assert.deepEqual(Service.properties.KillMode, { type: 'string', description: 'KillMode' });
+  assert.deepEqual(Unit.properties.Description, { type: 'string', description: 'Description' });
+  assert.deepEqual(Service.properties.ExecStart, property('ExecStart'));
+  assert.deepEqual(Service.properties.User, property('User'));
+  assert.deepEqual(kept, ['service [Service] User']);
+});
+
 test('systemd: reads the release a key appeared in and the manual section from the page', () => {
   const page = systemd.describe(`<refentry><refmeta><manvolnum>5</manvolnum></refmeta><refsect1><variablelist>
 <varlistentry><term><varname>Foo=</varname></term><listitem><para>Does foo.</para>

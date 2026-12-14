@@ -571,7 +571,13 @@ function rules(table, seen, read) {
           systemd: shown,
           source,
         };
-      else if (source) out[`${section}.${key}`] = { rule: source, decided: 'source', systemd: own, source };
+      else if (source)
+        out[`${section}.${key}`] = {
+          rule: source,
+          decided: 'source',
+          systemd: own,
+          source,
+        };
     }
   return out;
 }
@@ -628,6 +634,34 @@ function unitFormats(version, table, decided, pages, schemas) {
   return formats;
 }
 
+// A key whose lines do not add up takes one value, not an array, where systemd showed that rule (`x-source` observed
+// in its format file). A rule only the parser's source gives may be wrong, and narrowing on it would refuse a unit
+// systemd loads, so those keys keep the array. Returns them.
+const SINGLE = new Set(['first-wins', 'last-wins']);
+function narrow(schemas, formats) {
+  const kept = [];
+  for (const [file, format] of Object.entries(formats))
+    for (const [key, entry] of Object.entries(format.keys)) {
+      if (!SINGLE.has(entry.repeat)) continue;
+      if (entry['x-source'] !== 'observed') {
+        kept.push(`${file} [${entry.scope.join(', ')}] ${key}`);
+        continue;
+      }
+      for (const section of entry.scope) {
+        const property = schemas[file].properties[section].properties[key];
+        if (!property.anyOf) continue;
+        const [value, array] = property.anyOf;
+        if (array?.type !== 'array' || property.anyOf.length !== 2)
+          throw new Error(`${file} [${section}] ${key}: not a value or an array`);
+        const { anyOf, ...rest } = property;
+        if (Object.keys(rest).some(name => name in value))
+          throw new Error(`${file} [${section}] ${key}: ${Object.keys(rest)} clash`);
+        schemas[file].properties[section].properties[key] = { ...value, ...rest };
+      }
+    }
+  return kept;
+}
+
 async function main(version, out = path.join(__dirname, '../systemd')) {
   version ||= await latest();
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
@@ -654,10 +688,13 @@ async function main(version, out = path.join(__dirname, '../systemd')) {
   const pages = new Map(Object.entries(man).map(([name, xml]) => [name, describe(xml)]));
   const formats = unitFormats(version, table, decided, pages, schemas);
   writeDecided(version, decided, formats);
+  const kept = narrow(schemas, formats);
+  if (kept.length)
+    console.log(`systemd ${version}: one value by the source's reading only, kept an array:\n  ${kept.join('\n  ')}`);
   emit(out, { schemas, formats, version, source: `https://github.com/${REPOSITORY}/tree/${version}` });
   console.log(`systemd ${version}: ${counts.join(', ')} keys`);
 }
-module.exports = { convert, main, recent, unitTables, observed, rules, unitFormats, describe };
+module.exports = { convert, main, recent, unitTables, observed, rules, unitFormats, narrow, describe };
 if (require.main === module)
   main(process.argv[2]).catch(error => {
     console.error(error);
