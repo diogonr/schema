@@ -227,7 +227,7 @@ test('sysctl: reads headings and networking entries, with per-interface patterns
     'ip-sysctl.rst':
       '/proc/sys/net/ipv4/* Variables\n==============================\n\nip_forward - BOOLEAN\n\tForward.\n\n``conf/interface/*``\n\tPer interface.\n\nsend_redirects - BOOLEAN\n\tSend.\n',
   });
-  assert.deepEqual(properties['vm.swappiness'], { description: 'How eagerly to swap.' });
+  assert.deepEqual(properties['vm.swappiness'], { description: 'How eagerly to swap.', 'x-origin': 'documentation' });
   assert.equal(properties['net.ipv4.ip_forward'].type, 'integer');
   assert.equal(patternProperties['^net\\.ipv4\\.conf\\.[^.]+\\.send_redirects$'].type, 'integer');
 });
@@ -1071,4 +1071,47 @@ hosts:
   assert.ok(manifest({ apiVersion: 'onepassword.com/v1', kind: 'OnePasswordItem', spec: { itemPath: 'vaults/a' } }));
   assert.ok(!manifest({ apiVersion: 'onepassword.com/v2', kind: 'OnePasswordItem' }));
   assert.ok(!manifest({ kind: 'OnePasswordItem' }));
+});
+test('sysctl: takes types, limits and modes from ctl_table entries', () => {
+  const { read } = require('../generate/sysctl/ctl-table.cjs');
+  const keys = read({
+    'security/x.c': `static int max_scope = 3;
+static int three[3];
+#define ENTRY(name) { .procname = name, .maxlen = sizeof(long), .mode = 0644, .proc_handler = proc_doulongvec_minmax, }
+static int scoped(const struct ctl_table *table, int write)
+{
+	struct ctl_table copy;
+	copy = *table;
+	return proc_dointvec_minmax(&copy, write);
+}
+static struct ctl_table x_table[] = {
+	{ .procname = "scope", .maxlen = sizeof(int), .mode = 0644, .proc_handler = scoped,
+	  .extra1 = SYSCTL_ZERO, .extra2 = &max_scope },
+	{ .procname = "triple", .maxlen = sizeof(three), .mode = 0444, .proc_handler = proc_dointvec },
+	{ .procname = "flag", .maxlen = sizeof(bool), .mode = 0644, .proc_handler = &proc_dobool },
+	ENTRY("max_things"),
+};
+static void init(void) { register_sysctl("kernel/x", x_table); }`,
+  });
+  const entry = name => {
+    const { file, ...schema } = keys.get(`kernel.x.${name}`);
+    return schema;
+  };
+  assert.deepEqual(entry('scope'), { type: 'integer', minimum: 0, maximum: 3 });
+  assert.deepEqual(entry('triple'), { type: 'string', readOnly: true });
+  assert.deepEqual(entry('flag'), { type: 'integer', minimum: 0, maximum: 1 });
+  assert.deepEqual(entry('max_things'), { type: 'integer', minimum: 0 });
+});
+test('sysctl: marks where each key comes from and describes source keys from other documents', () => {
+  const code = new Map([
+    ['kernel.yama.ptrace_scope', { type: 'integer', file: 'x.c' }],
+    ['net.ipv4.conf.*.rp_filter', { type: 'integer', file: 'y.c' }],
+  ]);
+  const { properties, patternProperties } = sysctl.convert({ 'vm.rst': 'gone\n====\n\nOld.\n' }, code, [
+    'Yama\n====\n\nThe /proc/sys/kernel/yama/ptrace_scope setting:\n\n0 - classic.\n',
+  ]);
+  assert.equal(properties['kernel.yama.ptrace_scope']['x-origin'], 'source');
+  assert.match(properties['kernel.yama.ptrace_scope'].description, /0 - classic/);
+  assert.equal(properties['vm.gone']['x-origin'], 'documentation');
+  assert.equal(patternProperties['^net\\.ipv4\\.conf\\.[^.]+\\.rp_filter$']['x-origin'], 'source');
 });
