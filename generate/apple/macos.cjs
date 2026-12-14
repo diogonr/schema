@@ -8,7 +8,8 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, github, emit, save } = require('../../lib/schema.cjs');
 const apple = require('./profiles.cjs');
-const { parse } = require('../../lib/xml.cjs');
+const { parse: parseXml } = require('../../lib/xml.cjs');
+const { parse, matches, string } = require('../../lib/source.cjs');
 
 const REPOSITORY = 'nix-darwin/nix-darwin';
 const DEFAULTS = 'modules/system/defaults';
@@ -27,39 +28,115 @@ const PFM = {
   date: 'string',
 };
 
-// `userDefaultsToList "com.apple.dock" cfg.dock` or `defaultsToList "…" cfg."com.apple.x"`: domain and option group.
-const WRITE = /(?:userD|d)efaultsToList "([^"]+)" cfg\.("[^"]+"|\w+)/g;
-// The dock's options are written through a filtered copy: `userDefaultsToList "com.apple.dock" dockFiltered`.
-const DOCK_WRITE = /userDefaultsToList "([^"]+)" dockFiltered/g;
+// The name of an attribute: `dock`, `"com.apple.dock"`.
+const attribute = node => (node.type === 'identifier' ? node.text : string(node));
+// The names of an attribute path: `system.defaults.dock` as ['system', 'defaults', 'dock'].
+const attributes = attrpath => attrpath.childrenForFieldName('attr').map(attribute);
 
-// A Nix attribute name without its quotes.
-const unquoted = name => name.replaceAll('"', '');
+// A variable or a selection from one as a dotted name, `lib.types.nullOr`; undefined for any other expression.
+function dotted(node) {
+  if (node?.type === 'variable_expression') return node.text;
+  if (node?.type !== 'select_expression' || node.childForFieldName('default')) return;
+  const base = dotted(node.childForFieldName('expression'));
+  return base && [base, ...attributes(node.childForFieldName('attrpath'))].join('.');
+}
 
-// Option group to the domains `defaults-write.nix` writes it to.
-function domains(writer) {
-  const found = new Map();
-  for (const [, target, quotedGroup] of writer.matchAll(WRITE)) {
-    // `-g` is the global domain; a path such as `/Library/Preferences/com.apple.x` ends in the domain.
-    const domain = target === '-g' ? 'NSGlobalDomain' : target.split('/').at(-1);
-    let group = unquoted(quotedGroup);
-    if (group === 'dockFiltered') group = 'dock';
-    found.set(group, [...(found.get(group) || []), domain]);
+// A function application `f a b` as the function and its arguments.
+function applied(node) {
+  const values = [];
+  while (node.type === 'apply_expression') {
+    values.unshift(node.childForFieldName('argument'));
+    node = node.childForFieldName('function');
   }
-  for (const [, domain] of writer.matchAll(DOCK_WRITE)) found.set('dock', [domain]);
+  return { name: dotted(node), values };
+}
+
+// Each binding of an attribute set by its name, a path of one attribute.
+function bindings(attrset) {
+  const found = new Map();
+  for (const set of attrset.namedChildren.filter(child => child.type === 'binding_set'))
+    for (const binding of set.childrenForFieldName('binding').filter(child => child.type === 'binding')) {
+      const names = attributes(binding.childForFieldName('attrpath'));
+      if (names.length === 1) found.set(names[0], binding.childForFieldName('expression'));
+    }
   return found;
 }
 
-// A string at the start of `source`: `''…''` (group 1, where `'''`, `''$` and `''\` are escapes, not the end) or `"…"`
-// (group 2).
-const NIX_STRING = /^\s*(?:''([\s\S]*?)''(?!['$\\])|"((?:\\.|[^"\\])*)")/;
+// The whole attribute path of a binding, through the attribute sets it is nested in: `options = { a.b = …; }` as
+// ['options', 'a', 'b'].
+function bindingPath(binding) {
+  const names = attributes(binding.childForFieldName('attrpath'));
+  const set = binding.parent?.parent;
+  if (set?.type === 'attrset_expression' && set.parent?.type === 'binding')
+    return [...bindingPath(set.parent), ...names];
+  return names;
+}
 
-// The text of a `''…''` or `"…"` string, without its common indentation.
-function text(source) {
-  const match = source?.match(NIX_STRING);
-  if (!match) return;
-  const [, indented, quoted] = match;
-  if (quoted !== undefined) return quoted.replace(/\\n/g, '\n').replace(/\\(.)/g, '$1').trim();
-  const lines = indented.replaceAll("''${", '${').split('\n');
+// `system.defaults.dock.tilesize = mkOption { … }` and the like: the whole path, maker and argument of each option
+// declared with one of `makers`.
+const DECLARATION = '(binding expression: (apply_expression function: (_) @maker argument: (_) @options)) @binding';
+function declarations(root, makers) {
+  return matches(root, DECLARATION)
+    .filter(({ maker }) => makers.includes(dotted(maker)?.replace(/^lib\./, '')))
+    .map(({ binding, maker, options }) => ({
+      path: bindingPath(binding),
+      maker: dotted(maker).replace(/^lib\./, ''),
+      options,
+    }));
+}
+
+// `userDefaultsToList "com.apple.dock" cfg.dock` or `defaultsToList "…" cfg."com.apple.x"`: domain and option group.
+const WRITE = `(apply_expression
+  function: (apply_expression
+    function: (variable_expression) @writer
+    argument: (string_expression) @domain)
+  argument: (_) @group)`;
+const WRITERS = ['defaultsToList', 'userDefaultsToList'];
+
+// The option group a writer's argument holds: `cfg.dock`, or a variable bound to an expression of it, such as the
+// dock's `dockFiltered = builtins.removeAttrs cfg.dock [ … ]`.
+function group(node, root) {
+  const name = dotted(node);
+  if (name?.startsWith('cfg.')) return attribute(node.childForFieldName('attrpath').namedChild(0));
+  if (node.type !== 'variable_expression') return;
+  const binding = matches(root, '(binding attrpath: (attrpath) @path expression: (_) @value)').find(
+    ({ path }) => attributes(path).join('.') === name,
+  );
+  const selection =
+    binding &&
+    matches(binding.value, '(select_expression) @selection').find(({ selection }) =>
+      dotted(selection)?.startsWith('cfg.'),
+    )?.selection;
+  return selection && group(selection, root);
+}
+
+// Option group to the domains `defaults-write.nix` writes it to.
+async function domains(writer) {
+  const root = await parse('nix', writer);
+  const found = new Map();
+  for (const { writer: name, domain: target, group: argument } of matches(root, WRITE)) {
+    const options = WRITERS.includes(name.text) && group(argument, root);
+    if (!options) continue;
+    // `-g` is the global domain; a path such as `/Library/Preferences/com.apple.x` ends in the domain.
+    const written = string(target);
+    const domain = written === '-g' ? 'NSGlobalDomain' : written.split('/').at(-1);
+    found.set(options, [...(found.get(options) || []), domain]);
+  }
+  return found;
+}
+
+// `lib.mdDoc ''…''` and `literalMD "…"` mark a string as Markdown, which it is either way.
+const MARKDOWN = /^(?:lib\.)?(?:mdDoc|literalMD)$/;
+
+// The text of a `''…''` or `"…"` string node, without its common indentation.
+function text(node) {
+  if (node?.type === 'apply_expression' && MARKDOWN.test(dotted(node.childForFieldName('function'))))
+    return text(node.childForFieldName('argument'));
+  if (node?.type === 'parenthesized_expression') return text(node.childForFieldName('expression'));
+  if (node?.type === 'string_expression')
+    return node.text.slice(1, -1).replace(/\\n/g, '\n').replace(/\\(.)/g, '$1').trim();
+  if (node?.type !== 'indented_string_expression') return;
+  const lines = node.text.slice(2, -2).replaceAll("''${", '${').split('\n');
   const margins = lines.filter(line => line.trim()).map(line => line.match(/^ */)[0].length);
   const indent = Math.min(...margins);
   return (
@@ -83,83 +160,70 @@ const NIX_TYPES = {
   'ints.positive': { type: 'integer', minimum: 1 },
   'ints.unsigned': { type: 'integer', minimum: 0 },
 };
-// `ints.between 16 128`
-const INT_RANGE = /^ints\.between (-?\d+) (-?\d+)$/;
-// `enum [ "left" "right" ]` or `enum [ 0 1 2 ]`
-const ENUM = /^enum\s*\[([^\]]*)\]$/;
-// One value of an enum: a string or a whole number.
-const ENUM_VALUE = /"([^"]*)"|(-?\d+)/g;
-const NIX_TYPE_PREFIX = /^(?:lib\.)?types\./;
+// `types.bool` or `lib.types.bool` as `bool`.
+const typeName = node => dotted(node)?.replace(/^(?:lib\.)?types\./, '');
 
-// `types.nullOr (types.ints.between 16 128)` as `ints.between 16 128`.
-const innerType = type =>
-  type
-    .trim()
-    .replace(/^(?:lib\.)?types\.nullOr\s+/, '')
-    .replace(/^\((.*)\)$/s, '$1')
-    .trim()
-    .replace(NIX_TYPE_PREFIX, '');
+// A whole number or string literal of an option type, `16` or `"left"`; undefined for anything else.
+function literal(node) {
+  if (node.type === 'string_expression') return string(node);
+  if (node.type === 'integer_expression') return Number(node.text);
+  if (node.type === 'unary_expression' && node.text.startsWith('-')) {
+    const value = literal(node.childForFieldName('argument'));
+    return typeof value === 'number' ? -value : undefined;
+  }
+}
 
 // The schema of a Nix option type, {} where it is not a plain value.
-function typed(type) {
-  const inner = innerType(type);
-  if (Object.hasOwn(NIX_TYPES, inner)) return { ...NIX_TYPES[inner] };
-  const range = inner.match(INT_RANGE);
-  if (range) return { type: 'integer', minimum: +range[1], maximum: +range[2] };
-  const choice = inner.match(ENUM);
-  if (choice) {
-    const values = [...choice[1].matchAll(ENUM_VALUE)].map(([, string, number]) => string ?? Number(number));
-    return { type: typeof values[0] === 'number' ? 'integer' : 'string', enum: values };
+function typed(node) {
+  if (!node) return {};
+  if (node.type === 'parenthesized_expression') return typed(node.childForFieldName('expression'));
+  // `with types; bool`
+  if (node.type === 'with_expression') return typed(node.childForFieldName('body'));
+  const name = typeName(node);
+  if (name && Object.hasOwn(NIX_TYPES, name)) return { ...NIX_TYPES[name] };
+  const { name: maker, values } = applied(node);
+  const made = maker?.replace(/^(?:lib\.)?types\./, '');
+  // `types.nullOr (types.ints.between 16 128)`: null is what an unset option is, not a value of the key.
+  if (made === 'nullOr' && values.length === 1) return typed(values[0]);
+  if (made === 'ints.between' && values.length === 2) {
+    const [minimum, maximum] = values.map(literal);
+    if (typeof minimum === 'number' && typeof maximum === 'number') return { type: 'integer', minimum, maximum };
+  }
+  // `enum [ "left" "right" ]` or `enum [ 0 1 2 ]`
+  if (made === 'enum' && values.length === 1 && values[0].type === 'list_expression') {
+    const choices = values[0]
+      .childrenForFieldName('element')
+      .map(literal)
+      .filter(value => value !== undefined);
+    return { type: typeof choices[0] === 'number' ? 'integer' : 'string', enum: choices };
   }
   return {};
 }
 
-// The `type = …;` of an option.
-const TYPE_ATTRIBUTE = /^\s*type\s*=\s*([^;]+);/m;
-const DESCRIPTION_ATTRIBUTE = /\bdescription\s*=/;
-const optionType = body => typed(body.match(TYPE_ATTRIBUTE)?.[1] || '');
-const optionDescription = body => text(body.split(DESCRIPTION_ATTRIBUTE)[1]);
-
-// Home Manager: the line that opens a domain, `    "com.apple.Safari" = {`.
-const DOMAIN_OPENING = /^( +)("[^"]+"|NSGlobalDomain) = \{$/;
-// A line that declares an option: indentation, key, how it is made and the rest of the line.
-const OPTION = /^( +)("[^"]+"|[\w-]+) = (?:lib\.)?(mkNullableOption|mkNullableEnableOption)\b(.*)$/;
-
-// `mkNullableEnableOption "autofill"`, the text possibly on the next line.
-function enableOption(rest, nextLine) {
-  const what = rest.match(/"([^"]*)"/)?.[1] || nextLine.match(/^\s*"([^"]*)"/)?.[1];
-  return { type: 'boolean', ...(what && { description: `Whether to enable ${what}.` }) };
+// The type and description of an option's `{ type = …; description = …; }`.
+function described(options) {
+  const description = text(options.get('description'));
+  return { ...typed(options.get('type')), ...(description && { description }) };
 }
 
-// `mkNullableOption {`: the option's attributes run to the `}` at its own indentation.
-function nullableOption(lines, start, indent) {
-  const end = lines.findIndex((line, at) => at > start && line.startsWith(`${indent}}`));
-  const body = lines.slice(start + 1, end).join('\n');
-  const description = optionDescription(body);
-  return { ...optionType(body), ...(description && { description }) };
-}
-
-// Home Manager nests its options: `"domain" = {` and below it `key = mkNullableOption {`.
-function home(files) {
+// Home Manager declares `"domain" = { key = mkNullableOption { … }; }` or `"domain".key = …` under `options`, through
+// two helpers of its own: mkNullableOption, whose type the helper makes nullable, and mkNullableEnableOption, whose
+// argument names what a boolean enables.
+async function home(files) {
   const found = {};
   for (const file of files) {
-    let domain, depth;
-    const lines = file.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-      const open = lines[i].match(DOMAIN_OPENING);
-      if (open) {
-        depth = open[1].length;
-        domain = unquoted(open[2]);
-        continue;
-      }
-      const option = domain && lines[i].match(OPTION);
-      if (!option) continue;
-      const [, indent, name, maker, rest] = option;
-      // Only the direct attributes of the domain.
-      if (indent.length !== depth + 2) continue;
-      const schema =
-        maker === 'mkNullableEnableOption' ? enableOption(rest, lines[i + 1]) : nullableOption(lines, i, indent);
-      (found[domain] ||= {})[unquoted(name)] = schema;
+    const root = await parse('nix', file);
+    for (const { path, maker, options } of declarations(root, ['mkNullableOption', 'mkNullableEnableOption'])) {
+      // Only the direct attributes of a domain.
+      if (path.length !== 3 || path[0] !== 'options') continue;
+      const [, domain, key] = path;
+      let schema;
+      if (maker === 'mkNullableEnableOption') {
+        const what = text(options);
+        schema = { type: 'boolean', ...(what && { description: `Whether to enable ${what}.` }) };
+      } else if (options.type === 'attrset_expression') schema = described(bindings(options));
+      else continue;
+      (found[domain] ||= {})[key] = schema;
     }
   }
   return found;
@@ -223,36 +287,40 @@ function value(element) {
 
 // The manifests are property lists: the value inside `<plist>`.
 function plist(xml) {
-  const root = parse(xml);
+  const root = parseXml(xml);
   const top = root.name === 'plist' ? root.children.find(child => typeof child !== 'string') : root;
   return top && value(top);
 }
 
-// Before each `    system.defaults.…` of a module.
-const OPTION_CHUNK = /^ {4}(?=system\.defaults\.)/m;
-// `system.defaults.dock.tilesize = mkOption`: option group and key.
-const DEFAULTS_OPTION = /^system\.defaults\.("[^"]+"|\w+)\.("[^"]+"|[\w-]+)\s*=\s*(?:lib\.)?mkOption/;
-const APPLY_ATTRIBUTE = /^\s*apply\s*=/m;
-
-// The group, key and schema of the option a chunk declares, or undefined.
-function declared(chunk) {
-  const option = chunk.match(DEFAULTS_OPTION);
-  if (!option) return;
-  const [group, key] = [option[1], option[2]].map(unquoted);
-  const description = optionDescription(chunk);
-  // `apply` rewrites the value before it is written, so the option's type is not the key's.
-  const schema = APPLY_ATTRIBUTE.test(chunk) ? {} : optionType(chunk);
-  return { group, key, schema: { ...schema, ...(description && { description }) } };
+// `system.defaults.dock.tilesize = mkOption { … }`: option group, key and schema of each option of a module.
+async function declared(file) {
+  const root = await parse('nix', file);
+  return declarations(root, ['mkOption'])
+    .map(({ path, options }) => ({ path: path[0] === 'options' ? path.slice(1) : path, options }))
+    .filter(
+      ({ path, options }) =>
+        path.length === 4 && path[0] === 'system' && path[1] === 'defaults' && options.type === 'attrset_expression',
+    )
+    .map(({ path: [, , group, key], options }) => {
+      const attributes = bindings(options);
+      // `apply` rewrites the value before it is written, so the option's type is not the key's.
+      const { description, ...schema } = described(attributes);
+      return {
+        group,
+        key,
+        schema: { ...(attributes.has('apply') ? {} : schema), ...(description && { description }) },
+      };
+    });
 }
 
 const domainSchema = () => ({ type: 'object', additionalProperties: true, properties: {} });
 
 // `files` are the option modules, `writer` is defaults-write.nix.
-function convert(files, writer) {
-  const groups = domains(writer),
+async function convert(files, writer) {
+  const groups = await domains(writer),
     properties = {};
-  const chunks = files.flatMap(file => file.split(OPTION_CHUNK).slice(1));
-  for (const { group, key, schema } of chunks.map(declared).filter(Boolean)) {
+  const options = (await Promise.all(files.map(declared))).flat();
+  for (const { group, key, schema } of options) {
     if (!groups.has(group)) throw new Error(`Unknown defaults group: ${group}`);
     for (const domain of groups.get(group)) {
       properties[domain] ||= domainSchema();
@@ -297,17 +365,17 @@ function nixFiles(directory) {
 const keysOf = schema => Object.values(schema.properties).flatMap(domain => Object.values(domain.properties));
 
 // nix-darwin's options of a checkout.
-function nixDarwin(source) {
+async function nixDarwin(source) {
   const writer = fs.readFileSync(path.join(source, 'modules/system/defaults-write.nix'), 'utf8');
-  const schema = convert(nixFiles(path.join(source, DEFAULTS)), writer);
+  const schema = await convert(nixFiles(path.join(source, DEFAULTS)), writer);
   const count = keysOf(schema).length;
   if (count < 150) throw new Error(`Incomplete nix-darwin parse: ${count} keys`);
   return schema;
 }
 
 // Home Manager's options of a checkout.
-function homeManager(manager) {
-  const options = home(nixFiles(path.join(manager, DARWIN, 'user-defaults')));
+async function homeManager(manager) {
+  const options = await home(nixFiles(path.join(manager, DARWIN, 'user-defaults')));
   if (Object.keys(options).length < 3) throw new Error('Incomplete Home Manager parse');
   return options;
 }
@@ -343,9 +411,9 @@ async function main(version, out = path.join(__dirname, '../../apple/macos')) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'macos-'));
   try {
     const source = await checkout(work, REPOSITORY, nix);
-    const schema = nixDarwin(source);
+    const schema = await nixDarwin(source);
     const manager = await checkout(work, HOME, hm);
-    extend(schema, homeManager(manager));
+    extend(schema, await homeManager(manager));
     const payloads = await checkout(work, 'apple/device-management', profile.sha);
     extend(schema, profiles(apple.profile(apple.documents(path.join(payloads, 'mdm/profiles')))));
     const manifests = path.join(await checkout(work, MANIFESTS, community), 'Manifests');

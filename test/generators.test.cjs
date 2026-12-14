@@ -577,13 +577,15 @@ test('jetbrains: views option components by the file that stores them', () => {
   });
 });
 
-test('macos: reads options per domain and leaves rewritten values untyped', () => {
+test('macos: reads options per domain and leaves rewritten values untyped', async () => {
   const file =
+    `{ lib, ... }: {\n  options = {\n` +
     `    system.defaults.dock.tilesize = mkOption {\n      type = types.nullOr (types.ints.between 16 128);\n      description = "Size.";\n    };\n` +
-    `    system.defaults.dock.spacer = lib.mkOption {\n      type = types.nullOr types.bool;\n      apply = x: 1;\n    };\n`;
-  const { properties } = require('../generate/apple/macos.cjs').convert(
+    `    system.defaults.dock.spacer = lib.mkOption {\n      type = types.nullOr types.bool;\n      apply = x: 1;\n    };\n` +
+    `  };\n}\n`;
+  const { properties } = await require('../generate/apple/macos.cjs').convert(
     [file],
-    'userDefaultsToList "com.apple.dock" cfg.dock;',
+    '{ dock = userDefaultsToList "com.apple.dock" cfg.dock; }',
   );
   assert.deepEqual(properties['com.apple.dock'].properties.tilesize, {
     type: 'integer',
@@ -756,10 +758,10 @@ test('systemd: reads C tables, section descriptions and repeatable sections', as
   assert.deepEqual(out.sleep.properties.Sleep.properties.AllowSuspend.anyOf[0], { type: 'boolean' });
 });
 
-test('macos: later sources add domains and keys without replacing any', () => {
+test('macos: later sources add domains and keys without replacing any', async () => {
   const macos = require('../generate/apple/macos.cjs');
-  const options = macos.home([
-    `    "com.apple.Safari" = {\n      AutoFill = mkNullableEnableOption "autofill";\n    };\n`,
+  const options = await macos.home([
+    `{\n  options = {\n    "com.apple.Safari" = {\n      AutoFill = mkNullableEnableOption "autofill";\n    };\n  };\n}\n`,
   ]);
   assert.deepEqual(options['com.apple.Safari'].AutoFill, {
     type: 'boolean',
