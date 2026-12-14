@@ -2,14 +2,15 @@
 // itself. For each keyword, `sshd -T` prints the configuration it read from lines that set the keyword to one value,
 // to another, and to both; and from a Match block that sets it, which sshd refuses for a keyword it allows only at
 // the top. The release is built from its tag in a container, or the sshd on this machine is asked.
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { execFile, execFileSync, spawnSync } = require('node:child_process');
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { Schema } from '../../lib/emit.ts';
 
 const IMAGE = 'schemas-openssh';
 // The release, built from its tag over a distribution's OpenSSL.
-const DOCKERFILE = `FROM debian:trixie-slim
+export const DOCKERFILE = `FROM debian:trixie-slim
 ARG VERSION
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates git build-essential \\
     autoconf automake zlib1g-dev libssl-dev && rm -rf /var/lib/apt/lists/*
@@ -19,10 +20,46 @@ RUN git clone -q --depth=1 --branch=\${VERSION} https://github.com/openssh/opens
  && mkdir -p /var/empty && useradd -r -d /var/empty -s /usr/sbin/nologin sshd
 `;
 
-const available = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
+// A program's exit status and output.
+interface Run {
+  status: number | string;
+  stdout: string;
+  stderr: string;
+}
+
+// Where sshd runs: `host` is the directory its configurations are written to, `root` the same directory as sshd sees
+// it, and sshd(args) and keygen(args) run the programs.
+export interface Sshd {
+  host: string;
+  root: string;
+  sshd(args: string[]): Promise<Run>;
+  keygen(args: string[]): Promise<Run>;
+  stop(): void;
+}
+
+// What sshd showed for a keyword. `match` is left out when sshd neither took nor refused it in a Match block, `join` when
+// the keyword takes no array.
+export interface Seen {
+  repeat: string;
+  match?: boolean;
+  join?: string | false;
+  pair?: string[];
+}
+
+// The answer of observe(): what sshd showed for each keyword, and the keywords it could not be asked about.
+export interface Observation {
+  version: string;
+  observed: Record<string, Seen>;
+  untested: string[];
+}
+
+// A rule of the format file's `keys`.
+export type Rule = Schema;
+
+export const available = (): boolean => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
 
 // Runs a program: its exit status and output.
-const run = (file, args) =>
+const run = (file: string, args: string[]): Promise<Run> =>
   new Promise(resolve =>
     execFile(file, args, { encoding: 'utf8', maxBuffer: 1 << 26 }, (error, stdout, stderr) =>
       resolve({ status: error ? (error.code ?? 1) : 0, stdout, stderr }),
@@ -30,7 +67,7 @@ const run = (file, args) =>
   );
 
 // The image of a release, built once.
-function image(version) {
+function image(version: string): string {
   const tag = `${IMAGE}:${version}`;
   if (spawnSync('docker', ['image', 'inspect', tag], { stdio: 'ignore' }).status !== 0)
     execFileSync('docker', ['build', '-q', '--build-arg', `VERSION=${version}`, '-t', tag, '-'], {
@@ -40,16 +77,13 @@ function image(version) {
   return tag;
 }
 
-// Where sshd runs: `host` is the directory its configurations are written to, `root` the same directory as sshd sees
-// it, and sshd(args) and keygen(args) run the programs.
-
 // The release, in a container of its image that sees the directory at /work.
-function container(version) {
+export function container(version: string): Sshd {
   const host = fs.mkdtempSync(path.join(os.tmpdir(), 'sshd-oracle-'));
   const id = execFileSync('docker', ['run', '-d', '--rm', '-v', `${host}:/work`, image(version), 'sleep', 'infinity'], {
     encoding: 'utf8',
   }).trim();
-  const exec = (program, args) => run('docker', ['exec', id, program, ...args]);
+  const exec = (program: string, args: string[]) => run('docker', ['exec', id, program, ...args]);
   return {
     host,
     root: '/work',
@@ -64,7 +98,7 @@ function container(version) {
 
 // The sshd on this machine, if there is one.
 const LOCAL = ['/usr/sbin/sshd', '/usr/local/sbin/sshd', '/opt/homebrew/sbin/sshd'].find(file => fs.existsSync(file));
-function local() {
+export function local(): Sshd | undefined {
   if (!LOCAL) return;
   const host = fs.mkdtempSync(path.join(os.tmpdir(), 'sshd-oracle-'));
   return {
@@ -77,14 +111,14 @@ function local() {
 }
 
 // The release tag of an sshd, as `V_10_5_P1`, from `sshd -V`, which prints `OpenSSH_10.5p1, …`.
-async function version(sshd) {
+export async function version(sshd: Sshd): Promise<string> {
   const found = (await sshd.sshd(['-V'])).stderr.match(/OpenSSH_(\d+)\.(\d+)p(\d+)/);
   if (!found) throw new Error('Unknown sshd version');
   return `V_${found[1]}_${found[2]}_P${found[3]}`;
 }
 
 // Two values each for keywords whose values the schema does not list. Enums and numbers come from the schema.
-const SAMPLES = {
+export const SAMPLES: Record<string, string[]> = {
   AcceptEnv: ['LANG', 'LC_TEST'],
   AgentSocketPath: ['shared:/a', 'shared:/b'],
   AllowGroups: ['a', 'b'],
@@ -151,26 +185,27 @@ const STRUCTURE = new Set(['Match', 'Include']);
 // Keywords whose value starts with a name the lines are keyed by.
 const NAMED = new Set(['Subsystem']);
 // What sshd needs beside a keyword to accept it.
-const NEEDS = {
+const NEEDS: Record<string, string[]> = {
   AuthorizedKeysCommand: ['AuthorizedKeysCommandUser nobody'],
   AuthorizedPrincipalsCommand: ['AuthorizedPrincipalsCommandUser nobody'],
 };
 // A line of a keyword, with the name a named keyword's value starts with.
-const line = (name, value, key = 'x') => `${name} ${NAMED.has(name) ? `${key} ` : ''}${value}`;
+const line = (name: string, value: string, key = 'x'): string => `${name} ${NAMED.has(name) ? `${key} ` : ''}${value}`;
 
 // A property's schema with its references and `allOf` followed.
-function resolved(schema, node) {
+function resolved(schema: Schema, node?: Schema): Schema {
   if (node?.$ref) return resolved(schema, schema.definitions[node.$ref.slice('#/definitions/'.length)]);
-  if (node?.allOf) return Object.assign({}, ...node.allOf.map(part => resolved(schema, part)), { allOf: undefined });
+  if (node?.allOf)
+    return Object.assign({}, ...node.allOf.map((part: Schema) => resolved(schema, part)), { allOf: undefined });
   return node || {};
 }
 // The alternatives of a property's schema, with references followed.
-const alternatives = (schema, node) => {
+const alternatives = (schema: Schema, node?: Schema): Schema[] => {
   const found = resolved(schema, node);
-  return [found, ...(found.anyOf ?? []).flatMap(part => alternatives(schema, part))];
+  return [found, ...(found.anyOf ?? []).flatMap((part: Schema) => alternatives(schema, part))];
 };
 // Candidate values of a keyword: listed above, else its enum, else two numbers.
-function candidates(schema, name, samples = SAMPLES) {
+function candidates(schema: Schema, name: string, samples = SAMPLES): string[] {
   if (samples[name]) return samples[name];
   const all = alternatives(schema, schema.properties[name]);
   const listed = all.find(node => node.enum);
@@ -179,15 +214,15 @@ function candidates(schema, name, samples = SAMPLES) {
   return [];
 }
 // Whether a keyword's schema takes an array: the values of one line.
-const takesArray = (schema, name) =>
+const takesArray = (schema: Schema, name: string): boolean =>
   alternatives(schema, schema.properties[name]).some(node => [node.type].flat().includes('array'));
 
 // Runs `work` on each item, `size` at a time.
-async function pool(items, size, work) {
+async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>): Promise<void> {
   const queue = [...items];
   await Promise.all(
     Array.from({ length: size }, async () => {
-      while (queue.length) await work(queue.shift());
+      while (queue.length) await work(queue.shift() as T);
     }),
   );
 }
@@ -197,9 +232,13 @@ async function pool(items, size, work) {
 // stand in a Match block, left out when sshd neither took nor refused it there; `join` is the separator one line of
 // two values takes, false when sshd does not keep both, left out for a keyword with no array. A keyword is untested
 // when no two values its schema or SAMPLES give are ones sshd takes and prints differently.
-async function observe(sshd, schema, { log = () => {} } = {}) {
+export async function observe(
+  sshd: Sshd,
+  schema: Schema,
+  { log = (_message: string) => {} } = {},
+): Promise<Observation> {
   const samples = { ...SAMPLES };
-  const needs = { ...NEEDS };
+  const needs: Record<string, string[]> = { ...NEEDS };
   const [host, root] = [sshd.host, sshd.root];
   const keys = ['a', 'b'].map(name => `${root}/host_${name}`);
   for (const key of keys) {
@@ -217,32 +256,37 @@ async function observe(sshd, schema, { log = () => {} } = {}) {
   // `sshd -T` on these lines, after a host key unless the lines name one and after what the keyword needs: the lines
   // it prints, or the error.
   let count = 0;
-  const test = async (lines, name, extra = []) => {
+  const test = async (
+    lines: string[],
+    name: string,
+    extra: string[] = [],
+  ): Promise<{ lines?: Set<string>; error?: string }> => {
     const file = `sshd_config_${count++}`;
     const hostKey = lines.some(text => /^\s*Host(DSA)?Key\s/.test(text)) ? [] : [`HostKey ${keys[0]}`];
     fs.writeFileSync(path.join(host, file), `${[...hostKey, ...(needs[name] ?? []), ...lines].join('\n')}\n`);
     const { status, stdout, stderr } = await sshd.sshd(['-T', '-f', `${root}/${file}`, ...extra]);
     return status === 0 ? { lines: new Set(stdout.split('\n')) } : { error: stderr.trim() || `exit ${status}` };
   };
-  const same = (a, b) => a.size === b.size && [...a].every(text => b.has(text));
-  const bare = await test([]);
+  const same = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every(text => b.has(text));
+  const bare = await test([], '');
   if (bare.error) throw new Error(`sshd -T fails on a bare configuration: ${bare.error}`);
 
-  const observed = {};
-  const untested = [];
+  const observed: Record<string, Seen> = {};
+  const untested: string[] = [];
   const names = Object.keys(schema.properties);
 
   // Every Match line opens a block that applies: each of two Match blocks sets the value its user sees.
   if (names.includes('Match')) {
     const lines = ['Match User one', '  Banner /one', 'Match User two', '  Banner /two'];
-    const banner = async user =>
+    const banner = async (user: string) =>
       [...((await test(lines, 'Match', ['-C', `user=${user},host=h,addr=127.0.0.1`])).lines ?? [])].find(text =>
         /^banner /i.test(text),
       );
     const both = /\/one$/.test((await banner('one')) ?? '') && /\/two$/.test((await banner('two')) ?? '');
-    observed.Match = { repeat: both ? 'append' : 'not append' };
+    const match: Seen = { repeat: both ? 'append' : 'not append' };
+    observed.Match = match;
     // A Match line in a Match block opens the next block.
-    if (!(await test(['Match User nobody', '  Match User one'], 'Match')).error) observed.Match.match = true;
+    if (!(await test(['Match User nobody', '  Match User one'], 'Match')).error) match.match = true;
   }
   // Every Include line reads its file: users allowed in two included files are both allowed.
   if (names.includes('Include')) {
@@ -254,10 +298,11 @@ async function observe(sshd, schema, { log = () => {} } = {}) {
     // Newer sshd prints keywords as the manual spells them, older ones in lowercase.
     const shown = new Set([...(result.lines ?? [])].map(text => text.toLowerCase()));
     const both = ['a', 'b'].every(user => shown.has(`allowusers ${user}`));
-    observed.Include = { repeat: both ? 'append' : 'not append' };
+    const include: Seen = { repeat: both ? 'append' : 'not append' };
+    observed.Include = include;
     // Include may stand in a Match block: it reads the file there.
     const matched = await test(['Match User nobody', `  Include ${root}/include_a`], 'Include');
-    if (!matched.error) observed.Include.match = true;
+    if (!matched.error) include.match = true;
   }
 
   let done = 0;
@@ -267,13 +312,14 @@ async function observe(sshd, schema, { log = () => {} } = {}) {
     async name => {
       // Two values sshd accepts and prints differently.
       const values = candidates(schema, name, samples);
-      let pair;
+      let pair: [string, string, { lines?: Set<string> }, { lines?: Set<string> }] | undefined;
       for (let i = 0; i < values.length && !pair; i++) {
         const first = await test([line(name, values[i])], name);
         if (first.error) continue;
         for (let j = i + 1; j < values.length && !pair; j++) {
           const second = await test([line(name, values[j])], name);
-          if (!second.error && !same(first.lines, second.lines)) pair = [values[i], values[j], first, second];
+          if (!second.error && first.lines && second.lines && !same(first.lines, second.lines))
+            pair = [values[i], values[j], first, second];
         }
       }
       if (!pair) {
@@ -281,17 +327,17 @@ async function observe(sshd, schema, { log = () => {} } = {}) {
         return;
       }
       const [a, b, first, second] = pair;
-      const seen = {};
+      const seen: Seen = { repeat: '' };
 
       const both = await test([line(name, a), line(name, b)], name);
       if (both.error) seen.repeat = `error: ${both.error}`;
-      else if (same(both.lines, first.lines)) seen.repeat = 'first-wins';
-      else if (same(both.lines, second.lines)) seen.repeat = 'last-wins';
+      else if (same(both.lines as Set<string>, first.lines as Set<string>)) seen.repeat = 'first-wins';
+      else if (same(both.lines as Set<string>, second.lines as Set<string>)) seen.repeat = 'last-wins';
       else seen.repeat = 'append';
       // A named keyword whose first line of a name wins, and whose lines of other names add up.
       if (NAMED.has(name) && seen.repeat === 'first-wins') {
         const named = await test([line(name, a), line(name, b), line(name, b, 'y')], name);
-        const has = text => [...(named.lines ?? [])].some(shown => shown.endsWith(text));
+        const has = (text: string) => [...(named.lines ?? [])].some(shown => shown.endsWith(text));
         if (has(`x ${a}`) && !has(`x ${b}`) && has(`y ${b}`)) seen.repeat = 'keyed-first-wins';
       }
 
@@ -305,14 +351,14 @@ async function observe(sshd, schema, { log = () => {} } = {}) {
       if (takesArray(schema, name) && ['first-wins', 'last-wins'].includes(seen.repeat)) {
         const joined = await test([line(name, `${a} ${b}`)], name);
         // The words sshd prints after the keyword.
-        const items = result =>
+        const items = (result: { lines?: Set<string> }) =>
           new Set(
-            [...result.lines]
+            [...(result.lines ?? [])]
               .filter(text => text.split(' ')[0].toLowerCase() === name.toLowerCase())
               .flatMap(text => text.split(' ').slice(1)),
           );
-        const got = !joined.error && items(joined);
-        seen.join = Boolean(got) && [...items(first), ...items(second)].every(item => got.has(item)) && ' ';
+        const got = joined.error ? undefined : items(joined);
+        seen.join = got !== undefined && [...items(first), ...items(second)].every(item => got.has(item)) && ' ';
       }
       observed[name] = { ...seen, pair: [a, b] };
       if (++done % 25 === 0) log(`${done} keywords tried`);
@@ -325,12 +371,17 @@ async function observe(sshd, schema, { log = () => {} } = {}) {
 // What `sshd -T` showed for each keyword of sshd_config, as observe() answers it. Read from the release's record, a
 // file kept because building and running the release takes a while, else asked of the release built in a container
 // and recorded there.
-async function observed(version, schema, record, { observe: ask = observe } = {}) {
+export async function observed(
+  version: string,
+  schema: Schema,
+  record: string,
+  { observe: ask = observe }: { observe?: typeof observe } = {},
+): Promise<Observation> {
   if (fs.existsSync(record)) return JSON.parse(fs.readFileSync(record, 'utf8'));
   if (ask === observe && !available())
     throw new Error(`No ${path.relative(process.cwd(), record)} and no Docker to run sshd ${version} in`);
-  const sshd = ask === observe ? container(version) : { stop() {} };
-  let found;
+  const sshd = (ask === observe ? container(version) : { stop() {} }) as Sshd;
+  let found: Observation;
   try {
     found = await ask(sshd, schema, { log: message => console.log(`sshd ${version}: ${message}`) });
   } finally {
@@ -351,9 +402,12 @@ const REPEATS = new Set(['first-wins', 'last-wins', 'append', 'keyed-first-wins'
 // showed both how lines combine and whether the keyword may stand in a Match block, and kept both values of a line
 // that joins them. The rest keep servconf.c's. Answers { keys, contradicted }: the keywords where sshd showed
 // otherwise, with what changed.
-function confirm(keys, seen = {}) {
-  const contradicted = {};
-  const out = {};
+export function confirm(
+  keys: Record<string, Rule>,
+  seen: Record<string, Seen> = {},
+): { keys: Record<string, Rule>; contradicted: Record<string, string> } {
+  const contradicted: Record<string, string> = {};
+  const out: Record<string, Rule> = {};
   for (const [name, entry] of Object.entries(keys)) {
     const shown = seen[name];
     if (!shown || !REPEATS.has(shown.repeat) || shown.match === undefined || shown.join === false) {
@@ -368,7 +422,7 @@ function confirm(keys, seen = {}) {
       ...(shown.join && { join: shown.join }),
       ...rest,
     };
-    const changes = [];
+    const changes: string[] = [];
     if (repeat !== shown.repeat) changes.push(`repeat ${repeat} -> ${shown.repeat}`);
     if (Boolean(scope?.includes('Match')) !== shown.match) changes.push(`Match ${!shown.match} -> ${shown.match}`);
     if ((join ?? false) !== (shown.join ?? false))
@@ -380,11 +434,14 @@ function confirm(keys, seen = {}) {
 
 // The keys servconf.c gave, decided by what the release's sshd showed, with the keywords where it showed otherwise
 // logged.
-async function decide(version, keys, schema, record) {
+export async function decide(
+  version: string,
+  keys: Record<string, Rule>,
+  schema: Schema,
+  record: string,
+): Promise<Record<string, Rule>> {
   const { keys: out, contradicted } = confirm(keys, (await observed(version, schema, record)).observed);
   for (const [keyword, change] of Object.entries(contradicted))
     console.log(`openssh ${version}: sshd -T shows ${keyword} otherwise than servconf.c: ${change}`);
   return out;
 }
-
-module.exports = { available, container, local, observe, observed, confirm, decide, version, DOCKERFILE, SAMPLES };

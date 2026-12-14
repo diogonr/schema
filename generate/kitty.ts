@@ -1,16 +1,16 @@
 // kitty publishes no schema. definition.py declares its options, read here as a syntax tree: nothing of kitty's is run.
-const path = require('node:path');
-const { DIALECT, emit } = require('../lib/emit.ts');
-const { github, download } = require('../lib/upstream.ts');
-const { choose } = require('../lib/versions.ts');
-const { parse, matches, match } = require('../lib/source.ts');
+import type { Schema } from '../lib/emit.ts';
+import { cli, defineGenerator } from '../lib/generator.ts';
+import { choice, deprecated, document, many } from '../lib/shape.ts';
+import { children, match, matches, type Node, parse } from '../lib/source.ts';
+import { githubReleases, numeric } from '../lib/versions.ts';
 
 const REPOSITORY = 'kovidgoyal/kitty';
 const SCALAR = ['string', 'number', 'boolean'];
 const TRUE = ['y', 'yes', 'true'];
 
 // What each parser of a value takes. Parsers that are not listed leave the value open.
-const TYPES = Object.fromEntries(
+const TYPES: Record<string, string[]> = Object.fromEntries(
   Object.entries({
     boolean: 'to_bool clear_all_mouse_actions clear_all_shortcuts',
     integer: 'int positive_int scrollback_lines tab_bar_min_tabs',
@@ -31,8 +31,11 @@ const TYPES = Object.fromEntries(
   }).flatMap(([type, parsers]) => parsers.split(' ').map(parser => [parser, type.split(' ')])),
 );
 
+// A directive that may be written more than once.
+const repeatable = (): Schema => many({ type: 'string' });
+
 // The deprecated names: what the function that reads each still takes.
-const DEPRECATED = {
+const DEPRECATED: Record<string, Schema> = {
   deprecated_hide_window_decorations_aliases: { type: 'boolean' },
   deprecated_macos_show_window_title_in_menubar_alias: { type: 'boolean' },
   deprecated_send_text: repeatable(),
@@ -40,24 +43,20 @@ const DEPRECATED = {
   deprecated_scrollback_indicator_opacity: { type: 'number' },
 };
 
-// A directive that may be written more than once.
-function repeatable() {
-  return { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] };
-}
-
-// A Python string literal's text, or nothing for an f-string. Unknown escapes stay as written, and a backslash at the
-// end of a line joins it with the next.
-const ESCAPES = { '\n': '', n: '\n', t: '\t', '\\': '\\', "'": "'", '"': '"' };
-function unquote(node) {
-  const prefix = node.namedChild(0)?.type === 'string_start' ? node.namedChild(0).text : '';
+// shared: a Python string literal reader. It keeps unknown escapes as written, joins a line ended by a backslash with
+// the next, and reads nothing of an f-string, which lib/source `string` does not.
+const ESCAPES: Record<string, string> = { '\n': '', n: '\n', t: '\t', '\\': '\\', "'": "'", '"': '"' };
+function unquote(node: Node): string | undefined {
+  const first = node.namedChild(0);
+  const prefix = first?.type === 'string_start' ? first.text : '';
   if (/f/i.test(prefix)) return;
-  return node.namedChildren
+  return children(node)
     .filter(part => part.type === 'string_content')
     .map(content => {
       if (/r/i.test(prefix)) return content.text;
-      let text = '',
-        at = content.startIndex;
-      for (const escape of content.namedChildren.filter(child => child.type === 'escape_sequence')) {
+      let text = '';
+      let at = content.startIndex;
+      for (const escape of children(content).filter(child => child.type === 'escape_sequence')) {
         text += content.text.slice(at - content.startIndex, escape.startIndex - content.startIndex);
         text += ESCAPES[escape.text[1]] ?? escape.text;
         at = escape.endIndex;
@@ -67,15 +66,18 @@ function unquote(node) {
     .join('');
 }
 
-// Adjacent string literals as one string, or nothing for any other expression.
-function literal(node) {
+// shared: Python's adjacent string literals as one string, or nothing for any other expression.
+function literal(node: Node | null | undefined): string | undefined {
   if (node?.type === 'string') return unquote(node);
   if (node?.type !== 'concatenated_string') return;
-  const parts = node.namedChildren.map(literal);
+  const parts = children(node).map(literal);
   return parts.includes(undefined) ? undefined : parts.join('');
 }
 // The text of each string literal in an expression such as a tuple.
-const strings = node => node.namedChildren.filter(child => child.type === 'string').map(unquote);
+const strings = (node: Node): string[] =>
+  children(node)
+    .filter(child => child.type === 'string')
+    .map(child => unquote(child) as string);
 
 // An `opt(…)` statement, which definition.py also writes inside a loop.
 const OPTION_CALL = `(expression_statement (call
@@ -83,31 +85,37 @@ const OPTION_CALL = `(expression_statement (call
   arguments: (argument_list) @arguments))`;
 
 // The positional arguments of a call, and its keyword arguments by name.
-function callArguments(list) {
-  const positional = [],
-    named = {};
-  for (const argument of list.namedChildren) {
-    if (argument.type === 'comment') continue;
-    if (argument.type === 'keyword_argument')
-      named[argument.childForFieldName('name').text] = argument.childForFieldName('value');
+function callArguments(list: Node): { positional: Node[]; named: Record<string, Node> } {
+  const positional: Node[] = [];
+  const named: Record<string, Node> = {};
+  for (const argument of children(list)) {
+    const name = argument.childForFieldName('name');
+    const value = argument.childForFieldName('value');
+    if (argument.type === 'keyword_argument' && name && value) named[name.text] = value;
     else positional.push(argument);
   }
   return { positional, named };
 }
 
+interface Option {
+  name: string | undefined;
+  value: string | undefined;
+  // The node of the name, for one that is computed.
+  raw: Node | undefined;
+  named: Record<string, Node>;
+}
+
 // One `opt('name', 'default', keyword=…)` call.
-function optionCall(list) {
+function optionCall(list: Node): Option {
   const { positional, named } = callArguments(list);
   return { name: literal(positional[0]), value: literal(positional[1]), raw: positional[0], named };
 }
 
 // The `opt(...)` calls, in order.
-function options(root) {
-  return matches(root, OPTION_CALL).map(({ arguments: list }) => optionCall(list));
-}
+const options = (root: Node): Option[] => matches(root, OPTION_CALL).map(({ arguments: list }) => optionCall(list));
 
 // reStructuredText roles and directives, as plain Markdown.
-const plain = text =>
+const plain = (text: string) =>
   text
     // :link:`text <url>`
     .replace(/:link:`([^`<]+?)\s*<([^`>]+)>`(?:__)?/g, '[$1]($2)')
@@ -128,33 +136,29 @@ const plain = text =>
 
 // `name = …` at the top of a module: what it holds.
 const ASSIGNMENT = `(module (expression_statement (assignment left: (identifier) @name right: (_) @value)))`;
-function assigned(root, name, type) {
-  const value = matches(root, ASSIGNMENT).find(found => found.name.text === name)?.value;
+const assignment = (root: Node, name: string): Node | undefined =>
+  matches(root, ASSIGNMENT).find(found => found.name.text === name)?.value;
+function assigned(root: Node, name: string, type: string): Node {
+  const value = assignment(root, name);
   if (value?.type !== type) throw new Error(`No ${name} in utils.py`);
   return value;
 }
 // The strings of a tuple.
-const members = (utils, name) => strings(assigned(utils, name, 'tuple'));
+const members = (utils: Node, name: string) => strings(assigned(utils, name, 'tuple'));
 // The string keys of a dict.
-const keys = (utils, name) =>
-  assigned(utils, name, 'dictionary')
-    .namedChildren.filter(pair => pair.type === 'pair')
+const keys = (utils: Node, name: string): string[] =>
+  children(assigned(utils, name, 'dictionary'))
+    .filter(pair => pair.type === 'pair')
     .map(pair => literal(pair.childForFieldName('key')))
     .filter(key => key !== undefined);
 
 // A function at the top of a module, or undefined.
 const FUNCTION = '(module (function_definition name: (identifier) @name) @function)';
-const definedFunction = (root, name) => matches(root, FUNCTION).find(found => found.name.text === name)?.function;
-
-// A choice list. kitty spells flags `yes`/`no`, which the JSON view may give as booleans.
-function choice(choices) {
-  return choices.includes('yes') || choices.includes('no')
-    ? { type: ['string', 'boolean'], enum: [...choices, true, false] }
-    : { type: 'string', enum: choices };
-}
+const definedFunction = (root: Node, name: string): Node | undefined =>
+  matches(root, FUNCTION).find(found => found.name.text === name)?.function;
 
 // The default as the JSON view would write it.
-function typed(value, type) {
+function typed(value: string, type: string[]): boolean | number | string | undefined {
   const lower = value.toLowerCase();
   if (type.includes('boolean') && (type.length === 1 || [...TRUE, 'n', 'no', 'false'].includes(lower)))
     return TRUE.includes(lower);
@@ -168,13 +172,13 @@ const COMPARISON = `(if_statement condition: (comparison_operator
   [(tuple) (string)] @values))`;
 
 // Parsers whose choices are in utils.py: the function that lists them.
-const SHAPES = {
+const SHAPES: Record<string, (utils: Node) => string[]> = {
   to_cursor_shape: utils => keys(utils, 'cshapes'),
   to_cursor_unfocused_shape: utils => keys(utils, 'cshapes_unfocused'),
   show_hyperlink_targets: utils => {
     const found = definedFunction(utils, 'show_hyperlink_targets');
     return (found ? matches(found, COMPARISON) : []).flatMap(({ values }) =>
-      values.type === 'string' ? [unquote(values)] : strings(values),
+      values.type === 'string' ? [unquote(values) as string] : strings(values),
     );
   },
 };
@@ -186,7 +190,7 @@ const COLOR_LOOP = `(for_statement
     arguments: (argument_list . (integer) @from (#eq? @from "16") . (integer) @to (#eq? @to "256") .)))`;
 
 // The only computed name: color16 to color255 come from a loop.
-function colorTable(raw) {
+function colorTable(raw: Node | undefined): Record<string, Schema> {
   let loop = raw?.parent;
   while (loop && loop.type !== 'for_statement') loop = loop.parent;
   // f'color{i}': a text, then `i` interpolated.
@@ -194,7 +198,7 @@ function colorTable(raw) {
   const named =
     text?.type === 'string_content' &&
     interpolation?.type === 'interpolation' &&
-    raw.namedChildCount === 4 &&
+    raw?.namedChildCount === 4 &&
     interpolation.childForFieldName('expression')?.text === 'i';
   if (!named || text.text !== 'color' || !loop || !match(loop, COLOR_LOOP))
     throw new Error('Unknown computed option name');
@@ -206,10 +210,11 @@ function colorTable(raw) {
   };
 }
 
-// The values an option takes, from its `choices=` or its parser.
-function valueSchema(key, named, utils) {
+// The values an option takes, from its `choices=` or its parser. kitty spells flags `yes`/`no`, which the JSON view may
+// give as booleans.
+function valueSchema(key: string, named: Record<string, Node>, utils: Node): Schema {
   const parser = literal(named.option_type) || 'str';
-  let list;
+  let list: string[];
   if (named.choices) {
     // A tuple written there, or the name of one in utils.py.
     list = named.choices.type === 'tuple' ? strings(named.choices) : members(utils, named.choices.text);
@@ -219,15 +224,15 @@ function valueSchema(key, named, utils) {
     return { type: type.length === 1 ? type[0] : type };
   }
   if (!list.length) throw new Error(`No choices for ${key}`);
-  return choice(list);
+  return choice(list, { booleans: ['yes', 'no'] });
 }
 
 // The properties the `opt()` calls declare, and the patterns.
-function declaredOptions(definition, utils) {
-  const properties = {},
-    patternProperties = {};
+function declaredOptions(definition: Node, utils: Node) {
+  const properties: Record<string, Schema> = {};
+  const patternProperties: Record<string, Schema> = {};
   // kitty documents an option without a text of its own together with the one before it.
-  let text;
+  let text: string | undefined;
   for (const { name, value, raw, named } of options(definition)) {
     if (name === undefined) {
       Object.assign(patternProperties, colorTable(raw));
@@ -266,22 +271,18 @@ const DEPRECATION = `(call
   arguments: (argument_list) @arguments)`;
 
 // The deprecated names, from `definition.add_deprecation('parser', 'alias', …)`.
-function deprecations(definition, utils) {
-  const properties = {};
+function deprecations(definition: Node, utils: Node): Record<string, Schema> {
+  const properties: Record<string, Schema> = {};
   for (const { arguments: list } of matches(definition, DEPRECATION)) {
-    const [parser, ...aliases] = list.namedChildren.filter(argument => argument.type !== 'comment').map(literal);
+    const [parser, ...aliases] = children(list).map(literal) as string[];
     // The message the function logs names the option to use instead.
     const instead = (definedFunction(utils, parser)?.text || '')
       .match(/is deprecated\. Use ([\w ]+?) instead/)?.[1]
       .replaceAll(' ', '_');
     for (const alias of aliases) {
       const message = instead ? `Deprecated: use ${instead}.` : 'Deprecated.';
-      properties[alias] = {
-        ...(DEPRECATED[parser] || { anyOf: [{ type: SCALAR }, { type: 'array' }] }),
-        description: message,
-        deprecated: true,
-        deprecationMessage: message,
-      };
+      const schema = DEPRECATED[parser] || { anyOf: [{ type: SCALAR }, { type: 'array' }] };
+      properties[alias] = deprecated({ ...schema, description: message }, message);
     }
   }
   return properties;
@@ -292,64 +293,48 @@ const ACTION = `(call
   function: (identifier) @function (#eq? @function "Action")
   arguments: (argument_list . (string) @name))`;
 
-// `definition` is options/definition.py, `utils` options/utils.py and `loader` conf/utils.py.
-async function convert(definitionSource, utilsSource, loaderSource = '') {
+// `definitionSource` is options/definition.py, `utilsSource` options/utils.py and `loaderSource` conf/utils.py.
+export async function convert(definitionSource: string, utilsSource: string, loaderSource = ''): Promise<Schema> {
   const [definition, utils, loader] = await Promise.all(
     [definitionSource, utilsSource, loaderSource].map(source => parse('python', source)),
   );
   const { properties, patternProperties } = declaredOptions(definition, utils);
   for (const { name } of matches(definition, ACTION)) {
-    const action = unquote(name);
+    const action = unquote(name) as string;
     const help = action === 'map' ? 'A keyboard shortcut.' : 'A mouse action.';
     properties[action] = { ...repeatable(), description: help };
   }
   // Directives of the file loader: `include_keys = 'include', 'globinclude', …`.
-  const includes = matches(loader, ASSIGNMENT).find(found => found.name.text === 'include_keys')?.value;
+  const includes = assignment(loader, 'include_keys');
   for (const name of includes ? strings(includes) : [])
     properties[name] = { ...repeatable(), description: 'Reads more configuration.' };
   Object.assign(properties, deprecations(definition, utils));
-  return {
-    $schema: DIALECT,
+  return document({
     title: 'kitty options',
-    type: 'object',
     properties,
     ...(Object.keys(patternProperties).length && { patternProperties }),
     additionalProperties: false,
-  };
-}
-
-// Releases, newest version first. The `nightly` release is no version.
-async function releases() {
-  return (await github(`${REPOSITORY}/releases?per_page=100`))
-    .filter(release => !release.draft && /^v\d+\.\d+\.\d+$/.test(release.tag_name))
-    .map(release => ({
-      version: release.tag_name,
-      prerelease: release.prerelease,
-      published: Date.parse(release.published_at),
-    }))
-    .sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
-}
-const recent = async since => choose(await releases(), since, 'kitty');
-
-async function main(version, out = path.join(__dirname, '../kitty')) {
-  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'kitty')[0].version;
-  const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/kitty/`;
-  const source = `${raw}options/definition.py`;
-  const [definition, utils, loader] = await Promise.all(
-    [source, `${raw}options/utils.py`, `${raw}conf/utils.py`].map(download),
-  );
-  const schema = await convert(definition, utils, loader);
-  const count = Object.keys(schema.properties).length;
-  if (count < 200 || !['font_size', 'foreground', 'map', 'env', 'include'].every(key => schema.properties[key])) {
-    throw new Error(`Incomplete definition.py parse: ${count} options`);
-  }
-  emit(out, {
-    schemas: { config: schema },
-    license: await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/LICENSE`),
-    version,
-    source,
   });
-  console.log(`kitty ${version}: ${count} options`);
 }
-module.exports = { convert, main, recent };
-if (require.main === module) main(process.argv[2]);
+
+const generator = defineGenerator({
+  app: 'kitty',
+  repository: REPOSITORY,
+  // Releases, newest version first. The `nightly` release is no version.
+  versions: githubReleases(REPOSITORY, {
+    versioning: numeric,
+    filter: release => /^v\d+\.\d+\.\d+$/.test(release.tag_name),
+  }),
+  sources: {
+    definition: 'kitty/options/definition.py',
+    utils: 'kitty/options/utils.py',
+    loader: 'kitty/conf/utils.py',
+  },
+  convert: async ({ definition, utils, loader }) => ({ schemas: { config: await convert(definition, utils, loader) } }),
+  expect: { config: { keys: 200, has: ['font_size', 'foreground', 'map', 'env', 'include'] } },
+  license: 'LICENSE',
+  source: 'definition',
+});
+
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);
