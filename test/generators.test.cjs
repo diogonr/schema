@@ -611,8 +611,8 @@ definition.add_deprecation('deprecated_send_text', 'send_text')
   assert.equal(properties.send_text.deprecated, true);
 });
 
-test('rabbitmq: maps cuttlefish keys and placeholders', () => {
-  const out = require('../generate/rabbitmq.cjs').convert(
+test('rabbitmq: maps cuttlefish keys and placeholders', async () => {
+  const out = await require('../generate/rabbitmq.cjs').convert(
     new Map([
       [
         'a.schema',

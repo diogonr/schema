@@ -2,15 +2,14 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { parse, matches } = require('../lib/source.cjs');
 
 const REPOSITORY = 'rabbitmq/rabbitmq-server';
 const FILES = /^deps\/[^/]+\/priv\/schema\/[^/]+\.(schema|partial)$/;
 
-// Just enough of Erlang's term syntax for mappings. The groups: 1 a `% comment`, 2 a "string", 3 a 'quoted atom',
-// 4 punctuation (`<<`, `>>`, braces, brackets and commas), 5 a bare word or number. Comments are matched with literals,
-// so neither is read inside the other.
-const TOKEN = /\s+|(%[^\n]*)|("(?:\\[\s\S]|[^"\\])*")|('(?:\\[\s\S]|[^'\\])*')|(<<|>>|[{}[\],])|([^\s{}[\],"'%<>]+)/y;
-// `\n`, or a character code in octal.
+// Erlang terms, read from the syntax tree. A tuple is { tuple }, a list an array, a "string" { string }, a binary
+// `<<"text">>` its string, an atom its name and a number a number.
+// `\n`, or a character code in octal: string and quoted atom tokens keep their escapes.
 const ESCAPE = /\\(\d{1,3}|[\s\S])/g;
 
 const unquote = text =>
@@ -19,35 +18,47 @@ const unquote = text =>
     return { n: '\n', t: '\t' }[c] ?? c;
   });
 
-// The term that starts at `at`: a tuple is { tuple }, a list an array and a "string" { string }.
-function read(text, at) {
-  // The next token that is not a space or a comment.
-  const next = () => {
-    for (;;) {
-      TOKEN.lastIndex = at;
-      const match = TOKEN.exec(text);
-      if (!match) throw new Error(`Cannot read term: ${text.slice(at, at + 60)}`);
-      at = TOKEN.lastIndex;
-      if (match[2] || match[3] || match[4] || match[5]) return match;
+// `1_000`, `1.5e3` or `16#ff`.
+function number(text) {
+  const [digits, base] = text.replaceAll('_', '').split('#').reverse();
+  return base ? Number.parseInt(digits, Number(base)) : Number(digits);
+}
+
+// The terms inside a tuple, list or binary; comments between them are not terms.
+const items = node => node.namedChildren.filter(child => child.type !== 'comment').map(term);
+
+function term(node) {
+  switch (node.type) {
+    case 'tuple':
+      return { tuple: items(node) };
+    case 'list':
+      return items(node);
+    case 'string':
+      return { string: unquote(node.text) };
+    // Adjacent strings, `"a" "b"`, are one.
+    case 'concatables':
+      return {
+        string: items(node)
+          .map(part => part.string)
+          .join(''),
+      };
+    case 'atom':
+      return node.text.startsWith("'") ? unquote(node.text) : node.text;
+    case 'integer':
+    case 'float':
+      return number(node.text);
+    case 'unary_op_expr': {
+      const [operator, operand] = node.children;
+      if (operator.type === '-' && ['integer', 'float'].includes(operand.type)) return -term(operand);
+      break;
     }
-  };
-  const term = ([, , string, quoted, punctuation, word]) => {
-    if (string) return { string: unquote(string) };
-    if (quoted) return unquote(quoted);
-    if (word) return /^-?\d+(\.\d+)?$/.test(word) ? Number(word) : word;
-    if (punctuation === '<<') {
-      // A binary, `<<"text">>`, reads as its string.
-      const inner = term(next());
-      next();
-      return inner;
+    case 'binary': {
+      const [element] = node.namedChildren;
+      if (node.namedChildCount === 1) return term(element.childForFieldName('element'));
+      break;
     }
-    if (punctuation !== '{' && punctuation !== '[') throw new Error(`Unexpected ${punctuation}`);
-    const close = punctuation === '{' ? '}' : ']',
-      items = [];
-    for (let token = next(); token[4] !== close; token = next()) if (token[4] !== ',') items.push(term(token));
-    return punctuation === '{' ? { tuple: items } : items;
-  };
-  return term(next());
+  }
+  throw new Error(`Cannot read term: ${node.text.slice(0, 60)}`);
 }
 
 // The `%` lines that end a text.
@@ -75,11 +86,11 @@ function comment(before) {
     .trim();
 }
 
-// The start of `{mapping, …}` or `{include_partial, …}`.
-const DECLARATION = /^\s*\{\s*(mapping|include_partial)\s*,/gm;
+// The file's `{mapping, …}` and `{include_partial, …}` forms.
+const DECLARATION = '(source_file (tuple . (atom) @kind (#match? @kind "^(mapping|include_partial)$")) @form)';
 
 // `{include_partial, Name, {partial, "x"}, [{prefix, "a"}, …]}`: the partial's mappings under the prefix.
-function included(rest, partials) {
+async function included(rest, partials) {
   const [
     {
       tuple: [, name],
@@ -95,21 +106,25 @@ function included(rest, partials) {
     const datatype = { tuple: ['datatype', { tuple: ['enum', [settings.disable_with]] }] };
     found.push({ key: settings.prefix, options: [datatype], description: '' });
   }
-  for (const mapping of mappings(partial, partials))
+  for (const mapping of await mappings(partial, partials))
     found.push({ ...mapping, key: `${settings.prefix}.${mapping.key}` });
   return found;
 }
 
 // The mappings of one file, with the partials it includes.
-function mappings(text, partials) {
+async function mappings(text, partials) {
+  const root = await parse('erlang', text);
+  if (root.hasError) {
+    const [error] = root.descendantsOfType('ERROR');
+    throw new Error(`Cannot parse cuttlefish schema at ${error?.text.slice(0, 60) ?? 'a missing token'}`);
+  }
   const found = [];
-  for (const match of text.matchAll(DECLARATION)) {
-    const start = match.index + match[0].indexOf('{');
-    const [kind, ...rest] = read(text, start).tuple;
+  for (const { form } of matches(root, DECLARATION)) {
+    const [kind, ...rest] = term(form).tuple;
     if (kind === 'mapping') {
       const [key, , options] = rest;
-      found.push({ key: key.string, options, description: comment(text.slice(0, start)) });
-    } else found.push(...included(rest, partials));
+      found.push({ key: key.string, options, description: comment(text.slice(0, form.startIndex)) });
+    } else found.push(...(await included(rest, partials)));
   }
   return found;
 }
@@ -240,7 +255,7 @@ function keyPattern(key, literals) {
   return own.length ? `^(?!(?:${own.map(escape).join('|')})$)${pattern.slice(1)}` : pattern;
 }
 
-function convert(sources) {
+async function convert(sources) {
   const partials = new Map(),
     schemas = [];
   for (const [file, text] of [...sources].sort()) {
@@ -248,7 +263,7 @@ function convert(sources) {
     else schemas.push(text);
   }
   const all = new Map();
-  for (const mapping of schemas.flatMap(text => mappings(text, partials))) {
+  for (const mapping of (await Promise.all(schemas.map(text => mappings(text, partials)))).flat()) {
     const [alias] = optionValues(mapping.options, 'alias').map(value => value.string);
     for (const key of [mapping.key, alias].filter(Boolean)) all.set(key, property(mapping));
   }
@@ -287,7 +302,7 @@ async function main(version, out = path.join(__dirname, '../rabbitmq')) {
   for (const { path: file } of tree.tree.filter(entry => FILES.test(entry.path))) {
     sources.set(file, await download(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`));
   }
-  const schema = convert(sources);
+  const schema = await convert(sources);
   const count = Object.keys(schema.properties).length,
     patterns = Object.keys(schema.patternProperties).length;
   const expected = ['listeners.tcp.default', 'default_user', 'ssl_options.verify', 'management.tcp.port'];
