@@ -321,7 +321,7 @@ async function main(version, out = path.join(__dirname, '../sysctl')) {
   try {
     commit = checkout(version, temporary);
     const { documents, others, code, provenance } = collect(temporary, version);
-    declared = read(code);
+    declared = await read(code);
     for (const file of new Set([...declared.values()].map(entry => entry.file))) provenance(file, code[file]);
     schema = convert(documents, declared, others);
   } finally {

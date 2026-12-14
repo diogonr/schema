@@ -1,7 +1,7 @@
-// Reads what git's C source does with each configuration value: `git_config_bool` and its relatives, the
-// `repo_config_get_*` lookups and the words a value is compared with. This is pattern matching, not a C parser: what it
-// cannot follow is reported as a free string or left out, never guessed.
-const { uncomment, closing, split } = require('../../lib/c.cjs');
+// Reads what git's C source does with each configuration value, from its syntax trees: `git_config_bool` and its
+// relatives, the `repo_config_get_*` lookups and the words a value is compared with. What it cannot follow is reported as
+// a free string or left out, never guessed.
+const { parse, matches, string, functions: definitions } = require('../../lib/source.cjs');
 
 // How an accessor, or a parser it is built on, reads its argument.
 const ACCESSORS = {
@@ -44,89 +44,113 @@ const GETTERS = {
 // Calls that look at a value without deciding what it may be.
 const NEUTRAL =
   /^(if|while|return|error|error_errno|die|warning|config_error_nonbool|BUG|_|N_|sizeof|free|FREE_AND_NULL)$/;
-const REJECTS = /\b(die|error)\s*\(|return\s+-1\b/;
-// Some values are only warned about, and ignored.
-const WARNS = /\bwarning\s*\(/;
+// Calls that refuse a value; `return -1` does too.
+const REJECTS = /^(die|error)$/;
 const PARSES_NUMBERS = /^(atoi|atol|strtol|strtoul|strtoll|strtoull|strtoimax|strtoumax|strtol_i|strtoul_ui)$/;
 const CONSTANTS = { INT_MAX: 2147483647, UINT_MAX: 4294967295, Z_BEST_COMPRESSION: 9 };
-const LITERAL = /^"((?:\\.|[^"\\])*)"$/;
 
-// Character literals would otherwise be taken for brackets and quotes.
-const prepare = source =>
-  uncomment(source).replace(/("(?:\\.|[^"\\\n])*")|'(?:\\[^'\n]+|[^'\\\n])'/g, (_, string) => string || "'c'");
+// The parts of an argument list, comments left out.
+const parts = node => node.namedChildren.filter(child => child.type !== 'comment');
+// The text of an argument that is one string literal.
+const literal = node => (node?.type === 'string_literal' ? string(node) : undefined);
 
-// Every function of the sources, as { file, name, parameters, body }.
-function functions(files) {
+// The calls of a body in source order, as { name, args, node, start, end }. A call through a field, `ops->parse(…)`, is
+// named by the field.
+const CALL = `
+  (call_expression function: (identifier) @name arguments: (argument_list) @arguments) @call
+  (call_expression function: (field_expression field: (field_identifier) @name) arguments: (argument_list) @arguments) @call`;
+function callsOf(body) {
+  return matches(body, CALL).map(({ name, arguments: list, call }) => ({
+    name: name.text,
+    args: parts(list),
+    node: call,
+    start: call.startIndex,
+    end: call.endIndex,
+  }));
+}
+
+// Every function of the sources, as { file, name, parameters, body, calls, ifs, identifiers, start, end }: `start` and
+// `end` bound the inside of its braces.
+async function functions(files) {
   const found = [];
-  const head = /^(?:[A-Za-z_][\w \t*]*?[ \t*\n])(\w+)\s*\(/gm;
   for (const [file, source] of Object.entries(files)) {
-    const text = prepare(source);
-    for (const match of text.matchAll(head)) {
-      const open = match.index + match[0].length - 1;
-      const end = closing(text, open);
-      const brace = end < 0 ? null : text.slice(end + 1).match(/^\s*\{/);
-      if (!brace) continue;
-      const start = end + brace[0].length;
-      const stop = closing(text, start);
-      if (stop < 0) continue;
-      const parameters = split(text.slice(open + 1, end)).map(p => p.match(/(\w+)\s*(\[\])?$/)?.[1]);
-      found.push({ file, name: match[1], parameters, body: text.slice(start + 1, stop) });
+    for (const { name, parameters, body } of definitions(await parse('c', source))) {
+      if (!name) continue;
+      found.push({
+        file,
+        name,
+        parameters,
+        body,
+        calls: callsOf(body),
+        ifs: matches(body, '(if_statement condition: (_) @condition consequence: (_) @consequence)'),
+        returns: matches(body, '(return_statement (_) @value)').map(({ value }) => value),
+        identifiers: matches(body, '(identifier) @name').map(({ name }) => name),
+        start: body.startIndex + 1,
+        end: body.endIndex - 1,
+      });
     }
   }
   return found;
 }
 
-// Calls of a body, as { name, args, index }.
-function* calls(body) {
-  for (const match of body.matchAll(/\b([A-Za-z_]\w*)\s*\(/g)) {
-    const open = match.index + match[0].length - 1;
-    const end = closing(body, open);
-    if (end > 0) yield { name: match[1], args: split(body.slice(open + 1, end)), index: match.index, end };
-  }
+// A part of a function's body, from `start` to `end`, and what lies in it.
+const scope = (fn, start = fn.start, end = fn.end) => ({ fn, start, end });
+const inside = ({ start, end }, node) => node.startIndex >= start && node.endIndex <= end;
+const callsIn = range => range.fn.calls.filter(call => call.start >= range.start && call.end <= range.end);
+// The `if` tests of a range, each as { condition, consequence }.
+const ifsIn = range => range.fn.ifs.filter(({ condition }) => inside(range, condition));
+// The innermost test in `range` that holds a node.
+const testOf = (range, node) =>
+  ifsIn(range).findLast(
+    ({ condition }) => condition.startIndex < node.startIndex && node.startIndex < condition.endIndex - 1,
+  );
+
+// The token before a node, as the source has it.
+function before(node) {
+  while (node && !node.previousSibling) node = node.parent;
+  let previous = node?.previousSibling;
+  while (previous?.childCount) previous = previous.lastChild;
+  return previous;
+}
+const negated = node => before(node)?.type === '!';
+// `strcmp(…) == 0` or `!= 0`: the operator.
+function comparedWithZero(node) {
+  const parent = node.parent;
+  if (parent?.type !== 'binary_expression' || parent.childForFieldName('left').id !== node.id) return;
+  const operator = parent.childForFieldName('operator').text;
+  return /^[!=]=$/.test(operator) && parent.childForFieldName('right').text === '0' ? operator : undefined;
 }
 
-// The statement that starts at `from`: a block, or everything to the next semicolon.
-function statement(body, from) {
-  const start = from + body.slice(from).match(/^\s*/)[0].length;
-  if (body[start] === '{') return body.slice(start, closing(body, start) + 1 || body.length);
-  for (let i = start; i < body.length; i++) {
-    if (body[i] === '"') for (i++; i < body.length && body[i] !== '"'; i++) body[i] === '\\' && i++;
-    else if (body[i] === '(' || body[i] === '{') i = closing(body, i) < 0 ? body.length : closing(body, i);
-    else if (body[i] === ';') return body.slice(start, i + 1);
-  }
-  return body.slice(start);
-}
+// Whether a range refuses what reaches it: it calls die() or error(), or returns -1.
+const rejects = range =>
+  callsIn(range).some(call => REJECTS.test(call.name)) ||
+  range.fn.returns.some(value => inside(range, value) && value.text.replace(/\s+/g, '') === '-1');
+const warns = range => callsIn(range).some(call => call.name === 'warning');
+// The part of a test's consequence that lies in a range.
+const consequenceIn = (range, { consequence }) =>
+  scope(range.fn, consequence.startIndex, Math.min(consequence.endIndex, range.end));
 
-// The `if` conditions of a body, as { from, open, close }.
-function conditions(body) {
-  return [...body.matchAll(/\bif\s*\(/g)].map(match => {
-    const open = match.index + match[0].length - 1;
-    return { open, close: closing(body, open) };
-  });
-}
-
-// What runs when the test at `index` matches: the statement the `if` guards, or, where the test leaves the function on a
+// What runs when the test of a call matches: the statement the `if` guards, or, where the test leaves the function on a
 // mismatch, everything after it.
-function guarded(body, index, matches) {
-  const condition = conditions(body).findLast(c => c.open < index && index < c.close);
-  if (!condition) return body.slice(index);
-  const negated = /!\s*$/.test(body.slice(0, index));
-  const zero = body.slice(index).match(/^\w+\s*\([^()]*\)\s*(==|!=)\s*0/)?.[1];
+function guarded(fn, call, matches) {
+  const test = testOf(scope(fn), call.node);
+  if (!test) return scope(fn, call.start);
+  const zero = comparedWithZero(call.node);
   // `strcmp` is zero on a match, `skip_prefix` is not.
-  const positive = matches === 'zero' ? (zero ? zero === '==' : negated) : !negated;
-  const then = statement(body, condition.close + 1);
-  return positive
-    ? then
-    : body.slice(condition.close + 1 + body.slice(condition.close + 1).indexOf(then) + then.length);
+  const positive = matches === 'zero' ? (zero ? zero === '==' : negated(call.node)) : !negated(call.node);
+  const then = test.consequence;
+  return positive ? scope(fn, then.startIndex, then.endIndex) : scope(fn, then.endIndex);
 }
 
-// Whether the test at `index` only rejects its word, as for a value that was removed.
-function refused(body, index) {
-  const condition = conditions(body).findLast(c => c.open < index && index < c.close);
+// Whether the test of a call only rejects its word, as for a value that was removed.
+function refused(range, call) {
+  const test = testOf(range, call.node);
   // `if (strcmp(…)) die()` rejects the others instead.
-  const zero = body.slice(index).match(/^\w+\s*\([^()]*\)\s*==\s*0/);
-  if (!condition || !(zero || /!\s*$/.test(body.slice(0, index)))) return false;
-  return /^\{?\s*(die|error)\s*\(/.test(statement(body, condition.close + 1));
+  if (!test || !(comparedWithZero(call.node) === '==' || negated(call.node))) return false;
+  const then = test.consequence;
+  const first = then.type === 'compound_statement' ? parts(then)[0] : then;
+  const called = first?.type === 'expression_statement' && first.namedChild(0);
+  return called?.type === 'call_expression' && REJECTS.test(called.childForFieldName('function').text);
 }
 
 const empty = () => ({ types: new Set(), values: new Set(), open: false, rejects: false, warns: false });
@@ -146,26 +170,83 @@ function merge(into, other) {
   return into;
 }
 
+// The value of a bound: a number, or a constant's name.
+function bound(node, constants) {
+  const text = node.text.replace(/\s+/g, '');
+  if (/^-?\d+$/.test(text)) return Number(text);
+  return node.type === 'identifier' ? constants[text] : undefined;
+}
+// Whether a node is the last of a parenthesized list: `level == -1)`.
+function closesParenthesis(node) {
+  while (node && !node.nextSibling) node = node.parent;
+  return node?.nextSibling?.type === ')';
+}
+// The comparisons of a test, each as { name, operator, bound }: `level > 9`, `*level > 9`.
+const comparisons = node =>
+  matches(node, '(binary_expression left: (_) @left operator: _ @operator right: (_) @bound)').flatMap(found => {
+    const name = dereferenced(found.left);
+    return name.type === 'identifier' ? [{ ...found, name }] : [];
+  });
+
 // The range a number must be in, from the tests that reject it.
-function range(scope, name, constants) {
+function range(within, name, constants) {
   const out = {};
-  for (const { open, close } of conditions(scope)) {
-    if (!REJECTS.test(statement(scope, close + 1))) continue;
-    const test = new RegExp(`(?<![\\w.>])${name}\\s*(<=|>=|<|>)\\s*(-?\\w+)`, 'g');
-    for (const [, operator, bound] of scope.slice(open, close).matchAll(test)) {
-      const number = /^-?\d+$/.test(bound) ? Number(bound) : constants[bound];
+  for (const test of ifsIn(within)) {
+    if (!rejects(consequenceIn(within, test))) continue;
+    for (const { name: compared, operator, bound: limit } of comparisons(test.condition)) {
+      if (compared.text !== name || !/^[<>]=?$/.test(operator.text)) continue;
+      const number = bound(limit, constants);
       // The limits of the C type are no information.
       if (number === undefined || Math.abs(number) >= CONSTANTS.INT_MAX) continue;
-      if (operator === '<') out.minimum = number;
-      if (operator === '<=') out.minimum = number + 1;
-      if (operator === '>') out.maximum = number;
-      if (operator === '>=') out.maximum = number - 1;
+      if (operator.text === '<') out.minimum = number;
+      if (operator.text === '<=') out.minimum = number + 1;
+      if (operator.text === '>') out.maximum = number;
+      if (operator.text === '>=') out.maximum = number - 1;
     }
   }
   // `-1` often stands for the default, and is let through before the range is tested.
-  const special = scope.match(new RegExp(`\\b${name}\\s*==\\s*(-\\d+)\\)`));
-  if (special && out.minimum !== undefined) out.minimum = Math.min(out.minimum, Number(special[1]));
+  const special = matches(
+    within.fn.body,
+    '(binary_expression left: (identifier) @name operator: "==" right: (_) @bound) @comparison',
+  )
+    .filter(found => inside(within, found.comparison) && found.name.text === name)
+    .find(found => /^-\d+$/.test(found.bound.text.replace(/\s+/g, '')) && closesParenthesis(found.comparison));
+  if (special && out.minimum !== undefined)
+    out.minimum = Math.min(out.minimum, Number(special.bound.text.replace(/\s+/g, '')));
   return out;
+}
+
+// `*pointer` as `pointer`.
+const dereferenced = node =>
+  node.type === 'pointer_expression' && node.childForFieldName('operator').text === '*'
+    ? node.childForFieldName('argument')
+    : node;
+
+// The variable a call's result is stored in: `level = git_config_int(…)`, `opts->level = …` or `int level = …`.
+function storedIn(node) {
+  const parent = node.parent;
+  if (parent?.type === 'assignment_expression' && parent.childForFieldName('right').id === node.id) {
+    const left = dereferenced(parent.childForFieldName('left'));
+    if (left.type === 'identifier') return left.text;
+    if (left.type === 'field_expression') return left.childForFieldName('field').text;
+  }
+  if (parent?.type === 'init_declarator') return declaredName(parent.childForFieldName('declarator'));
+}
+function declaredName(node) {
+  while (node && node.type !== 'identifier') node = node.childForFieldName('declarator');
+  return node?.text;
+}
+
+// Whether an argument is the variable `name`, a cast of it included.
+function is(argument, name) {
+  const value = argument.type === 'cast_expression' ? argument.childForFieldName('value') : argument;
+  return value?.type === 'identifier' && value.text === name;
+}
+// Whether a use of a variable only tests whether it is set: `!value`, `value && …`, `if (value`.
+function tests(node) {
+  const previous = before(node);
+  if (['!', '&&', '||'].includes(previous?.type)) return true;
+  return previous?.type === '(' && previous.parent.parent?.type === 'if_statement';
 }
 
 function analyzer(all, constants) {
@@ -176,46 +257,44 @@ function analyzer(all, constants) {
     return named.find(fn => fn.file === file) || (named.length === 1 ? named[0] : undefined);
   };
 
-  // What `scope` does with the variable `name`.
-  function analyze(scope, name, file, depth = 0) {
+  // What `within` does with the variable `name`.
+  function analyze(within, name, file, depth = 0) {
     const out = empty();
-    const is = argument => argument.replace(/^\([^)]*\)\s*/, '') === name;
     let uses = 0,
       known = 0,
       stored = false;
-    for (const call of calls(scope)) {
-      const at = call.args.findIndex(is);
+    for (const call of callsIn(within)) {
+      const at = call.args.findIndex(argument => is(argument, name));
       if (at < 0) continue;
-      if (!/^(if|while)$/.test(call.name)) known++;
+      known++;
       if (/^str(case)?cmp$/.test(call.name)) {
-        const value = call.args[1 - at]?.match(LITERAL)?.[1];
+        const value = literal(call.args[1 - at]);
         if (value === undefined) out.open = true;
-        else if (!refused(scope, call.index)) out.values.add(value);
+        else if (!refused(within, call)) out.values.add(value);
       } else if (ACCESSORS[call.name]) {
         stored ||= ACCESSORS[call.name].includes('text');
         for (const type of ACCESSORS[call.name]) out.types.add(type);
-        const result = scope.slice(0, call.index).match(/(\w+)\s*=\s*$/)?.[1];
-        if (result) Object.assign(out, range(scope, result, constants));
+        const result = storedIn(call.node);
+        if (result) Object.assign(out, range(within, result, constants));
       } else if (PARSES_NUMBERS.test(call.name)) {
         out.types.add('integer');
         out.open = true;
       } else if (!NEUTRAL.test(call.name)) {
         const callee = depth < 3 ? find(call.name, file) : undefined;
         const parameter = callee?.parameters[at];
-        if (parameter) merge(out, analyze(callee.body, parameter, callee.file, depth + 1));
+        if (parameter) merge(out, analyze(scope(callee), parameter, callee.file, depth + 1));
         else out.open = true;
       }
     }
     // Any other use, such as an assignment or a look at its characters, can take values that are not listed.
-    for (const match of scope
-      .replace(/"(?:\\.|[^"\\])*"/g, '""')
-      .matchAll(new RegExp(`(?<![\\w.>&])${name}\\b`, 'g'))) {
-      const before = scope.slice(0, match.index);
-      if (!/(!\s*|&&\s*|\|\|\s*|\bif\s*\(\s*)$/.test(before)) uses++;
+    for (const use of within.fn.identifiers) {
+      if (use.text !== name || !inside(within, use) || tests(use)) continue;
+      if (use.parent?.type === 'pointer_expression' && use.parent.childForFieldName('operator').text === '&') continue;
+      uses++;
     }
     if (uses > known || (out.values.size && stored)) out.open = true;
-    if (REJECTS.test(scope) || out.types.has('boolean')) out.rejects = true;
-    if (WARNS.test(scope)) out.warns = true;
+    if (rejects(within) || out.types.has('boolean')) out.rejects = true;
+    if (warns(within)) out.warns = true;
     return out;
   }
   return analyze;
@@ -225,20 +304,67 @@ function analyzer(all, constants) {
 const canonical = key => key.toLowerCase().replace(/%[\d.*]*s/g, '*');
 const KEY = /^[a-z][a-z0-9-]*(\.([\w*-]+|%[\d.*]*s))+$/i;
 
-// `#define NAME 4` of all sources.
-function defines(files) {
+// `#define NAME 4` and `#define NAME (-1)` of all sources: the first of a name.
+async function defines(files) {
   const found = { ...CONSTANTS };
   for (const source of Object.values(files)) {
-    for (const [, name, value] of source.matchAll(/^#\s*define\s+(\w+)\s+\(?(-?\d+)\)?\s*$/gm)) found[name] ??= +value;
+    for (const { name, body } of matches(
+      await parse('c', source),
+      '(preproc_def name: (identifier) @name value: (preproc_arg) @body)',
+    )) {
+      if (Object.hasOwn(found, name.text)) continue;
+      const root = await parse('c', `int _ = ${body.text};`);
+      let value = matches(root, '(init_declarator value: (_) @value)')[0]?.value;
+      if (value?.type === 'parenthesized_expression' && value.namedChildCount === 1) value = value.namedChild(0);
+      const text = value?.text.replace(/\s+/g, '');
+      if (/^-?\d+$/.test(text ?? '')) found[name.text] = Number(text);
+      root.tree.delete();
+    }
   }
   return found;
 }
 
+// The variable an argument names, `&name` as `name`.
+const variableOf = node => (node?.type === 'pointer_expression' ? node.childForFieldName('argument') : node)?.text;
+
+// `x = "a.b"`, `x = xstrfmt("a.%s.b", …)`, `.x = "a.b"`: the strings variables are given, as { variable, text, start }.
+const STRING = `
+  (assignment_expression left: (_) @variable operator: "=" right: (_) @value)
+  (init_declarator declarator: (_) @variable value: (_) @value)
+  (initializer_pair designator: (field_designator (field_identifier) @variable) value: (_) @value)`;
+function strings(fn) {
+  const found = [];
+  for (const { variable, value } of matches(fn.body, STRING)) {
+    let text = literal(value);
+    if (value.type === 'call_expression' && value.childForFieldName('function').text === 'xstrfmt') {
+      text = literal(parts(value.childForFieldName('arguments'))[0]);
+    }
+    if (text === undefined || /["\n]/.test(text)) continue;
+    let name = variable;
+    if (name.type === 'field_expression') name = name.childForFieldName('field');
+    else if (!/identifier$/.test(name.type)) name = { text: declaredName(name), startIndex: name.startIndex };
+    if (name.text) found.push({ variable: name.text, text, start: name.startIndex });
+  }
+  return found;
+}
+
+// Whether a call is the test of `!name && …`, which a key without a subsection passes.
+function withoutSubsection(node) {
+  if (node.parent?.type === 'unary_expression') node = node.parent;
+  const parent = node.parent;
+  if (parent?.type !== 'binary_expression' || parent.childForFieldName('operator').text !== '&&') return false;
+  if (parent.childForFieldName('right').id !== node.id) return false;
+  let left = parent.childForFieldName('left');
+  while (left.type === 'binary_expression' && left.childForFieldName('operator').text === '&&')
+    left = left.childForFieldName('right');
+  return left.type === 'unary_expression' && left.text.replace(/\s+/g, '') === '!name';
+}
+
 // `files` maps a path to its source. Returns canonical key → what is done with its value, and in which files; `a.b.*`
 // stands for every name under `a.b`.
-function read(files) {
-  const all = functions(files);
-  const constants = defines(files);
+async function read(files) {
+  const all = await functions(files);
+  const constants = await defines(files);
   const analyze = analyzer(all, constants);
   const found = new Map();
   const add = (key, evidence, file) => {
@@ -250,85 +376,84 @@ function read(files) {
 
   // The variables of each function that hold a part of a key: from where, and what comes before it.
   const prefixes = new Map(all.map(fn => [fn, []]));
-  for (const [fn, parts] of prefixes) {
-    for (const { name, args, index } of calls(fn.body)) {
-      const literal = args[1]?.match(LITERAL)?.[1];
-      if (name === 'parse_config_key' && literal && args.length === 5) {
-        parts.push({ variable: args[4].replace(/^&/, ''), prefix: `${literal}.*.`, index });
-      } else if (name === 'skip_prefix' && literal?.endsWith('.')) {
-        parts.push({ variable: args[2].replace(/^&/, ''), prefix: literal, index });
+  for (const [fn, held] of prefixes) {
+    for (const { name, args, start } of fn.calls) {
+      const prefix = literal(args[1]);
+      if (name === 'parse_config_key' && prefix && args.length === 5) {
+        held.push({ variable: variableOf(args[4]), prefix: `${prefix}.*.`, start });
+      } else if (name === 'skip_prefix' && prefix?.endsWith('.') && args[2]) {
+        held.push({ variable: variableOf(args[2]), prefix, start });
       }
     }
   }
-  const prefixAt = (parts, variable, index) => parts.findLast(p => p.variable === variable && p.index < index)?.prefix;
+  const prefixAt = (held, variable, start) => held.findLast(p => p.variable === variable && p.start < start)?.prefix;
   // Some pass the rest of a key on.
-  for (const [fn, parts] of prefixes) {
-    for (const { name, args, index } of calls(fn.body)) {
-      const at = args.findIndex(argument => prefixAt(parts, argument, index));
+  for (const [fn, held] of prefixes) {
+    for (const { name, args, start } of fn.calls) {
+      const at = args.findIndex(argument => prefixAt(held, argument.text, start));
       const callee = at < 0 ? undefined : all.find(other => other.name === name && other.file === fn.file);
       if (callee?.parameters[at]) {
-        const prefix = prefixAt(parts, args[at], index);
-        prefixes.get(callee).push({ variable: callee.parameters[at], prefix, index: -1 });
+        const prefix = prefixAt(held, args[at].text, start);
+        prefixes.get(callee).push({ variable: callee.parameters[at], prefix, start: -1 });
       }
     }
   }
 
   for (const fn of all) {
-    const { body, file } = fn;
+    const { file } = fn;
     const value = fn.parameters.find(p => p === 'value' || p === 'v' || p === 'val');
-    const parts = prefixes.get(fn);
+    const held = prefixes.get(fn);
     // The variables that hold a whole key. One may be used for several in turn.
-    const strings = [];
-    for (const match of body.matchAll(/\b(\w+)\s*=\s*(?:xstrfmt\(\s*)?"([^"\n]*)"/g)) {
-      strings.push({ variable: match[1], text: match[2], index: match.index });
+    const named = strings(fn);
+    for (const { name, args, start } of fn.calls) {
+      const text = literal(args[1]);
+      if (name === 'strbuf_addf' && text) named.push({ variable: `${variableOf(args[0])}.buf`, text, start });
     }
-    for (const { name, args, index } of calls(body)) {
-      const literal = args[1]?.match(LITERAL)?.[1];
-      if (name === 'strbuf_addf' && literal) {
-        strings.push({ variable: `${args[0].replace(/^&/, '')}.buf`, text: literal, index });
-      }
-    }
-    strings.sort((a, b) => a.index - b.index);
-    const literalOf = (argument, index) =>
-      argument?.match(LITERAL)?.[1] ?? strings.findLast(s => s.variable === argument && s.index < index)?.text;
+    named.sort((a, b) => a.start - b.start);
+    const literalOf = (argument, start) =>
+      literal(argument) ?? named.findLast(s => s.variable === argument?.text && s.start < start)?.text;
 
     const compared = new Set();
-    for (const { name, args, index } of calls(body)) {
+    for (const call of fn.calls) {
+      const { name, args, start } = call;
       const getter = name.match(/^(?:repo_config_get|git_config_get|git_configset_get|repo_cfg)(?:_(\w+))?$/);
       if (getter) {
-        const at = args.findIndex(argument => KEY.test(literalOf(argument, index) || ''));
+        const at = args.findIndex(argument => KEY.test(literalOf(argument, start) || ''));
         const types = GETTERS[getter[1] || 'value'];
         if (at < 0 || !types) continue;
         const evidence = { ...empty(), types: new Set(types) };
-        const result = args[at + 1]?.replace(/^&/, '');
+        const result = args[at + 1] && variableOf(args[at + 1]);
         // A looked-up string or raw value is often read further on.
         if (/^(value|string|string_tmp)$/.test(getter[1] || 'value') && /^\w+$/.test(result || '')) {
-          const scope = guarded(body, index, 'zero');
-          const further = analyze(scope.length > 2 ? scope : body.slice(index), result, file);
+          const then = guarded(fn, call, 'zero');
+          const further = analyze(then.end - then.start > 2 ? then : scope(fn, start), result, file);
           if (further.types.size || further.values.size) merge(evidence, further);
         } else if (result && /integer|unsigned/.test(types.join())) {
-          Object.assign(evidence, range(body.slice(index), result.replace(/.*(->|\.)/, ''), constants));
+          const field =
+            args[at + 1].type === 'pointer_expression' ? args[at + 1].childForFieldName('argument') : args[at + 1];
+          const variable = field.type === 'field_expression' ? field.childForFieldName('field').text : field.text;
+          Object.assign(evidence, range(scope(fn, start), variable, constants));
         }
-        add(literalOf(args[at], index), evidence, file);
+        add(literalOf(args[at], start), evidence, file);
       } else if (/^str(case)?cmp$/.test(name) && value) {
-        const side = args.findIndex(argument => LITERAL.test(argument));
+        const side = args.findIndex(argument => literal(argument) !== undefined);
         if (side < 0) continue;
-        const literal = args[side].match(LITERAL)[1];
-        const variable = args[1 - side];
-        const prefix = prefixAt(parts, variable, index);
-        let key = prefix ? prefix + literal : KEY.test(literal) && literal;
+        const word = literal(args[side]);
+        const variable = args[1 - side]?.text;
+        const prefix = prefixAt(held, variable, start);
+        let key = prefix ? prefix + word : KEY.test(word) && word;
         if (!key || variable === value) continue;
         if (prefix) compared.add(prefix);
         // `!name && …` is the key without a subsection.
-        if (/!name\s*&&\s*!?\s*$/.test(body.slice(0, index))) key = key.replace('.*.', '.');
-        add(key, analyze(guarded(body, index, 'zero'), value, file), file);
+        if (withoutSubsection(call.node)) key = key.replace('.*.', '.');
+        add(key, analyze(guarded(fn, call, 'zero'), value, file), file);
       }
     }
     // A prefix whose rest is not compared with names: every name under it is read alike.
-    for (const { name, args, index } of calls(body)) {
-      const prefix = args[1]?.match(LITERAL)?.[1];
-      if (!value || name !== 'skip_prefix' || !prefix?.endsWith('.') || compared.has(prefix)) continue;
-      const evidence = analyze(guarded(body, index, 'nonzero'), value, file);
+    for (const call of fn.calls) {
+      const prefix = literal(call.args[1]);
+      if (!value || call.name !== 'skip_prefix' || !prefix?.endsWith('.') || compared.has(prefix)) continue;
+      const evidence = analyze(guarded(fn, call, 'nonzero'), value, file);
       if (evidence.types.size || evidence.values.size || evidence.open) add(`${prefix}*`, evidence, file);
     }
   }

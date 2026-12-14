@@ -2,6 +2,7 @@
 // pg_service.conf, read by libpq (fe-connect.c). Names and options come from the parsers, texts from the manual.
 // biome-ignore-all lint/suspicious/noThenProperty: `then` is a keyword of JSON Schema.
 const { DIALECT } = require('../../lib/schema.cjs');
+const { parse, matches, match, string, functions, firstBranches } = require('../../lib/source.cjs');
 
 // Markup that holds no running text.
 const UNREAD = /<!--[\s\S]*?-->|<(indexterm|footnote)\b[\s\S]*?<\/\1>/g;
@@ -69,8 +70,9 @@ const DIRECTIVES = { include: 'file', include_if_exists: 'file', include_dir: 'd
 
 // The records that stand for include directives, which releases from 16 have.
 function includes(hba, texts) {
+  const words = new Set(matches(hba.root, COMPARISON).map(found => string(found.word)));
   return Object.entries(DIRECTIVES)
-    .filter(([name]) => hba.includes(`"${name}") == 0`))
+    .filter(([name]) => words.has(name))
     .map(([name, field]) => ({
       type: 'object',
       additionalProperties: false,
@@ -88,43 +90,99 @@ const lines = (record, directives) => ({
   items: directives.length ? { anyOf: [record, ...directives] } : record,
 });
 
-// `strcmp(token->string, "gss") == 0)` and, lines later, `parsedline->auth_method = uaGSS;`.
-const METHOD = /strcmp\(token->string, "([\w-]+)"\) == 0\)(?:(?!strcmp\()[\s\S])*?auth_method = (ua\w+);/g;
-const CONNECTION_TYPE = /strcmp\(token->string, "((?:local|host)\w*)"\) == 0/g;
-// A connection type that a method cannot have; the body tells an error from a rewrite of the method.
-const COMBINATION =
-  /if \(parsedline->conntype (==|!=) (ct\w+) &&\s*parsedline->auth_method == (ua\w+)\)\s*\{\s*ereport/g;
+// `strcmp(subject, "word") == 0`, as the condition of an `if` or a part of one.
+const COMPARISON = `(binary_expression
+  left: (call_expression
+    function: (identifier) @function (#eq? @function "strcmp")
+    arguments: (argument_list . (_) @subject . (string_literal) @word .))
+  operator: "=="
+  right: (number_literal) @zero (#eq? @zero "0"))`;
+// `if (strcmp(token->string, "gss") == 0) parsedline->auth_method = uaGSS;`: the word, then the symbol of the method.
+const METHOD = `(if_statement
+  condition: (parenthesized_expression ${COMPARISON})
+  consequence: (_) @then)`;
+const ASSIGNS_METHOD = `(assignment_expression
+  left: (field_expression field: (field_identifier) @field (#eq? @field "auth_method"))
+  right: (identifier) @symbol)`;
+// `if (parsedline->conntype != ctLocal && parsedline->auth_method == uaPeer) { ereport(…); … }`: a connection type
+// that a method cannot have; the body tells an error from a rewrite of the method.
+const COMBINATION = `(if_statement
+  condition: (parenthesized_expression (binary_expression
+    left: (binary_expression
+      left: (field_expression field: (field_identifier) @kind (#eq? @kind "conntype"))
+      operator: _ @operator
+      right: (identifier) @connection)
+    operator: "&&"
+    right: (binary_expression
+      left: (field_expression field: (field_identifier) @method (#eq? @method "auth_method"))
+      operator: "=="
+      right: (identifier) @symbol)))
+  consequence: (compound_statement . (expression_statement (call_expression
+    function: (identifier) @report (#eq? @report "ereport")))))`;
 const CONNECTIONS = { ctLocal: 'local', ctHostSSL: 'hostssl' };
-// The start of the branch of one option.
-const OPTION = /if \(strn?cmp\(name, "([\w.]+)"/g;
-// Methods that a branch allows.
-const ALLOWED = /(?:REQUIRE_AUTH_OPTION\(|auth_method != )(ua\w+)/g;
+// `if (strcmp(name, "map") == 0)` or `strncmp(name, "validator.", …)`: the start of the branch of one option.
+const OPTION = `(if_statement
+  condition: (parenthesized_expression (binary_expression left: (call_expression
+    function: (identifier) @function (#match? @function "^strn?cmp$")
+    arguments: (argument_list . (identifier) @subject (#eq? @subject "name") . (string_literal) @name))))
+  consequence: (_) @then) @branch`;
+// What a branch says about the methods and connections that may have its option, and about its value.
+const OPTION_FACTS = `
+  (call_expression function: (identifier) @require (#eq? @require "REQUIRE_AUTH_OPTION")
+    arguments: (argument_list . (identifier) @allowed))
+  (binary_expression
+    left: (field_expression field: (field_identifier) @field (#eq? @field "auth_method"))
+    operator: "!="
+    right: (identifier) @allowed)
+  (binary_expression
+    left: (field_expression field: (field_identifier) @field (#eq? @field "conntype"))
+    operator: "!="
+    right: (identifier) @connection (#eq? @connection "ctHostSSL"))
+  (call_expression function: (identifier) @compare (#eq? @compare "strcmp")
+    arguments: (argument_list . (identifier) @value (#eq? @value "val") . (string_literal) @word))
+  (call_expression function: (identifier) @atoi (#eq? @atoi "atoi")
+    arguments: (argument_list . (identifier) @number (#eq? @number "val") .))`;
+// `MANDATORY_AUTH_ARG(parsedline->ldapserver, "ldapserver", "ldap")`: an option a method needs.
+const MANDATORY = `(call_expression function: (identifier) @macro (#eq? @macro "MANDATORY_AUTH_ARG")
+  arguments: (argument_list (_) . (string_literal) @name . (string_literal) @method .))`;
 
 // The body of a function of the source.
-function body(source, name) {
-  const found = source.match(new RegExp(`^${name}\\([\\s\\S]*?^\\}`, 'm'))?.[0];
+function body(root, name) {
+  const found = functions(root).find(fn => fn.name === name)?.body;
   if (!found) throw new Error(`No ${name}()`);
   return found;
 }
 
+// The words compared with `subject` (`token->string`) in `node`, where the test is the condition of an `if` or a part of
+// one.
+const compared = (node, subject) =>
+  matches(node, COMPARISON)
+    .filter(found => found.subject.text === subject)
+    .map(found => string(found.word));
+
 // What parse_hba_auth_opt() says about each option.
 function options(hba, methods) {
-  const source = body(hba, 'parse_hba_auth_opt');
-  const starts = [...source.matchAll(OPTION)];
-  return starts.map((match, index) => {
-    const code = source.slice(match.index, starts[index + 1]?.index);
-    const name = match[1];
-    const allowed = [...new Set([...code.matchAll(ALLOWED)].map(([, symbol]) => methods.get(symbol)))];
-    const hostssl = code.includes('conntype != ctHostSSL');
-    if (!hostssl && !allowed.length) throw new Error(`No method of option ${name}`);
-    if (allowed.includes(undefined)) throw new Error(`Unknown method of option ${name}`);
-    const values = [...new Set([...code.matchAll(/strcmp\(val, "([\w-]+)"\)/g)].map(([, value]) => value))];
+  return matches(body(hba, 'parse_hba_auth_opt'), OPTION).map(({ name: literal, branch, then }) => {
+    const name = string(literal);
+    const allowed = new Set(),
+      values = new Set();
+    let hostssl = false,
+      number = false;
+    // The test that starts the branch and what it guards, not the branches that follow it.
+    const condition = branch.childForFieldName('condition');
+    for (const found of [condition, then].flatMap(node => matches(node, OPTION_FACTS))) {
+      if (found.allowed) allowed.add(methods.get(found.allowed.text));
+      if (found.connection) hostssl = true;
+      if (found.word) values.add(string(found.word));
+      if (found.number) number = true;
+    }
+    if (!hostssl && !allowed.size) throw new Error(`No method of option ${name}`);
+    if (allowed.has(undefined)) throw new Error(`Unknown method of option ${name}`);
     let schema = { type: 'string' };
-    if (values.join() === '1') schema = { enum: ['0', '1', 0, 1] };
-    else if (values.length) schema = { type: 'string', enum: values };
-    else if (code.includes('atoi(val)'))
-      schema = { type: ['integer', 'string'], minimum: 1, maximum: 65535, pattern: '^[0-9]+$' };
-    return { name, methods: allowed, hostssl, schema };
+    if ([...values].join() === '1') schema = { enum: ['0', '1', 0, 1] };
+    else if (values.size) schema = { type: 'string', enum: [...values] };
+    else if (number) schema = { type: ['integer', 'string'], minimum: 1, maximum: 65535, pattern: '^[0-9]+$' };
+    return { name, methods: [...allowed], hostssl, schema };
   });
 }
 
@@ -132,40 +190,55 @@ function options(hba, methods) {
 const gives = name => ({ required: ['options'], properties: { options: { required: [name] } } });
 const uses = method => ({ required: ['method'], properties: { method: { const: method } } });
 
-// The options no record of that method can lack. Those required only by some builds are not.
-function requirements(hba, methods) {
-  const source = body(hba, 'parse_hba_line').replace(/^#ifn?def[\s\S]*?^#endif.*$/gm, '');
+// The options no record of that method can lack. Those required only by some builds, inside `#ifdef` or `#ifndef`,
+// are not: `conditional` tells whether a row of the file is.
+function requirements(hba, methods, conditional) {
+  const source = body(hba, 'parse_hba_line');
+  const mandatory = matches(source, MANDATORY).filter(({ macro }) => !conditional(macro.startPosition.row));
   const out = [];
   for (const method of methods.values()) {
-    const names = [...source.matchAll(/MANDATORY_AUTH_ARG\([^,]+, "(\w+)", "([\w-]+)"\)/g)]
-      .filter(match => match[2] === method)
-      .map(match => match[1]);
+    const names = mandatory.filter(found => string(found.method) === method).map(found => string(found.name));
     if (names.length)
       out.push({ if: uses(method), then: { required: ['options'], properties: { options: { required: names } } } });
   }
-  // LDAP takes one of several, or a URL that holds it.
-  const either = source.match(/requires argument \\"ldapbasedn\\"[^;]*?to be set/)?.[0];
+  // LDAP takes one of several, or a URL that holds it: the error message names them.
+  const either = matches(source, '(string_literal) @text')
+    .map(({ text }) => string(text))
+    .find(text => /requires argument "ldapbasedn".*to be set/.test(text));
   if (either) {
-    const names = [...either.match(/(?<=requires argument).*/)[0].matchAll(/\\"(\w+)\\"/g)].map(match => match[1]);
+    const names = [...either.match(/(?<=requires argument).*/)[0].matchAll(/"(\w+)"/g)].map(match => match[1]);
     const anyOf = [...names, 'ldapurl'].map(name => ({ required: [name] }));
     out.push({ if: uses('ldap'), then: { required: ['options'], properties: { options: { anyOf } } } });
   }
   return out;
 }
 
+// The rows of hba.c inside an `#ifdef` or `#ifndef`, read from the file as it is.
+async function ifdefRows(text) {
+  const rows = new Set();
+  for (const { block } of matches(await parse('c', text), '(preproc_ifdef) @block')) {
+    for (let row = block.startPosition.row; row <= block.endPosition.row; row++) rows.add(row);
+  }
+  return row => rows.has(row);
+}
+
 function hbaConf(hba, sgml) {
   const manual = section(sgml, 'auth-pg-hba-conf');
   const texts = terms(manual);
   // UserAuth symbol to the name a record writes.
-  const methods = new Map([...hba.matchAll(METHOD)].map(([, name, symbol]) => [symbol, name]));
-  const types = [...new Set([...hba.matchAll(CONNECTION_TYPE)].map(match => match[1]))];
+  const methods = new Map();
+  for (const { subject, word, then } of matches(hba.root, METHOD)) {
+    const symbol = subject.text === 'token->string' && match(then, ASSIGNS_METHOD)?.symbol.text;
+    if (symbol) methods.set(symbol, string(word));
+  }
+  const types = [...new Set(compared(hba.root, 'token->string').filter(word => /^(local|host)\w*$/.test(word)))];
   const names = [...methods.values()];
   if (!types.length || !names.length) throw new Error('No connection types or methods in hba.c');
 
   const all = terms(sgml);
   all.set('clientcert', paragraph(manual, /method-independent authentication option <literal>clientcert/));
   all.set('clientname', paragraph(manual, /<literal>clientname<\/literal> option/));
-  const given = options(hba, methods);
+  const given = options(hba.root, methods);
   const properties = {};
   const patternProperties = {};
   const rules = [
@@ -178,10 +251,11 @@ function hbaConf(hba, sgml) {
       then: { required: ['address'] },
     },
   ];
-  for (const [, operator, connection, symbol] of hba.matchAll(COMBINATION)) {
+  for (const { operator, connection: identifier, symbol: method } of matches(hba.root, COMBINATION)) {
+    const [connection, symbol] = [identifier.text, method.text];
     const type = CONNECTIONS[connection];
     if (!type || !methods.has(symbol)) throw new Error(`Unknown combination: ${connection} ${symbol}`);
-    const allowed = operator === '!=' ? { const: type } : { not: { const: type } };
+    const allowed = operator.text === '!=' ? { const: type } : { not: { const: type } };
     rules.push({ if: uses(methods.get(symbol)), then: { properties: { type: allowed } } });
   }
   for (const { name, methods: allowed, hostssl, schema } of given) {
@@ -202,8 +276,9 @@ function hbaConf(hba, sgml) {
     };
     rules.push({ if: gives(name), then });
   }
-  rules.push(...requirements(hba, methods));
-  if (hba.includes('clientcert only accepts') && methods.has('uaCert')) {
+  rules.push(...requirements(hba.root, methods, hba.conditional));
+  const messages = matches(hba.root, '(string_literal) @text').map(({ text }) => string(text));
+  if (messages.some(text => text.includes('clientcert only accepts')) && methods.has('uaCert')) {
     const full = { properties: { options: { properties: { clientcert: { const: 'verify-full' } } } } };
     rules.push({ if: uses('cert'), then: full });
   }
@@ -273,45 +348,89 @@ function identConf(hba, sgml) {
   };
 }
 
-// A row of PQconninfoOptions: keyword, compiled-in default, and how many characters a dialog shows.
-const PARAMETER = /\{"(\w+)", (?:"\w+"|NULL),\s*("[^"]*"|\w+), NULL,\s*"[\w-]+", "[*D]?", (\w+)/g;
+// `PQconninfoOptions[] = { … }`: a row of each connection parameter.
+const PARAMETERS = `(init_declarator
+  declarator: (array_declarator declarator: (identifier) @name (#eq? @name "PQconninfoOptions"))
+  value: (initializer_list) @table)`;
 // The manual's entry of one keyword.
 const KEYWORD = /<varlistentry id="libpq-[^"]*"[^>]*>\s*(?=<term[^>]*>\s*<literal>(\w+)<\/literal>)/g;
 
-// The error libpq gives for a value it does not know; releases before 16 end the message with a newline.
-const REFUSAL = /invalid %s value: \\"%s\\"(?:\\n)?"\)?,\s*"(\w+)"|invalid (\w+) value: /g;
+// A call that compares or reads something: `strcmp(conn->sslmode, "disable")`, `pqParseIntParam(…, "port")`.
+const CALL = `(call_expression function: (identifier) @function arguments: (argument_list) @arguments)`;
+// The calls of `name` under `node`, each as its list of arguments.
+const calls = (node, name) =>
+  matches(node, CALL)
+    .filter(found => found.function.text === name)
+    .map(found => found.arguments.namedChildren.filter(argument => argument.type !== 'comment'));
+// The words that calls of `name` compare `subject` with.
+const words = (node, name, subject, pattern = /^[\w.]+$/) =>
+  calls(node, name)
+    .filter(([first, second]) => first?.text === subject && second?.type === 'string_literal')
+    .map(([, second]) => string(second))
+    .filter(word => pattern.test(word));
+
+// The error libpq gives for a value it does not know, `"invalid %s value: \"%s\""` with the name as the next argument;
+// releases before 16 end the message with a newline and translate it with a call, and older ones name the parameter in
+// the message.
+const REFUSAL = /^invalid %s value: "%s"\n?$/;
+const NAMED_REFUSAL = /invalid (\w+) value: /;
+
+// The argument of a call that `node` is: itself, or the call that translates it.
+function argument(node) {
+  const call = node.parent?.parent;
+  const translated = call?.type === 'call_expression' && call.parent?.type === 'argument_list';
+  return translated && node.parent.namedChildren.length === 1 ? call : node;
+}
 
 // The words libpq accepts, for the parameters it refuses any other value of.
-function words(source) {
+function enums(root) {
   const found = new Map();
-  for (const [, named, written] of source.matchAll(REFUSAL)) {
-    const name = named || written;
-    const compared = new RegExp(`strcmp\\(conn->${name}, "([\\w.-]+)"\\)`, 'g');
-    const values = [...new Set([...source.matchAll(compared)].map(match => match[1]))];
+  const names = [];
+  for (const { text } of matches(root, '(argument_list (string_literal) @text)')) {
+    if (!REFUSAL.test(string(text))) continue;
+    let next = argument(text).nextNamedSibling;
+    while (next?.type === 'comment') next = next.nextNamedSibling;
+    if (next?.type === 'string_literal' && /^\w+$/.test(string(next))) names.push(string(next));
+  }
+  for (const { text } of matches(root, '(string_literal) @text')) {
+    const named = string(text).match(NAMED_REFUSAL)?.[1];
+    if (named) names.push(named);
+  }
+  for (const name of names) {
+    const values = [...new Set(words(root, 'strcmp', `conn->${name}`, /^[\w.-]+$/))];
     if (values.length) found.set(name, values);
   }
   // Protocol versions are read by one function for both parameters, TLS versions by another, in any case.
   // Releases from 18 have them.
-  const parser = source.match(/^pqParseProtocolVersion\([\s\S]*?^\}/m)?.[0] ?? '';
-  const protocol = [...parser.matchAll(/strcmp\(value, "([\w.]+)"\)/g)];
-  if (protocol.length)
-    for (const name of ['min_protocol_version', 'max_protocol_version'])
-      found.set(
-        name,
-        protocol.map(match => match[1]),
-      );
+  const parser = functions(root).find(fn => fn.name === 'pqParseProtocolVersion');
+  const protocol = parser ? words(parser.body, 'strcmp', 'value') : [];
+  if (protocol.length) for (const name of ['min_protocol_version', 'max_protocol_version']) found.set(name, protocol);
   return found;
 }
 
-function tlsVersions(source) {
-  const compared = body(source, 'sslVerifyProtocolVersion').matchAll(/pg_strcasecmp\(version, "([\w.]+)"\)/g);
+function tlsVersions(root) {
+  const compared = words(body(root, 'sslVerifyProtocolVersion'), 'pg_strcasecmp', 'version');
   const anyCase = word =>
     [...word].map(c => (/[a-z]/i.test(c) ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c.replace('.', '\\.'))).join('');
-  return { type: 'string', pattern: `^(${[...compared].map(match => anyCase(match[1])).join('|')})?$` };
+  return { type: 'string', pattern: `^(${compared.map(anyCase).join('|')})?$` };
 }
 
-function serviceConf(source, sgml) {
-  const table = source.match(/PQconninfoOptions\[\] = \{([\s\S]*?)Terminating/)?.[1];
+// A row of PQconninfoOptions: keyword, environment variable, compiled-in default, then after the label and the
+// display character, how many characters a dialog shows. The terminating row has no keyword.
+function parameter(row) {
+  const [keyword, , fallback, , label, display, size] = row.namedChildren.filter(child => child.type !== 'comment');
+  if (keyword?.type !== 'string_literal') return;
+  if (label?.type !== 'string_literal' || display?.type !== 'string_literal' || !size)
+    throw new Error(`Unread row of PQconninfoOptions: ${row.text}`);
+  return {
+    name: string(keyword),
+    value: fallback?.type === 'string_literal' ? string(fallback) : undefined,
+    size: size.text,
+  };
+}
+
+function serviceConf(root, sgml) {
+  const table = match(root, PARAMETERS)?.table;
   if (!table) throw new Error('No PQconninfoOptions');
   const manual = section(sgml, 'libpq-paramkeywords');
   const texts = new Map();
@@ -319,21 +438,24 @@ function serviceConf(source, sgml) {
     const text = manual.slice(match.index).match(PARAGRAPH)?.[1];
     if (text) texts.set(match[1], plain(text));
   }
-  const enums = words(source);
-  const numbers = new Set([...source.matchAll(/pqParseIntParam\([^;]*?"(\w+)"\)/g)].map(match => match[1]));
-  const rows = [...table.matchAll(PARAMETER)];
-  if (rows.length !== table.match(/\{"\w+",/g).length) throw new Error('Unread rows of PQconninfoOptions');
+  const values = enums(root);
+  const numbers = new Set(
+    calls(root, 'pqParseIntParam')
+      .map(list => list.at(-1))
+      .filter(last => last?.type === 'string_literal')
+      .map(string),
+  );
+  const rows = table.namedChildren.filter(row => row.type === 'initializer_list').map(parameter);
   const properties = {};
-  for (const [, name, fallback, size] of rows) {
+  for (const { name, value, size } of rows.filter(Boolean)) {
     // A service cannot name another.
     if (name === 'service') continue;
     let schema = { type: 'string' };
     if (numbers.has(name)) schema = { type: ['integer', 'string'], pattern: '^\\s*[+-]?[0-9]+\\s*$' };
     else if (size === '1') schema = { enum: ['0', '1', 0, 1] };
     else if (name === 'port') schema = { type: ['integer', 'string'] };
-    else if (name.startsWith('ssl_') && name.endsWith('_protocol_version')) schema = tlsVersions(source);
-    else if (enums.has(name)) schema = { type: 'string', enum: enums.get(name) };
-    const value = fallback.startsWith('"') ? fallback.slice(1, -1) : undefined;
+    else if (name.startsWith('ssl_') && name.endsWith('_protocol_version')) schema = tlsVersions(root);
+    else if (values.has(name)) schema = { type: 'string', enum: values.get(name) };
     properties[name] = described({ ...schema, ...(value && { default: value }) }, texts.get(name));
   }
   return {
@@ -353,12 +475,13 @@ const SOURCES = {
   manual: 'doc/src/sgml/libpq.sgml',
 };
 
-// The three schemas from the texts of SOURCES.
-function convert({ hba, libpq, auth, manual }) {
+// The three schemas from the texts of SOURCES. The C files are read as a build with every option on compiles them.
+async function convert({ hba, libpq, auth, manual }) {
+  const server = { root: await parse('c', firstBranches(hba)), conditional: await ifdefRows(hba) };
   return {
-    pg_hba: hbaConf(hba, auth),
-    pg_ident: identConf(hba, auth),
-    pg_service: serviceConf(libpq, manual),
+    pg_hba: hbaConf(server, auth),
+    pg_ident: identConf(server, auth),
+    pg_service: serviceConf(await parse('c', firstBranches(libpq)), manual),
   };
 }
 

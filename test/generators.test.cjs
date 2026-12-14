@@ -335,8 +335,8 @@ type Destination struct {
   assert.deepEqual(engine.properties.destinations.additionalProperties.properties, { uri: { type: 'string' } });
 });
 
-test('git: the nested view types aliases, diff drivers and Delta, in either case', () => {
-  const delta = gitConfig.deltaOptions(
+test('git: the nested view types aliases, diff drivers and Delta, in either case', async () => {
+  const delta = await gitConfig.deltaOptions(
     `pub struct Opt {
     #[arg(long = "line-numbers")]
     /// Show line numbers.
@@ -360,7 +360,7 @@ test('git: the nested view types aliases, diff drivers and Delta, in either case
     pub show_config: bool,
 }
 `,
-    'set_options!(\n [\n // Note.\n line_numbers,\n tab_width\n ],',
+    'fn set() {\n set_options!(\n [\n // Note.\n line_numbers,\n tab_width\n ],\n opt\n );\n}',
   );
   assert.deepEqual(delta['line-numbers'], { type: 'boolean', description: 'Show line numbers.' });
   assert.equal(delta.tabs.type, 'integer');
@@ -720,10 +720,10 @@ test('valkey: booleans are yes/no or JSON booleans', async () => {
   assert.ok(!validate({ appendonly: 'maybe' }));
 });
 
-test('postgres: units and names in any case', () => {
-  const schema = require('../generate/postgres.cjs').convert(
+test('postgres: units and names in any case', async () => {
+  const schema = await require('../generate/postgres.cjs').convert(
     new Map([
-      ['src/backend/utils/misc/guc.c', '{"kB", GUC_UNIT_KB, 1.0},'],
+      ['src/backend/utils/misc/guc.c', 'static const unit_conversion memory[] = {\n\t{"kB", GUC_UNIT_KB, 1.0},\n};'],
       [
         'src/backend/utils/misc/guc_parameters.dat',
         "{ name => 'work_mem', type => 'int', context => 'PGC_USERSET', flags => 'GUC_UNIT_KB', boot_val => '4096', min => '64', max => '99999' }, # x",
@@ -890,11 +890,14 @@ test('minimize: drops a default its schema rejects, keeps null, and writes porta
   assert.equal(out.properties.color.pattern, '^(?:#)(?<=#)$');
 });
 
-test('postgres: reads records and per-method options of pg_hba.conf, and service parameters', () => {
-  const hba = `parse_hba_line(void)
+test('postgres: reads records and per-method options of pg_hba.conf, and service parameters', async () => {
+  const hba = `static HbaLine *
+parse_hba_line(void)
 {
 	if (strcmp(token->string, "local") == 0)
-	else if (strcmp(token->string, "host") == 0 ||
+		parsedline->conntype = ctLocal;
+	else if (strcmp(token->string, "host") == 0)
+		parsedline->conntype = ctHost;
 	if (strcmp(token->string, "trust") == 0)
 		parsedline->auth_method = uaTrust;
 	else if (strcmp(token->string, "md5") == 0)
@@ -910,6 +913,7 @@ test('postgres: reads records and per-method options of pg_hba.conf, and service
 		ereport(elevel);
 	}
 }
+static bool
 parse_hba_auth_opt(char *name)
 {
 	if (strcmp(name, "map") == 0)
@@ -932,18 +936,27 @@ parse_hba_auth_opt(char *name)
   const libpq = `static const internalPQconninfoOption PQconninfoOptions[] = {
 	{"service", "PGSERVICE", NULL, NULL,
 		"Database-Service", "", 20,
+	offsetof(struct pg_conn, pgservice)},
 	{"sslmode", "PGSSLMODE", DefaultSSLMode, NULL,
 		"SSL-Mode", "", 12,
+	offsetof(struct pg_conn, sslmode)},
 	/* Terminating entry */
+	{NULL, NULL, NULL, NULL, NULL, NULL, 0}
+};
+static bool
+connectOptions2(PGconn *conn)
+{
 	if (strcmp(conn->sslmode, "disable") != 0)
 		libpq_append_conn_error(conn, "invalid %s value: \\"%s\\"", "sslmode", conn->sslmode);
+}
+static bool
 sslVerifyProtocolVersion(const char *version)
 {
 }
 `;
   const manual = `<sect2 id="libpq-paramkeywords"><varlistentry id="libpq-connect-sslmode">
 <term><literal>sslmode</literal></term><listitem><para>The mode.</para></listitem></varlistentry></sect2>`;
-  const schemas = require('../generate/postgres/files.cjs').convert({ hba, libpq, auth, manual });
+  const schemas = await require('../generate/postgres/files.cjs').convert({ hba, libpq, auth, manual });
   const ajv = new Ajv({ strict: false });
   const record = { type: 'local', database: ['a', 'b'], user: 'all', method: 'peer', options: { map: 'm' } };
   const rules = ajv.compile(schemas.pg_hba);
@@ -1100,9 +1113,9 @@ hosts:
   assert.ok(!manifest({ apiVersion: 'onepassword.com/v2', kind: 'OnePasswordItem' }));
   assert.ok(!manifest({ kind: 'OnePasswordItem' }));
 });
-test('sysctl: takes types, limits and modes from ctl_table entries', () => {
+test('sysctl: takes types, limits and modes from ctl_table entries', async () => {
   const { read } = require('../generate/sysctl/ctl-table.cjs');
-  const keys = read({
+  const keys = await read({
     'security/x.c': `static int max_scope = 3;
 static int three[3];
 #define ENTRY(name) { .procname = name, .maxlen = sizeof(long), .mode = 0644, .proc_handler = proc_doulongvec_minmax, }
@@ -1279,9 +1292,9 @@ int config_parse_x(const char *rvalue) {
   assert.throws(() => computed('config_parse_x'), /Unknown entry/);
 });
 
-test('git: takes types, values and ranges from the C source', () => {
+test('git: takes types, values and ranges from the C source', async () => {
   const { read } = require('../generate/git/source.cjs');
-  const source = read({
+  const source = await read({
     'x.c': `#define BEST 9
 static enum mode parse_mode(const char *value)
 {
@@ -1425,7 +1438,7 @@ gui.editor::
   assert.equal(properties['push.default']['x-origin'], 'source');
   assert.equal(properties['gui.editor']['x-origin'], 'documentation');
   assert.equal(properties['gui.editor'].type, 'boolean');
-  const stored = read({
+  const stored = await read({
     'y.c':
       'static int f(const char *var, const char *value)\n{\n\tif (!strcmp(var, "repack.cruftwindow"))\n\t\treturn git_config_string(&window, var, value);\n\treturn 0;\n}\n',
   });
