@@ -709,6 +709,4 @@ async function read(files) {
   return keys;
 }
 
-// The old text helpers, which generate/systemd/parsers.cjs still takes from here until it is ported.
-const { evaluate: evaluateText, uncomment, closing, split } = require('../../lib/c.cjs');
-module.exports = { read, evaluate: evaluateText, uncomment, closing, split };
+module.exports = { read };
