@@ -6,12 +6,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, download, github, emit, record } = require('../lib/schema.cjs');
-const { reader } = require('./systemd/parsers.cjs');
+const { reader, tableItems } = require('./systemd/parsers.cjs');
 const { parse } = require('../lib/xml.cjs');
 
 const REPOSITORY = 'systemd/systemd';
 // Tables by the group of files that share them: section names repeat between groups. `core` is required at every release,
-// the others may be missing from older ones. `.c` files hold a ConfigTableItem array instead of a gperf table.
+// the others may be missing from older ones. `.c` files hold a ConfigTableItem array instead of a gperf table, which
+// tableItems() reads as gperf rows.
 const TABLES = {
   core: [
     'src/core/load-fragment-gperf.gperf.in',
@@ -140,9 +141,6 @@ const MACRO_USE = /\{\{ *(\w+)\('(\w+)'\) *\}\}/g;
 // A gperf row, `Service.Type, config_parse_service_type, 0, offsetof(Service, type)`: section, key, parser and the
 // parser's first argument.
 const GPERF_ROW = /^([\w-]+)\.(\w+), *(\w+) *, *(\w*)/gm;
-// The same in a ConfigTableItem array, `{ "Sleep", "AllowSuspend", config_parse_tristate, 0, &x },`, which may have a
-// comment before the parser.
-const TABLE_ITEM = /^\s*\{\s*"([\w-]+)",\s*"(\w+)",\s*(?:\/\*.*?\*\/\s*)?(config_parse_\w+),\s*(\w*)/gm;
 
 // The text with each use of a jinja macro replaced by its body, and the definitions removed.
 function expandMacros(gperf) {
@@ -162,8 +160,7 @@ function expandMacros(gperf) {
 function keys(gperf) {
   const text = expandMacros(gperf);
   const sections = {};
-  const rows = [...text.matchAll(GPERF_ROW), ...text.matchAll(TABLE_ITEM)];
-  for (const [, section, key, parser, argument] of rows) {
+  for (const [, section, key, parser, argument] of text.matchAll(GPERF_ROW)) {
     const found = (sections[section] ||= new Map());
     // Both branches of a build option are listed: the one that says "disabled in this build" loses.
     const replaceable = !found.has(key) || found.get(key).parser === 'config_parse_warn_compat';
@@ -398,7 +395,12 @@ async function downloadTables(base) {
   const groups = await Promise.all(
     Object.entries(TABLES).map(async ([group, files]) => {
       const get = group === 'core' ? download : optional;
-      const texts = await Promise.all(files.map(file => get(`${base}/${file}`)));
+      const texts = await Promise.all(
+        files.map(async file => {
+          const text = await get(`${base}/${file}`);
+          return file.endsWith('.c') ? tableItems(text) : text;
+        }),
+      );
       return [group, texts.join('\n')];
     }),
   );
@@ -485,7 +487,7 @@ async function main(version, out = path.join(__dirname, '../systemd')) {
   const present = Object.entries(FILES).filter(([, spec]) => groups[groupOf(spec)]);
   const man = await downloadPages(base, present);
   const code = sources(version);
-  const read = reader(code);
+  const read = await reader(code);
   const schemas = convert(groups, man, read);
   for (const file of [...read.used].sort()) record(`${base}/${file}`, code[file]);
   checkTyped(schemas.service);
