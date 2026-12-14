@@ -1115,3 +1115,23 @@ test('sysctl: marks where each key comes from and describes source keys from oth
   assert.equal(properties['vm.gone']['x-origin'], 'documentation');
   assert.equal(patternProperties['^net\\.ipv4\\.conf\\.[^.]+\\.rp_filter$']['x-origin'], 'source');
 });
+test('lenient: opens closed objects and gives every list of values a fallback', () => {
+  const { lenient } = require('../lib/lenient.cjs');
+  const out = lenient({
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      mode: { type: 'string', enum: ['on', 'off'], enumDescriptions: ['1', '2'], description: 'Mode.' },
+      kind: { oneOf: [{ const: 'a' }, { const: 'b' }] },
+      flag: { enum: [true, false] },
+    },
+  });
+  assert.equal(out.additionalProperties, undefined);
+  assert.deepEqual(out.properties.mode, {
+    type: 'string',
+    description: 'Mode.',
+    anyOf: [{ enum: ['on', 'off'], enumDescriptions: ['1', '2'] }, { type: 'string' }],
+  });
+  assert.deepEqual(out.properties.kind, { anyOf: [{ const: 'a' }, { const: 'b' }, { type: 'string' }] });
+  assert.deepEqual(out.properties.flag, { enum: [true, false] });
+});
