@@ -6,6 +6,7 @@ const path = require('node:path');
 const { verifyFormat } = require('../lib/format.cjs');
 const { emit } = require('../lib/schema.cjs');
 const openssh = require('../generate/openssh.cjs');
+const sshdOracle = require('../generate/openssh/oracle.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const load = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -227,7 +228,7 @@ test('openssh: what sshd -T showed decides a keyword, and marks it observed', ()
     Banner: { repeat: 'first-wins', 'x-source': 'source', scope: ['Match'] },
     Include: { repeat: 'append', 'x-source': 'source', scope: ['Match'] },
   };
-  const { keys: out, contradicted } = openssh.confirm(keys, {
+  const { keys: out, contradicted } = sshdOracle.confirm(keys, {
     PidFile: { repeat: 'first-wins', match: false, pair: ['/a', '/b'] },
     AllowUsers: { repeat: 'append', match: true, pair: ['a', 'b'] },
     AuthenticationMethods: { repeat: 'first-wins', match: true, join: ' ', pair: ['publickey', 'password'] },
@@ -267,14 +268,14 @@ test('openssh: reads what sshd -T showed from the release record, and asks only 
     return answer;
   };
   // An injected oracle is not recorded.
-  assert.deepEqual(await openssh.observed('V_1_0_P1', {}, { observe, record }), answer);
+  assert.deepEqual(await sshdOracle.observed('V_1_0_P1', {}, record, { observe }), answer);
   assert.equal(asked, 1);
   assert.ok(!fs.existsSync(record));
   fs.writeFileSync(record, JSON.stringify(answer));
-  assert.deepEqual(await openssh.observed('V_1_0_P1', {}, { observe, record }), answer);
+  assert.deepEqual(await sshdOracle.observed('V_1_0_P1', {}, record, { observe }), answer);
   assert.equal(asked, 1);
   // A record names the release it was asked of.
-  await assert.rejects(openssh.observed('V_2_0_P1', {}, { observe, record: path.join(directory, 'x.json') }));
+  await assert.rejects(sshdOracle.observed('V_2_0_P1', {}, path.join(directory, 'x.json'), { observe }));
   fs.rmSync(directory, { recursive: true, force: true });
 });
 

@@ -322,4 +322,69 @@ async function observe(sshd, schema, { log = () => {} } = {}) {
   return { version: await version(sshd), observed: sorted, untested: untested.sort() };
 }
 
-module.exports = { available, container, local, observe, version, DOCKERFILE, SAMPLES };
+// What `sshd -T` showed for each keyword of sshd_config, as observe() answers it. Read from the release's record, a
+// file kept because building and running the release takes a while, else asked of the release built in a container
+// and recorded there.
+async function observed(version, schema, record, { observe: ask = observe } = {}) {
+  if (fs.existsSync(record)) return JSON.parse(fs.readFileSync(record, 'utf8'));
+  if (ask === observe && !available())
+    throw new Error(`No ${path.relative(process.cwd(), record)} and no Docker to run sshd ${version} in`);
+  const sshd = ask === observe ? container(version) : { stop() {} };
+  let found;
+  try {
+    found = await ask(sshd, schema, { log: message => console.log(`sshd ${version}: ${message}`) });
+  } finally {
+    sshd.stop();
+  }
+  if (found.version !== version) throw new Error(`Asked sshd ${version}, but ${found.version} answered`);
+  if (ask === observe) {
+    fs.mkdirSync(path.dirname(record), { recursive: true });
+    fs.writeFileSync(record, `${JSON.stringify(found, null, 2)}\n`);
+  }
+  return found;
+}
+
+// The rules each repeat may be.
+const REPEATS = new Set(['first-wins', 'last-wins', 'append', 'keyed-first-wins']);
+
+// The keys of sshd_config with what sshd showed in place of what servconf.c reads, and `x-source: observed`, where sshd
+// showed both how lines combine and whether the keyword may stand in a Match block, and kept both values of a line
+// that joins them. The rest keep servconf.c's. Answers { keys, contradicted }: the keywords where sshd showed
+// otherwise, with what changed.
+function confirm(keys, seen = {}) {
+  const contradicted = {};
+  const out = {};
+  for (const [name, entry] of Object.entries(keys)) {
+    const shown = seen[name];
+    if (!shown || !REPEATS.has(shown.repeat) || shown.match === undefined || shown.join === false) {
+      out[name] = entry;
+      continue;
+    }
+    const { repeat, 'x-source': _, scope, join, ...rest } = entry;
+    out[name] = {
+      repeat: shown.repeat,
+      'x-source': 'observed',
+      ...(shown.match && { scope: ['Match'] }),
+      ...(shown.join && { join: shown.join }),
+      ...rest,
+    };
+    const changes = [];
+    if (repeat !== shown.repeat) changes.push(`repeat ${repeat} -> ${shown.repeat}`);
+    if (Boolean(scope?.includes('Match')) !== shown.match) changes.push(`Match ${!shown.match} -> ${shown.match}`);
+    if ((join ?? false) !== (shown.join ?? false))
+      changes.push(`join ${JSON.stringify(join ?? null)} -> ${JSON.stringify(shown.join ?? null)}`);
+    if (changes.length) contradicted[name] = changes.join(', ');
+  }
+  return { keys: out, contradicted };
+}
+
+// The keys servconf.c gave, decided by what the release's sshd showed, with the keywords where it showed otherwise
+// logged.
+async function decide(version, keys, schema, record) {
+  const { keys: out, contradicted } = confirm(keys, (await observed(version, schema, record)).observed);
+  for (const [keyword, change] of Object.entries(contradicted))
+    console.log(`openssh ${version}: sshd -T shows ${keyword} otherwise than servconf.c: ${change}`);
+  return out;
+}
+
+module.exports = { available, container, local, observe, observed, confirm, decide, version, DOCKERFILE, SAMPLES };
