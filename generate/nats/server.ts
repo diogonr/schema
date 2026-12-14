@@ -2,8 +2,8 @@
 // server/opts.go.
 import type { Schema } from '../../lib/emit.ts';
 import { cli, defineGenerator } from '../../lib/generator.ts';
-import { choice, document, many } from '../../lib/shape.ts';
-import { string as literal, matches, type Node, parse } from '../../lib/source.ts';
+import { anyCase, choice, document, many } from '../../lib/shape.ts';
+import { string as literal, matches, type Node, parse, within } from '../../lib/source.ts';
 import { githubReleases, semverVersioning } from '../../lib/versions.ts';
 
 const REPOSITORY = 'nats-io/nats-server';
@@ -33,7 +33,6 @@ function functions(roots: Node[]): Map<string, Node> {
 }
 
 // The matches of a query under each of `nodes`, in order.
-const within = (nodes: Node[], query: string) => nodes.flatMap(node => matches(node, query));
 // Whether a pattern matches under any of `nodes`.
 const has = (nodes: Node[], query: string) => within(nodes, query).length > 0;
 
@@ -118,9 +117,6 @@ const MAPS: Record<string, Schema> = {
   headers: string,
 };
 
-// `port` as a pattern that accepts any case: `[Pp][Oo][Rr][Tt]`. Not shape.anyCase, which writes `[pP]`.
-const insensitive = (name: string) => name.replace(/[a-z]/g, c => `[${c.toUpperCase()}${c}]`);
-
 const list = (items: Schema): Schema => ({ type: 'array', items });
 const either = (...anyOf: Schema[]): Schema => ({ anyOf });
 const map = (values: Schema): Schema => ({ type: 'object', additionalProperties: values });
@@ -142,7 +138,7 @@ function strictness(found: KeySwitch, fallback: Node[], names: string[]) {
   const patterns: Record<string, Schema> = {};
   if (closed) {
     // The parser folds case, and lets an unknown key pass when it is a variable used elsewhere.
-    if (found.insensitive) patterns[`^(${names.map(insensitive).join('|')})$`] = {};
+    if (found.insensitive) patterns[`^(${names.map(name => anyCase(name, { upperFirst: true })).join('|')})$`] = {};
     if (has(fallback, USED_VARIABLE))
       patterns['^[A-Z_][A-Z0-9_]*$'] = { description: 'A variable, referenced elsewhere as $NAME.' };
   }
@@ -448,8 +444,7 @@ const generator = defineGenerator({
   convert: async ({ options, peer, responses, license }, { release }) => ({
     schemas: { server: await convert([options, peer, responses]) },
     // The licence names the repository and release it belongs to.
-    // shared: Output has no `license`; `details` reaches emit all the same.
-    details: { license: `${REPOSITORY} ${release.version}\n\n${license}` },
+    license: `${REPOSITORY} ${release.version}\n\n${license}`,
   }),
   expect: { server: { keys: 90, has: ['port', 'jetstream', 'accounts', 'authorization', 'tls'] } },
   source: 'options',

@@ -105,10 +105,11 @@ const versioning: Versioning<semver.SemVer> = {
 const generator = defineGenerator({
   app: 'mimir',
   repository: 'grafana/mimir',
-  versions: githubReleases('grafana/mimir', { versioning, pages: 3 }),
+  versions: githubReleases('grafana/mimir', { versioning, pages: 3, untilStable: true }),
   sources: { descriptor: 'cmd/mimir/config-descriptor.json' },
   convert: ({ descriptor }) => ({ schemas: { mimir: convert(JSON.parse(descriptor)) } }),
-  expect: { mimir: { keys: 30, has: ['limits', 'blocks_storage'] } },
+  // Settings counted in all, those of nested blocks in place of the blocks.
+  expect: { mimir: { keys: 30, total: 1000, has: ['limits', 'blocks_storage'] } },
   source: 'descriptor',
 });
 

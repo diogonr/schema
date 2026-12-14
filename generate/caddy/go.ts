@@ -1,7 +1,7 @@
 // A reader of a Go module that is enough for Caddy's generator: packages, imports, type declarations with their doc
 // comments, and the bodies of functions and methods, as syntax trees. Nothing is built or run.
 import { doc, fields as structFields } from '../../lib/go.ts';
-import { matches, type Node, parse, string } from '../../lib/source.ts';
+import { field, matches, type Node, parse, string } from '../../lib/source.ts';
 
 export interface Field {
   names: string[];
@@ -19,13 +19,6 @@ export type GoType =
   | { kind: 'map'; key: GoType; value: GoType }
   | { kind: 'struct'; fields: Field[] }
   | { kind: 'interface' | 'func' };
-
-// shared: a field of a syntax node that its grammar always gives.
-export function field(node: Node, name: string): Node {
-  const found = node.childForFieldName(name);
-  if (!found) throw new Error(`No ${name} in ${node.type} at line ${node.startPosition.row + 1}`);
-  return found;
-}
 
 function typeOf(node: Node): GoType {
   switch (node.type) {

@@ -6,25 +6,17 @@ import type { Schema } from '../lib/emit.ts';
 import { check, cli, defineGenerator } from '../lib/generator.ts';
 import { tags } from '../lib/go.ts';
 import { deprecated, document, integer, many } from '../lib/shape.ts';
-import { args, children, string as literal, matches, type Node } from '../lib/source.ts';
+import { args, children, contains, field, string as literal, matches, type Node, within } from '../lib/source.ts';
 import { githubReleases, semverVersioning } from '../lib/versions.ts';
+import type { Field, FuncEntry, GoType, Index, Source, TypeDeclaration } from './caddy/go.ts';
 import * as go from './caddy/go.ts';
-import {
-  type Field,
-  type FuncEntry,
-  field,
-  type GoType,
-  type Index,
-  type Source,
-  type TypeDeclaration,
-} from './caddy/go.ts';
 
 const REPOSITORY = 'caddyserver/caddy';
 const MODULE = 'github.com/caddyserver/caddy/v2';
 // Directories that are not part of a Caddy build.
 const SKIP = /(^|\/)(testdata|testmocks|caddytest)(\/|$)/;
 
-// shared: Go doc text as plain text, paragraphs joined into lines and indented blocks kept as they are.
+// Go doc text as plain text, paragraphs joined into lines and indented blocks kept as they are.
 function text(comment: string): string {
   const out: string[] = [];
   for (const line of comment.split('\n')) {
@@ -46,10 +38,6 @@ function documented(schema: Schema, comment: string): Schema {
   return DEPRECATED.test(comment) ? deprecated(described) : described;
 }
 
-// shared: the matches of a query under each of several nodes, in order.
-const within = (nodes: Node[], query: string) => nodes.flatMap(node => matches(node, query));
-// shared: whether node `inner` lies inside node `outer`.
-const contains = (outer: Node, inner: Node) => inner.startIndex >= outer.startIndex && inner.endIndex <= outer.endIndex;
 const STRING_NODE = /^(interpreted|raw)_string_literal$/;
 // The operands of a sum, `"a." + b` being ["a.", b], left to right.
 const terms = (node: Node): Node[] =>
@@ -227,6 +215,7 @@ interface Config {
   schema: Schema;
   // The Go types that decode themselves or are outside the module, which the schema leaves open.
   open: string[];
+  modules: Modules;
 }
 
 // The JSON config: the struct `caddy.Config` and every module reachable from it. Definitions are named for what they
@@ -532,6 +521,7 @@ export function config(index: Index, found: Modules = modules(index)): Config {
       definitions: ordered,
     }),
     open: [...open].sort(),
+    modules: found,
   };
 }
 
@@ -551,7 +541,7 @@ const ADDRESS = `(unary_expression operator: "&" operand: [
   (selector_expression) @type
 ])`;
 
-// shared: the name a call calls, and the package qualifier before it, if any; nothing for a call of what an expression
+// The name a call calls, and the package qualifier before it, if any; nothing for a call of what an expression
 // gives.
 function callee(call: Node): { name: string; qualifier: string; at: Node } | undefined {
   if (call.childForFieldName('type_arguments')) return;
@@ -889,15 +879,20 @@ const generator = defineGenerator({
     return {
       schemas: { caddyfile: schema, config: json.schema },
       named: ['config'],
-      details: { license: `${REPOSITORY} ${context.release.version}\n\n${files.get('LICENSE')}`, open: json.open },
+      license: `${REPOSITORY} ${context.release.version}\n\n${files.get('LICENSE')}`,
+      counts: { modules: json.modules.size },
+      details: { open: json.open },
     };
   },
-  expect: output => [
-    ...check({ caddyfile: { at: '/definitions/site', keys: 40, has: ['reverse_proxy'] } }, output).problems,
-    ...check({ caddyfile: { at: '/properties/global', keys: 30 } }, output).problems,
-    // Each module is a definition.
-    ...(Object.keys(output.schemas.config?.definitions ?? {}).length < 100 ? ['config: fewer than 100 modules'] : []),
-  ],
+  expect(output) {
+    const modules = output.counts?.modules ?? 0;
+    const problems = [
+      ...check({ caddyfile: { at: '/definitions/site', keys: 40, has: ['reverse_proxy'] } }, output).problems,
+      ...check({ caddyfile: { at: '/properties/global', keys: 30 } }, output).problems,
+      ...(modules < 100 ? [`${modules} modules, fewer than 100`] : []),
+    ];
+    return { problems, counts: { modules } };
+  },
   source: context => `https://codeload.github.com/${REPOSITORY}/zip/${context.ref}`,
 });
 

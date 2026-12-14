@@ -3,7 +3,7 @@ import { DIALECT, type Schema } from '../lib/emit.ts';
 import { cli, defineGenerator } from '../lib/generator.ts';
 import { document, integer } from '../lib/shape.ts';
 import { matches, type Node, parse, string } from '../lib/source.ts';
-import { githubReleases, newestTag } from '../lib/versions.ts';
+import { githubReleases } from '../lib/versions.ts';
 
 const REPOSITORY = 'topgrade-rs/topgrade';
 
@@ -182,17 +182,10 @@ function rooted({ title, definitions }: Schema): Schema {
   return document({ title, ...definitions.ConfigFile, definitions });
 }
 
-const releases = githubReleases(REPOSITORY);
-
 const generator = defineGenerator({
   app: 'topgrade',
   repository: REPOSITORY,
-  // shared: releases, falling back to the newest tag when none is recent
-  async versions(since) {
-    const list = await releases(since);
-    if (list.some(release => (release.published ?? 0) >= since)) return list;
-    return [{ version: await newestTag(REPOSITORY), prerelease: false }];
-  },
+  versions: githubReleases(REPOSITORY, { newestTag: {} }),
   sources: { config: 'src/config.rs', step: 'src/step.rs', example: 'config.example.toml' },
   async convert({ config, step, example }) {
     return { schemas: { topgrade: rooted(describe(await convert(config, step), example)) } };

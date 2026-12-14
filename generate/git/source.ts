@@ -6,6 +6,7 @@ import {
   children,
   declared,
   functions as definitions,
+  field,
   literal,
   defines as macrosOf,
   matches,
@@ -108,13 +109,6 @@ interface Range {
 }
 type Constants = Record<string, number>;
 
-// shared: a required child of a node by its field name
-export const required = (node: Node, name: string): Node => {
-  const child = node.childForFieldName(name);
-  if (!child) throw new Error(`No ${name} in a ${node.type}`);
-  return child;
-};
-
 // The text of an argument that is one string literal.
 const literalOf = (node: Node | null | undefined) => literal(node, { concatenated: false });
 
@@ -177,9 +171,9 @@ const negated = (node: Node) => before(node)?.type === '!';
 // `strcmp(…) == 0` or `!= 0`: the operator.
 function comparedWithZero(node: Node): string | undefined {
   const parent = node.parent;
-  if (parent?.type !== 'binary_expression' || required(parent, 'left').id !== node.id) return;
-  const operator = required(parent, 'operator').text;
-  return /^[!=]=$/.test(operator) && required(parent, 'right').text === '0' ? operator : undefined;
+  if (parent?.type !== 'binary_expression' || field(parent, 'left').id !== node.id) return;
+  const operator = field(parent, 'operator').text;
+  return /^[!=]=$/.test(operator) && field(parent, 'right').text === '0' ? operator : undefined;
 }
 
 // Whether a range refuses what reaches it: it calls die() or error(), or returns -1.
@@ -210,7 +204,7 @@ function refused(within: Range, call: Call): boolean {
   const then = test.consequence;
   const first = then.type === 'compound_statement' ? children(then)[0] : then;
   const called = first?.type === 'expression_statement' ? first.namedChild(0) : undefined;
-  return called?.type === 'call_expression' && REJECTS.test(required(called, 'function').text);
+  return called?.type === 'call_expression' && REJECTS.test(field(called, 'function').text);
 }
 
 const empty = (): Evidence => ({ types: new Set(), values: new Set(), open: false, rejects: false, warns: false });
@@ -244,7 +238,7 @@ function closesParenthesis(node: Node | null): boolean {
 
 // `*pointer` as `pointer`.
 const dereferenced = (node: Node): Node =>
-  node.type === 'pointer_expression' && required(node, 'operator').text === '*' ? required(node, 'argument') : node;
+  node.type === 'pointer_expression' && field(node, 'operator').text === '*' ? field(node, 'argument') : node;
 
 // The comparisons of a test, each as { name, operator, bound }: `level > 9`, `*level > 9`.
 const comparisons = (node: Node) =>
@@ -287,12 +281,12 @@ function limits(within: Range, name: string, constants: Constants): { minimum?: 
 // The variable a call's result is stored in: `level = git_config_int(…)`, `opts->level = …` or `int level = …`.
 function storedIn(node: Node): string | undefined {
   const parent = node.parent;
-  if (parent?.type === 'assignment_expression' && required(parent, 'right').id === node.id) {
-    const left = dereferenced(required(parent, 'left'));
+  if (parent?.type === 'assignment_expression' && field(parent, 'right').id === node.id) {
+    const left = dereferenced(field(parent, 'left'));
     if (left.type === 'identifier') return left.text;
-    if (left.type === 'field_expression') return required(left, 'field').text;
+    if (left.type === 'field_expression') return field(left, 'field').text;
   }
-  if (parent?.type === 'init_declarator') return declared(required(parent, 'declarator'));
+  if (parent?.type === 'init_declarator') return declared(field(parent, 'declarator'));
 }
 
 // Whether an argument is the variable `name`, a cast of it included.
@@ -349,7 +343,7 @@ function analyzer(all: Fn[], constants: Constants): Analyze {
     // Any other use, such as an assignment or a look at its characters, can take values that are not listed.
     for (const use of within.fn.identifiers) {
       if (use.text !== name || !inside(within, use) || tests(use)) continue;
-      if (use.parent?.type === 'pointer_expression' && required(use.parent, 'operator').text === '&') continue;
+      if (use.parent?.type === 'pointer_expression' && field(use.parent, 'operator').text === '&') continue;
       uses++;
     }
     if (uses > known || (out.values.size && stored)) out.open = true;
@@ -364,8 +358,8 @@ function analyzer(all: Fn[], constants: Constants): Analyze {
 const canonical = (key: string) => key.toLowerCase().replace(/%[\d.*]*s/g, '*');
 const KEY = /^[a-z][a-z0-9-]*(\.([\w*-]+|%[\d.*]*s))+$/i;
 
-// shared: the value of an integer `#define`, as `#define NAME 4` and `#define NAME (-1)`, of every source; the first
-// of a name wins.
+// The value of an integer `#define`, as `#define NAME 4` and `#define NAME (-1)`, of every source; the first of a name
+// wins. Local: it reads plain integers only, and sysctl's evaluator is scoped to a file and does arithmetic.
 async function defines(files: Record<string, string>): Promise<Constants> {
   const found = { ...CONSTANTS };
   for (const source of Object.values(files)) {
@@ -385,7 +379,7 @@ async function defines(files: Record<string, string>): Promise<Constants> {
 
 // The variable an argument names, `&name` as `name`.
 const variableOf = (node: Node | undefined): string | undefined =>
-  (node?.type === 'pointer_expression' ? required(node, 'argument') : node)?.text;
+  (node?.type === 'pointer_expression' ? field(node, 'argument') : node)?.text;
 
 // `x = "a.b"`, `x = xstrfmt("a.%s.b", …)`, `.x = "a.b"`: the strings variables are given.
 const STRING = `
@@ -401,12 +395,12 @@ function strings(fn: Fn): Named[] {
   const found: Named[] = [];
   for (const { variable, value } of matches(fn.body, STRING)) {
     let text = literalOf(value);
-    if (value.type === 'call_expression' && required(value, 'function').text === 'xstrfmt') {
-      text = literalOf(children(required(value, 'arguments'))[0]);
+    if (value.type === 'call_expression' && field(value, 'function').text === 'xstrfmt') {
+      text = literalOf(children(field(value, 'arguments'))[0]);
     }
     if (text === undefined || /["\n]/.test(text)) continue;
     let name: { text?: string; startIndex: number } = variable;
-    if (variable.type === 'field_expression') name = required(variable, 'field');
+    if (variable.type === 'field_expression') name = field(variable, 'field');
     else if (!/identifier$/.test(variable.type)) name = { text: declared(variable), startIndex: variable.startIndex };
     if (name.text) found.push({ variable: name.text, text, start: name.startIndex });
   }
@@ -417,10 +411,10 @@ function strings(fn: Fn): Named[] {
 function withoutSubsection(node: Node): boolean {
   if (node.parent?.type === 'unary_expression') node = node.parent;
   const parent = node.parent;
-  if (parent?.type !== 'binary_expression' || required(parent, 'operator').text !== '&&') return false;
-  if (required(parent, 'right').id !== node.id) return false;
-  let left = required(parent, 'left');
-  while (left.type === 'binary_expression' && required(left, 'operator').text === '&&') left = required(left, 'right');
+  if (parent?.type !== 'binary_expression' || field(parent, 'operator').text !== '&&') return false;
+  if (field(parent, 'right').id !== node.id) return false;
+  let left = field(parent, 'left');
+  while (left.type === 'binary_expression' && field(left, 'operator').text === '&&') left = field(left, 'right');
   return left.type === 'unary_expression' && left.text.replace(/\s+/g, '') === '!name';
 }
 
@@ -501,8 +495,8 @@ export async function read(files: Record<string, string>): Promise<Map<string, F
           if (further.types.size || further.values.size) merge(evidence, further);
         } else if (result && /integer|unsigned/.test(types.join())) {
           const target = args[at + 1];
-          const argument = target.type === 'pointer_expression' ? required(target, 'argument') : target;
-          const variable = argument.type === 'field_expression' ? required(argument, 'field').text : argument.text;
+          const argument = target.type === 'pointer_expression' ? field(target, 'argument') : target;
+          const variable = argument.type === 'field_expression' ? field(argument, 'field').text : argument.text;
           Object.assign(evidence, limits(scope(fn, start), variable, constants));
         }
         add(keyOf(args[at], start) as string, evidence, file);

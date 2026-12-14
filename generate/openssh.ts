@@ -5,7 +5,7 @@ import { unwrap } from '../lib/docs.ts';
 import type { Schema } from '../lib/emit.ts';
 import { cli, defineGenerator } from '../lib/generator.ts';
 import { deprecated, document, many, sorted } from '../lib/shape.ts';
-import { args, children, defines, match, matches, type Node, parse, string, table } from '../lib/source.ts';
+import { args, children, contains, defines, match, matches, type Node, parse, string, table } from '../lib/source.ts';
 import { tags, type Versioning } from '../lib/versions.ts';
 import * as oracle from './openssh/oracle.ts';
 
@@ -343,9 +343,7 @@ function rule(code: Node[], labels: Map<string, Node[]>): Rule {
   const guarded = stores.some(({ condition }) => condition.text.replace(/\s/g, '') !== '(*activep)');
   // A store inside the loop over the arguments takes each value on its own, so each line adds its values.
   const loops = all.flatMap(node => matches(node, ARGUMENT_LOOP)).map(({ loop }) => loop);
-  const storesEach = stores.some(({ then }) =>
-    loops.some(loop => then.startIndex >= loop.startIndex && then.endIndex <= loop.endIndex),
-  );
+  const storesEach = stores.some(({ then }) => loops.some(loop => contains(loop, then)));
   let repeat = 'first-wins';
   // Subsystem keeps the first line of each subsystem name.
   if (seen.field.has('subsystem_name')) repeat = 'keyed-first-wins';
@@ -536,15 +534,6 @@ const versioning: Versioning<number[]> = {
   compare: (a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2],
 };
 
-// A schema is evidently incomplete when it has too few keywords, enums or descriptions.
-function incomplete(name: string, schema: Schema): string[] {
-  const all: Schema[] = Object.values(schema.properties);
-  const enums = all.filter(property => property.enum).length;
-  const described = all.filter(property => property.description).length;
-  if (all.length >= 80 && enums >= 20 && described >= 75) return [];
-  return [`${name}: ${all.length} keywords, ${enums} enums, ${described} described`];
-}
-
 const generator = defineGenerator({
   app: 'openssh',
   repository: REPOSITORY,
@@ -566,11 +555,13 @@ const generator = defineGenerator({
     const upstream = { url: `https://github.com/${REPOSITORY}/tree/${ref}`, version: release.version };
     return {
       schemas: { sshd_config: sshd.schema, ssh_config: ssh.schema },
-      // shared: lib/format.ts types `upstream` as a string, but format.schema.json takes { url, version }.
-      formats: { sshd_config: { syntax: 'openssh', upstream: upstream as unknown as string, keys } },
+      formats: { sshd_config: { syntax: 'openssh', upstream, keys } },
     };
   },
-  expect: ({ schemas }) => Object.entries(schemas).flatMap(([name, schema]) => incomplete(name, schema)),
+  // A schema is evidently incomplete when it has too few keywords, enums or descriptions.
+  expect: Object.fromEntries(
+    ['sshd_config', 'ssh_config'].map(name => [name, { keys: 80, enums: 20, describedAtLeast: 75 }]),
+  ),
 });
 
 export default generator;

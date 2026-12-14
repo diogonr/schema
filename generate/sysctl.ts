@@ -1,13 +1,11 @@
 // Linux has no schema for sysctl settings. Keys, types and limits come from the `ctl_table` entries of the kernel's
 // source, descriptions from its documentation. Modules built elsewhere and newer kernels add keys, so unknown ones stay
 // allowed; `x-origin` says where a listed key comes from.
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
 import type { Schema } from '../lib/emit.ts';
-import { type Context, cli, defineGenerator, type Output } from '../lib/generator.ts';
+import { type Context, cli, defineGenerator, type Output, type Verdict } from '../lib/generator.ts';
 import { document } from '../lib/shape.ts';
-import { record } from '../lib/upstream.ts';
+import type { Checkout } from '../lib/upstream.ts';
 import { tags, type Versioning } from '../lib/versions.ts';
 import { type Entry, read } from './sysctl/ctl-table.ts';
 
@@ -255,42 +253,12 @@ const versioning: Versioning<Order> = {
   compare: (a, b) => b[0] - a[0] || b[1] - a[1] || (a[2] === b[2] ? 0 : b[2] - a[2]),
 };
 
-// The files under `root` whose name `wanted` accepts, as paths from it.
-const walk = (root: string, wanted: (file: string) => boolean): string[] =>
-  fs
-    .readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile())
-    .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)))
-    .filter(wanted)
-    .sort();
-
-// shared: a sparse checkout of a tag into `directory`; returns its commit.
-function checkout(version: string, directory: string): string {
-  const git = (...args: string[]) =>
-    execFileSync('git', args, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  git(
-    'clone',
-    '-q',
-    '--depth=1',
-    '--filter=blob:none',
-    '--no-checkout',
-    `--branch=${version}`,
-    `https://github.com/${REPOSITORY}.git`,
-    '.',
-  );
-  git('sparse-checkout', 'set', '--no-cone', ...SOURCES.map(name => `/${name}/`));
-  git('checkout', '-q');
-  return git('rev-parse', 'HEAD').trim();
-}
-
 // The documents and source files of a checkout. The documents that describe keys are recorded as sources.
-function collect(root: string, context: Context) {
+function collect(sources: Checkout) {
   const documents: Record<string, string> = {},
     others: string[] = [],
     code: Record<string, string> = {};
-  const text = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
-  for (const file of walk(root, file => /\.(c|h|rst)$/.test(file))) {
-    const content = text(file);
+  for (const [file, content] of sources.files(/\.(c|h|rst)$/)) {
     if (file.endsWith('.rst')) {
       const described = DIRECTORIES.some(
         ([dir, wanted]) => path.dirname(file) === dir && wanted.test(path.basename(file)),
@@ -299,7 +267,7 @@ function collect(root: string, context: Context) {
       else if (file.startsWith('Documentation/translations/') || !/proc\/sys\/|\bsysctl\b/.test(content)) continue;
       // The security modules' guides first: they describe their keys, others mostly mention them.
       else others[file.includes('/LSM/') ? 'unshift' : 'push'](content);
-      if (described) record(context.raw(file), content);
+      if (described) sources.record(file);
     } else if (file.startsWith('include/') || content.includes('ctl_table') || /sysctl|proc/.test(file)) {
       code[file] = content;
     }
@@ -320,15 +288,16 @@ function tally(schema: Schema) {
 }
 
 async function build(_: Record<never, string>, context: Context): Promise<Output> {
-  const commit = checkout(context.release.version, context.work);
-  const { documents, others, code } = collect(context.work, context);
+  const sources = context.checkout(SOURCES.map(name => `/${name}/`));
+  const { documents, others, code } = collect(sources);
   const declared = await read(code);
-  for (const file of new Set([...declared.values()].map(entry => entry.file))) record(context.raw(file), code[file]);
+  for (const file of new Set([...declared.values()].map(entry => entry.file))) sources.record(file);
   const schema = convert(documents, declared, others);
   return {
     schemas: { sysctl: schema },
+    counts: { declared: declared.size },
     details: {
-      commit,
+      commit: sources.commit,
       keys: tally(schema),
       documentedNotInSource: [
         ...Object.entries<Schema>(schema.properties),
@@ -352,7 +321,7 @@ const PREFIXES: [string, number][] = [
 ];
 const INTEGERS = ['fs.inotify.max_user_watches', 'kernel.yama.ptrace_scope', 'vm.swappiness'];
 
-function incomplete({ schemas }: Output): string[] {
+function incomplete({ schemas, counts }: Output): Verdict {
   const { properties, patternProperties } = schemas.sysctl;
   const keys = [
     ...Object.keys(properties),
@@ -363,9 +332,9 @@ function incomplete({ schemas }: Output): string[] {
     return found < expected ? [`${found} keys under ${prefix}, fewer than ${expected}`] : [];
   });
   for (const key of INTEGERS) if (properties[key]?.type !== 'integer') problems.push(`${key} is no integer`);
-  const { source } = tally(schemas.sysctl);
-  if (source < 900) problems.push(`${source} keys read from the source, fewer than 900`);
-  return problems;
+  const declared = counts?.declared ?? 0;
+  if (declared < 900) problems.push(`${declared} keys declared in the source, fewer than 900`);
+  return { problems, counts: { declared } };
 }
 
 const generator = defineGenerator({

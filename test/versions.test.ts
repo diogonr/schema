@@ -5,8 +5,10 @@ import {
   githubReleases,
   newestTag,
   numeric,
+  ordered,
   type Release,
   semverVersioning,
+  tagged,
   tags,
   type Versioning,
 } from '../lib/versions.ts';
@@ -182,4 +184,85 @@ test('newestTag: the newest stable tag with the prefix, pre-releases only on req
   assert.equal(await newestTag('o/r', { prefix: 'common/v', prerelease: true }), 'common/v2.0.0-rc.1');
   assert.equal(await newestTag('o/r'), 'v9.0.0');
   await assert.rejects(newestTag('o/r', { prefix: 'x/' }), /No release tag in o\/r/);
+});
+
+test('ordered: the tags that name a release, newest first', () => {
+  assert.deepEqual(
+    ordered(['v1.2.0', 'nightly', 'v1.10.0', 'v1.9.0'], semverVersioning).map(({ tag }) => tag),
+    ['v1.10.0', 'v1.9.0', 'v1.2.0'],
+  );
+  assert.deepEqual(ordered([], numeric), []);
+});
+
+test('githubReleases: untilStable reads past `since` until a page has a stable release', async t => {
+  const page = (kind: string, date: string) =>
+    Array.from({ length: 100 }, (_, index) => ({
+      tag_name: kind === 'tool' ? `tool-${index}` : `v1.${index}.0`,
+      name: null,
+      draft: false,
+      prerelease: false,
+      published_at: date,
+    }));
+  const asked: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    asked.push(url);
+    return Response.json(
+      url.endsWith('page=3') ? page('v', '2020-01-01T00:00:00Z') : page('tool', '2020-01-01T00:00:00Z'),
+    );
+  });
+  const options = { versioning: semverVersioning, filter: (found: { tag_name: string }) => /^v/.test(found.tag_name) };
+  const since = Date.parse('2025-01-01T00:00:00Z');
+  assert.equal((await githubReleases('o/r', options)(since)).length, 0, 'stops at the first page, which is old');
+  asked.length = 0;
+  const found = await githubReleases('o/r', { ...options, untilStable: true })(since);
+  assert.equal(found.length, 100);
+  assert.equal(asked.length, 3, 'a page with a stable release is the last');
+});
+
+test('githubReleases: with nothing published since, the newest tag stands for a release', async t => {
+  const release = (tag: string, date: string) => ({
+    tag_name: tag,
+    name: null,
+    draft: false,
+    prerelease: false,
+    published_at: date,
+  });
+  api(t, {
+    'o/r/releases?per_page=100&page=1': [release('v1', '2020-01-01T00:00:00Z')],
+    'o/r/tags?per_page=100': [{ name: 'v2.1.0' }, { name: 'v2.0.0' }, { name: 'v3.0.0-rc.1' }],
+  });
+  const since = Date.parse('2025-01-01T00:00:00Z');
+  assert.deepEqual(await githubReleases('o/r', { newestTag: {} })(since), [{ version: 'v2.1.0', prerelease: false }]);
+  assert.equal((await githubReleases('o/r', { newestTag: {} })(0))[0].version, 'v1', 'a recent release is kept');
+  assert.equal((await githubReleases('o/r')(since))[0].version, 'v1');
+});
+
+test('tagged: a repository of several things, told apart by the start of the tag', async t => {
+  const release = (tag: string, date: string) => ({
+    tag_name: tag,
+    name: null,
+    draft: false,
+    prerelease: false,
+    published_at: date,
+  });
+  api(t, {
+    'o/r/releases?per_page=100&page=1': [
+      release('chart-1.0.0', '2025-01-01T00:00:00Z'),
+      release('tool-9.0.0', '2025-03-01T00:00:00Z'),
+      release('chart-1.1.0', '2025-02-01T00:00:00Z'),
+      release('chart-0.9.1', '2025-03-05T00:00:00Z'),
+    ],
+  });
+  const { versions, release: named } = tagged('o/r', 'chart-');
+  assert.deepEqual(
+    (await versions(0)).map(({ version, ref }) => [version, ref]),
+    [
+      ['0.9.1', 'chart-0.9.1'],
+      ['1.1.0', 'chart-1.1.0'],
+      ['1.0.0', 'chart-1.0.0'],
+    ],
+    'by date, not by number',
+  );
+  assert.deepEqual(await named('chart-1.1.0'), { version: '1.1.0', prerelease: false, ref: 'chart-1.1.0' });
+  assert.deepEqual(await named('1.1.0'), { version: '1.1.0', prerelease: false, ref: 'chart-1.1.0' });
 });

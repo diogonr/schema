@@ -3,6 +3,7 @@
 import {
   children,
   declared,
+  field,
   functions,
   defines as macros,
   match,
@@ -11,13 +12,6 @@ import {
   parse,
   string,
 } from '../../lib/source.ts';
-
-// shared: a required child of a node by its field name
-const required = (node: Node, name: string): Node => {
-  const child = node.childForFieldName(name);
-  if (!child) throw new Error(`No ${name} in a ${node.type}`);
-  return child;
-};
 
 // Tables registered under a path built at run time, one per network device.
 const PER_DEVICE: Record<string, string[]> = {
@@ -181,7 +175,7 @@ async function sizeOf(node: Node, chain: Declarations[], scope: Scope): Promise<
   // `sizeof(u32)` reads as the name of a variable.
   if (/^(type_descriptor|identifier)$/.test(inside.type) && Object.hasOwn(TYPE_SIZE, text)) return TYPE_SIZE[text];
   let name: string | undefined;
-  if (inside.type === 'field_expression') name = required(inside, 'field').text;
+  if (inside.type === 'field_expression') name = field(inside, 'field').text;
   else if (inside.type === 'identifier') name = inside.text;
   // `sizeof(name)` of a name the grammar cannot tell from a type.
   else if (inside.type === 'type_descriptor' && inside.namedChildren.length === 1) name = text;
@@ -280,8 +274,8 @@ async function entryMacros(root: Node): Promise<EntryMacros> {
 // The text a call of an entry macro stands for: its body with the arguments in place of the parameters, tokens joined
 // where it pastes them, and the macros it calls expanded in turn.
 async function expand(call: Node, macros: EntryMacros, depth = 0): Promise<string> {
-  const macro = macros.get(required(call, 'function').text) as EntryMacro;
-  const args = children(required(call, 'arguments')).map(argument => argument.text);
+  const macro = macros.get(field(call, 'function').text) as EntryMacro;
+  const args = children(field(call, 'arguments')).map(argument => argument.text);
   let text = '',
     at = 0;
   for (const { name } of matches(macro.tree, '(identifier) @name')) {
@@ -372,7 +366,7 @@ const CALL = '(call_expression function: (identifier) @function arguments: (argu
 // The variable an argument names: `table`, `&table`, `table[0]`, `&table->field`.
 function named(node: Node | undefined): string | undefined {
   let found: Node | null | undefined = node;
-  if (found?.type === 'pointer_expression' && required(found, 'operator').text === '&') {
+  if (found?.type === 'pointer_expression' && field(found, 'operator').text === '&') {
     found = found.childForFieldName('argument');
   }
   while (found && /^(subscript_expression|field_expression)$/.test(found.type))
@@ -392,10 +386,10 @@ function origins(root: Node): (variable: string) => string | undefined {
   const source = (node: Node | null | undefined): string | undefined => {
     let value = node;
     if (value?.type === 'call_expression') {
-      if (!/^kmemdup\w*$/.test(required(value, 'function').text)) return;
-      value = children(required(value, 'arguments'))[0];
+      if (!/^kmemdup\w*$/.test(field(value, 'function').text)) return;
+      value = children(field(value, 'arguments'))[0];
     }
-    if (value?.type === 'pointer_expression' && required(value, 'operator').text === '&') {
+    if (value?.type === 'pointer_expression' && field(value, 'operator').text === '&') {
       value = value.childForFieldName('argument');
     }
     if (value?.type === 'subscript_expression') value = value.childForFieldName('argument');
@@ -574,20 +568,20 @@ async function calculate(node: Node, scope: Scope, depth: number): Promise<numbe
     case 'parenthesized_expression':
       return node.namedChildren.length === 1 ? inner(node.namedChild(0)) : undefined;
     case 'cast_expression':
-      return PLAIN_CAST.test(required(node, 'type').text) ? inner(node.childForFieldName('value')) : undefined;
+      return PLAIN_CAST.test(field(node, 'type').text) ? inner(node.childForFieldName('value')) : undefined;
     // `&limit`: the limit.
     case 'pointer_expression':
-      return required(node, 'operator').text === '&' ? inner(node.childForFieldName('argument')) : undefined;
+      return field(node, 'operator').text === '&' ? inner(node.childForFieldName('argument')) : undefined;
     // `sysctl_vals[2]`: an element of an array of constants.
     case 'subscript_expression': {
       const index = node.childForFieldName('index');
       if (!index || !/^\d+$/.test(index.text)) return;
-      const element = scope.element(required(node, 'argument').text, Number(index.text));
+      const element = scope.element(field(node, 'argument').text, Number(index.text));
       return element ? evaluate(element, scope, depth + 1) : undefined;
     }
     case 'unary_expression': {
       const value = await inner(node.childForFieldName('argument'));
-      const operator = required(node, 'operator').text;
+      const operator = field(node, 'operator').text;
       if (value === undefined || !/^[-+]$/.test(operator)) return;
       return operator === '-' ? -value : value;
     }
@@ -605,7 +599,7 @@ async function calculate(node: Node, scope: Scope, depth: number): Promise<numbe
         '<': () => Number(a < b),
         '>': () => Number(a > b),
       };
-      return operations[required(node, 'operator').text]?.();
+      return operations[field(node, 'operator').text]?.();
     }
   }
 }
@@ -661,16 +655,16 @@ async function each(kind: Partial<Kind>, fields: Fields, scope: Scope): Promise<
 
 // The size `.maxlen` gives: { count } for `N * sizeof(…)`, { name } for `sizeof(name)` or `sizeof(x->name)`.
 function size(maxlen: Node | null | undefined): { count?: number; name?: string } | undefined {
-  if (maxlen?.type === 'binary_expression' && required(maxlen, 'operator').text === '*') {
-    const count = required(maxlen, 'left');
-    if (count.type === 'number_literal' && required(maxlen, 'right').type === 'sizeof_expression')
+  if (maxlen?.type === 'binary_expression' && field(maxlen, 'operator').text === '*') {
+    const count = field(maxlen, 'left');
+    if (count.type === 'number_literal' && field(maxlen, 'right').type === 'sizeof_expression')
       return { count: Number(count.text) };
     return;
   }
   if (maxlen?.type !== 'sizeof_expression') return;
   let inside = maxlen.childForFieldName('value') ?? maxlen.childForFieldName('type');
   if (inside?.type === 'parenthesized_expression') inside = inside.namedChild(0);
-  if (inside?.type === 'field_expression') return { name: required(inside, 'field').text };
+  if (inside?.type === 'field_expression') return { name: field(inside, 'field').text };
   if (inside?.type === 'identifier') return { name: inside.text };
   // `sizeof(name)` of a name the grammar cannot tell from a type.
   if (inside?.type === 'type_descriptor' && inside.namedChildren.length === 1) return { name: inside.text };
@@ -763,7 +757,7 @@ export async function read(files: Record<string, string>): Promise<Map<string, E
       const own = kind.extra?.maxlen;
       // A table built without `.maxlen` reads nothing; `.maxlen = table->maxlen` is the entry's.
       if (kind.extra?.built && !own) return;
-      const inherited = own?.type === 'field_expression' && required(own, 'field').text === 'maxlen';
+      const inherited = own?.type === 'field_expression' && field(own, 'field').text === 'maxlen';
       const maxlen = own && !inherited ? own : fields.maxlen;
       // The handler's own variables first, such as `int range[2]`.
       const chain = [

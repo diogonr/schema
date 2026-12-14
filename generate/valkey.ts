@@ -147,7 +147,7 @@ function descriptions(conf: string, names: Set<string>): Map<string, string> {
 }
 
 // `either` of several words, each in any case.
-const either = (words: string[]) => `(${words.map(anyCase).join('|')})`;
+const either = (words: string[]) => `(${words.map(word => anyCase(word)).join('|')})`;
 // Valkey compares these whatever their case.
 const words = (values: string[]) => choice(values, { booleans: ['yes', 'no'], ignoreCase: true });
 const TEXT: Schema = { type: 'string' };

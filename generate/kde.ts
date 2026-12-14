@@ -2,10 +2,10 @@
 // most groups and keys; the rest are read by hand in C++, and listed below with the file that reads them. Applications
 // write more than that, so unknown ones are allowed. A group `[A][B]` is the object `A.B`.
 import { DIALECT, type Schema } from '../lib/emit.ts';
-import { cli, defineGenerator } from '../lib/generator.ts';
+import { type Context, cli, defineGenerator } from '../lib/generator.ts';
 import { deprecated, integer } from '../lib/shape.ts';
-import { github, tree } from '../lib/upstream.ts';
-import { tags, type Versioning } from '../lib/versions.ts';
+import { github } from '../lib/upstream.ts';
+import { ordered, tags, type Versioning } from '../lib/versions.ts';
 import { type Element, parse } from '../lib/xml.ts';
 
 // The smallest number of keys a complete parse of each file yields; kwalletrc has a kcfg only in newer releases.
@@ -332,16 +332,10 @@ const versioning: Versioning<number[]> = {
 
 const kde = (repository: string) => `KDE/${repository}`;
 
-// shared: the names of the tags that are versions, newest first
+// The names of the tags that are versions, newest first.
 async function versionTags(repository: string): Promise<string[]> {
   const names = (await github<{ name: string }[]>(`${kde(repository)}/tags?per_page=100`)).map(tag => tag.name);
-  return names
-    .flatMap(name => {
-      const key = versioning.parse(name);
-      return key ? [{ name, key }] : [];
-    })
-    .sort((a, b) => versioning.compare(a.key, b.key))
-    .map(({ name }) => name);
+  return ordered(names, versioning).map(({ tag }) => tag);
 }
 
 const dateOf = async (repository: string, tag: string) =>
@@ -364,10 +358,9 @@ async function releaseOf(repository: string, version: string, until: number): Pr
 }
 
 // The kcfg files of a repository at a tag, tests left out.
-// shared: tree of a repository other than the generator's
-async function kcfgSources(repository: string, tag: string): Promise<Source[]> {
+async function kcfgSources(context: Context, repository: string, tag: string): Promise<Source[]> {
   const kcfg = (file: string) => file.endsWith('.kcfg') && !/(^|\/)(auto)?tests?\//.test(file);
-  const files = await tree(kde(repository), tag, kcfg);
+  const files = await context.tree(kcfg, { repository: kde(repository), ref: tag });
   return [...files].map(([file, text]) => ({ file: `${repository}/${file}`, text }));
 }
 
@@ -389,13 +382,6 @@ async function declaringTexts(
   return texts;
 }
 
-// How many keys a schema declares, in groups of any depth.
-const count = (schema: Schema | undefined): number =>
-  Object.values<Schema>(schema?.properties || {}).reduce(
-    (sum, child) => sum + (child.properties ? count(child) : 1),
-    0,
-  );
-
 const generator = defineGenerator({
   app: 'kde',
   repository: kde(PLASMA),
@@ -404,28 +390,24 @@ const generator = defineGenerator({
     stale: 6,
   }),
   sources: {},
-  async convert(_, { release, download }) {
+  async convert(_, context) {
+    const { release, download } = context;
     const until = await dateOf(PLASMA, release.version);
     const releases: Record<string, string> = {};
     const sources: Source[] = [];
     for (const repository of REPOSITORIES) {
       const tag = await releaseOf(repository, release.version, until);
       releases[repository] = tag;
-      sources.push(...(await kcfgSources(repository, tag)));
+      sources.push(...(await kcfgSources(context, repository, tag)));
     }
     const texts = await declaringTexts(releases, download);
     const schemas = declare(convert(sources), file => texts.get(file) as string);
     return { schemas, details: { releases } };
   },
-  // kwalletrc has a kcfg only in newer releases.
-  expect: ({ schemas }) =>
-    Object.entries(FILES).flatMap(([name, keys]) =>
-      name === 'kwalletrc' && !schemas[name]
-        ? []
-        : count(schemas[name]) < keys
-          ? [`${name}: fewer than ${keys} keys`]
-          : [],
-    ),
+  // Keys in groups of any depth. kwalletrc has a kcfg only in newer releases.
+  expect: Object.fromEntries(
+    Object.entries(FILES).map(([name, total]) => [name, { keys: 0, total, optional: name === 'kwalletrc' }]),
+  ),
 });
 
 export default generator;

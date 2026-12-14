@@ -24,6 +24,11 @@ test('shape: a value that may repeat is the value or a list of it', () => {
 test('shape: case-insensitive words and escaped text', () => {
   assert.equal(anyCase('on'), '[oO][nN]');
   assert.equal(anyCase('a-1'), '[aA]-1');
+  assert.equal(anyCase('on', { upperFirst: true }), '[Oo][Nn]');
+  assert.equal(anyCase('a.1+', { escape: true }), '[aA]\\.1\\+');
+  assert.equal(anyCase('a.1+'), '[aA].1+');
+  assert.ok(new RegExp(`^${anyCase('v1.2', { escape: true })}$`).test('V1.2'));
+  assert.ok(!new RegExp(`^${anyCase('v1.2', { escape: true })}$`).test('V1x2'));
   assert.equal(escapeRegExp('a.b*c(d)'), 'a\\.b\\*c\\(d\\)');
   assert.ok(new RegExp(`^${escapeRegExp('1+1=2?')}$`).test('1+1=2?'));
 });

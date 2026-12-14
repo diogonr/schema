@@ -13,9 +13,22 @@ export const document = ({ title, ...rest }: { title: string } & Schema): Schema
 // A value that may also be written as a list of them, as a directive that can repeat.
 export const many = (schema: Schema): Schema => ({ anyOf: [schema, { type: 'array', items: schema }] });
 
+export interface AnyCaseOptions {
+  // Escapes the characters that are no letters, for a word that may have regular expression characters.
+  escape?: boolean;
+  // `[Oo]` in place of `[oO]`.
+  upperFirst?: boolean;
+}
+
 // `on` as `[oO][nN]`; characters that are no letters stay as they are.
-export const anyCase = (word: string): string =>
-  [...word].map(c => (/[a-z]/i.test(c) ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c)).join('');
+export const anyCase = (word: string, { escape = false, upperFirst = false }: AnyCaseOptions = {}): string =>
+  [...word]
+    .map(c => {
+      if (!/[a-z]/i.test(c)) return escape ? escapeRegExp(c) : c;
+      const pair = [c.toLowerCase(), c.toUpperCase()];
+      return `[${(upperFirst ? pair.reverse() : pair).join('')}]`;
+    })
+    .join('');
 
 // A text as a regular expression that matches it as written.
 export const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -38,7 +51,7 @@ export function choice(words: string[], { booleans, digits = false, ignoreCase =
       anyOf: [
         { type: 'string', enum: words },
         ...(flags.length ? [{ type: 'boolean' }] : []),
-        { type: 'string', pattern: `^(${words.map(anyCase).join('|')})$` },
+        { type: 'string', pattern: `^(${words.map(word => anyCase(word)).join('|')})$` },
       ],
     };
   const counts = digits ? words.filter(word => /^\d+$/.test(word)).map(Number) : [];
