@@ -1,6 +1,7 @@
 // Firefox publishes no schema of its prefs; policies.json has one that needs Firefox's own normalization. `prefs` is
 // read from the files that hold the built-in defaults, `policies` from the schema Firefox validates against.
 const path = require('node:path');
+const { LineCounter, isScalar, parseDocument } = require('yaml');
 const { DIALECT, download, emit } = require('../lib/schema.cjs');
 
 const REPOSITORY = 'mozilla-firefox/firefox';
@@ -88,49 +89,54 @@ function reader() {
   };
 }
 
-// `- name: browser.startup.page`
-const YAML_NAME = /^- name: *(\S+)/;
-// `  type: RelaxedAtomicBool` or `  value: true`
-const YAML_FIELD = /^ +(type|value): *(.*)$/;
-// A value up to a trailing `# comment`: a quoted string may hold a `#`.
-const YAML_VALUE = /^("(?:\\.|[^"\\])*"|'[^']*'|[^#]*)/;
 // A float, possibly quoted or with the C++ `f` suffix.
-const YAML_FLOAT = /^"?(-?\d+(\.\d+)?)f?"?$/;
+const YAML_FLOAT = /^(-?\d+(\.\d+)?)f?$/;
+// What the preprocessor leaves in the file as a YAML error: `value: @IS_NIGHTLY_BUILD@` is no plain scalar until the
+// build fills it in, and a value repeated under `#ifdef` and `#else` is a duplicate key.
+const PREPROCESSED = new Set(['BAD_SCALAR_START', 'DUPLICATE_KEY']);
 
-// The entries of StaticPrefList.yaml as written: { name, type, raw, description, conditional }.
-function yamlEntries(source) {
-  const state = reader(),
-    found = [];
-  // The entry being read, and the lines of its folded (`value: >-`) value.
-  let entry, block;
+// The conditional depth at the start of each line (1-based line numbers).
+function depths(source) {
+  const state = reader();
+  const found = [0, 0];
   for (const line of source.split('\n')) {
-    if (block) {
-      if (/^\s{4,}\S/.test(line)) {
-        block.push(line.trim());
-        continue;
-      }
-      entry.raw = block.join(' ');
-      block = undefined;
-    }
-    if (state.directive(line) !== undefined) continue;
-    const comment = line.match(/^\s*#(.*)$/);
-    const name = line.match(YAML_NAME);
-    const field = entry && line.match(YAML_FIELD);
-    if (comment) state.comment(comment[1]);
-    else if (name) {
-      entry = { name: name[1], description: state.take(), conditional: state.depth > 0 };
-      found.push(entry);
-    } else if (field) {
-      const [, key, text] = field;
-      if (key === 'type') entry.type = text.split(/\s/)[0];
-      else {
-        if (state.depth > 0) entry.conditional = true;
-        if (/^>-?$/.test(text)) block = [];
-        else entry.raw = text.match(YAML_VALUE)[1].trim();
-      }
-    } else if (!line.trim()) state.drop();
+    state.directive(line);
+    found.push(state.depth);
   }
   state.check('StaticPrefList.yaml');
+  return found;
+}
+
+// The entries of StaticPrefList.yaml as written: { name, type, value (a scalar node), description, conditional }.
+// The file is a template for the preprocessor, so errors that only it explains are tolerated and the others throw.
+function yamlEntries(source) {
+  const counter = new LineCounter();
+  const document = parseDocument(source, { lineCounter: counter, uniqueKeys: false });
+  const error = document.errors.find(error => !PREPROCESSED.has(error.code));
+  if (error) throw new Error(`StaticPrefList.yaml: ${error.message}`);
+  const state = reader();
+  const depth = depths(source);
+  const lineOf = node => counter.linePos(node.range[0]).line;
+  const found = [];
+  let previous;
+  for (const item of document.contents.items) {
+    // The comment above the entry: a blank line ends a block, a preprocessor line does not. An indented comment
+    // after the last field of the previous entry belongs to that entry's node, so it comes first.
+    for (const line of [previous?.comment, item.commentBefore].filter(Boolean).join('\n').split('\n')) {
+      if (!line) state.drop();
+      else if (!DIRECTIVE.test(`#${line}`)) state.comment(line);
+    }
+    previous = item;
+    const values = item.items.filter(pair => pair.key.value === 'value');
+    const type = item.get('type');
+    found.push({
+      name: item.get('name'),
+      type: typeof type === 'string' ? type.split(/\s/)[0] : type,
+      value: values.at(-1)?.value,
+      description: state.take(),
+      conditional: depth[lineOf(item)] > 0 || values.some(pair => pair.value && depth[lineOf(pair.value)] > 0),
+    });
+  }
   return found;
 }
 
@@ -143,19 +149,22 @@ function yamlKind(name, type) {
   throw new Error(`Unknown type of ${name}: ${type}`);
 }
 
-// The value written, or undefined when it is not certain. A float stays text.
-function yamlValue(kind, raw) {
-  if (kind === 'boolean') return { true: true, false: false }[raw];
-  if (kind === 'integer') return integer(raw);
-  if (kind === 'float') return raw.match(YAML_FLOAT)?.[1];
-  if (STRING.test(raw)) return unquote(raw);
+// The value written, or undefined when it is not certain. A float stays text, and only a quoted string counts.
+function yamlValue(kind, node) {
+  if (!isScalar(node)) return;
+  const quoted = node.type === 'QUOTE_DOUBLE' || node.type === 'QUOTE_SINGLE';
+  const text = quoted ? node.value : node.source;
+  if (kind === 'boolean') return typeof node.value === 'boolean' ? node.value : undefined;
+  if (kind === 'integer') return quoted ? undefined : integer(text);
+  if (kind === 'float') return YAML_FLOAT.exec(text)?.[1];
+  if (quoted) return node.value;
 }
 
 // Definitions of StaticPrefList.yaml: { name, type, value (undefined unless certain), description }.
 function yaml(source) {
-  return yamlEntries(source).map(({ name, type, raw = '', description, conditional }) => {
+  return yamlEntries(source).map(({ name, type, value: node, description, conditional }) => {
     const kind = yamlKind(name, type);
-    const value = yamlValue(kind, raw);
+    const value = yamlValue(kind, node);
     return { name, kind, unsigned: /uint32/i.test(type), description, value: conditional ? undefined : value };
   });
 }

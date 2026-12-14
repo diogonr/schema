@@ -103,8 +103,7 @@ The mapping is reversible through `x-path`, not through the object names:
 `metadata.json` follows [`metadata.schema.json`](metadata.schema.json): upstream version and source, the file format and
 file names of each schema, the generator's commit and method, the SHA-256 of everything downloaded, and `coverage`,
 which counts properties left untyped or without a description and objects that accept unknown keys. It does not list
-upstream settings a generator skipped. A build fails for a schema whose untyped or undescribed share rose more than one
-percentage point above the app folder's `metadata.json`, beyond what a change in its property count explains.
+upstream settings a generator skipped.
 
 ## Caddyfile view
 
@@ -163,14 +162,12 @@ node publish.cjs index                  # index.json and catalog.json from the t
 node publish.cjs verify                 # download what the index and catalog name, and compare
 ```
 
-| App                                  | Also needs                                                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `chromium`, `brave`                  | `tar` and [mikefarah's `yq`](https://github.com/mikefarah/yq)                                                             |
-| `apple/profiles`                     | `tar` and `yq`                                                                                                            |
-| `1password/*` charts and operator    | `yq`                                                                                                                      |
-| `vscode`                             | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable                                   |
-| `jetbrains/goland`, `jetbrains/idea` | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`)                            |
-| `zed`                                | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
+| App                                   | Also needs                                                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `chromium`, `brave`, `apple/profiles` | `tar`                                                                                                                     |
+| `vscode`                              | Xvfb on Linux (`xvfb-run -a`), or `VSCODE_BIN` set to an installed VS Code's executable                                   |
+| `jetbrains/goland`, `jetbrains/idea`  | `tar` and over 1 GB of download, or `IDE_HOME` set to an installed IDE (`GoLand.app/Contents`)                            |
+| `zed`                                 | An installed Zed (`ZED_BIN` if it is somewhere unusual), which ignores the version; without one, on Linux, `tar` and Xvfb |
 
 `vscode` and `zed` open a window with a throwaway profile for a few seconds on macOS. A daily workflow publishes everything except `goland`, `idea` and `zed`, which download a whole IDE or editor: build those by naming them. `GITHUB_TOKEN` avoids GitHub's low anonymous rate limit.
 
