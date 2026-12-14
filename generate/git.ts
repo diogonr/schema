@@ -1,15 +1,16 @@
 // git publishes no schema of its configuration. Documentation/config/*.adoc describes every variable, and git's C source
 // says how each value is read: `x-origin` is `source` where a key was found there. The pager Delta keeps its options in
 // git config too; its source declares them.
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { execFileSync } = require('node:child_process');
-const { DIALECT, emit } = require('../lib/emit.ts');
-const { download, github, record } = require('../lib/upstream.ts');
-const { newestTag } = require('../lib/versions.ts');
-const { parse, matches, match, string } = require('../lib/source.ts');
-const { read: readSource, schemaOf } = require('./git/source.cjs');
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Nesting, Schema } from '../lib/emit.ts';
+import { type Context, cli, defineGenerator, type Output } from '../lib/generator.ts';
+import { document, escapeRegExp } from '../lib/shape.ts';
+import { children, match, matches, type Node, parse, string } from '../lib/source.ts';
+import { github, record } from '../lib/upstream.ts';
+import { newestTag, tags, type Versioning } from '../lib/versions.ts';
+import { type Found, read as readSource, required, schemaOf } from './git/source.ts';
 
 const REPOSITORY = 'git/git';
 const DELTA = 'dandavison/delta';
@@ -17,16 +18,29 @@ const DELTA = 'dandavison/delta';
 const TAG = /^v(\d+)\.(\d+)\.(\d+)(?:-rc(\d+))?$/;
 
 // [major, minor, patch, candidate]; a final release sorts after its candidates.
-function versionKey(version) {
-  const [, major, minor, patch, candidate] = version.match(TAG);
-  return [+major, +minor, +patch, candidate === undefined ? Infinity : +candidate];
+type Order = [number, number, number, number];
+function order(tag: string): Order | undefined {
+  const found = tag.match(TAG);
+  if (!found) return;
+  const [, major, minor, patch, candidate] = found;
+  return [+major, +minor, +patch, candidate === undefined ? Number.POSITIVE_INFINITY : +candidate];
 }
+const versioning: Versioning<Order> = {
+  parse: order,
+  prerelease: key => key[3] !== Number.POSITIVE_INFINITY,
+  compare(a, b) {
+    for (let i = 0; i < 4; i++) if (a[i] !== b[i]) return a[i] < b[i] ? 1 : -1;
+    return 0;
+  },
+};
 
-function compare(a, b) {
-  const x = versionKey(a);
-  const y = versionKey(b);
-  for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
-  return 0;
+// git publishes no GitHub releases; the date is that of the annotated tag.
+async function tagged(tag: string): Promise<number> {
+  const { object } = await github<{ object: { type: string; sha: string } }>(`${REPOSITORY}/git/ref/tags/${tag}`);
+  const data = await github<{ tagger?: { date: string }; committer: { date: string } }>(
+    `${REPOSITORY}/git/${object.type}s/${object.sha}`,
+  );
+  return Date.parse((data.tagger || data.committer).date);
 }
 
 // `ifdef::git-add[]` opens a block that is only for that manual page.
@@ -35,8 +49,8 @@ const PAGE_BLOCK = /^ifdef::.*\[\]$/;
 const NESTED_BLOCK = /^ifn?def::.*\[\]$/;
 
 // The lines that are for every page, `+` continuations as blank lines, without their indentation.
-function commonLines(lines) {
-  const out = [];
+function commonLines(lines: string[]): string[] {
+  const out: string[] = [];
   let skip = 0;
   for (const line of lines) {
     if (PAGE_BLOCK.test(line) || (skip && NESTED_BLOCK.test(line))) skip++;
@@ -48,7 +62,7 @@ function commonLines(lines) {
 }
 
 // The text of an entry without AsciiDoc markup.
-function prose(lines) {
+function prose(lines: string[]): string {
   return (
     commonLines(lines)
       .join('\n')
@@ -70,7 +84,7 @@ const STATED_TYPE = /^(?:(?:A|An|This|If this) )?(?:positive )?(boolean|integer)
 const BOOLEAN_WORD = /[`"'](auto|always|never|whenAble)[`"']/;
 
 // Only a type the first words of the text name, and not when they also allow something else.
-function stated(description) {
+function stated(description: string): string | string[] | undefined {
   const start = description.replace(/\s+/g, ' ').replace(LEADING_NOTE, '');
   const type = start.match(STATED_TYPE)?.[1].toLowerCase();
   // Some booleans also take words.
@@ -85,13 +99,18 @@ const COLON_NAME = /^([A-Za-z][\w-]*):::$/;
 // The key `advice.*`, which introduces a list; group 1 is the section.
 const SECTION_LIST = /^([\w-]+)\.\*$/;
 
-// `section.name` entries, sub-lists such as `advice.*` included: [{ key, description }].
-function read(text) {
-  const entries = [];
+interface Documented {
+  key: string;
+  description: string;
+}
+
+// `section.name` entries, sub-lists such as `advice.*` included.
+function read(text: string): Documented[] {
+  const entries: Documented[] = [];
   // The keys that share the text being collected, and the section whose names are listed below it.
-  let terms = [],
-    body = [],
-    parent;
+  let terms: string[] = [],
+    body: string[] = [],
+    parent: string | undefined;
   const flush = () => {
     if (terms.length) {
       const description = prose(body);
@@ -103,49 +122,47 @@ function read(text) {
   for (const line of text.split('\n').map(line => line.trimEnd())) {
     const top = line.match(TERM);
     // `advice.*` lists its names indented, `extensions.*` with a third colon.
-    const sub = parent && (line.match(INDENTED_NAME) || line.match(COLON_NAME));
+    const sub = parent ? line.match(INDENTED_NAME) || line.match(COLON_NAME) : null;
     if (top || sub) {
       // Terms with no text between them share the text that follows.
       if (body.some(line => line)) flush();
       if (top) parent = top[2].match(SECTION_LIST)?.[1];
-      terms.push(top ? top[2] : `${parent}.${sub[1]}`);
+      terms.push(top ? top[2] : `${parent}.${(sub as RegExpMatchArray)[1]}`);
     } else if (terms.length) body.push(line);
   }
   flush();
   return entries;
 }
 
-const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 // A part of a key that the user names: `<name>` or `*`.
 const PLACEHOLDER = /<[^>]*>|\*/;
 const EVERY_PLACEHOLDER = new RegExp(PLACEHOLDER, 'g');
 
 // `branch.<name>.remote` as `^branch\..+\.remote$`.
-const keyPattern = key => `^${key.split(EVERY_PLACEHOLDER).map(escape).join('.+')}$`;
+const keyPattern = (key: string) => `^${key.split(EVERY_PLACEHOLDER).map(escapeRegExp).join('.+')}$`;
 // A key that a pattern built by keyPattern matches: `branch.x.remote`.
-const sampleKey = pattern => pattern.slice(1, -1).replace(/\\/g, '').replaceAll('.+', 'x');
+const sampleKey = (pattern: string) => pattern.slice(1, -1).replace(/\\/g, '').replaceAll('.+', 'x');
 
 // The sections whose names are written out as keys of their own.
-function listedSections(entries) {
+function listedSections(entries: Documented[]): Set<string> {
   const written = entries.map(({ key }) => key).filter(key => !/[<*]/.test(key));
   return new Set(written.map(key => key.split('.')[0]));
 }
 
 // What a schema says about values.
 const CONSTRAINTS = ['type', 'enum', 'pattern', 'minimum', 'maximum'];
-const constraints = schema => JSON.stringify(CONSTRAINTS.map(name => schema[name]));
-const unconstrain = schema => {
+const constraints = (schema: Schema) => JSON.stringify(CONSTRAINTS.map(name => schema[name]));
+const unconstrain = (schema: Schema) => {
   for (const name of CONSTRAINTS) delete schema[name];
 };
 
 // A pattern also applies to the plain keys it matches, so it may not contradict them.
-function dropContradictingTypes(properties, patternProperties) {
+function dropContradictingTypes(properties: Record<string, Schema>, patternProperties: Record<string, Schema>) {
   for (const [pattern, schema] of Object.entries(patternProperties)) {
     const expression = new RegExp(pattern);
     const otherPatterns = Object.entries(patternProperties)
       .filter(([other]) => other !== pattern)
-      .map(([other, s]) => [sampleKey(other), s]);
+      .map(([other, found]): [string, Schema] => [sampleKey(other), found]);
     const others = [...Object.entries(properties), ...otherPatterns];
     if (
       schema.type &&
@@ -156,7 +173,7 @@ function dropContradictingTypes(properties, patternProperties) {
 }
 
 // Types of named aliases and diff drivers, whose text does not open by naming one.
-const NAMED_TYPES = {
+const NAMED_TYPES: Record<string, string> = {
   'alias.*': 'string',
   'alias.*.command': 'string',
   'diff.<driver>.binary': 'boolean',
@@ -174,11 +191,12 @@ const DRIVER_ALGORITHM = `diff.<driver>.algorithm::
 
 // Where the source reads `key`, a documented one with `*` for the parts the user names: under its own name, else under a
 // prefix that takes any name, else under the names the source spells out.
-function lookup(key, source) {
+function lookup(key: string, source: Map<string, Found>): Found[] {
   const name = key.toLowerCase().replace(EVERY_PLACEHOLDER, '*');
-  if (source.has(name)) return [source.get(name)];
-  const matching = (pattern, candidate) =>
-    new RegExp(`^${pattern.split('*').map(escape).join('[^.]+')}$`).test(candidate);
+  const direct = source.get(name);
+  if (direct) return [direct];
+  const matching = (pattern: string, candidate: string) =>
+    new RegExp(`^${pattern.split('*').map(escapeRegExp).join('[^.]+')}$`).test(candidate);
   const general = [...source].filter(([other]) => other.includes('*') && matching(other, name));
   if (general.length) return general.map(([, entry]) => entry);
   return name.includes('*') ? [...source].filter(([other]) => matching(name, other)).map(([, entry]) => entry) : [];
@@ -197,7 +215,7 @@ const READ_LATER = new Set(
 );
 
 // The type the source gives a key, unless all it says is "text" and the documentation says more.
-function typed(key, source, documented) {
+function typed(key: string, source: Map<string, Found>, documented: string | string[] | undefined): Schema {
   const found = lookup(key, source).map(schemaOf);
   const strong = found.filter(entry => entry.strong);
   const chosen = strong.length ? strong : documented || READ_LATER.has(key.toLowerCase()) ? [] : found;
@@ -208,10 +226,10 @@ function typed(key, source, documented) {
 
 // `bool`, `usize` and so on as JSON types. git writes every value as text, so a number held in a string may be either.
 // `settings` are those of the field's `#[arg(…)]`.
-function deltaType(type, settings, field) {
+function deltaType(type: Node, settings: Map<string, string>, field: string): string | string[] {
   const bare =
-    type.type === 'generic_type' && type.childForFieldName('type').text === 'Option'
-      ? type.childForFieldName('type_arguments').namedChild(0).text
+    type.type === 'generic_type' && required(type, 'type').text === 'Option'
+      ? required(type, 'type_arguments').namedChild(0)?.text
       : type.text;
   if (bare === 'bool') return 'boolean';
   if (bare === 'usize') return 'integer';
@@ -231,12 +249,12 @@ const SET_OPTIONS = `(macro_invocation macro: (identifier) @macro (#eq? @macro "
 const OPT = '(struct_item name: (type_identifier) @name (#eq? @name "Opt") body: (field_declaration_list) @fields)';
 
 // The `name = "value"` settings of attributes such as `#[arg(long = "tabs", value_name = "N")]`; the first of a name.
-function attributeSettings(attributes) {
-  const settings = new Map();
+function attributeSettings(attributes: Node[]): Map<string, string> {
+  const settings = new Map<string, string>();
   for (const attribute of attributes) {
     for (const { arguments: list } of matches(attribute, '(attribute arguments: (token_tree) @arguments)')) {
-      for (const token of list.namedChildren) {
-        const value = token.nextSibling?.text === '=' && token.nextSibling.nextSibling;
+      for (const token of children(list)) {
+        const value = token.nextSibling?.text === '=' ? token.nextSibling.nextSibling : undefined;
         if (token.type === 'identifier' && value?.type === 'string_literal' && !settings.has(token.text))
           settings.set(token.text, string(value));
       }
@@ -247,21 +265,26 @@ function attributeSettings(attributes) {
 
 // The options Delta reads from git config, as { name: schema }: the fields `set_options!` lists in options/set.rs, and
 // the builtin features that have a flag, each named and typed by its declaration in cli.rs.
-async function deltaOptions(cli, set) {
+export async function deltaOptions(cli: string, set: string): Promise<Record<string, Schema>> {
   const listed = matches(await parse('rust', set), SET_OPTIONS).flatMap(({ fields }) =>
-    fields.namedChildren.filter(token => token.type === 'identifier').map(token => token.text),
+    children(fields)
+      .filter(token => token.type === 'identifier')
+      .map(token => token.text),
   );
   const read = new Set([...listed, 'features', 'diff_highlight', 'diff_so_fancy']);
-  const options = {};
+  const options: Record<string, Schema> = {};
   // The attributes and documentation that come before a field are its own.
-  let attributes = [],
-    docs = [];
+  let attributes: Node[] = [],
+    docs: string[] = [];
+  // Comments are kept: the documentation of a field is a line comment.
   for (const item of match(await parse('rust', cli), OPT)?.fields.namedChildren ?? []) {
+    if (!item) continue;
+    const doc = item.childForFieldName('doc');
     if (item.type === 'attribute_item') attributes.push(item);
-    else if (item.type === 'line_comment' && item.childForFieldName('doc')) {
-      docs.push(item.childForFieldName('doc').text.replace(/\n$/, '').replace(/^ /, ''));
+    else if (item.type === 'line_comment' && doc) {
+      docs.push(doc.text.replace(/\n$/, '').replace(/^ /, ''));
     } else if (item.type === 'field_declaration') {
-      const field = item.childForFieldName('name').text;
+      const field = required(item, 'name').text;
       const settings = attributeSettings(attributes);
       const description = docs.join('\n').split('\n\n')[0].trim();
       attributes = [];
@@ -270,7 +293,7 @@ async function deltaOptions(cli, set) {
       const name = settings.get('long');
       if (!name) throw new Error(`No name of Delta's ${field}`);
       options[name] = {
-        type: deltaType(item.childForFieldName('type'), settings, field),
+        type: deltaType(required(item, 'type'), settings, field),
         ...(description && { description }),
       };
     }
@@ -279,20 +302,20 @@ async function deltaOptions(cli, set) {
   return options;
 }
 
-const undocumented = ({ description, ...schema }) => schema;
+const undocumented = ({ description, ...schema }: Schema): Schema => schema;
 
 // What the nested view adds for names the user chooses: `alias.<name>`, `diff.<driver>.*` and Delta's own features,
 // `delta.<feature>.*`. Only the alias has a type of its own; elsewhere a plain value under another spelling passes.
-function nesting({ properties, patternProperties }) {
-  const members = (section, pattern) =>
+export function nesting({ properties, patternProperties }: Schema): Nesting {
+  const members = (section: string, pattern: RegExp) =>
     Object.fromEntries(
-      Object.entries(patternProperties).flatMap(([key, schema]) => {
+      Object.entries<Schema>(patternProperties).flatMap(([key, schema]) => {
         const name = key.match(pattern)?.[1];
         return name && key.startsWith(`^${section}\\.`) ? [[name, schema]] : [];
       }),
     );
   const command = patternProperties['^alias\\..+\\.command$'];
-  const delta = Object.entries(properties).filter(([key]) => key.startsWith('delta.'));
+  const delta = Object.entries<Schema>(properties).filter(([key]) => key.startsWith('delta.'));
   return {
     ignoreCase: true,
     sections: {
@@ -311,12 +334,16 @@ function nesting({ properties, patternProperties }) {
   };
 }
 
-function convert(texts, delta = {}, source = new Map()) {
+export function convert(
+  texts: string[],
+  delta: Record<string, Schema> = {},
+  source = new Map<string, Found>(),
+): Schema {
   const entries = texts.flatMap(read);
   // A `section.*` entry that lists its names only introduces them.
   const listed = listedSections(entries);
-  const properties = {},
-    patternProperties = {};
+  const properties: Record<string, Schema> = {},
+    patternProperties: Record<string, Schema> = {};
   for (const { key, description } of entries) {
     if (/^(advice|extensions)\.\*$/.test(key) && listed.has(key.split('.')[0])) continue;
     const documented = NAMED_TYPES[key] || stated(description);
@@ -334,125 +361,100 @@ function convert(texts, delta = {}, source = new Map()) {
   }
   for (const [name, schema] of Object.entries(delta)) properties[`delta.${name}`] = { ...schema, 'x-origin': 'source' };
   dropContradictingTypes(properties, patternProperties);
-  return {
-    $schema: DIALECT,
-    title: 'git config',
-    type: 'object',
-    properties,
-    patternProperties,
-    additionalProperties: true,
-  };
+  return document({ title: 'git config', properties, patternProperties, additionalProperties: true });
 }
 
-// The newest page of version tags, newest first.
-async function tags() {
-  const found = (await github(`${REPOSITORY}/tags?per_page=100`)).map(tag => tag.name).filter(name => TAG.test(name));
-  if (!found.length) throw new Error(`No release tag in ${REPOSITORY}`);
-  return found.sort((a, b) => compare(b, a));
-}
-// git publishes no GitHub releases; the date is that of the annotated tag.
-async function date(tag) {
-  const { object } = await github(`${REPOSITORY}/git/ref/tags/${tag}`);
-  const data = await github(`${REPOSITORY}/git/${object.type}s/${object.sha}`);
-  return Date.parse((data.tagger || data.committer).date);
-}
-async function recent(since) {
-  const all = await tags();
-  const found = [];
-  // A maintenance release of an old line can be newer than a higher version, so a few old ones are not the end.
-  let old = 0;
-  for (const version of all) {
-    if ((await date(version)) >= since) found.push(version);
-    else if (++old === 5) break;
-  }
-  if (!found.length) found.push(all.find(version => !/-rc/.test(version)));
-  return found.map(version => ({ version, prerelease: /-rc/.test(version) }));
-}
-
-// git's own C source, without its tests and contributions, at a tag: { commit, files }.
-function checkout(version) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'git-'));
-  try {
-    const git = (...args) =>
-      execFileSync('git', args, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-    git(
-      '-c',
-      'advice.detachedHead=false',
-      'clone',
-      '-q',
-      '--depth=1',
-      `--branch=${version}`,
-      `https://github.com/${REPOSITORY}.git`,
-      '.',
-    );
-    const files = {};
-    for (const file of git('ls-files', '*.c', '*.h').split('\n').sort()) {
-      if (file && !/^(t|contrib|oss-fuzz)\//.test(file)) {
-        files[file] = fs.readFileSync(path.join(directory, file), 'utf8');
-      }
-    }
-    return { commit: git('rev-parse', 'HEAD').trim(), files };
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
-}
-
-async function main(version, out = path.join(__dirname, '../git')) {
-  version ||= (await tags()).find(tag => !/-rc/.test(tag));
-  const listing = await github(`${REPOSITORY}/contents/Documentation/config?ref=${version}`);
-  const names = listing
-    .map(file => file.name)
-    .filter(name => /\.(adoc|txt)$/.test(name))
-    .sort();
-  const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/Documentation/config`;
-  const texts = [];
-  // Eight downloads at a time.
-  for (let i = 0; i < names.length; i += 8) {
-    const batch = names.slice(i, i + 8);
-    texts.push(...(await Promise.all(batch.map(name => download(`${base}/${name}`)))));
-  }
-  const attributes = await download(
-    `https://raw.githubusercontent.com/${REPOSITORY}/${version}/Documentation/gitattributes.adoc`,
+// git's own C source, without its tests and contributions, at a tag, checked out in `directory`: the commit, and the
+// text of each file by path.
+function checkout(version: string, directory: string) {
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  git(
+    '-c',
+    'advice.detachedHead=false',
+    'clone',
+    '-q',
+    '--depth=1',
+    `--branch=${version}`,
+    `https://github.com/${REPOSITORY}.git`,
+    '.',
   );
-  if (attributes.includes('diff.<name>.algorithm')) texts.push(DRIVER_ALGORITHM);
-  const delta = await newestTag(DELTA, { prefix: '' });
-  const deltaSource = file => download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
-  const options = await deltaOptions(await deltaSource('cli.rs'), await deltaSource('options/set.rs'));
-  const { commit, files } = checkout(version);
-  const source = await readSource(files);
-  for (const file of new Set([...source.values()].flatMap(entry => [...entry.files]))) {
-    record(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`, files[file]);
+  const files: Record<string, string> = {};
+  for (const file of git('ls-files', '*.c', '*.h').split('\n').sort()) {
+    if (file && !/^(t|contrib|oss-fuzz)\//.test(file))
+      files[file] = fs.readFileSync(path.join(directory, file), 'utf8');
   }
-  const schema = convert(texts, options, source);
-  const keys = Object.keys(schema.properties).length,
-    patterns = Object.keys(schema.patternProperties).length;
-  if (keys < 500 || patterns < 50 || !schema.properties['core.bare'])
-    throw new Error(`Incomplete git config parse: ${keys} keys, ${patterns} patterns`);
-  for (const [key, type] of [
-    ['core.bigFileThreshold', 'integer'],
-    ['pack.window', 'integer'],
-    ['push.default', 'string'],
-    ['core.fileMode', 'boolean'],
-  ]) {
-    if (![schema.properties[key]?.type].flat().includes(type)) throw new Error(`Incomplete git source parse: ${key}`);
-  }
-  if (source.size < 500) throw new Error(`Incomplete git source parse: ${source.size} keys`);
-  const all = [...Object.values(schema.properties), ...Object.values(schema.patternProperties)];
-  const counts = {
+  return { commit: git('rev-parse', 'HEAD').trim(), files };
+}
+
+// The files of Documentation/config, in the order of their names.
+async function configDocuments(context: Context): Promise<string[]> {
+  const found = await context.tree(/^Documentation\/config\/[^/]+\.(adoc|txt)$/);
+  return [...found].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, text]) => text);
+}
+
+// What the nested view of the schema and the metadata count.
+const count = (schema: Schema) => {
+  const all: Schema[] = [
+    ...Object.values<Schema>(schema.properties),
+    ...Object.values<Schema>(schema.patternProperties),
+  ];
+  return {
     source: all.filter(value => value['x-origin'] === 'source').length,
     typed: all.filter(value => value.type).length,
     enums: all.filter(value => value.enum).length,
   };
-  emit(out, {
+};
+
+async function build({ attributes }: { attributes: string }, context: Context): Promise<Output> {
+  const texts = await configDocuments(context);
+  if (attributes.includes('diff.<name>.algorithm')) texts.push(DRIVER_ALGORITHM);
+  const delta = await newestTag(DELTA, { prefix: '' });
+  const deltaSource = (file: string) =>
+    context.download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
+  const options = await deltaOptions(await deltaSource('cli.rs'), await deltaSource('options/set.rs'));
+  const { commit, files } = checkout(context.release.version, context.work);
+  const source = await readSource(files);
+  for (const file of new Set([...source.values()].flatMap(entry => [...entry.files])))
+    record(context.raw(file), files[file]);
+  const schema = convert(texts, options, source);
+  return {
     schemas: { config: schema },
     nesting: { config: nesting(schema) },
-    version,
-    delta,
-    commit,
-    keys: counts,
-    source: `https://github.com/${REPOSITORY}/tree/${version}`,
-  });
-  console.log(`git ${version}: ${keys} keys, ${patterns} patterns, ${names.length} files, ${JSON.stringify(counts)}`);
+    details: { delta, commit, keys: count(schema) },
+  };
 }
-module.exports = { convert, deltaOptions, nesting, main, recent };
-if (require.main === module) main(process.argv[2]);
+
+// The types the source must give these keys, and how many keys and patterns a complete parse has.
+const TYPED: [string, string][] = [
+  ['core.bigFileThreshold', 'integer'],
+  ['pack.window', 'integer'],
+  ['push.default', 'string'],
+  ['core.fileMode', 'boolean'],
+];
+function incomplete({ schemas }: Output): string[] {
+  const { properties, patternProperties } = schemas.config;
+  const problems: string[] = [];
+  const patterns = Object.keys(patternProperties).length;
+  if (Object.keys(properties).length < 500) problems.push('fewer than 500 keys');
+  if (patterns < 50) problems.push(`${patterns} patterns, fewer than 50`);
+  if (!properties['core.bare']) problems.push('no core.bare');
+  for (const [key, type] of TYPED)
+    if (![properties[key]?.type].flat().includes(type)) problems.push(`${key} is no ${type}`);
+  if (count(schemas.config).source < 500) problems.push('fewer than 500 keys read from the source');
+  return problems;
+}
+
+const generator = defineGenerator({
+  app: 'git',
+  repository: REPOSITORY,
+  // git publishes no GitHub releases, so its tags are the releases. A maintenance release of an old line can be newer
+  // than a higher version, so a few old tags are not the end.
+  versions: tags(REPOSITORY, versioning, { datedBy: tagged, stale: 5, prerelease: tag => /-rc/.test(tag) }),
+  sources: { attributes: 'Documentation/gitattributes.adoc' },
+  convert: build,
+  expect: incomplete,
+});
+
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);
