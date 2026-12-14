@@ -8,6 +8,7 @@
 const path = require('node:path');
 const JSZip = require('jszip');
 const { DIALECT, bytes, download, github, emit } = require('../../lib/schema.cjs');
+const { parse } = require('../../lib/xml.cjs');
 
 const FEED = 'https://releases.1password.com/windows/stable/index.xml';
 const admxUrl = version => `https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-${version}.zip`;
@@ -41,15 +42,6 @@ const text = html =>
     .replace(/\s+/g, ' ')
     .trim();
 
-// XML text.
-const unxml = value =>
-  value
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-
 // The MDM article: per key, the platforms whose table lists it, with the title, type and footnote of each.
 function mdm(html) {
   const found = new Map();
@@ -81,36 +73,41 @@ function mdm(html) {
 // The ADMX policies with the ADML strings they name: { name, title, explain, kind, values, minimum, maximum }.
 function admx(definitions, resources) {
   const strings = new Map(
-    [...resources.matchAll(/<string id="([^"]+)">([\s\S]*?)<\/string>/g)].map(([, id, value]) => [id, unxml(value)]),
+    parse(resources)
+      .find('string')
+      .filter(element => element.attributes.id)
+      .map(element => [element.attributes.id, element.text]),
   );
   const string = reference => strings.get(reference?.match(/^\$\(string\.(.+)\)$/)?.[1]);
-  return [...definitions.matchAll(/<policy ([^>]*)>([\s\S]*?)<\/policy>/g)].map(([, attributes, body]) => {
-    const attribute = name => attributes.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
-    const policy = { name: attribute('name'), title: string(attribute('displayName')) };
-    // The text is a link to the MDM article and the key, unless the template says more.
-    const explain = (string(attribute('explainText')) || '')
-      .replace(/^For information about this setting, visit \S+\s*/, '')
-      .replace(/\s*Reference: \S+\s*$/, '')
-      .trim();
-    if (explain) policy.explain = explain;
-    const decimal = body.match(/<decimal id="[^"]*"([^>]*)\/>/);
-    const enumeration = body.match(/<enum [^>]*>([\s\S]*?)<\/enum>/);
-    if (enumeration) {
-      policy.kind = 'enum';
-      policy.values = [
-        ...enumeration[1].matchAll(/<item displayName="([^"]*)">[\s\S]*?<string>([\s\S]*?)<\/string>/g),
-      ].map(([, title, value]) => ({ value: unxml(value), title: string(title) }));
-    } else if (decimal) {
-      policy.kind = 'integer';
-      const min = decimal[1].match(/minValue="(\d+)"/)?.[1];
-      const max = decimal[1].match(/maxValue="(\d+)"/)?.[1];
-      if (min !== undefined) policy.minimum = Number(min);
-      if (max !== undefined) policy.maximum = Number(max);
-    } else if (/<text /.test(body)) policy.kind = 'string';
-    else if (/<enabledValue>\s*<decimal value="1"\/>/.test(body)) policy.kind = 'boolean';
-    else throw new Error(`Unknown kind of policy ${policy.name}`);
-    return policy;
-  });
+  return parse(definitions)
+    .find('policy')
+    .map(element => {
+      const { attributes } = element;
+      const policy = { name: attributes.name, title: string(attributes.displayName) };
+      // The text is a link to the MDM article and the key, unless the template says more.
+      const explain = (string(attributes.explainText) || '')
+        .replace(/^For information about this setting, visit \S+\s*/, '')
+        .replace(/\s*Reference: \S+\s*$/, '')
+        .trim();
+      if (explain) policy.explain = explain;
+      const decimal = element.find('decimal').find(found => 'id' in found.attributes);
+      const enumeration = element.first('enum');
+      if (enumeration) {
+        policy.kind = 'enum';
+        policy.values = enumeration.find('item').map(item => ({
+          value: item.first('string')?.text,
+          title: string(item.attributes.displayName),
+        }));
+      } else if (decimal) {
+        policy.kind = 'integer';
+        const { minValue, maxValue } = decimal.attributes;
+        if (minValue !== undefined) policy.minimum = Number(minValue);
+        if (maxValue !== undefined) policy.maximum = Number(maxValue);
+      } else if (element.first('text')) policy.kind = 'string';
+      else if (element.first('enabledValue')?.first('decimal')?.attributes.value === '1') policy.kind = 'boolean';
+      else throw new Error(`Unknown kind of policy ${policy.name}`);
+      return policy;
+    });
 }
 
 // An enum value the template writes in quotes, `"one-day"`, is also accepted bare, as the MDM article shows it.
@@ -284,9 +281,13 @@ function environments(hook) {
 // Stable Windows releases of the feed, newest first.
 async function releases() {
   const feed = await download(FEED);
-  const found = [
-    ...feed.matchAll(/<item><title>1Password for Windows (\d[\w.-]*)<\/title>[\s\S]*?<pubDate>([^<]+)<\/pubDate>/g),
-  ].map(([, version, date]) => ({ version, published: Date.parse(date) }));
+  const found = parse(feed)
+    .find('item')
+    .map(item => ({
+      version: item.first('title')?.text.match(/^1Password for Windows (\d[\w.-]*)$/)?.[1],
+      published: Date.parse(item.first('pubDate')?.text),
+    }))
+    .filter(release => release.version);
   if (found.length < 10) throw new Error(`Incomplete feed ${FEED}`);
   return found.sort((a, b) => b.published - a.published);
 }

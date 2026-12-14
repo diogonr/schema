@@ -3,6 +3,7 @@
 // write more than that, so unknown ones are allowed. A group `[A][B]` is the object `A.B`.
 const path = require('node:path');
 const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
+const { parse } = require('../lib/xml.cjs');
 
 // The smallest number of keys a complete parse of each file yields; kwalletrc has a kcfg only in newer releases.
 const FILES = { kwinrc: 150, kdeglobals: 25, kscreenlockerrc: 4, kwalletrc: 8, dolphinrc: 60, 'plasma-localerc': 8 };
@@ -19,38 +20,6 @@ const REPOSITORIES = [
   'kxmlgui',
   'kded',
 ];
-
-// A CDATA section (group 1) or an entity (group 2) such as `&amp;`, `&#38;` or `&#x26;`.
-const CDATA_OR_ENTITY = /<!\[CDATA\[([\s\S]*?)\]\]>|&(#x?[\da-f]+|amp|lt|gt|quot|apos);/gi;
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-
-function decodeEntity(entity) {
-  if (entity[0] !== '#') return ENTITIES[entity.toLowerCase()];
-  // `#38` or `#x26`: Number reads the latter as `0x26`.
-  const code = entity.slice(1).replace(/^x/i, '0x');
-  return String.fromCodePoint(Number(code));
-}
-
-const unescape = text => text.replace(CDATA_OR_ENTITY, (_, cdata, entity) => cdata ?? decodeEntity(entity));
-
-// `name="value"` or `name='value'`
-const ATTRIBUTE = /([\w:]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-
-const attributes = text => {
-  const found = [...(text || '').matchAll(ATTRIBUTE)];
-  return Object.fromEntries(found.map(([, key, double, single]) => [key, unescape(double ?? single)]));
-};
-
-// Every <name …/> and <name …>body</name>. None of the elements read this way nests in itself.
-function elements(xml, name) {
-  // Attributes, any of which may hold a quoted `>`.
-  const head = `((?:[^>"']|"[^"]*"|'[^']*')*?)`;
-  // `/>`, or `>`, the body and the closing tag.
-  const rest = `(?:/>|>([\\s\\S]*?)</${name}\\s*>)`;
-  // The lookahead keeps `<choice` from matching `<choices`.
-  const element = new RegExp(`<${name}(?=[\\s/>])${head}${rest}`, 'g');
-  return [...xml.matchAll(element)].map(([, head, body = '']) => ({ ...attributes(head), body }));
-}
 
 const TYPES = {
   bool: { type: 'boolean' },
@@ -78,20 +47,18 @@ const NUMBER = /^-?\d+(\.\d+)?$/;
 const number = text => (text !== undefined && NUMBER.test(text.trim()) ? Number(text) : undefined);
 const numeric = schema => schema.type === 'integer' || schema.type === 'number';
 
-// The `<choices>…</choices>` of an enum, whose elements have their own labels.
-const CHOICES_BLOCK = /<choices[\s>][\s\S]*?<\/choices>/g;
-
-// The text of the first <name> of an entry that has any, on one line.
-function firstText(body, name) {
-  return elements(body, name)
-    .map(found => unescape(found.body).replace(/\s+/g, ' ').trim())
+// The text of the first <name> of an entry that has any, on one line. The labels of the choices of an enum are not
+// the entry's own.
+const firstText = (entry, name) =>
+  entry
+    .find(name, 'choices')
+    .map(found => found.line)
     .find(Boolean);
-}
 
 // The label and the longer explanation of an entry.
-function describeEntry(body) {
-  const label = firstText(body, 'label');
-  const help = firstText(body, 'whatsthis') || firstText(body, 'tooltip');
+function describeEntry(entry) {
+  const label = firstText(entry, 'label');
+  const help = firstText(entry, 'whatsthis') || firstText(entry, 'tooltip');
   return [...new Set([label, help].filter(Boolean))].join('\n');
 }
 
@@ -125,33 +92,32 @@ function typedDefault(value, schema) {
   }
 }
 
-function defaultValue(body, type, choices, schema) {
+function defaultValue(entry, type, choices, schema) {
   // A <default param="…"> belongs to one instance of a parameterised entry.
-  const found = elements(body, 'default').find(found => found.param === undefined);
+  const found = entry.find('default', 'choices').find(found => found.attributes.param === undefined);
   if (!found) return;
-  const value = unescape(found.body).trim();
+  const value = found.text.trim();
   if (type === 'enum' && choices.length) return chosen(value, choices);
   // A default written in C++ has no value here.
-  const code = found.code === 'true' || found.type === 'code';
+  const code = found.attributes.code === 'true' || found.attributes.type === 'code';
   if (!code) return typedDefault(value, schema);
 }
 
 // The schema of one <entry>.
 function property(entry) {
-  const type = (entry.type || 'String').toLowerCase();
-  const choices = elements(entry.body, 'choices').flatMap(list => elements(list.body, 'choice'));
-  const body = entry.body.replace(CHOICES_BLOCK, '');
+  const type = (entry.attributes.type || 'String').toLowerCase();
+  const choices = entry.find('choices').flatMap(list => list.find('choice').map(choice => choice.attributes));
   const schema = typeSchema(type, choices);
-  const description = describeEntry(body);
+  const description = describeEntry(entry);
   if (description) schema.description = description;
   for (const [name, keyword] of [
     ['min', 'minimum'],
     ['max', 'maximum'],
   ]) {
-    const bound = number(elements(body, name)[0]?.body);
+    const bound = number(entry.find(name, 'choices')[0]?.text);
     if (bound !== undefined && numeric(schema)) schema[keyword] = bound;
   }
-  const value = defaultValue(body, type, choices, schema);
+  const value = defaultValue(entry, type, choices, schema);
   if (value !== undefined) schema.default = value;
   return schema;
 }
@@ -273,7 +239,8 @@ function declare(files, read) {
     at(rc, parts).properties[key] = schema;
   }
   const wallpaper = at('kscreenlockerrc', ['Greeter', 'Wallpaper', 'org.kde.image', 'General']);
-  for (const entry of elements(read(WALLPAPER), 'entry')) wallpaper.properties[entry.name] = property(entry);
+  for (const entry of parse(read(WALLPAPER)).find('entry'))
+    wallpaper.properties[entry.attributes.name] = property(entry);
   if (!wallpaper.properties.Image) throw new Error(`No Image in ${WALLPAPER}`);
 
   const keys = deviceKeys(read(DEVICE));
@@ -281,28 +248,25 @@ function declare(files, read) {
   return files;
 }
 
-const XML_COMMENT = /<!--[\s\S]*?-->/g;
-// `<include>…</include>` and `<code>…</code>` hold C++, which may look like markup.
-const CPP_ELEMENT = /<(include|code)(?=[\s>])[\s\S]*?<\/\1>/g;
 // The kcfg files of KWin and its effects.
 const KWIN_FILE = /^kwin\/src\/(kwin\.kcfg$|plugins\/)/;
 
 // The rc file a kcfg declares, or undefined when it names none.
 function rcName(target, file) {
-  if (target.name) return target.name;
+  if (target.attributes.name) return target.attributes.name;
   // KWin and its effects are handed kwinrc at run time.
-  if (target.arg === 'true' && KWIN_FILE.test(file)) return 'kwinrc';
+  if (target.attributes.arg === 'true' && KWIN_FILE.test(file)) return 'kwinrc';
 }
 
 // Adds the entries of one file to `groups`, a Map of group to Map of key to schema.
-function addGroups(groups, xml) {
-  for (const group of elements(xml, 'group')) {
+function addGroups(groups, root) {
+  for (const group of root.find('group')) {
     // A nested group is written `[Parent][Child]`.
-    const id = [group.parentGroupName, group.name].filter(Boolean).join('][');
+    const id = [group.attributes.parentGroupName, group.attributes.name].filter(Boolean).join('][');
     // `$(…)` stands for one group per screen, rule, script…: not knowable here.
     if (!id || id.includes('$(')) continue;
-    for (const entry of elements(group.body, 'entry')) {
-      const key = entry.key || entry.name;
+    for (const entry of group.find('entry')) {
+      const key = entry.attributes.key || entry.attributes.name;
       if (!key || key.includes('$(')) continue;
       if (!groups.has(id)) groups.set(id, new Map());
       const keys = groups.get(id);
@@ -324,9 +288,9 @@ function rcSchema(name, groups) {
 function convert(sources) {
   const found = new Map();
   for (const { file, text } of sources) {
-    const xml = text.replace(XML_COMMENT, '').replace(CPP_ELEMENT, '');
-    const target = elements(xml, 'kcfgfile')[0];
-    if (!target || target.stateConfig === 'true') continue;
+    const xml = parse(text);
+    const target = xml.first('kcfgfile');
+    if (!target || target.attributes.stateConfig === 'true') continue;
     const name = rcName(target, file);
     if (!Object.hasOwn(FILES, name)) continue;
     if (!found.has(name)) found.set(name, new Map());
