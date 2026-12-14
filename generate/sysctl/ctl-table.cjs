@@ -1,6 +1,6 @@
 // Reads the `struct ctl_table` entries of the kernel's C source as syntax trees: every /proc/sys key with its type,
 // range and mode. What it cannot resolve is left out of the schema, never guessed.
-const { parse, matches, match, string, functions, declared } = require('../../lib/source.cjs');
+const { parse, matches, match, string, functions, declared } = require('../../lib/source.ts');
 
 // Tables registered under a path built at run time, one per network device.
 const PER_DEVICE = {

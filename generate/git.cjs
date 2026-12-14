@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, download, github, release, record, emit } = require('../lib/schema.cjs');
-const { parse, matches, match, string } = require('../lib/source.cjs');
+const { parse, matches, match, string } = require('../lib/source.ts');
 const { read: readSource, schemaOf } = require('./git/source.cjs');
 
 const REPOSITORY = 'git/git';

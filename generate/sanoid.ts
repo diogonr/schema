@@ -1,14 +1,13 @@
 // sanoid publishes no schema. It refuses any setting that sanoid.defaults.conf does not list.
-const path = require('node:path');
-const { DIALECT, download, github, emit, release } = require('../lib/schema.cjs');
-
-const REPOSITORY = 'jimsalterjrs/sanoid';
+import { cli, defineGenerator, type Schema } from '../lib/generator.ts';
+import { DIALECT } from '../lib/schema.cjs';
+import { bySemver, githubReleases } from '../lib/versions.ts';
 
 // The keys of [template_default], with the comment above each group of them.
-function read(defaults) {
-  const keys = new Map();
-  let section,
-    docs = [],
+function read(defaults: string) {
+  const keys = new Map<string, { value: string; description: string }>();
+  let section: string | undefined,
+    docs: string[] = [],
     used = false;
   for (const line of defaults.split('\n').map(line => line.trim())) {
     const header = line.match(/^\[(.+)\]$/);
@@ -32,21 +31,21 @@ function read(defaults) {
 }
 
 // A Perl list in the script, such as `my @istrue=(1,"true");`.
-function list(script, name) {
+function list(script: string, name: string): string[] {
   const body = script.match(new RegExp(`my @${name}\\s*=\\s*\\(([^)]*)\\)`))?.[1];
   if (!body) throw new Error(`No @${name} in the sanoid script`);
   return body.split(',').map(value => value.trim().replace(/^['"]|['"]$/g, ''));
 }
 
 // The settings that are on or off, in any of the script's words for that.
-function toggleSchema(key, words) {
+function toggleSchema(key: string, words: string[]): Schema {
   // `recursive = zfs` takes one recursive snapshot.
   const extra = key === 'recursive' ? ['zfs'] : [];
   return { anyOf: [{ type: 'boolean' }, { enum: [0, 1] }, { type: 'string', enum: ['0', '1', ...words, ...extra] }] };
 }
 
 // An age or count threshold, which may have a unit: `90m`.
-const threshold = () => ({
+const threshold = (): Schema => ({
   anyOf: [
     { type: 'integer', minimum: 0 },
     { type: 'string', pattern: '^[0-9]+[ywdhmsYWDHMS]?$' },
@@ -54,7 +53,7 @@ const threshold = () => ({
 });
 
 // The schema of a setting whose default in sanoid.defaults.conf is `value`.
-function settingSchema(key, value, toggles, words) {
+function settingSchema(key: string, value: string, toggles: Set<string>, words: string[]): Schema {
   if (toggles.has(key)) return toggleSchema(key, words);
   if (/_(warn|crit)$/.test(key) && !key.startsWith('capacity_')) return threshold();
   if (!/^\d+$/.test(value)) return { type: 'string' };
@@ -63,11 +62,11 @@ function settingSchema(key, value, toggles, words) {
   return { type: 'integer', minimum: 0, ...(percent && { maximum: 100 }) };
 }
 
-function convert(defaults, script) {
+export function convert(defaults: string, script: string): Schema {
   const toggles = new Set(list(script, 'toggles'));
   // Digits are listed apart.
   const words = [...list(script, 'istrue'), ...list(script, 'isfalse')].filter(value => !/^\d$/.test(value));
-  const properties = {};
+  const properties: Record<string, Schema> = {};
   for (const [key, { value, description }] of read(defaults)) {
     const schema = settingSchema(key, value, toggles, words);
     if (description) schema.description = description;
@@ -86,24 +85,15 @@ function convert(defaults, script) {
   };
 }
 
-async function recent(since) {
-  const found = [];
-  for (const entry of await github(`${REPOSITORY}/releases?per_page=100`)) {
-    if (!entry.draft && Date.parse(entry.published_at) >= since)
-      found.push({ version: entry.tag_name, prerelease: entry.prerelease });
-  }
-  return found.length ? found : [{ version: await release(REPOSITORY), prerelease: false }];
-}
+const generator = defineGenerator({
+  app: 'sanoid',
+  repository: 'jimsalterjrs/sanoid',
+  versions: githubReleases('jimsalterjrs/sanoid', { order: bySemver }),
+  sources: { defaults: 'sanoid.defaults.conf', script: 'sanoid' },
+  convert: ({ defaults, script }) => ({ schemas: { sanoid: convert(defaults, script) } }),
+  expect: { sanoid: { at: '/definitions/section', keys: 35, has: ['use_template'] } },
+  source: 'defaults',
+});
 
-async function main(version, out = path.join(__dirname, '../sanoid')) {
-  version ||= await release(REPOSITORY);
-  const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
-  const schema = convert(await download(`${base}/sanoid.defaults.conf`), await download(`${base}/sanoid`));
-  const count = Object.keys(schema.definitions.section.properties).length;
-  if (count < 35 || !schema.definitions.section.properties.use_template)
-    throw new Error(`Incomplete sanoid.defaults.conf parse: ${count} keys`);
-  emit(out, { schemas: { sanoid: schema }, version, source: `${base}/sanoid.defaults.conf` });
-  console.log(`sanoid ${version}: ${count} keys`);
-}
-module.exports = { convert, main, recent };
-if (require.main === module) main(process.argv[2]);
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);

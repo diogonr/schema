@@ -4,7 +4,7 @@
 const path = require('node:path');
 const toml = require('smol-toml');
 const { DIALECT, download, release, emit } = require('../../lib/schema.cjs');
-const { parse, matches } = require('../../lib/source.cjs');
+const { parse, matches } = require('../../lib/source.ts');
 const go = require('../../lib/go.cjs');
 
 // The JSON type of a parsed TOML value; an array takes that of its first item.

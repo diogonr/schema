@@ -2,7 +2,7 @@
 // parameters of the other sections are what src/loader.c compares each key with, and doc/config.md describes them.
 const path = require('node:path');
 const { DIALECT, download, emit, github, releasedSince, newestStable } = require('../lib/schema.cjs');
-const { parse, matches, match, string } = require('../lib/source.cjs');
+const { parse, matches, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'pgbouncer/pgbouncer';
 const TAG = /^pgbouncer_\d+_\d+_\d+/;

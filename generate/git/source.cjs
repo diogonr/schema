@@ -1,7 +1,7 @@
 // Reads what git's C source does with each configuration value, from its syntax trees: `git_config_bool` and its
 // relatives, the `repo_config_get_*` lookups and the words a value is compared with. What it cannot follow is reported as
 // a free string or left out, never guessed.
-const { parse, matches, string, functions: definitions } = require('../../lib/source.cjs');
+const { parse, matches, string, functions: definitions } = require('../../lib/source.ts');
 
 // How an accessor, or a parser it is built on, reads its argument.
 const ACCESSORS = {

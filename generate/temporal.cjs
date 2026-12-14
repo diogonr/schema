@@ -2,7 +2,7 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
-const { parse, matches, string: literal } = require('../lib/source.cjs');
+const { parse, matches, string: literal } = require('../lib/source.ts');
 
 const REPOSITORY = 'temporalio/temporal';
 

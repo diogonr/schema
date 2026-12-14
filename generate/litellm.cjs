@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { Parser } = require('web-tree-sitter');
 const { DIALECT, bytes, github, download, emit } = require('../lib/schema.cjs');
-const { grammar, matches, match } = require('../lib/source.cjs');
+const { grammar, matches, match } = require('../lib/source.ts');
 
 const REPOSITORY = 'BerriAI/litellm';
 

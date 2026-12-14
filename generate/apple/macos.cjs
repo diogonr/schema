@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 const { DIALECT, github, emit, save } = require('../../lib/schema.cjs');
 const apple = require('./profiles.cjs');
 const { parse: parseXml } = require('../../lib/xml.cjs');
-const { parse, matches, string } = require('../../lib/source.cjs');
+const { parse, matches, string } = require('../../lib/source.ts');
 
 const REPOSITORY = 'nix-darwin/nix-darwin';
 const DEFAULTS = 'modules/system/defaults';

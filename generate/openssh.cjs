@@ -3,7 +3,7 @@
 const path = require('node:path');
 const oracle = require('./openssh/oracle.cjs');
 const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
-const { parse, matches, match, string } = require('../lib/source.cjs');
+const { parse, matches, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'openssh/openssh-portable';
 // The parser ignores case and some tables are lowercase: the spelling of aliases, which no manual lists.

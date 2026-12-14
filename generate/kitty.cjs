@@ -1,7 +1,7 @@
 // kitty publishes no schema. definition.py declares its options, read here as a syntax tree: nothing of kitty's is run.
 const path = require('node:path');
 const { DIALECT, github, newestStable, releasedSince, download, emit } = require('../lib/schema.cjs');
-const { parse, matches, match } = require('../lib/source.cjs');
+const { parse, matches, match } = require('../lib/source.ts');
 
 const REPOSITORY = 'kovidgoyal/kitty';
 const SCALAR = ['string', 'number', 'boolean'];

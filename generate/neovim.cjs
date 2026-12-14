@@ -2,7 +2,7 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
-const { parse, match, string } = require('../lib/source.cjs');
+const { parse, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'neovim/neovim';
 
