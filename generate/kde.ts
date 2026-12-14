@@ -1,13 +1,22 @@
 // KDE publishes no schema for its rc files. The KConfigXT (.kcfg) files that generate the settings classes declare
 // most groups and keys; the rest are read by hand in C++, and listed below with the file that reads them. Applications
 // write more than that, so unknown ones are allowed. A group `[A][B]` is the object `A.B`.
-const path = require('node:path');
-const { DIALECT, emit } = require('../lib/emit.ts');
-const { github, download } = require('../lib/upstream.ts');
-const { parse } = require('../lib/xml.ts');
+import { DIALECT, type Schema } from '../lib/emit.ts';
+import { cli, defineGenerator } from '../lib/generator.ts';
+import { deprecated, integer } from '../lib/shape.ts';
+import { github, tree } from '../lib/upstream.ts';
+import { tags, type Versioning } from '../lib/versions.ts';
+import { type Element, parse } from '../lib/xml.ts';
 
 // The smallest number of keys a complete parse of each file yields; kwalletrc has a kcfg only in newer releases.
-const FILES = { kwinrc: 150, kdeglobals: 25, kscreenlockerrc: 4, kwalletrc: 8, dolphinrc: 60, 'plasma-localerc': 8 };
+const FILES: Record<string, number> = {
+  kwinrc: 150,
+  kdeglobals: 25,
+  kscreenlockerrc: 4,
+  kwalletrc: 8,
+  dolphinrc: 60,
+  'plasma-localerc': 8,
+};
 // Plasma gives the version. Gear and Frameworks number their own: each takes its newest release of that time.
 const PLASMA = 'kwin';
 const REPOSITORIES = [
@@ -22,14 +31,14 @@ const REPOSITORIES = [
   'kded',
 ];
 
-const TYPES = {
+const TYPES: Record<string, Schema> = {
   bool: { type: 'boolean' },
-  int: { type: 'integer' },
-  uint: { type: 'integer', minimum: 0 },
-  int64: { type: 'integer' },
-  uint64: { type: 'integer', minimum: 0 },
-  longlong: { type: 'integer' },
-  ulonglong: { type: 'integer', minimum: 0 },
+  int: integer(),
+  uint: integer({ unsigned: true }),
+  int64: integer(),
+  uint64: integer({ unsigned: true }),
+  longlong: integer(),
+  ulonglong: integer({ unsigned: true }),
   double: { type: 'number' },
   // A list of one value is written like the value, so a list takes that too.
   stringlist: { type: ['array', 'string'], items: { type: 'string' } },
@@ -45,25 +54,28 @@ const TYPES = {
 };
 // A whole or decimal number, such as `-1` or `0.5`.
 const NUMBER = /^-?\d+(\.\d+)?$/;
-const number = text => (text !== undefined && NUMBER.test(text.trim()) ? Number(text) : undefined);
-const numeric = schema => schema.type === 'integer' || schema.type === 'number';
+const number = (text: string | undefined) =>
+  text !== undefined && NUMBER.test(text.trim()) ? Number(text) : undefined;
+const numeric = (schema: Schema) => schema.type === 'integer' || schema.type === 'number';
 
 // The text of the first <name> of an entry that has any, on one line. The labels of the choices of an enum are not
 // the entry's own.
-const firstText = (entry, name) =>
+const firstText = (entry: Element, name: string) =>
   entry
     .find(name, 'choices')
     .map(found => found.line)
     .find(Boolean);
 
 // The label and the longer explanation of an entry.
-function describeEntry(entry) {
+function describeEntry(entry: Element): string {
   const label = firstText(entry, 'label');
   const help = firstText(entry, 'whatsthis') || firstText(entry, 'tooltip');
   return [...new Set([label, help].filter(Boolean))].join('\n');
 }
 
-function typeSchema(type, choices) {
+type Choice = Record<string, string>;
+
+function typeSchema(type: string, choices: Choice[]): Schema {
   const schema = structuredClone(TYPES[type] || {});
   if (type !== 'enum') return schema;
   // Without choices the enum is declared in C++, and the file may hold its name or its number.
@@ -74,26 +86,27 @@ function typeSchema(type, choices) {
 }
 
 // A default of an enum is the name of a choice, possibly qualified (`EnumStyle::Dark`), or its index.
-function chosen(value, choices) {
+function chosen(value: string, choices: Choice[]): string | undefined {
   const last = value.split('::').pop();
   const named = choices.find(choice => choice.name === last || choice.value === last);
-  const choice = named || (number(value) !== undefined && choices[number(value)]);
+  const index = number(value);
+  const choice = named || (index !== undefined ? choices[index] : undefined);
   return choice ? (choice.value ?? choice.name) : undefined;
 }
 
 // The text of a default as a value of the schema's type, or undefined when it is not one.
-function typedDefault(value, schema) {
+function typedDefault(value: string, schema: Schema): unknown {
   if (schema.type === 'boolean') return /^(true|false)$/.test(value) ? value === 'true' : undefined;
   if (numeric(schema)) return number(value);
   if (schema.type === 'string') return value;
   if (schema.items) {
     const items = value ? value.split(',') : [];
-    const values = schema.items.type === 'integer' ? items.map(number) : items;
+    const values: (string | number | undefined)[] = schema.items.type === 'integer' ? items.map(number) : items;
     return values.includes(undefined) ? undefined : values;
   }
 }
 
-function defaultValue(entry, type, choices, schema) {
+function defaultValue(entry: Element, type: string, choices: Choice[], schema: Schema): unknown {
   // A <default param="…"> belongs to one instance of a parameterised entry.
   const found = entry.find('default', 'choices').find(found => found.attributes.param === undefined);
   if (!found) return;
@@ -105,7 +118,7 @@ function defaultValue(entry, type, choices, schema) {
 }
 
 // The schema of one <entry>.
-function property(entry) {
+function property(entry: Element): Schema {
   const type = (entry.attributes.type || 'String').toLowerCase();
   const choices = entry.find('choices').flatMap(list => list.find('choice').map(choice => choice.attributes));
   const schema = typeSchema(type, choices);
@@ -124,7 +137,7 @@ function property(entry) {
 }
 
 // Two files may declare the same key. What they disagree on is widened or left out.
-function merge(a, b) {
+function merge(a: Schema | undefined, b: Schema): Schema {
   if (!a) return b;
   const description = a.description || b.description;
   if (JSON.stringify(a.type) !== JSON.stringify(b.type) || !a.enum !== !b.enum)
@@ -134,21 +147,21 @@ function merge(a, b) {
   for (const [keyword, pick] of [
     ['minimum', Math.min],
     ['maximum', Math.max],
-  ]) {
+  ] as const) {
     if (a[keyword] !== undefined && b[keyword] !== undefined) out[keyword] = pick(a[keyword], b[keyword]);
     else delete out[keyword];
   }
   return out;
 }
 
-const bool = { type: 'boolean' };
-const string = { type: 'string' };
-const list = { type: ['array', 'string'], items: string };
+const bool: Schema = { type: 'boolean' };
+const string: Schema = { type: 'string' };
+const list: Schema = { type: ['array', 'string'], items: string };
 
 // The file dialog stores its settings in whichever application's file opened it.
 const DIALOG = 'kio/src/filewidgets/kdiroperator.cpp';
 const DEFAULTS = 'kio/src/filewidgets/defaults-kfile.h';
-const dialog = [
+const dialog: [string, Schema, string][] = [
   ['Show Inline Previews', bool, DIALOG],
   ['Show hidden files', bool, DIALOG],
   ['Sort by', { enum: ['Name', 'Size', 'Date', 'Type'] }, DIALOG],
@@ -156,22 +169,22 @@ const dialog = [
   ['View Style', { enum: ['Simple', 'Detail', 'Tree', 'DetailTree'] }, DIALOG],
   ['Show Speedbar', bool, DEFAULTS],
   ['Places Icons Auto-resize', bool, DEFAULTS],
-  ['Places Icons Static Size', { type: 'integer' }, DEFAULTS],
+  ['Places Icons Static Size', integer(), DEFAULTS],
 ];
 const switcher = 'plasma-workspace/libklookandfeel/klookandfeelmanifest.cpp';
 const FAVORITES = 'plasma-workspace/applets/kicker/kastatsfavoritesmodel.cpp';
 const ACTIVITIES = 'plasma-desktop/imports/activitymanager/switcherbackend.cpp';
 
 // [rc file, group path, key, schema, the file that reads it]. A path part starting with `^` matches group names.
-const DECLARED = [
-  ...['kdeglobals', 'dolphinrc'].flatMap(rc =>
+const DECLARED: [string, string[], string, Schema, string][] = [
+  ...['kdeglobals', 'dolphinrc'].flatMap((rc): [string, string[], string, Schema, string][] =>
     dialog.map(([key, schema, file]) => [rc, ['KFileDialog Settings'], key, schema, file]),
   ),
   [
     'kdeglobals',
     ['General'],
     'BrowserApplication',
-    { ...string, description: 'Read by KDE Frameworks 5; Frameworks 6 uses the MIME associations.', deprecated: true },
+    deprecated({ ...string, description: 'Read by KDE Frameworks 5; Frameworks 6 uses the MIME associations.' }),
     'kio@v5.116.0/src/gui/openurljob.cpp',
   ],
   ['dolphinrc', ['MainWindow'], 'MenuBar', { enum: ['Enabled', 'Disabled'] }, 'kxmlgui/src/kmainwindow.cpp'],
@@ -188,15 +201,15 @@ const DECLARED = [
 const WALLPAPER = 'plasma-workspace/wallpapers/image/imagepackage/contents/config/main.xml';
 // KWin declares the keys of an input device in one table, with their C++ types.
 const DEVICE = 'kwin/src/backends/libinput/device.cpp';
-const CPP = {
+const CPP: Record<string, Schema> = {
   bool,
-  quint32: { type: 'integer', minimum: 0 },
+  quint32: integer({ unsigned: true }),
   qreal: { type: 'number' },
   QString: { type: ['number', 'string'] },
 };
 
 // The object a group path names, made on the way there.
-function group(node, parts) {
+function group(node: Schema, parts: string[]): Schema {
   for (const part of parts) {
     const map = part.startsWith('^') ? 'patternProperties' : 'properties';
     node[map] ||= {};
@@ -211,7 +224,7 @@ function group(node, parts) {
 const DEVICE_ROW = /ConfigData<(\w+)>>\(QByteArrayLiteral\("(\w+)"\)/g;
 
 // The schemas of the keys of an input device, by name.
-function deviceKeys(text) {
+function deviceKeys(text: string): Record<string, Schema> {
   const rows = [...text.matchAll(DEVICE_ROW)];
   const keys = Object.fromEntries(rows.filter(([, type]) => CPP[type]).map(([, type, key]) => [key, CPP[type]]));
   if (!keys.NaturalScroll || !keys.PointerAcceleration) throw new Error(`Incomplete device table in ${DEVICE}`);
@@ -220,7 +233,7 @@ function deviceKeys(text) {
 }
 
 // [Libinput][vendor][product][name]; [Libinput][Defaults] holds the fallbacks.
-function libinputSchema(keys) {
+function libinputSchema(keys: Record<string, Schema>): Schema {
   const device = { type: 'object', additionalProperties: { type: 'object', properties: keys } };
   return {
     type: 'object',
@@ -230,8 +243,8 @@ function libinputSchema(keys) {
 }
 
 // Adds what kcfg files do not declare. `read` returns the text of a file, failing when there is none.
-function declare(files, read) {
-  const at = (rc, parts) => {
+export function declare(files: Record<string, Schema>, read: (file: string) => string): Record<string, Schema> {
+  const at = (rc: string, parts: string[]) => {
     files[rc] ||= { $schema: DIALECT, title: rc, type: 'object', properties: {} };
     return group(files[rc], parts);
   };
@@ -253,14 +266,14 @@ function declare(files, read) {
 const KWIN_FILE = /^kwin\/src\/(kwin\.kcfg$|plugins\/)/;
 
 // The rc file a kcfg declares, or undefined when it names none.
-function rcName(target, file) {
+function rcName(target: Element, file: string): string | undefined {
   if (target.attributes.name) return target.attributes.name;
   // KWin and its effects are handed kwinrc at run time.
   if (target.attributes.arg === 'true' && KWIN_FILE.test(file)) return 'kwinrc';
 }
 
 // Adds the entries of one file to `groups`, a Map of group to Map of key to schema.
-function addGroups(groups, root) {
+function addGroups(groups: Map<string, Map<string, Schema>>, root: Element): void {
   for (const group of root.find('group')) {
     // A nested group is written `[Parent][Child]`.
     const id = [group.attributes.parentGroupName, group.attributes.name].filter(Boolean).join('][');
@@ -270,14 +283,14 @@ function addGroups(groups, root) {
       const key = entry.attributes.key || entry.attributes.name;
       if (!key || key.includes('$(')) continue;
       if (!groups.has(id)) groups.set(id, new Map());
-      const keys = groups.get(id);
+      const keys = groups.get(id) as Map<string, Schema>;
       keys.set(key, merge(keys.get(key), property(entry)));
     }
   }
 }
 
-function rcSchema(name, groups) {
-  const schema = { $schema: DIALECT, title: name, type: 'object', properties: {} };
+function rcSchema(name: string, groups: Map<string, Map<string, Schema>>): Schema {
+  const schema: Schema = { $schema: DIALECT, title: name, type: 'object', properties: {} };
   for (const [id, keys] of groups) {
     const node = group(schema, id.split(']['));
     for (const [key, value] of keys) node.properties[key] = value;
@@ -285,79 +298,77 @@ function rcSchema(name, groups) {
   return schema;
 }
 
-// sources: [{ file, text }], `file` being `repository/path`. Returns { rcName: schema }.
-function convert(sources) {
-  const found = new Map();
+interface Source {
+  // `repository/path`.
+  file: string;
+  text: string;
+}
+
+// Returns { rcName: schema }.
+export function convert(sources: Source[]): Record<string, Schema> {
+  const found = new Map<string, Map<string, Map<string, Schema>>>();
   for (const { file, text } of sources) {
     const xml = parse(text);
     const target = xml.first('kcfgfile');
     if (!target || target.attributes.stateConfig === 'true') continue;
     const name = rcName(target, file);
-    if (!Object.hasOwn(FILES, name)) continue;
+    if (name === undefined || !Object.hasOwn(FILES, name)) continue;
     if (!found.has(name)) found.set(name, new Map());
-    addGroups(found.get(name), xml);
+    addGroups(found.get(name) as Map<string, Map<string, Schema>>, xml);
   }
   return Object.fromEntries([...found].map(([name, groups]) => [name, rcSchema(name, groups)]));
 }
 
-// A version tag such as `v6.4.0`.
-const TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
-// [6, 4, 0], or undefined for another tag.
-const parts = tag => tag.match(TAG)?.slice(1).map(Number);
-// Betas and release candidates are numbered x.y.80 and up (Plasma, Gear).
-const prerelease = tag => {
-  const [, minor, patch] = parts(tag);
-  return patch >= 80 || minor >= 80;
+// A version tag such as `v6.4.0`, as [6, 4, 0]. Betas and release candidates are numbered x.y.80 and up (Plasma, Gear).
+const versioning: Versioning<number[]> = {
+  parse: tag =>
+    tag
+      .match(/^v(\d+)\.(\d+)\.(\d+)$/)
+      ?.slice(1)
+      .map(Number),
+  prerelease: ([, minor, patch]) => patch >= 80 || minor >= 80,
+  compare: (a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2],
 };
-const newestFirst = (a, b) => {
-  const [x, y] = [parts(a), parts(b)];
-  return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
-};
-// Version tags of a KDE repository, newest first.
-const tags = async repository =>
-  (await github(`KDE/${repository}/tags?per_page=100`))
-    .map(tag => tag.name)
-    .filter(parts)
-    .sort(newestFirst);
-const date = async (repository, tag) =>
-  Date.parse((await github(`KDE/${repository}/commits/${tag}`)).commit.committer.date);
 
-async function recent(since) {
-  const all = await tags(PLASMA);
-  const found = [];
-  // Older branches get patch releases after newer ones start, so a single old tag does not end the search.
-  for (let i = 0, old = 0; i < all.length && old < 6; i++) {
-    if ((await date(PLASMA, all[i])) >= since) found.push({ version: all[i], prerelease: prerelease(all[i]) });
-    else old++;
-  }
-  if (found.length) return found;
-  return [{ version: all.find(tag => !prerelease(tag)), prerelease: false }];
+const kde = (repository: string) => `KDE/${repository}`;
+
+// shared: the names of the tags that are versions, newest first
+async function versionTags(repository: string): Promise<string[]> {
+  const names = (await github<{ name: string }[]>(`${kde(repository)}/tags?per_page=100`)).map(tag => tag.name);
+  return names
+    .flatMap(name => {
+      const key = versioning.parse(name);
+      return key ? [{ name, key }] : [];
+    })
+    .sort((a, b) => versioning.compare(a.key, b.key))
+    .map(({ name }) => name);
 }
 
+const dateOf = async (repository: string, tag: string) =>
+  Date.parse(
+    (await github<{ commit: { committer: { date: string } } }>(`${kde(repository)}/commits/${tag}`)).commit.committer
+      .date,
+  );
+
 // The tag of a repository that goes with a Plasma version, released at `until`.
-async function releaseOf(repository, version, until) {
+async function releaseOf(repository: string, version: string, until: number): Promise<string> {
   if (repository === PLASMA) return version;
-  const all = await tags(repository);
+  const all = await versionTags(repository);
   // Plasma repositories share the version.
   if (all.includes(version)) return version;
   for (const tag of all) {
-    if (!prerelease(tag) && (await date(repository, tag)) <= until) return tag;
+    if (!versioning.prerelease(versioning.parse(tag) as number[]) && (await dateOf(repository, tag)) <= until)
+      return tag;
   }
   throw new Error(`No release of ${repository} for Plasma ${version}`);
 }
 
 // The kcfg files of a repository at a tag, tests left out.
-async function kcfgSources(repository, tag) {
-  const { tree, truncated } = await github(`KDE/${repository}/git/trees/${tag}?recursive=1`);
-  if (truncated) throw new Error(`Truncated file list of ${repository} ${tag}`);
-  const sources = [];
-  for (const { path: file } of tree) {
-    const test = /(^|\/)(auto)?tests?\//.test(file);
-    if (!file.endsWith('.kcfg') || test) continue;
-    const text = await download(`https://raw.githubusercontent.com/KDE/${repository}/${tag}/${file}`);
-    sources.push({ file: `${repository}/${file}`, text });
-  }
-  return sources;
+// shared: tree of a repository other than the generator's
+async function kcfgSources(repository: string, tag: string): Promise<Source[]> {
+  const kcfg = (file: string) => file.endsWith('.kcfg') && !/(^|\/)(auto)?tests?\//.test(file);
+  const files = await tree(kde(repository), tag, kcfg);
+  return [...files].map(([file, text]) => ({ file: `${repository}/${file}`, text }));
 }
 
 // `repository/path`, or `repository@tag/path`.
@@ -365,41 +376,57 @@ const PINNED_PATH = /^([^/@]+)(?:@([^/]+))?\/(.*)$/;
 
 // The text of each file the hand-declared keys are read from, at its repository's release or at the tag its name
 // pins, as in `kio@v5.116.0/src/gui/openurljob.cpp`.
-async function declaringTexts(releases) {
-  const texts = new Map();
+async function declaringTexts(
+  releases: Record<string, string>,
+  download: (url: string) => Promise<string>,
+): Promise<Map<string, string>> {
+  const texts = new Map<string, string>();
   for (const file of new Set([...DECLARED.map(entry => entry[4]), WALLPAPER, DEVICE])) {
-    const [, repository, pinned, rest] = file.match(PINNED_PATH);
-    const url = `https://raw.githubusercontent.com/KDE/${repository}/${pinned || releases[repository]}/${rest}`;
+    const [, repository, pinned, rest] = file.match(PINNED_PATH) as RegExpMatchArray;
+    const url = `https://raw.githubusercontent.com/${kde(repository)}/${pinned || releases[repository]}/${rest}`;
     texts.set(file, await download(url));
   }
   return texts;
 }
 
 // How many keys a schema declares, in groups of any depth.
-const count = schema =>
-  Object.values(schema?.properties || {}).reduce((sum, child) => sum + (child.properties ? count(child) : 1), 0);
+const count = (schema: Schema | undefined): number =>
+  Object.values<Schema>(schema?.properties || {}).reduce(
+    (sum, child) => sum + (child.properties ? count(child) : 1),
+    0,
+  );
 
-async function main(version, out = path.join(__dirname, '../kde')) {
-  version ||= (await tags(PLASMA)).find(tag => !prerelease(tag));
-  const until = await date(PLASMA, version);
-  const releases = {};
-  const sources = [];
-  for (const repository of REPOSITORIES) {
-    const tag = await releaseOf(repository, version, until);
-    releases[repository] = tag;
-    sources.push(...(await kcfgSources(repository, tag)));
-  }
-  const texts = await declaringTexts(releases);
-  const schemas = declare(convert(sources), file => texts.get(file));
-  for (const [name, expected] of Object.entries(FILES)) {
-    if (name === 'kwalletrc' && !sources.some(source => source.file.startsWith('kwallet/'))) {
-      console.log(`kde: kwallet ${releases.kwallet} has no kcfg, skipping kwalletrc`);
-    } else if (count(schemas[name]) < expected)
-      throw new Error(`Incomplete ${name} parse: ${count(schemas[name])} keys`);
-  }
-  emit(out, { schemas, version, source: `https://github.com/KDE/kwin/tree/${version}`, releases });
-  const summary = Object.entries(schemas).map(([name, schema]) => `${name} ${count(schema)}`);
-  console.log(`kde ${version}: ${summary.join(', ')}`);
-}
-module.exports = { convert, declare, main, recent };
-if (require.main === module) main(process.argv[2]);
+const generator = defineGenerator({
+  app: 'kde',
+  repository: kde(PLASMA),
+  versions: tags(kde(PLASMA), versioning, {
+    // Older branches get patch releases after newer ones start, so a single old tag does not end the search.
+    stale: 6,
+  }),
+  sources: {},
+  async convert(_, { release, download }) {
+    const until = await dateOf(PLASMA, release.version);
+    const releases: Record<string, string> = {};
+    const sources: Source[] = [];
+    for (const repository of REPOSITORIES) {
+      const tag = await releaseOf(repository, release.version, until);
+      releases[repository] = tag;
+      sources.push(...(await kcfgSources(repository, tag)));
+    }
+    const texts = await declaringTexts(releases, download);
+    const schemas = declare(convert(sources), file => texts.get(file) as string);
+    return { schemas, details: { releases } };
+  },
+  // kwalletrc has a kcfg only in newer releases.
+  expect: ({ schemas }) =>
+    Object.entries(FILES).flatMap(([name, keys]) =>
+      name === 'kwalletrc' && !schemas[name]
+        ? []
+        : count(schemas[name]) < keys
+          ? [`${name}: fewer than ${keys} keys`]
+          : [],
+    ),
+});
+
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);
