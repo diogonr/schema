@@ -123,6 +123,33 @@ test('nest: a closed schema with patterns is opened when they are dropped', () =
   assert.equal(nested.additionalProperties, true);
 });
 
+test('lenient: marks the fallbacks it adds, in both variants and in their branch, and no other', () => {
+  const $schema = 'http://json-schema.org/draft-07/schema#';
+  const source = {
+    $schema,
+    type: 'object',
+    properties: {
+      a: { enum: ['no', 'always'] },
+      b: { enum: ['x', 1] },
+      c: { anyOf: [{ enum: ['x'] }, { type: 'integer' }] },
+      d: { anyOf: [{ enum: ['x'] }, { type: 'string' }] },
+    },
+  };
+  const mark = { type: 'string', $comment: 'lenient' };
+  const open = new Map([['file:///x', lenient(source)]]);
+  for (const docs of [true, false]) {
+    const { properties: p, definitions } = strict(minimize(open, 'file:///x', { docs, prefix: 'x' }));
+    assert.deepEqual(p.a.anyOf, [{ enum: ['no', 'always'] }, mark]);
+    assert.deepEqual(p.b.anyOf, [{ enum: ['x', 1] }, mark, { type: 'number', $comment: 'lenient' }]);
+    assert.deepEqual(p.c.anyOf.at(-1), mark);
+    // A string upstream allows is not a fallback.
+    assert.deepEqual(p.d.anyOf, [{ enum: ['x'] }, { type: 'string' }]);
+    assert.equal(definitions, undefined);
+  }
+  // A schema already lenient gets no second fallback.
+  assert.deepEqual(lenient(lenient(source)), lenient(source));
+});
+
 test('minimize: inlines the metaschema, and refuses other references out of the file', () => {
   const out = minimize(
     new Map([

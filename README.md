@@ -202,7 +202,13 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 The schemas follow [SchemaStore's authoring rules](https://github.com/SchemaStore/schemastore/blob/master/CONTRIBUTING.md):
 a program upgraded without repinning its schema must not fail validation. Unknown keys are accepted, every list of
 strings or numbers falls back to any value of its type, and `oneOf` is written as `anyOf`
-([`lib/lenient.cjs`](lib/lenient.cjs)). What is left rejects wrong types, ranges and formats, not typos. The output also
+([`lib/lenient.cjs`](lib/lenient.cjs)). What is left rejects wrong types, ranges and formats, not typos.
+
+Each fallback branch this adds is written `{"type": "string", "$comment": "lenient"}` (or `"number"`), after the
+listed values and never behind a `$ref`, in the full and the lean variant. It is a contract consumers rely on:
+`$comment` with exactly the value `lenient` marks a branch upstream does not list, so a consumer that pins a release
+can read the values beside it as the closed set. A branch of any type without that mark is upstream's own. No other
+`$comment` in a published schema has that value. The output also
 compiles under Ajv's strict mode once editor keywords and formats are declared ([`lib/strict.cjs`](lib/strict.cjs)).
 
 ## Limits
