@@ -13,8 +13,13 @@ const check = () => {
   return compiled;
 };
 
+interface Keys {
+  names: Set<string>;
+  patterns: RegExp[];
+}
+
 // The keys a schema names at its top level, wherever `strict` may have moved them, and its key patterns.
-function keysOf(schema: Schema, out: { names: Set<string>; patterns: RegExp[] } = { names: new Set(), patterns: [] }) {
+function keysOf(schema: Schema, out: Keys = { names: new Set(), patterns: [] }): Keys {
   if (!schema || typeof schema !== 'object') return out;
   for (const name of Object.keys(schema.properties || {})) out.names.add(name);
   for (const pattern of Object.keys(schema.patternProperties || {})) out.patterns.push(new RegExp(pattern, 'u'));
@@ -24,21 +29,21 @@ function keysOf(schema: Schema, out: { names: Set<string>; patterns: RegExp[] } 
 }
 
 // The schema of a section: the object a top-level property holds, or an array of it, with references followed.
-function sectionOf(schema, section) {
-  let node = schema?.properties?.[section];
+function sectionOf(schema: Schema, section: string): Schema | undefined {
+  let node: Schema | undefined = schema?.properties?.[section];
   for (let i = 0; i < 5 && node; i++) {
     if (node.$ref) node = schema.definitions?.[node.$ref.slice('#/definitions/'.length)];
     else if (node.properties) return node;
-    else node = node.anyOf?.find(part => part.properties || part.$ref) || node.items;
+    else node = node.anyOf?.find((part: Schema) => part.properties || part.$ref) || node.items;
   }
 }
 // Whether `schema` has `key` at its top level, or, where the key names the sections it stands in (`scope`) and the
 // schema has them, in each of them: an ini file's keys are under their sections.
-function known(schema, key, scope) {
+function known(schema: Schema, key: string, scope: string[] = []): boolean {
   const { names, patterns } = keysOf(schema);
-  const has = ({ names, patterns }) => names.has(key) || patterns.some(re => re.test(key));
+  const has = ({ names, patterns }: Keys) => names.has(key) || patterns.some(re => re.test(key));
   if (has({ names, patterns })) return true;
-  const sections = (scope || []).map(section => sectionOf(schema, section));
+  const sections = scope.map(section => sectionOf(schema, section));
   return sections.length > 0 && sections.every(section => section && has(keysOf(section)));
 }
 
@@ -46,7 +51,7 @@ function known(schema, key, scope) {
 function verifyFormat(format: Schema, schema: Schema, name = 'format') {
   const valid = check();
   if (!valid(format)) throw new Error(`${name}: ${JSON.stringify(valid.errors)}`);
-  const unknown = Object.entries(format.keys)
+  const unknown = Object.entries<{ scope?: string[] }>(format.keys)
     .filter(([key, { scope }]) => !known(schema, key, scope))
     .map(([key]) => key);
   if (unknown.length) throw new Error(`${name}: keys the schema does not have: ${unknown.join(', ')}`);
