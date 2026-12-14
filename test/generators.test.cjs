@@ -275,8 +275,9 @@ process_server_config_line_depth(void)
   assert.deepEqual(Object.keys(properties), ['AllowUsers', 'UseDNS']);
   assert.equal(additionalProperties, false);
 });
-test('tmux: reads options, choices and hooks from options-table.c', () => {
-  const { properties, patternProperties } = tmux.convert(`static const char *keys_list[] = { "emacs", "vi", NULL };
+test('tmux: reads options, choices and hooks from options-table.c', async () => {
+  const { properties, patternProperties } =
+    await tmux.convert(`static const char *keys_list[] = { "emacs", "vi", NULL };
 const struct options_table_entry options_table[] = {
 	{ .name = "mode-keys", .type = OPTIONS_TABLE_CHOICE, .choices = keys_list, .default_num = 1, .text = "Keys." },
 	{ .name = "limit", .type = OPTIONS_TABLE_NUMBER, .minimum = 0, .maximum = INT_MAX, .default_num = 5,
@@ -421,16 +422,16 @@ advice.*::
   assert.equal(properties['advice.detachedHead'].description, 'Shown when detached.');
   assert.deepEqual(Object.keys(patternProperties), ['^branch\\..+\\.remote$']);
 });
-test('readline: types the variables of bind.c and describes them from the manual', () => {
-  const { properties } = readline.convert(
-    `boolean_varlist [] = {
+test('readline: types the variables of bind.c and describes them from the manual', async () => {
+  const { properties } = await readline.convert(
+    `static const struct { const char * const name; int *value; int flags; } boolean_varlist [] = {
   { "mark-directories",	&a, 0 },
 };
-string_varlist[] = {
+static const struct { const char * const name; int flags; _rl_sv_func_t *set_func; } string_varlist[] = {
   { "keyseq-timeout",	V_INT,	sv_seqtimeout },
   { "keymap",	V_STRING,	sv_keymap },
 };
-builtin_keymap_names[] = {
+static struct name_and_keymap builtin_keymap_names[] = {
   { "emacs", e },
 };`,
     `@item mark-directories
@@ -707,9 +708,9 @@ test('temporal: types a setting and keeps unknown keys', async () => {
   assert.ok(!validate({ 'a.b': [{ value: true }] }));
 });
 
-test('valkey: booleans are yes/no or JSON booleans', () => {
+test('valkey: booleans are yes/no or JSON booleans', async () => {
   const validate = new Ajv({ strict: false }).compile(
-    require('../generate/valkey.cjs').convert(
+    await require('../generate/valkey.cjs').convert(
       'standardConfig static_configs[] = { createBoolConfig("appendonly", NULL, M, s.a, 0, NULL, NULL), {NULL}};',
     ),
   );
@@ -948,7 +949,7 @@ sslVerifyProtocolVersion(const char *version)
   assert.equal(schemas.pg_ident.items.properties.map.description, 'The map-name is an arbitrary name.');
 });
 
-test('pgbouncer: types settings from the table and connection parameters from the parsers', () => {
+test('pgbouncer: types settings from the table and connection parameters from the parsers', async () => {
   const main = `const struct CfLookup pool_mode_map[] = {
 	{ "session", POOL_SESSION },
 	{ NULL }
@@ -969,7 +970,7 @@ static const struct CfKey bouncer_params [] = {
 `;
   const loader = parser('parse_database', 'port') + parser('parse_user', 'pool_size') + parser('parse_peer', 'host');
   const markdown = '## Generic settings\n\n### listen_port\n\nThe [port](#x).\n';
-  const schema = require('../generate/pgbouncer.cjs').convert({ main, loader, markdown });
+  const schema = await require('../generate/pgbouncer.cjs').convert({ main, loader, markdown });
   const { pgbouncer } = schema.properties;
   assert.equal(pgbouncer.properties.listen_port.description, 'The port.');
   assert.equal(pgbouncer.properties.listen_port.default, 6432);

@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, download, emit, save } = require('../lib/schema.cjs');
+const { parse, matches, match, string } = require('../lib/source.cjs');
 
 const FTP = 'https://ftp.gnu.org/gnu/readline/';
 const archive = version => `${FTP}readline-${version}.tar.gz`;
@@ -20,12 +21,23 @@ function compare(a, b) {
   return 0;
 }
 
-// The `{ "name", … }` rows of the array `name` of bind.c, as [name, the rest of the row].
-const array = (source, name) => {
-  const declaration = new RegExp(`\\b${name}\\s*\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\n\\};`);
-  const body = source.match(declaration)?.[1];
-  if (!body) throw new Error(`No ${name}[] in bind.c`);
-  return [...body.matchAll(/\{\s*"([^"]+)"\s*,([^}]*)\}/g)].map(([, key, rest]) => [key, rest]);
+// Preprocessor conditionals blanked out, every branch kept. An `#if` that splits an `if … else if` chain, as in
+// rl_parse_and_bind(), leaves the grammar in error up to the tables; without the directives the file parses whole.
+const CONDITIONAL = /^[ \t]*#[ \t]*(?:if|ifdef|ifndef|elif|else|endif)\b.*$/gm;
+const unconditional = source => source.replace(CONDITIONAL, '');
+
+// `name[] = { … }`: the array of bind.c.
+const ARRAY = name => `(init_declarator
+  declarator: (array_declarator declarator: (identifier) @name (#eq? @name "${name}"))
+  value: (initializer_list) @rows)`;
+// A row `{ "name", second, … }`: its name and second member.
+const ROW = '(initializer_list . (string_literal) @name . (_) @second)';
+
+// The `{ "name", … }` rows of the array `name` of bind.c, as [name, its second member].
+const array = (root, name) => {
+  const rows = match(root, ARRAY(name))?.rows;
+  if (!rows) throw new Error(`No ${name}[] in bind.c`);
+  return matches(rows, ROW).map(row => [string(row.name), row.second.text]);
 };
 
 // A Texinfo item as plain text.
@@ -75,27 +87,30 @@ function stated(text, type) {
   return type === 'integer' ? Number(match[1]) : match[1];
 }
 
-// The function that sets `bell-style`, and each word it compares the value with.
-const BELL_SETTER = /^sv_bell_style \([\s\S]*?^\}/m;
-const COMPARED_WORD = /_rl_stricmp \(value, "(\w+)"\)/g;
+// The words the function that sets `bell-style` compares the value with: `_rl_stricmp (value, "none")`.
+const BELL_SETTER = `(function_definition
+  declarator: (function_declarator declarator: (identifier) @function (#eq? @function "sv_bell_style"))
+  body: (compound_statement) @body)`;
+const COMPARED_WORD = `(call_expression
+  function: (identifier) @compare (#eq? @compare "_rl_stricmp")
+  arguments: (argument_list . (identifier) @value (#eq? @value "value") . (string_literal) @word))`;
 
 // The words of the variables that take one of a few.
-function enumerations(bind) {
-  const keymap = array(bind, 'builtin_keymap_names').map(([name]) => name);
+function enumerations(root) {
+  const keymap = array(root, 'builtin_keymap_names').map(([name]) => name);
   // Values the setters compare with; the manual does not list all of them as a table.
-  const setter = bind.match(BELL_SETTER)?.[0] || '';
-  const bell = [...setter.matchAll(COMPARED_WORD)].map(m => m[1]);
+  const setter = match(root, BELL_SETTER)?.body;
+  const bell = setter ? matches(setter, COMPARED_WORD).map(({ word }) => string(word)) : [];
   return { 'bell-style': bell, 'editing-mode': ['emacs', 'vi'], keymap };
 }
 
-function convert(bind, texi) {
+async function convert(bind, texi) {
+  const root = await parse('c', unconditional(bind));
   const docs = manual(texi);
-  const booleans = array(bind, 'boolean_varlist').map(([name]) => [name, 'boolean']);
-  const strings = array(bind, 'string_varlist').map(([name, rest]) => [
-    name,
-    /V_INT/.test(rest) ? 'integer' : 'string',
-  ]);
-  const enums = enumerations(bind);
+  const booleans = array(root, 'boolean_varlist').map(([name]) => [name, 'boolean']);
+  // The second member is the kind: `V_INT` or `V_STRING`.
+  const strings = array(root, 'string_varlist').map(([name, kind]) => [name, kind === 'V_INT' ? 'integer' : 'string']);
+  const enums = enumerations(root);
   const properties = {};
   for (const [name, type] of [...booleans, ...strings].sort(([a], [b]) => a.localeCompare(b))) {
     // The manual documents `meta-flag` as `input-meta`.
@@ -144,7 +159,7 @@ async function main(version, out = path.join(__dirname, '../readline')) {
     // To stdout: nothing of the archive is written to disk.
     const member = name =>
       execFileSync('tar', ['-xzOf', file, `readline-${version}/${name}`], { encoding: 'utf8', maxBuffer: 1 << 24 });
-    schema = convert(member('bind.c'), member('doc/rluser.texi'));
+    schema = await convert(member('bind.c'), member('doc/rluser.texi'));
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }

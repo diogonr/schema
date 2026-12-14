@@ -3,26 +3,31 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { parse, matches, match, string } = require('../lib/source.cjs');
 
 const REPOSITORY = 'valkey-io/valkey';
 
-// A C string or character literal (group 1), or a `/* */` or `//` comment.
-const LITERAL_OR_COMMENT = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
-// Comments and literals are matched together, so that neither is read inside the other.
-const uncomment = source => source.replace(LITERAL_OR_COMMENT, (_, literal) => literal || ' ');
-// A whole string literal.
-const STRING_LITERAL = /^"(?:\\.|[^"\\\n])*"$/;
-const string = text => (STRING_LITERAL.test(text) ? text.slice(1, -1).replace(/\\(.)/g, '$1') : undefined);
+// The text of a single string literal.
+const literal = node => (node?.type === 'string_literal' ? string(node) : undefined);
+// The identifiers of an expression, as the flags `MODIFIABLE_CONFIG | MEMORY_CONFIG`.
+const identifiers = node => new Set(node ? matches(node, '(identifier) @name').map(({ name }) => name.text) : []);
 
-// `#define NAME value`
-const DEFINE = /^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+(\S[^\n]*)$/gm;
+// `#define NAME value`, whatever `#if` branch it is in.
+const DEFINE = '(preproc_def name: (identifier) @name value: (preproc_arg) @body)';
+// The body of a macro as an expression: the grammar reads it where an initializer would be. The newline ends a `//`
+// comment, which the grammar leaves in the body.
+async function expression(body) {
+  const root = await parse('c', `int value = ${body}\n;`);
+  return root.hasError ? undefined : match(root, '(init_declarator value: (_) @value)')?.value;
+}
 
-// `#define NAME value` of server.h, where there is one value only.
-function defines(header) {
+// `#define NAME value` of server.h, where there is one value only: the value as an expression.
+async function defines(header) {
   const found = new Map();
-  for (const [, name, value] of uncomment(header).matchAll(DEFINE)) {
-    const differs = found.has(name) && found.get(name) !== value.trim();
-    found.set(name, differs ? undefined : value.trim());
+  for (const { name, body } of matches(await parse('c', header), DEFINE)) {
+    const value = await expression(body.text);
+    const differs = found.has(name.text) && found.get(name.text)?.text !== value?.text;
+    found.set(name.text, differs ? undefined : value);
   }
   return found;
 }
@@ -30,62 +35,79 @@ const LIMITS = { INT_MIN: -2147483648, INT_MAX: 2147483647, UINT_MAX: 4294967295
 // `-1`, `100` or `10ULL`.
 const INTEGER_LITERAL = /^-?\d+(u?ll?)?$/i;
 
-// One factor of an expression: a literal, a limit or a macro.
-function factor(part, macros, seen) {
-  if (INTEGER_LITERAL.test(part)) return parseInt(part, 10);
-  if (LIMITS[part] !== undefined) return LIMITS[part];
-  // A macro may stand for another, five deep at most.
-  if (seen < 5 && macros.get(part)) return number(macros.get(part), macros, seen + 1);
+// An integer expression of literals, limits, macros, `*` and `<<`. Limits of 64 bits are left out. A macro may stand
+// for another, five deep at most.
+function number(node, macros, seen = 0) {
+  if (!node) return;
+  if (node.type === 'number_literal') return INTEGER_LITERAL.test(node.text) ? parseInt(node.text, 10) : undefined;
+  if (node.type === 'identifier') {
+    if (LIMITS[node.text] !== undefined) return LIMITS[node.text];
+    return seen < 5 ? number(macros.get(node.text), macros, seen + 1) : undefined;
+  }
+  if (node.type === 'parenthesized_expression')
+    return number(
+      node.namedChildren.find(child => child.type !== 'comment'),
+      macros,
+      seen,
+    );
+  if (node.type !== 'binary_expression') return;
+  const operator = node.childForFieldName('operator').type;
+  const [a, b] = ['left', 'right'].map(side => number(node.childForFieldName(side), macros, seen));
+  if (a === undefined || b === undefined) return;
+  if (operator === '*') return a * b;
+  if (operator === '<<') return a * 2 ** b;
 }
 
-// An integer expression of literals, `*` and `<<`. Limits of 64 bits are left out.
-function number(text, macros, seen = 0) {
-  const shift = text.split('<<');
-  if (shift.length === 2) {
-    const [a, b] = shift.map(part => number(part, macros, seen));
-    return a === undefined || b === undefined ? undefined : a * 2 ** b;
+// The table of directives, up to its `{NULL}` entry, and one `createBoolConfig("appendonly", …)` of it.
+const CONFIG_TABLE = `(init_declarator
+  declarator: (array_declarator declarator: (identifier) @name (#eq? @name "static_configs"))
+  value: (initializer_list) @rows)`;
+const CONFIG_CALL = `(call_expression
+  function: (identifier) @function (#match? @function "^create\\\\w+Config$")
+  arguments: (argument_list) @arguments) @call`;
+// Only debug builds that log requests have these. Inside a table, the grammar leaves `#ifdef` and `#endif` as errors
+// around the rows; elsewhere the block is whole.
+const DEBUG_BLOCK = '(preproc_ifdef name: (identifier) @name (#eq? @name "LOG_REQ_RES")) @block';
+const DEBUG_START = '(ERROR "#ifdef" . (identifier) @name (#eq? @name "LOG_REQ_RES")) @start';
+const DEBUG_END = '((preproc_directive) @end (#eq? @end "#endif"))';
+
+// Where the debug blocks of the table start and end.
+function debugBlocks(rows) {
+  const blocks = matches(rows, DEBUG_BLOCK).map(({ block }) => [block.startIndex, block.endIndex]);
+  const ends = matches(rows, DEBUG_END).map(({ end }) => end.startIndex);
+  for (const { start } of matches(rows, DEBUG_START)) {
+    blocks.push([start.startIndex, ends.find(end => end > start.startIndex) ?? Infinity]);
   }
-  const factors = text.replace(/[()]/g, '').split('*');
-  let product = 1;
-  for (const part of factors.map(part => part.trim())) {
-    const value = factor(part, macros, seen);
-    if (value === undefined) return;
-    product *= value;
-  }
-  return product;
+  return blocks;
 }
 
-// The body of the table of directives, up to its `{NULL}` entry.
-const CONFIG_TABLE = /\bstandardConfig static_configs\[\]\s*=\s*\{([\s\S]*?)\{\s*NULL\s*\}/;
-// Only debug builds that log requests have these.
-const DEBUG_BLOCK = /^#ifdef LOG_REQ_RES$[\s\S]*?^#endif$/gm;
-// `createBoolConfig("appendonly", …)`: the kind and the arguments, which may hold strings and one level of parentheses.
-const CONFIG_CALL = /\bcreate(\w+)Config\(((?:"(?:\\.|[^"\\\n])*"|\([^()]*\)|[^()"])*)\)/g;
-// One argument: the commas inside strings and parentheses do not end it.
-const ARGUMENT = /(?:"(?:\\.|[^"\\\n])*"|\([^()]*\)|[^,"()])+/g;
-
-// The entries of static_configs[], each as its macro and arguments.
-function entries(source) {
-  const table = source.match(CONFIG_TABLE)?.[1];
-  if (!table) throw new Error('No static_configs[]');
-  const built = table.replace(DEBUG_BLOCK, '');
-  return [...built.matchAll(CONFIG_CALL)].map(([, kind, body]) => ({
-    kind,
-    args: body.match(ARGUMENT).map(part => part.trim()),
-  }));
+// The entries of static_configs[], each as its kind and arguments.
+function entries(root) {
+  const rows = match(root, CONFIG_TABLE)?.rows;
+  if (!rows) throw new Error('No static_configs[]');
+  const blocks = debugBlocks(rows);
+  return matches(rows, CONFIG_CALL)
+    .filter(({ call }) => !blocks.some(([start, end]) => call.startIndex > start && call.startIndex < end))
+    .map(({ function: name, arguments: list }) => ({
+      kind: name.text.slice('create'.length, -'Config'.length),
+      args: list.namedChildren.filter(arg => arg.type !== 'comment'),
+    }));
 }
 
 // `configEnum name[] = { … };` and one `{"word", CONSTANT}` of it.
-const ENUM_TABLE = /\bconfigEnum (\w+)\[\]\s*=\s*\{([\s\S]*?)\};/g;
-const ENUM_ROW = /\{\s*"([^"]*)",\s*([^{}]*?)\s*\}/g;
+const ENUM_TABLE = `(declaration
+  type: (type_identifier) @type (#eq? @type "configEnum")
+  declarator: (init_declarator declarator: (array_declarator declarator: (identifier) @name) value: (initializer_list) @rows))`;
+const ENUM_ROW = '(initializer_list . (string_literal) @value . (_) @constant)';
 
 // Table name to its [word, constant] pairs.
-function enums(source) {
-  const tables = [...source.matchAll(ENUM_TABLE)].map(([, name, body]) => [
-    name,
-    [...body.matchAll(ENUM_ROW)].map(([, value, constant]) => [value, constant]),
-  ]);
-  return new Map(tables);
+function enums(root) {
+  return new Map(
+    matches(root, ENUM_TABLE).map(({ name, rows }) => [
+      name.text,
+      matches(rows, ENUM_ROW).map(({ value, constant }) => [string(value), constant.text]),
+    ]),
+  );
 }
 
 // A directive as set, `appendonly no`.
@@ -165,26 +187,27 @@ const SCALAR = { type: ['string', 'number'] };
 
 // The regexes of what a numeric directive takes, from the flags of its declaration.
 function numericForms(flags) {
-  if (!/\bMEMORY_CONFIG\b/.test(flags)) return ['-?\\d+'];
+  if (!flags.has('MEMORY_CONFIG')) return ['-?\\d+'];
   const forms = [`\\d+(${either(['b', 'k', 'kb', 'm', 'mb', 'g', 'gb'])})?`];
-  if (/\bSIGNED_MEMORY_CONFIG\b/.test(flags)) forms.push('-\\d+');
-  if (/\bPERCENT_CONFIG\b/.test(flags)) forms.push('\\d+%');
+  if (flags.has('SIGNED_MEMORY_CONFIG')) forms.push('-\\d+');
+  if (flags.has('PERCENT_CONFIG')) forms.push('\\d+%');
   return forms;
 }
 
 const safe = value => value !== undefined && Number.isSafeInteger(value);
 
-// `lower` and `upper` are the declared bounds, `flags` the argument that says how the number is written.
+// `lower` and `upper` are the declared bounds, `flags` the identifiers of the argument that says how the number is
+// written.
 function numeric([lower, upper], flags, macros) {
   const min = number(lower, macros),
     max = number(upper, macros);
-  if (/\bOCTAL_CONFIG\b/.test(flags)) {
+  if (flags.has('OCTAL_CONFIG')) {
     // Written and read in octal: the digits of `700`, not the number.
     return { type: ['integer', 'string'], minimum: 0, maximum: 777, pattern: '^[0-7]{1,4}$' };
   }
   const forms = numericForms(flags);
   // A negative number stands for a percentage, which the file writes with `%`.
-  const minimum = /\bPERCENT_CONFIG\b/.test(flags) ? 0 : min;
+  const minimum = flags.has('PERCENT_CONFIG') ? 0 : min;
   return {
     type: ['integer', 'string'],
     ...(safe(minimum) && { minimum }),
@@ -214,14 +237,14 @@ function boolDirective(args, macros) {
 
 function stringDirective(args, macros) {
   const set = args[5];
-  return { schema: TEXT, value: string(set) ?? string(macros.get(set) ?? '') };
+  return { schema: TEXT, value: literal(set) ?? literal(macros.get(set?.text)) };
 }
 
 function enumDirective(name, args, lists) {
-  const choices = lists.get(args[3]);
-  if (!choices) throw new Error(`Unknown values of ${name}: ${args[3]}`);
+  const choices = lists.get(args[3]?.text);
+  if (!choices) throw new Error(`Unknown values of ${name}: ${args[3]?.text}`);
   const values = choices.map(([choice]) => choice);
-  if (/\bMULTI_ARG_CONFIG\b/.test(args[2])) {
+  if (identifiers(args[2]).has('MULTI_ARG_CONFIG')) {
     // Several words in one string, or a list of them.
     const schema = {
       anyOf: [
@@ -231,12 +254,12 @@ function enumDirective(name, args, lists) {
     };
     return { schema };
   }
-  const value = choices.find(([, constant]) => constant === args[5])?.[0];
+  const value = choices.find(([, constant]) => constant === args[5]?.text)?.[0];
   return { schema: words(values), value };
 }
 
 function numberDirective(args, macros) {
-  const schema = numeric(args.slice(3, 5), args[7], macros);
+  const schema = numeric(args.slice(3, 5), identifiers(args[7]), macros);
   const set = number(args[6], macros);
   return { schema, value: safe(set) ? set : undefined };
 }
@@ -251,30 +274,42 @@ function directive({ kind, args }, name, lists, macros) {
 }
 
 // The body of the function that reads the file.
-const LOADER = /\bvoid loadServerConfigFromString\(([\s\S]*?)^\}/m;
+const LOADER = `(function_definition
+  declarator: (function_declarator declarator: (identifier) @name (#eq? @name "loadServerConfigFromString"))
+  body: (compound_statement) @body)`;
 // `!strcasecmp(argv[0], "include")`
-const LOADER_DIRECTIVE = /!strcasecmp\(argv\[0\], "([\w-]+)"\)/g;
-const DEPRECATED_LIST = /deprecated_configs\[\]\s*=\s*\{([\s\S]*?)\{\s*NULL/;
-const DEPRECATED_ROW = /\{\s*"([\w-]+)"/g;
+const LOADER_DIRECTIVE = `(unary_expression
+  operator: "!"
+  argument: (call_expression
+    function: (identifier) @compare (#eq? @compare "strcasecmp")
+    arguments: (argument_list
+      . (subscript_expression argument: (identifier) @argv (#eq? @argv "argv") index: (number_literal) @index (#eq? @index "0"))
+      . (string_literal) @name .)))`;
+// `deprecated_configs[] = { {"name", …}, … }`, and the name of a row.
+const DEPRECATED_LIST = `(init_declarator
+  declarator: (array_declarator declarator: (identifier) @name (#eq? @name "deprecated_configs"))
+  value: (initializer_list) @rows)`;
+const DEPRECATED_ROW = '(initializer_list . (string_literal) @name)';
 
 // `text` is config.c, `conf` valkey.conf and `header` server.h.
-function convert(text, conf = '', header = '') {
-  const source = uncomment(text);
+async function convert(text, conf = '', header = '') {
+  const source = await parse('c', text);
   const lists = enums(source),
-    macros = defines(header);
+    macros = await defines(header);
   const properties = {},
     aliases = [];
   for (const entry of entries(source)) {
-    const name = string(entry.args[0]),
-      alias = string(entry.args[1]);
-    if (name === undefined) throw new Error(`A name is not a literal: ${entry.args[0]}`);
+    const name = literal(entry.args[0]),
+      alias = literal(entry.args[1]);
+    if (name === undefined) throw new Error(`A name is not a literal: ${entry.args[0]?.text}`);
     const { schema, value } = directive(entry, name, lists, macros);
     properties[name] = { ...schema, ...(value !== undefined && { default: value }) };
     if (alias !== undefined) aliases.push([alias, name]);
   }
   // Directives the file loader reads itself, each of which may repeat.
-  const loader = source.match(LOADER)?.[1] || '';
-  for (const [, name] of loader.matchAll(LOADER_DIRECTIVE)) {
+  const loader = match(source, LOADER)?.body;
+  for (const { name: directive } of loader ? matches(loader, LOADER_DIRECTIVE) : []) {
+    const name = string(directive);
     if (name !== 'sentinel') properties[name] = several(TEXT);
   }
   const names = new Set([...Object.keys(properties), ...aliases.map(([alias]) => alias)]);
@@ -289,8 +324,8 @@ function convert(text, conf = '', header = '') {
     properties[alias] = { ...properties[name], description };
   }
   // Read and ignored.
-  const gone = loader.match(DEPRECATED_LIST)?.[1] || '';
-  for (const [, name] of gone.matchAll(DEPRECATED_ROW)) {
+  const gone = loader && match(loader, DEPRECATED_LIST)?.rows;
+  for (const name of gone ? matches(gone, DEPRECATED_ROW).map(row => string(row.name)) : []) {
     properties[name] = {
       ...SCALAR,
       description: 'Ignored.',
@@ -325,7 +360,7 @@ async function main(version, out = path.join(__dirname, '../valkey')) {
   version ||= newestStable(await releases(), 'Valkey');
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const source = `${raw}/src/config.c`;
-  const schema = convert(
+  const schema = await convert(
     await download(source),
     await download(`${raw}/valkey.conf`),
     await download(`${raw}/src/server.h`),
