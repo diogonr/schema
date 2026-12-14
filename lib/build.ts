@@ -60,27 +60,15 @@ const upstream = () => import('./upstream.ts');
 const versioning = () => import('./versions.ts');
 const runner = () => import('./generator.ts');
 
-// A generator still written as generate/APP.cjs.
-interface Legacy {
-  main(version: string | undefined, out: string): Promise<void>;
-  recent?(since: number): Promise<Release[]>;
-}
-
-// An app's generator: declared in generate/APP.ts (see generator.ts), or a generate/APP.cjs `main` and `recent`.
-async function generatorOf(app: string): Promise<{ declared: Generator } | { legacy: Legacy }> {
-  const file = path.join(ROOT, 'generate', `${folder(app)}.ts`);
-  if (fs.existsSync(file)) return { declared: (await import(file)).default };
-  // `default` is `module.exports`: Node finds named exports only where they are assigned one by one, not for `module.exports = chart(...)`.
-  return { legacy: (await import(path.join(ROOT, 'generate', `${folder(app)}.cjs`))).default };
+// An app's generator, declared in generate/APP.ts (see generator.ts).
+async function generatorOf(app: string): Promise<Generator> {
+  return (await import(path.join(ROOT, 'generate', `${folder(app)}.ts`))).default;
 }
 
 // [{ version, prerelease }] of one app: those released this month, else its newest stable release.
 export async function versions(app: string, since: number): Promise<Release[]> {
   const generator = await generatorOf(app);
-  const { choose } = await versioning();
-  if ('declared' in generator) return choose(await generator.declared.versions(since), since, generator.declared.app);
-  // A legacy generator's `recent` already chose.
-  return (await generator.legacy.recent?.(since)) ?? [];
+  return (await versioning()).choose(await generator.versions(since), since, generator.app);
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -113,9 +101,7 @@ export async function build(apps: string[], { rebuild = false } = {}): Promise<v
       fs.rmSync(staging, { recursive: true, force: true });
       try {
         (await upstream()).reset(app);
-        if ('declared' in generator)
-          await (await runner()).generate(generator.declared, rebuild ? version : release, staging);
-        else await generator.legacy.main(version, staging);
+        await (await runner()).generate(generator, rebuild ? version : release, staging);
         const file = path.join(staging, 'metadata.json');
         const metadata = load(file);
         const worse = regressions(published?.coverage, metadata.coverage);
