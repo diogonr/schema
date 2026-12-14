@@ -3,7 +3,7 @@
   "version": "v262.2",
   "source": "https://github.com/systemd/systemd/tree/v262.2",
   "generator": {
-    "revision": "ef1e0a3e5e3ebc939c9cc40a990cd579ad4901786eca019194440638804bc725",
+    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
     "method": "parser tables and manuals"
   },
   "sources": [
