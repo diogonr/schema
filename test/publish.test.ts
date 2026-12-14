@@ -1,17 +1,20 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { tag, tagName } = require('../publish.cjs');
-const { published } = require('../lib/corpus.cjs');
-const { APPS: CATALOG, DIRECT, catalog, describe, folder } = require('../lib/catalog.cjs');
-const releases = require('../lib/index.cjs');
-const { diff } = require('../lib/diff.cjs');
-const { execFileSync } = require('node:child_process');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const Ajv = require('ajv');
+// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { Ajv } from 'ajv';
+import { APPS } from '../lib/build.ts';
+import { APPS as CATALOG, catalog, DIRECT, describe, folder } from '../lib/catalog.ts';
+import { published } from '../lib/corpus.ts';
+import { diff } from '../lib/diff.ts';
+import * as releases from '../lib/index.ts';
+import { tag, tagName } from '../publish.ts';
+import { generator } from './load.ts';
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(import.meta.dirname, '..');
 
 test('publish: tags each new version on its own and keeps the newest stable one current', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-'));
@@ -177,21 +180,18 @@ test('versions: every versions.json follows versions.schema.json and its metadat
   }
 });
 
-test('publish: every app it runs has a generator where the build looks for one', () => {
-  const { APPS } = require('../lib/build.cjs');
-  // The build takes these from an editor or an IDE, through generators of other names.
-  const shared = { goland: 'jetbrains/goland', idea: 'jetbrains/idea' };
+test('publish: every app it runs has a generator where the build looks for one', async () => {
   for (const app of APPS) {
     // A declared generator (generate/APP.ts), or one still written as `main` and `recent`.
     const declared = path.join(ROOT, 'generate', `${folder(app)}.ts`);
     if (fs.existsSync(declared)) {
-      const { default: generator } = require(declared);
-      assert.equal(generator.app, app, `${declared} declares ${generator.app}`);
-      assert.equal(typeof generator.versions, 'function', `${app}: no versions`);
+      const { default: found } = await generator(app);
+      assert.equal(found.app, app, `${declared} declares ${found.app}`);
+      assert.equal(typeof found.versions, 'function', `${app}: no versions`);
       continue;
     }
-    const file = path.join(ROOT, 'generate', `${shared[app] ?? folder(app)}.cjs`);
+    const file = path.join(ROOT, 'generate', `${folder(app)}.cjs`);
     assert.ok(fs.existsSync(file), `${app}: no ${file}`);
-    assert.equal(typeof require(file).main, 'function', `${app}: no main`);
+    assert.equal(typeof (await generator(app)).main, 'function', `${app}: no main`);
   }
 });

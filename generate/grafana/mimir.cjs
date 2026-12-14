@@ -1,6 +1,7 @@
 // Mimir publishes no JSON Schema, but its repository holds a descriptor of the whole YAML configuration.
 const path = require('node:path');
-const { DIALECT, download, github, emit } = require('../../lib/schema.cjs');
+const { DIALECT, emit } = require('../../lib/emit.ts');
+const { download, github } = require('../../lib/upstream.ts');
 
 // Go's notation of a time.Duration in nanoseconds.
 function duration(ns) {

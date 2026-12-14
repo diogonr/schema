@@ -1,8 +1,9 @@
 // freedesktop.org specifies these files in prose and tables, with no machine-readable schema. A schema describes the
 // JSON view of an ini-like file, { "Group": { Key: value } }, or of an environment as { VARIABLE: value }.
 const path = require('node:path');
-const { DIALECT, download, emit } = require('../lib/schema.cjs');
-const { parse } = require('../lib/xml.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download } = require('../lib/upstream.ts');
+const { parse } = require('../lib/xml.ts');
 
 const GITLAB = 'https://gitlab.freedesktop.org';
 const SPECS = `${GITLAB}/xdg/xdg-specs/-/raw`;

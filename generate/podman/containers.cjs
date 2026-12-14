@@ -3,9 +3,11 @@
 // the wrong table, so the Go structs that decode them say which keys each table has.
 const path = require('node:path');
 const toml = require('smol-toml');
-const { DIALECT, download, release, emit } = require('../../lib/schema.cjs');
+const { DIALECT, emit } = require('../../lib/emit.ts');
+const { download } = require('../../lib/upstream.ts');
+const { newestTag } = require('../../lib/versions.ts');
 const { parse, matches } = require('../../lib/source.ts');
-const go = require('../../lib/go.cjs');
+const go = require('../../lib/go.ts');
 
 // The JSON type of a parsed TOML value; an array takes that of its first item.
 function typeOf(value) {
@@ -216,7 +218,7 @@ async function merge(schema, sources, root) {
 
 async function main(commit, out = path.join(__dirname, '../../podman/containers')) {
   // The two files live in one repository that tags its modules apart; `common/` releases carry both.
-  commit ||= await release('containers/container-libs', { prefix: 'common/v' });
+  commit ||= await newestTag('containers/container-libs', { prefix: 'common/v' });
   const fetched = file => download(`https://raw.githubusercontent.com/containers/container-libs/${commit}/${file}`);
   const schemas = {};
   for (const [name, example, root, sources, expected] of [

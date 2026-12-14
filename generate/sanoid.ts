@@ -1,7 +1,7 @@
 // sanoid publishes no schema. It refuses any setting that sanoid.defaults.conf does not list.
-import { cli, defineGenerator, type Schema } from '../lib/generator.ts';
-import { DIALECT } from '../lib/schema.cjs';
-import { bySemver, githubReleases } from '../lib/versions.ts';
+import { DIALECT, type Schema } from '../lib/emit.ts';
+import { cli, defineGenerator } from '../lib/generator.ts';
+import { githubReleases, semverVersioning } from '../lib/versions.ts';
 
 // The keys of [template_default], with the comment above each group of them.
 function read(defaults: string) {
@@ -88,7 +88,10 @@ export function convert(defaults: string, script: string): Schema {
 const generator = defineGenerator({
   app: 'sanoid',
   repository: 'jimsalterjrs/sanoid',
-  versions: githubReleases('jimsalterjrs/sanoid', { order: bySemver }),
+  versions: githubReleases('jimsalterjrs/sanoid', {
+    versioning: semverVersioning,
+    prerelease: release => release.prerelease,
+  }),
   sources: { defaults: 'sanoid.defaults.conf', script: 'sanoid' },
   convert: ({ defaults, script }) => ({ schemas: { sanoid: convert(defaults, script) } }),
   expect: { sanoid: { at: '/definitions/section', keys: 35, has: ['use_template'] } },

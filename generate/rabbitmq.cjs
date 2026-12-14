@@ -1,7 +1,9 @@
 // RabbitMQ publishes no schema. Its cuttlefish schemas are what it checks rabbitmq.conf against.
 const path = require('node:path');
 const semver = require('semver');
-const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { github, download } = require('../lib/upstream.ts');
+const { choose } = require('../lib/versions.ts');
 const { parse, matches } = require('../lib/source.ts');
 
 const REPOSITORY = 'rabbitmq/rabbitmq-server';
@@ -292,10 +294,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-const recent = async since => releasedSince(await releases(), since, 'RabbitMQ');
+const recent = async since => choose(await releases(), since, 'RabbitMQ');
 
 async function main(version, out = path.join(__dirname, '../rabbitmq')) {
-  version ||= newestStable(await releases(), 'RabbitMQ');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'RabbitMQ')[0].version;
   const tree = await github(`${REPOSITORY}/git/trees/${version}?recursive=1`);
   if (tree.truncated) throw new Error('Truncated file list');
   const sources = new Map();

@@ -1,7 +1,7 @@
 // The other files of a PostgreSQL installation: pg_hba.conf and pg_ident.conf, read by the server (hba.c), and
 // pg_service.conf, read by libpq (fe-connect.c). Names and options come from the parsers, texts from the manual.
 // biome-ignore-all lint/suspicious/noThenProperty: `then` is a keyword of JSON Schema.
-const { DIALECT } = require('../../lib/schema.cjs');
+const { DIALECT } = require('../../lib/emit.ts');
 const { parse, matches, match, string, functions, firstBranches } = require('../../lib/source.ts');
 
 // Markup that holds no running text.

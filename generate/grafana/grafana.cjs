@@ -2,9 +2,11 @@
 // conf/defaults.ini lists the settings; the provisioning structs say what is read from the YAML files.
 const path = require('node:path');
 const semver = require('semver');
-const { DIALECT, download, github, emit, newestStable } = require('../../lib/schema.cjs');
+const { DIALECT, emit } = require('../../lib/emit.ts');
+const { download, github } = require('../../lib/upstream.ts');
+const { choose } = require('../../lib/versions.ts');
 const { parse } = require('../../lib/source.ts');
-const go = require('../../lib/go.cjs');
+const go = require('../../lib/go.ts');
 
 const REPOSITORY = 'grafana/grafana';
 
@@ -231,7 +233,7 @@ function checkComplete(documents) {
 }
 
 async function main(version, out = path.join(__dirname, '../../grafana/grafana')) {
-  version ||= newestStable(await releases(), 'Grafana');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'Grafana')[0].version;
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const input = Object.fromEntries(
     await Promise.all(Object.entries(FILES).map(async ([key, file]) => [key, await download(`${base}/${file}`)])),

@@ -7,8 +7,9 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 const JSZip = require('jszip');
-const { DIALECT, download, save, write, metadata } = require('../lib/schema.cjs');
-const { parse } = require('../lib/xml.cjs');
+const { DIALECT, write, metadata } = require('../lib/emit.ts');
+const { download, save } = require('../lib/upstream.ts');
+const { parse } = require('../lib/xml.ts');
 
 const FEED = 'https://data.services.jetbrains.com/products/releases';
 // Schema files inside the jars, by the name they are published under.

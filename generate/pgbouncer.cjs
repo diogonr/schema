@@ -1,7 +1,9 @@
 // PgBouncer publishes no schema of pgbouncer.ini. The settings of [pgbouncer] are the table in src/main.c, the
 // parameters of the other sections are what src/loader.c compares each key with, and doc/config.md describes them.
 const path = require('node:path');
-const { DIALECT, download, emit, github, releasedSince, newestStable } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download, github } = require('../lib/upstream.ts');
+const { choose } = require('../lib/versions.ts');
 const { parse, matches, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'pgbouncer/pgbouncer';
@@ -226,10 +228,10 @@ async function releases() {
   if (!found.length) throw new Error('No PgBouncer release');
   return found;
 }
-const recent = async since => releasedSince(await releases(), since, 'PgBouncer');
+const recent = async since => choose(await releases(), since, 'PgBouncer');
 
 async function main(version, out = path.join(__dirname, '../pgbouncer')) {
-  version ||= newestStable(await releases(), 'PgBouncer');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'PgBouncer')[0].version;
   if (!TAG.test(version)) throw new Error(`Not a PgBouncer release: ${version}`);
   const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const get = file => download(`${base}/${file}`);

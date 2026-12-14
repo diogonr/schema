@@ -1,14 +1,18 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { verifyFormat } = require('../lib/format.cjs');
-const { emit } = require('../lib/schema.cjs');
-const openssh = require('../generate/openssh.cjs');
-const sshdOracle = require('../generate/openssh/oracle.cjs');
+// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import sshdOracle from '../generate/openssh/oracle.cjs';
+import { emit } from '../lib/emit.ts';
+import { verifyFormat } from '../lib/format.ts';
+import { holds } from '../lib/tag.ts';
+import { generator } from './load.ts';
 
-const ROOT = path.join(__dirname, '..');
+const openssh = await generator('openssh');
+
+const ROOT = path.join(import.meta.dirname, '..');
 const load = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 test('format: every format file follows format.schema.json and names only keys its schema has', () => {
@@ -289,7 +293,6 @@ test('openssh: the record of the published release confirms most sshd keywords',
 });
 
 test('format: a release whose format file changed is not the one its tag holds', () => {
-  const { holds } = require('../lib/tag.cjs');
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'holds-'));
   const files = { 'x.schema.json': '{"type":"object"}', 'x.format.json': '{"keys":{"A":{"repeat":"append"}}}' };
   for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(directory, file), text);

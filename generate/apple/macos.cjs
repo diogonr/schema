@@ -6,9 +6,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, github, emit, save } = require('../../lib/schema.cjs');
+const { DIALECT, emit } = require('../../lib/emit.ts');
+const { github, save } = require('../../lib/upstream.ts');
 const apple = require('./profiles.cjs');
-const { parse: parseXml } = require('../../lib/xml.cjs');
+const { parse: parseXml } = require('../../lib/xml.ts');
 const { parse, matches, string } = require('../../lib/source.ts');
 
 const REPOSITORY = 'nix-darwin/nix-darwin';

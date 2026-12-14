@@ -2,7 +2,8 @@
 // read from the files that hold the built-in defaults, `policies` from the schema Firefox validates against.
 const path = require('node:path');
 const { LineCounter, isScalar, parseDocument } = require('yaml');
-const { DIALECT, download, emit } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download } = require('../lib/upstream.ts');
 
 const REPOSITORY = 'mozilla-firefox/firefox';
 const PRODUCT = 'https://product-details.mozilla.org/1.0';

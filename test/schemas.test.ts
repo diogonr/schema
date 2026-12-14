@@ -1,17 +1,19 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { minimize, fold } = require('../lib/minimize.cjs');
-const { flag } = require('../lib/schema.cjs');
-const { validate, equivalent, resolve } = require('../lib/verify.cjs');
-const { published } = require('../lib/corpus.cjs');
-const { strict } = require('../lib/strict.cjs');
-const { lenient } = require('../lib/lenient.cjs');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const Ajv = require('ajv');
+// @ts-nocheck: converted from CommonJS as it was; its fixtures are untyped literals the generators take as they are.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { Ajv } from 'ajv';
+import { published } from '../lib/corpus.ts';
+import { regressions } from '../lib/coverage.ts';
+import { flag, metadata, nest, write } from '../lib/emit.ts';
+import { lenient } from '../lib/lenient.cjs';
+import { fold, minimize } from '../lib/minimize.ts';
+import { strict } from '../lib/strict.cjs';
+import { equivalent, resolve, schemastore, validate } from '../lib/verify.cjs';
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(import.meta.dirname, '..');
 
 const long = {
   type: 'object',
@@ -103,7 +105,7 @@ test('write helpers: flag deprecation stated in upstream text', () => {
   );
 });
 test('nest: splits dotted keys and keeps a value that is also a parent under _', () => {
-  const nested = require('../lib/schema.cjs').nest({
+  const nested = nest({
     type: 'object',
     additionalProperties: false,
     properties: { 'a.b': { type: 'boolean' }, 'a.b.c': { type: 'string' } },
@@ -114,7 +116,7 @@ test('nest: splits dotted keys and keeps a value that is also a parent under _',
 });
 
 test('nest: a closed schema with patterns is opened when they are dropped', () => {
-  const nested = require('../lib/schema.cjs').nest({
+  const nested = nest({
     type: 'object',
     additionalProperties: false,
     patternProperties: { '^a\\.x': {} },
@@ -265,7 +267,7 @@ test('published schemas: valid offline, and each lean variant accepts what its f
 
 test('nest: every key is reachable by its x-path, prefixes, `_` segments, slashes and empty segments included', () => {
   const keys = ['a', 'a._', 'a.__', 'a.b', 'c/d.e~f', 'g..h', 'i.j'];
-  const nested = require('../lib/schema.cjs').nest({
+  const nested = nest({
     type: 'object',
     additionalProperties: false,
     properties: Object.fromEntries(keys.map(key => [key, { const: key }])),
@@ -275,11 +277,10 @@ test('nest: every key is reachable by its x-path, prefixes, `_` segments, slashe
     node.$comment !== undefined ? (found[node.$comment] = node.const) : Object.values(node.properties).forEach(walk);
   walk(nested);
   assert.deepEqual(found, Object.fromEntries(keys.map(key => [key, key])));
-  assert.equal(nested.properties.a.properties.___['$comment'], 'a');
+  assert.equal(nested.properties.a.properties.___.$comment, 'a');
 });
 
 test('write: the same input in another order gives the same bytes, and annotations survive', () => {
-  const { write, metadata } = require('../lib/schema.cjs');
   const property = {
     type: 'integer',
     description: 'd',
@@ -330,7 +331,6 @@ test('write: the same input in another order gives the same bytes, and annotatio
 });
 
 test('coverage: a share that rises fails, unless the property count explains it', () => {
-  const { regressions } = require('../lib/coverage.cjs');
   const of = (properties, untyped, undescribed) => ({ config: { properties, untyped, undescribed, open: 0 } });
   const before = of(200, 20, 40);
   assert.deepEqual(regressions(before, of(200, 23, 43)), [
@@ -362,7 +362,6 @@ test('minimize: definitions of two schemas have different names', () => {
 });
 
 test('strict: what SchemaStore refuses is rewritten, and SchemaStore validates the result', () => {
-  const { schemastore } = require('../lib/verify.cjs');
   const $schema = 'http://json-schema.org/draft-07/schema#';
   const many = Object.fromEntries(Array.from({ length: 1200 }, (_, i) => [`k${i}`, { type: 'string' }]));
   const out = strict({

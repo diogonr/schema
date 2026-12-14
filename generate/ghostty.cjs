@@ -1,6 +1,8 @@
 // Ghostty publishes no schema. Its options are the fields of `Config` in Config.zig, with their docs.
 const path = require('node:path');
-const { DIALECT, download, release, emit } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download } = require('../lib/upstream.ts');
+const { newestTag } = require('../lib/versions.ts');
 const { parse, matches, string } = require('../lib/source.ts');
 
 const SCALAR = ['string', 'number', 'boolean'];
@@ -125,7 +127,7 @@ async function convert(source) {
 }
 
 async function main(version, out = path.join(__dirname, '../ghostty')) {
-  version ||= await release('ghostty-org/ghostty');
+  version ||= await newestTag('ghostty-org/ghostty');
   const url = `https://raw.githubusercontent.com/ghostty-org/ghostty/${version}/src/config/Config.zig`;
   const schema = await convert(await download(url));
   const count = Object.keys(schema.properties).length;

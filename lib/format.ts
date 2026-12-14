@@ -1,19 +1,20 @@
 // `<name>.format.json`: how a config file maps to the JSON view its schema describes (format.schema.json). SchemaStore's
 // validator refuses keywords it does not know, so what a writer needs beyond the schema goes in this file beside it.
-const fs = require('node:fs');
-const path = require('node:path');
-const Ajv = require('ajv');
-const { RAW } = require('./catalog.cjs');
+import fs from 'node:fs';
+import path from 'node:path';
+import { Ajv, type ValidateFunction } from 'ajv';
+import { RAW } from './catalog.ts';
+import type { Schema } from './emit.ts';
 
-const SCHEMA = path.join(__dirname, '../format.schema.json');
-let compiled;
+const SCHEMA = path.join(import.meta.dirname, '../format.schema.json');
+let compiled: ValidateFunction | undefined;
 const check = () => {
   compiled ||= new Ajv({ strict: true, allErrors: true }).compile(JSON.parse(fs.readFileSync(SCHEMA, 'utf8')));
   return compiled;
 };
 
 // The keys a schema names at its top level, wherever `strict` may have moved them, and its key patterns.
-function keysOf(schema, out = { names: new Set(), patterns: [] }) {
+function keysOf(schema: Schema, out: { names: Set<string>; patterns: RegExp[] } = { names: new Set(), patterns: [] }) {
   if (!schema || typeof schema !== 'object') return out;
   for (const name of Object.keys(schema.properties || {})) out.names.add(name);
   for (const pattern of Object.keys(schema.patternProperties || {})) out.patterns.push(new RegExp(pattern, 'u'));
@@ -42,7 +43,7 @@ function known(schema, key, scope) {
 }
 
 // Throws unless `format` follows format.schema.json and names only keys `schema` has.
-function verifyFormat(format, schema, name = 'format') {
+function verifyFormat(format: Schema, schema: Schema, name = 'format') {
   const valid = check();
   if (!valid(format)) throw new Error(`${name}: ${JSON.stringify(valid.errors)}`);
   const unknown = Object.entries(format.keys)
@@ -52,11 +53,11 @@ function verifyFormat(format, schema, name = 'format') {
 }
 
 // A format document, its keys sorted as the schema sorts them.
-const formatDocument = ({ syntax, upstream, keys }) => ({
+const formatDocument = ({ syntax, upstream, keys }: { syntax: string; upstream: string; keys: Schema }) => ({
   $schema: `${RAW}main/format.schema.json`,
   syntax,
   upstream,
   keys: Object.fromEntries(Object.entries(keys).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
 });
 
-module.exports = { verifyFormat, formatDocument, keysOf };
+export { formatDocument, keysOf, verifyFormat };

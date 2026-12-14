@@ -1,7 +1,9 @@
 // Neovim publishes no schema. src/nvim/options.lua declares every option; it is read as data, never run.
 const path = require('node:path');
 const semver = require('semver');
-const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download, github } = require('../lib/upstream.ts');
+const { choose } = require('../lib/versions.ts');
 const { parse, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'neovim/neovim';
@@ -222,10 +224,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-const recent = async since => releasedSince(await releases(), since, 'Neovim');
+const recent = async since => choose(await releases(), since, 'Neovim');
 
 async function main(version, out = path.join(__dirname, '../neovim')) {
-  version ||= newestStable(await releases(), 'Neovim');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'Neovim')[0].version;
   const source = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/src/nvim/options.lua`;
   const schema = await convert(await download(source));
   const count = Object.keys(schema.properties).length;

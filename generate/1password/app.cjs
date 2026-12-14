@@ -7,8 +7,9 @@
 // - `environments`: `.1password/environments.toml`, read by 1Password's agent hooks (github.com/1Password/agent-hooks).
 const path = require('node:path');
 const JSZip = require('jszip');
-const { DIALECT, bytes, download, github, emit } = require('../../lib/schema.cjs');
-const { parse } = require('../../lib/xml.cjs');
+const { DIALECT, emit } = require('../../lib/emit.ts');
+const { bytes, download, github } = require('../../lib/upstream.ts');
+const { parse } = require('../../lib/xml.ts');
 
 const FEED = 'https://releases.1password.com/windows/stable/index.xml';
 const admxUrl = version => `https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-${version}.zip`;

@@ -2,7 +2,9 @@
 // describes the directives.
 const path = require('node:path');
 const semver = require('semver');
-const { DIALECT, github, download, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { github, download } = require('../lib/upstream.ts');
+const { choose } = require('../lib/versions.ts');
 const { parse, matches, match, string } = require('../lib/source.ts');
 
 const REPOSITORY = 'valkey-io/valkey';
@@ -354,10 +356,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-const recent = async since => releasedSince(await releases(), since, 'Valkey');
+const recent = async since => choose(await releases(), since, 'Valkey');
 
 async function main(version, out = path.join(__dirname, '../valkey')) {
-  version ||= newestStable(await releases(), 'Valkey');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'Valkey')[0].version;
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
   const source = `${raw}/src/config.c`;
   const schema = await convert(

@@ -2,7 +2,9 @@
 // server/opts.go.
 const path = require('node:path');
 const semver = require('semver');
-const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../../lib/schema.cjs');
+const { DIALECT, emit } = require('../../lib/emit.ts');
+const { download, github } = require('../../lib/upstream.ts');
+const { choose } = require('../../lib/versions.ts');
 const { parse, matches, string: literal } = require('../../lib/source.ts');
 
 const REPOSITORY = 'nats-io/nats-server';
@@ -430,10 +432,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-const recent = async since => releasedSince(await releases(), since, 'nats-server');
+const recent = async since => choose(await releases(), since, 'nats-server');
 
 async function main(version, out = path.join(__dirname, '../../nats/server')) {
-  version ||= newestStable(await releases(), 'nats-server');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'nats-server')[0].version;
   const raw = (repository, tag, file) => `https://raw.githubusercontent.com/${repository}/${tag}/${file}`;
   const sources = await Promise.all(SOURCES.map(file => download(raw(REPOSITORY, version, file))));
   const documents = await convert(sources);

@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, download, emit, save } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download, save } = require('../lib/upstream.ts');
 const { parse, matches, match, string } = require('../lib/source.ts');
 
 const FTP = 'https://ftp.gnu.org/gnu/readline/';

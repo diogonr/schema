@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { templates, read, convert, publish } = require('./chromium.cjs');
-const { download, github } = require('../lib/schema.cjs');
+const { download, github } = require('../lib/upstream.ts');
 
 const OWN = 'components/policy/resources/templates/policy_definitions/BraveSoftware';
 

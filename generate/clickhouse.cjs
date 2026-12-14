@@ -1,7 +1,8 @@
 // ClickHouse publishes no schema. Its settings are declared in C++ tables, and users.d is read by UsersConfigParser.
 // Both schemas describe the configuration as YAML, or XML turned into JSON: elements are keys, attributes `@name`.
 const path = require('node:path');
-const { DIALECT, download, github, emit } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download, github } = require('../lib/upstream.ts');
 const { parse, matches, match } = require('../lib/source.ts');
 
 const REPOSITORY = 'ClickHouse/ClickHouse';

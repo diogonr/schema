@@ -1,8 +1,8 @@
 // tmux publishes no schema. options-table.c is the table it checks `set-option` against.
-import { cli, defineGenerator, type Schema } from '../lib/generator.ts';
-import { DIALECT } from '../lib/schema.cjs';
+import { DIALECT, type Schema } from '../lib/emit.ts';
+import { cli, defineGenerator } from '../lib/generator.ts';
 import { match, matches, type Node, parse, string } from '../lib/source.ts';
-import { githubReleases } from '../lib/versions.ts';
+import { githubReleases, type Versioning } from '../lib/versions.ts';
 
 const REPOSITORY = 'tmux/tmux';
 // `3.5a`, `3.8` or `3.7-rc2`: not semver. A release candidate comes before its release, a letter after it.
@@ -11,13 +11,15 @@ function order(version: string): Order | undefined {
   const match = version.match(/^(\d+)\.(\d+)([a-z]?)(?:-rc(\d*))?$/);
   return match ? [+match[1], +match[2], match[3], match[4] === undefined ? Infinity : +match[4] || 0] : undefined;
 }
-function compare(a: string, b: string): number {
-  const x = order(a),
-    y = order(b);
-  if (!x || !y) return 0;
-  for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
-  return 0;
-}
+// Newest first. A tag that is no version is left out.
+const versioning: Versioning<Order> = {
+  parse: order,
+  prerelease: key => key[3] !== Number.POSITIVE_INFINITY,
+  compare(a, b) {
+    for (let i = 0; i < 4; i++) if (a[i] !== b[i]) return a[i] < b[i] ? 1 : -1;
+    return 0;
+  },
+};
 
 // Adjacent string literals as one string, or nothing when a macro or an expression takes part. A hook's fields are
 // already text.
@@ -222,9 +224,8 @@ const generator = defineGenerator({
   repository: REPOSITORY,
   // Releases, newest version first. A release candidate counts as a pre-release whatever GitHub says.
   versions: githubReleases(REPOSITORY, {
-    filter: release => order(release.tag_name) !== undefined,
+    versioning,
     prerelease: release => release.prerelease || /-rc/.test(release.tag_name),
-    order: (a, b) => compare(b, a),
   }),
   sources: { options: 'options-table.c' },
   convert: async ({ options }) => ({ schemas: { options: await convert(options) } }),

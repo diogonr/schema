@@ -5,7 +5,9 @@
 const path = require('node:path');
 const semver = require('semver');
 const JSZip = require('jszip');
-const { DIALECT, bytes, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { bytes, github } = require('../lib/upstream.ts');
+const { choose } = require('../lib/versions.ts');
 const go = require('./caddy/go.cjs');
 const { matches, string: literal } = require('../lib/source.ts');
 
@@ -105,7 +107,7 @@ const namespace = id => (id.includes('.') ? id.slice(0, id.lastIndexOf('.')) : '
 const short = id => id.slice(id.lastIndexOf('.') + 1);
 const inNamespace = (all, ns) => [...all.keys()].filter(id => namespace(id) === ns);
 
-const { tags } = require('../lib/go.cjs');
+const { tags } = require('../lib/go.ts');
 const options = tag =>
   Object.fromEntries(
     tag
@@ -824,10 +826,10 @@ async function releases() {
     }))
     .sort((a, b) => semver.rcompare(a.version, b.version));
 }
-const recent = async since => releasedSince(await releases(), since, 'Caddy');
+const recent = async since => choose(await releases(), since, 'Caddy');
 
 async function main(version, out = path.join(__dirname, '../caddy')) {
-  version ||= newestStable(await releases(), 'Caddy');
+  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'Caddy')[0].version;
   const source = `https://codeload.github.com/${REPOSITORY}/zip/refs/tags/${version}`;
   const zip = await JSZip.loadAsync(await bytes(source));
   const files = new Map();

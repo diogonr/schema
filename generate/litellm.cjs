@@ -4,9 +4,9 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { Parser } = require('web-tree-sitter');
-const { DIALECT, bytes, github, download, emit } = require('../lib/schema.cjs');
-const { grammar, matches, match } = require('../lib/source.ts');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { bytes, github, download } = require('../lib/upstream.ts');
+const { parser: pythonParser, matches, match } = require('../lib/source.ts');
 
 const REPOSITORY = 'BerriAI/litellm';
 
@@ -14,10 +14,7 @@ const REPOSITORY = 'BerriAI/litellm';
 // are read recursively and a quoted forward reference is parsed where it is met.
 let parser;
 async function loadGrammar() {
-  if (parser) return;
-  const language = await grammar('python');
-  parser = new Parser();
-  parser.setLanguage(language);
+  parser ??= await pythonParser('python');
 }
 function parse(text) {
   if (!parser) throw new Error('The Python grammar is not loaded');

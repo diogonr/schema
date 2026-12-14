@@ -5,10 +5,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DIALECT, download, github, emit, record } = require('../lib/schema.cjs');
+const { DIALECT, emit } = require('../lib/emit.ts');
+const { download, github, record } = require('../lib/upstream.ts');
 const { reader, tableItems } = require('./systemd/parsers.cjs');
 const oracle = require('./systemd/oracle.cjs');
-const { parse } = require('../lib/xml.cjs');
+const { parse } = require('../lib/xml.ts');
 
 const REPOSITORY = 'systemd/systemd';
 // Tables by the group of files that share them: section names repeat between groups. `core` is required at every release,

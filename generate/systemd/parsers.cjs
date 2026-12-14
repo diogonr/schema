@@ -1,8 +1,7 @@
 // Reads what systemd's config parsers accept from their C source: the string tables behind enum parsers, boolean
 // spellings and the range checks of numbers. A value is only narrowed when every use of it is understood, so a parser
 // that reads it any other way (a time span, a size, a list, a path) stays untyped.
-const { Parser } = require('web-tree-sitter');
-const { grammar, matches, match, string } = require('../../lib/source.ts');
+const { parser, matches, match, string } = require('../../lib/source.ts');
 
 // Constants of libc and the kernel's headers, which the tree does not carry.
 const EXTERNAL = {
@@ -151,10 +150,8 @@ const LOGGING = /^(?:log_(?:syntax|oom|warning|error|debug|notice|info|full|unit
 
 // A C parser that answers at once, for the code a question needs; the grammar loads once, before.
 async function cParser() {
-  const language = await grammar('c');
-  const parser = new Parser();
-  parser.setLanguage(language);
-  return text => parser.parse(text).rootNode;
+  const c = await parser('c');
+  return text => c.parse(text).rootNode;
 }
 
 // The arguments of a macro's use, as text: what lies between its parentheses, split at the commas the grammar found,

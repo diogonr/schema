@@ -1,18 +1,10 @@
 // Upstream source code read as syntax trees. Each language is a tree-sitter grammar compiled to WebAssembly, which
 // its npm package ships; queries find the parts of a tree a generator reads (tables, cases, struct fields).
-import { createRequire } from 'node:module';
 import path from 'node:path';
-import type { Node } from 'web-tree-sitter';
+import { fileURLToPath } from 'node:url';
+import { CaptureQuantifier, Language, type Node, Parser, Query } from 'web-tree-sitter';
 
 export type { Node };
-
-const require = createRequire(import.meta.url);
-// The CommonJS build, which generate/systemd/parsers.cjs and generate/litellm.cjs load as well: the ES module build
-// would be a second copy, one their `Parser.init()` never sets up.
-const { CaptureQuantifier, Language, Parser, Query }: typeof import('web-tree-sitter') = require('web-tree-sitter');
-type Language = import('web-tree-sitter').Language;
-type Query = import('web-tree-sitter').Query;
-type CaptureQuantifier = import('web-tree-sitter').CaptureQuantifier;
 
 const GRAMMARS = {
   c: 'tree-sitter-c/tree-sitter-c.wasm',
@@ -29,7 +21,7 @@ const GRAMMARS = {
 export type Grammar = keyof typeof GRAMMARS;
 // A grammar's file: in this folder when the path is relative, otherwise in its npm package.
 const located = (file: string) =>
-  file.startsWith('./') ? path.join(import.meta.dirname, file) : require.resolve(file);
+  file.startsWith('./') ? path.join(import.meta.dirname, file) : fileURLToPath(import.meta.resolve(file));
 
 // Loaded once per process: the runtime, then each grammar on first use.
 let runtime: Promise<void> | undefined;
@@ -41,6 +33,15 @@ export async function grammar(name: Grammar): Promise<Language> {
   let language = languages.get(name);
   if (!language) languages.set(name, (language = Language.load(located(GRAMMARS[name]))));
   return language;
+}
+
+// A parser of `language`, for code that parses as it reads and so cannot wait for each tree. Generators share the one
+// web-tree-sitter runtime this module sets up, so they take their parsers from here.
+export async function parser(language: Grammar): Promise<Parser> {
+  const loaded = await grammar(language);
+  const made = new Parser();
+  made.setLanguage(loaded);
+  return made;
 }
 
 // The root node of `text` parsed as `language`.
@@ -177,4 +178,77 @@ export function functions(node: Node): { name: string | undefined; parameters: (
       return { name: declared(inner), parameters, body };
     },
   );
+}
+
+// The named children of a node, comments left out: the members of a list as the code means them.
+export const children = (node: Node): Node[] =>
+  node.namedChildren.filter((child): child is Node => child !== null && child.type !== 'comment');
+
+// The arguments of a call, comments left out. Takes the call, or the argument list itself.
+export const args = (call: Node): Node[] => children(call.childForFieldName('arguments') ?? call);
+
+// The `{ … }` of `name[] = { … }`, or of `*name[]`: the table of a C file, or undefined where there is none. Its rows
+// are its children.
+export const table = (root: Node, name: string): Node | undefined =>
+  match(
+    root,
+    `(init_declarator
+      declarator: [
+        (array_declarator declarator: (identifier) @name)
+        (pointer_declarator declarator: (array_declarator declarator: (identifier) @name))]
+      value: (initializer_list) @rows
+      (#eq? @name "${name}"))`,
+  )?.rows;
+
+// Each `#define` of a C file without parameters, whatever `#if` branch it is in: its name and the text of its body.
+// A macro's body is text to the grammar, so an expression is read by parsing it on its own.
+export function defines(root: Node): { name: string; body?: string; node: Node }[] {
+  return matches<{ name: Node; body?: Node; define: Node }>(
+    root,
+    '(preproc_def name: (identifier) @name value: (preproc_arg)? @body) @define',
+  ).map(({ name, body, define }) => ({ name: name.text, body: body?.text, node: define }));
+}
+
+// The text of a string literal, or of adjacent ones that C joins (`"a" "b"`). Nothing when a macro or an expression
+// takes part, or the node is no string. With `concatenated: false`, a single literal only.
+export function literal(node: Node | null | undefined, { concatenated = true } = {}): string | undefined {
+  if (node?.type === 'string_literal') return string(node);
+  if (!concatenated || node?.type !== 'concatenated_string') return;
+  const parts = children(node);
+  return parts.every(part => part.type === 'string_literal') ? parts.map(part => string(part)).join('') : undefined;
+}
+
+// What `<limits.h>` defines that code compares and shifts with. Those of 64 bits are left out: a number cannot hold them.
+const LIMITS: Record<string, number> = { INT_MIN: -2147483648, INT_MAX: 2147483647, UINT_MAX: 4294967295 };
+// `100` or `10ULL`.
+const INTEGER_LITERAL = /^-?\d+(u?ll?)?$/i;
+
+export interface Scope {
+  // What each macro stands for, as an expression.
+  macros?: Map<string, Node | undefined>;
+  // Names with a value of their own, which win over a macro.
+  constants?: Record<string, number>;
+}
+
+// The value of an integer expression of literals, constants, macros, `*` and `<<`, or undefined for anything else. A
+// macro may stand for another, five deep at most.
+export function evaluate(
+  node: Node | null | undefined,
+  { macros = new Map(), constants = LIMITS }: Scope = {},
+  depth = 0,
+): number | undefined {
+  if (!node) return;
+  if (node.type === 'number_literal')
+    return INTEGER_LITERAL.test(node.text) ? Number.parseInt(node.text, 10) : undefined;
+  if (node.type === 'identifier') {
+    if (Object.hasOwn(constants, node.text)) return constants[node.text];
+    return depth < 5 ? evaluate(macros.get(node.text), { macros, constants }, depth + 1) : undefined;
+  }
+  if (node.type === 'parenthesized_expression') return evaluate(children(node)[0], { macros, constants }, depth);
+  if (node.type !== 'binary_expression') return;
+  const operator = node.childForFieldName('operator')?.type;
+  const [a, b] = ['left', 'right'].map(side => evaluate(node.childForFieldName(side), { macros, constants }, depth));
+  if (a === undefined || b === undefined) return;
+  if (operator === '*') return a * b;
+  if (operator === '<<') return a * 2 ** b;
 }

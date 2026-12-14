@@ -6,7 +6,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.cjs\" \"test/*.test.ts\"",
+    "test": "node --test \"test/*.test.ts\"",
     "lint": "biome check . && tsc",
     "format": "biome check --write ."
   },

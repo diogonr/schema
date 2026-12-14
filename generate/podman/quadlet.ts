@@ -1,9 +1,9 @@
 // Podman Quadlet publishes no schema. quadlet.go lists the keys each unit type supports and reads some of them as booleans
 // or integers; the man pages describe them. A schema describes the JSON view of the file: { Section: { Key: value(s) } }.
-import { type Context, cli, defineGenerator, type Expectation, type Schema } from '../../lib/generator.ts';
-import { DIALECT } from '../../lib/schema.cjs';
+import { DIALECT, type Schema } from '../../lib/emit.ts';
+import { type Context, cli, defineGenerator, type Expectation } from '../../lib/generator.ts';
 import { match, matches, type Node, parse, string } from '../../lib/source.ts';
-import { bySemver, githubReleases } from '../../lib/versions.ts';
+import { githubReleases, semverVersioning } from '../../lib/versions.ts';
 
 const REPOSITORY = 'containers/podman';
 // Unit type to the fewest keys its section may have.
@@ -259,7 +259,7 @@ const generator = defineGenerator({
   repository: REPOSITORY,
   versions: githubReleases(REPOSITORY, {
     prerelease: release => release.prerelease || /-rc/.test(release.tag_name),
-    order: bySemver,
+    versioning: semverVersioning,
   }),
   sources: { quadlet: 'pkg/systemd/quadlet/quadlet.go', units: `${MARKDOWN}/podman-systemd.unit.5.md` },
   // The unit pages name the option files they include.
