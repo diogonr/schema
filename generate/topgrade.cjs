@@ -1,6 +1,7 @@
 // topgrade publishes no schema. topgrade.toml is read into the serde structs of config.rs.
 const path = require('node:path');
 const { DIALECT, download, release, emit } = require('../lib/schema.cjs');
+const { parse, matches, string } = require('../lib/source.cjs');
 
 // serde's renaming of an enum variant, `GitRepos` by each rule.
 function rename(variant, rule) {
@@ -11,52 +12,80 @@ function rename(variant, rule) {
   return variant;
 }
 
-// A `struct` or `enum` at the margin: the `#[…]` and `///` lines above it, the keyword, the name and the body.
-const ITEM = /((?:^#\[[\s\S]*?\]\n|^\/\/\/.*\n)*)^(?:pub )?(struct|enum) (\w+) \{\n([\s\S]*?)^\}/gm;
-// `Name,`
-const VARIANT = /^([A-Z]\w*),$/;
-// `pub name: Type,`
-const FIELD = /^(?:pub )?(\w+): (.+),$/;
-const RENAME = /rename = "([^"]+)"/;
-const ALIAS = /alias = "([^"]+)"/g;
+// A `struct` or `enum` with a body, at the top level of the file.
+const ITEM = `
+  (source_file (struct_item name: (type_identifier) @name body: (field_declaration_list) @body) @item)
+  (source_file (enum_item name: (type_identifier) @name body: (enum_variant_list) @body) @item)`;
+// In a `#[serde(…)]` attribute, `key = "value"`.
+const SERDE_PAIR = `(attribute (identifier) @serde (#eq? @serde "serde")
+  arguments: (token_tree (identifier) @key . (string_literal) @value))`;
+// In a `#[serde(…)]` attribute, a bare flag such as `deny_unknown_fields`.
+const SERDE_FLAG = `(attribute (identifier) @serde (#eq? @serde "serde") arguments: (token_tree (identifier) @flag))`;
+
+// What the `#[serde(…)]` attributes say: `pairs` as key to its values in order, and the bare `flags`.
+function serde(attributes) {
+  const pairs = new Map(),
+    flags = new Set();
+  for (const attribute of attributes) {
+    for (const { key, value } of matches(attribute, SERDE_PAIR)) {
+      // A pair is `key = "value"`: the key's next token is the `=`.
+      if (key.nextSibling?.type !== '=') continue;
+      pairs.set(key.text, [...(pairs.get(key.text) || []), string(value)]);
+    }
+    for (const { flag } of matches(attribute, SERDE_FLAG)) if (flag.nextSibling?.type !== '=') flags.add(flag.text);
+  }
+  return { pairs, flags };
+}
+
+const isDoc = node => node.type === 'line_comment' && !!node.childForFieldName('doc');
+const docText = node => node.text.slice(3).trim();
+
+// The attributes and doc comments right above an item, up to anything else.
+function above(item) {
+  const attributes = [];
+  for (let node = item.previousNamedSibling; node; node = node.previousNamedSibling) {
+    if (node.type === 'attribute_item') attributes.unshift(node);
+    else if (!isDoc(node)) break;
+  }
+  return attributes;
+}
 
 // Every `struct` and `enum` with the attributes above it, and its body.
-function items(source) {
+function items(root) {
   const found = new Map();
-  for (const [, attributes, kind, id, body] of source.matchAll(ITEM)) found.set(id, { kind, attributes, body });
+  for (const { name, body, item } of matches(root, ITEM)) {
+    found.set(name.text, { kind: item.type === 'enum_item' ? 'enum' : 'struct', attributes: above(item), body });
+  }
   return found;
 }
 
-// The fields or variants of a body, each with its doc comment and attributes.
-function members(body, pattern) {
+// The fields or variants of a body, each with its doc comment and attributes. Variants that hold data are not read.
+function members(body) {
   const out = [];
   let docs = [],
-    attributes = '';
-  for (const line of body.split('\n').map(line => line.trim())) {
-    if (line.startsWith('///')) docs.push(line.slice(3).trim());
-    else if (line.startsWith('#[')) attributes += line;
-    else {
-      const match = line.match(pattern);
-      if (match) {
-        out.push({ match, docs: docs.join('\n'), attributes });
-        docs = [];
-        attributes = '';
-      }
+    attributes = [];
+  for (const node of body.namedChildren) {
+    if (isDoc(node)) docs.push(docText(node));
+    else if (node.type === 'attribute_item') attributes.push(node);
+    else if (node.type === 'field_declaration' || (node.type === 'enum_variant' && !node.childForFieldName('body'))) {
+      out.push({ node, docs: docs.join('\n'), attributes });
+      docs = [];
+      attributes = [];
     }
   }
   return out;
 }
 
 // The names serde reads a member by: its own, possibly renamed, and its aliases.
-const serdeNames = (attributes, own) => [
-  attributes.match(RENAME)?.[1] || own,
-  ...[...attributes.matchAll(ALIAS)].map(alias => alias[1]),
-];
+function serdeNames(attributes, own) {
+  const { pairs } = serde(attributes);
+  return [pairs.get('rename')?.[0] || own, ...(pairs.get('alias') || [])];
+}
 
 function enumSchema(body, attributes) {
-  const rule = attributes.match(/serde\(rename_all = "([^"]+)"\)/)?.[1];
-  const values = members(body, VARIANT).flatMap(({ match, attributes }) =>
-    serdeNames(attributes, rename(match[1], rule)),
+  const rule = serde(attributes).pairs.get('rename_all')?.[0];
+  const values = members(body).flatMap(({ node, attributes }) =>
+    serdeNames(attributes, rename(node.childForFieldName('name').text, rule)),
   );
   return { type: 'string', enum: values };
 }
@@ -64,26 +93,33 @@ function enumSchema(body, attributes) {
 // `type` gives the schema of a field's Rust type.
 function structSchema(body, attributes, type) {
   const properties = {};
-  for (const { match, docs, attributes } of members(body, FIELD)) {
-    const [, field, rust] = match;
-    const property = { ...type(rust), ...(docs ? { description: docs } : {}) };
-    for (const key of serdeNames(attributes, field)) properties[key] = property;
+  for (const { node, docs, attributes } of members(body)) {
+    const property = { ...type(node.childForFieldName('type')), ...(docs ? { description: docs } : {}) };
+    for (const key of serdeNames(attributes, node.childForFieldName('name').text)) properties[key] = property;
   }
-  return { type: 'object', additionalProperties: !attributes.includes('deny_unknown_fields'), properties };
+  return { type: 'object', additionalProperties: !serde(attributes).flags.has('deny_unknown_fields'), properties };
 }
 
-function convert(source, stepSource) {
-  const known = new Map([...items(source), ...items(stepSource)]);
+async function convert(source, stepSource) {
+  const known = new Map([...items(await parse('rust', source)), ...items(await parse('rust', stepSource))]);
   const definitions = {};
-  // The schema of a Rust type.
-  function type(rust) {
-    const option = rust.match(/^Option<(.*)>$/);
-    if (option) return type(option[1]);
-    const list = rust.match(/^Vec<(.*)>$/);
-    if (list) return { type: 'array', items: type(list[1]) };
-    if (rust === 'bool') return { type: 'boolean' };
+  // The schema of a Rust type: `Option<T>` as T, `Vec<T>` as an array, the scalars, and the items of the files.
+  function type(node) {
+    if (node.type === 'generic_type') {
+      const [argument] = node.childForFieldName('type_arguments').namedChildren;
+      const generic = node.childForFieldName('type').text;
+      if (generic === 'Option') return type(argument);
+      if (generic === 'Vec') return { type: 'array', items: type(argument) };
+      return {};
+    }
+    const rust = node.text;
+    if (node.type === 'primitive_type') {
+      if (rust === 'bool') return { type: 'boolean' };
+      if (/^u(8|16|32|64|size)$/.test(rust)) return { type: 'integer', minimum: 0 };
+      return {};
+    }
+    if (node.type !== 'type_identifier') return {};
     if (rust === 'String' || rust === 'PathBuf') return { type: 'string' };
-    if (/^u(8|16|32|64|size)$/.test(rust)) return { type: 'integer', minimum: 0 };
     if (rust === 'Commands') return { type: 'object', additionalProperties: { type: 'string' } };
     if (known.has(rust)) return { $ref: `#/definitions/${define(rust)}` };
     return {};
@@ -128,7 +164,7 @@ async function main(version, out = path.join(__dirname, '../topgrade')) {
   version ||= await release('topgrade-rs/topgrade');
   const base = `https://raw.githubusercontent.com/topgrade-rs/topgrade/${version}/src`;
   const schema = describe(
-    convert(await download(`${base}/config.rs`), await download(`${base}/step.rs`)),
+    await convert(await download(`${base}/config.rs`), await download(`${base}/step.rs`)),
     await download(`https://raw.githubusercontent.com/topgrade-rs/topgrade/${version}/config.example.toml`),
   );
   const { ConfigFile, Misc, Step } = schema.definitions;

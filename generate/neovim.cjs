@@ -2,127 +2,73 @@
 const path = require('node:path');
 const semver = require('semver');
 const { DIALECT, download, github, emit, newestStable, releasedSince } = require('../lib/schema.cjs');
+const { parse, match, string } = require('../lib/source.cjs');
 
 const REPOSITORY = 'neovim/neovim';
 
-// One token of Lua. Without a group it is space or a comment (`-- …`, `--[[ … ]]`); the groups: 3 a long string
-// `[[ … ]]`, 4 a quoted string, 5 a name, 6 an integer, 7 punctuation. Groups 1 and 2 are the `=` signs that have to
-// match in `[==[ … ]==]`.
-const TOKEN =
-  /\s+|--\[(=*)\[[\s\S]*?\]\1\]|--[^\n]*|\[(=*)\[\n?([\s\S]*?)\]\2\]|("(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*')|([A-Za-z_]\w*)|(-?(?:0x[\da-fA-F]+|\d+))|(\.\.|[{}()[\]=,.;])/y;
-const ESCAPES = { n: '\n', t: '\t', r: '\r' };
 const OPAQUE = Symbol('expression');
-// A `=` but not `==`: the name before it is a key of the table.
-const ASSIGNMENT = /^\s*=(?!=)/;
 
-const unquote = quoted => quoted.slice(1, -1).replace(/\\([\s\S])/g, (_, c) => ESCAPES[c] ?? c);
+// `local options = { … }`: the table the file declares.
+const OPTIONS = `(chunk (variable_declaration (assignment_statement
+  (variable_list . name: (identifier) @name (#eq? @name "options") .)
+  (expression_list . value: (table_constructor) @table .))))`;
 
-// A match of TOKEN as { value }, { name } or { punctuation }; undefined for space and comments.
-function lexeme([, , , long, quoted, name, number, punctuation]) {
-  if (long !== undefined) return { value: long };
-  if (quoted) return { value: unquote(quoted) };
-  if (name) return { name };
-  if (number) return { value: Number(number) };
-  if (punctuation) return { punctuation };
+// The text of a Lua string. A long string `[[ … ]]` is read as it is, without the line break after its opening
+// brackets; a quoted one with its escapes read.
+function text(node) {
+  const content = string(node.childForFieldName('content')) ?? '';
+  return node.text.startsWith('[') ? content.replace(/^\r?\n/, '') : content;
 }
 
-// The table constructor after `local options =`, as { list, fields }. Calls and concatenations are opaque values.
-function table(source) {
-  let position = source.search(/^local options = \{/m);
-  if (position < 0) throw new Error('No options table');
-  position = source.indexOf('{', position);
-  // The token being looked at; {} at the end.
-  let token;
-  const next = () => {
-    for (;;) {
-      if (position >= source.length) return (token = {});
-      TOKEN.lastIndex = position;
-      const match = TOKEN.exec(source);
-      if (!match)
-        throw new Error(`Cannot read options.lua at ${JSON.stringify(source.slice(position, position + 40))}`);
-      position = TOKEN.lastIndex;
-      const found = lexeme(match);
-      if (found) return (token = found);
+// A value of the table as data: a table as { list, fields }, a string, a number or a boolean. Names, calls, field
+// accesses and concatenations are opaque, except `N_('text')`, a string marked for translation.
+function value(node) {
+  switch (node.type) {
+    case 'table_constructor':
+      return constructor(node);
+    case 'string':
+      return text(node);
+    case 'number':
+      return Number(node.text);
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    case 'parenthesized_expression':
+      return value(node.namedChild(0));
+    case 'unary_expression': {
+      const operand = node.childForFieldName('operand');
+      return node.child(0).type === '-' && operand.type === 'number' ? -Number(operand.text) : OPAQUE;
     }
-  };
-  const is = punctuation => token.punctuation === punctuation;
-
-  // `{ 'a', key = value, ['other key'] = value }`, from its `{` to after its `}`.
-  function constructor() {
-    const result = { list: [], fields: {} };
-    for (next(); !is('}'); ) {
-      if (is('[')) {
-        next();
-        const key = value();
-        // `]` and `=`.
-        next();
-        next();
-        result.fields[key] = value();
-      } else if (token.name && ASSIGNMENT.test(source.slice(position, position + 80))) {
-        const key = token.name;
-        // The name and `=`.
-        next();
-        next();
-        result.fields[key] = value();
-      } else result.list.push(value());
-      if (is(',') || is(';')) next();
+    case 'function_call': {
+      const [argument, ...rest] = node.childForFieldName('arguments').namedChildren;
+      if (node.childForFieldName('name').text === 'N_' && argument && !rest.length) return value(argument);
+      return OPAQUE;
     }
-    next();
-    return result;
+    default:
+      return OPAQUE;
   }
+}
 
-  // A value without what may follow it.
-  function primary() {
-    if (is('{')) return constructor();
-    if (token.name === 'N_') {
-      // A string marked for translation: `N_('text')`.
-      next();
-      next();
-      const result = value();
-      next();
-      return result;
-    }
-    if (token.name) {
-      const result = { true: true, false: false }[token.name] ?? OPAQUE;
-      next();
-      return result;
-    }
-    if ('value' in token) {
-      const result = token.value;
-      next();
-      return result;
-    }
-    throw new Error(`Unexpected ${token.punctuation} in options.lua`);
+// `{ 'a', key = value, ['other key'] = value }`
+function constructor(node) {
+  const result = { list: [], fields: {} };
+  for (const field of node.namedChildren) {
+    if (field.type !== 'field') continue;
+    const key = field.childForFieldName('name');
+    const item = value(field.childForFieldName('value'));
+    if (!key) result.list.push(item);
+    // `[key] = value` gives the key as an expression, `key = value` as a name.
+    else result.fields[field.child(0).type === '[' ? value(key) : key.text] = item;
   }
+  return result;
+}
 
-  // Skips the arguments of a call, to after its `)`.
-  function skipCall() {
-    for (let depth = 1; depth; ) {
-      next();
-      if (is('(')) depth++;
-      else if (is(')')) depth--;
-    }
-    next();
-  }
-
-  // Reads the value that starts at `token` and leaves `token` after it.
-  function value() {
-    let result = primary();
-    // A field access, a call or a concatenation makes it an expression.
-    for (;;) {
-      if (is('.')) {
-        next();
-        next();
-      } else if (is('(')) skipCall();
-      else if (is('..')) {
-        next();
-        value();
-      } else return result;
-      result = OPAQUE;
-    }
-  }
-  next();
-  return value();
+// The table after `local options =`, as { list, fields }.
+async function table(source) {
+  const found = match(await parse('lua', source), OPTIONS);
+  if (!found) throw new Error('No options table');
+  return constructor(found.table);
 }
 
 // Validators that accept exactly the values the option's schema names, and what each accepts besides.
@@ -251,8 +197,8 @@ function property(fields) {
   };
 }
 
-function convert(text) {
-  const options = table(text).fields.options?.list;
+async function convert(source) {
+  const options = (await table(source)).fields.options?.list;
   if (!options) throw new Error('No options list');
   const properties = {},
     aliases = [];
@@ -281,7 +227,7 @@ const recent = async since => releasedSince(await releases(), since, 'Neovim');
 async function main(version, out = path.join(__dirname, '../neovim')) {
   version ||= newestStable(await releases(), 'Neovim');
   const source = `https://raw.githubusercontent.com/${REPOSITORY}/${version}/src/nvim/options.lua`;
-  const schema = convert(await download(source));
+  const schema = await convert(await download(source));
   const count = Object.keys(schema.properties).length;
   const { number, shiftwidth, listchars } = schema.properties;
   if (count < 500 || !number || !shiftwidth || !listchars)

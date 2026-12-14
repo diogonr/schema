@@ -79,8 +79,8 @@ test('vscode: lets installed-extension enums take other values', () => {
   });
 });
 
-test('ghostty: reads options, enums and renamed keys from Config.zig', () => {
-  const { properties } = ghostty.convert(`/// Size.
+test('ghostty: reads options, enums and renamed keys from Config.zig', async () => {
+  const { properties } = await ghostty.convert(`/// Size.
 /// In points.
 @"font-size": f32 = 13,
 style: Style = .block,
@@ -89,15 +89,17 @@ pub const Style = enum {
     block,
     @"two-words",
 };
+const compatibility = std.StaticStringMap(cli.CompatibilityHandler(Config)).initComptime(&.{
     .{ "old-size", cli.compatibilityRenamed(Config, "font-size") },
+});
 `);
   assert.deepEqual(properties['font-size'], { type: 'number', description: 'Size.\nIn points.', default: 13 });
   assert.deepEqual(properties.style, { type: 'string', enum: ['block', 'two-words'], default: 'block' });
   assert.equal(properties.limit.type, 'integer');
   assert.equal(properties['old-size'].deprecated, true);
 });
-test('topgrade: reads tables from serde structs', () => {
-  const { definitions } = topgrade.convert(
+test('topgrade: reads tables from serde structs', async () => {
+  const { definitions } = await topgrade.convert(
     `#[derive(Deserialize)]
 pub struct ConfigFile {
     misc: Option<Misc>,
@@ -623,8 +625,8 @@ test('rabbitmq: maps cuttlefish keys and placeholders', () => {
   assert.equal(value.description, 'Port.');
 });
 
-test('neovim: reads options.lua without running it', () => {
-  const { properties: p } = require('../generate/neovim.cjs').convert(`local options = {
+test('neovim: reads options.lua without running it', async () => {
+  const { properties: p } = await require('../generate/neovim.cjs').convert(`local options = {
   options = {
     { abbreviation = 'cb', full_name = 'clipboard', list = 'onecomma', scope = { 'global' }, type = 'string',
       validation_cb = 'validate_str_generic', schema = { flags = { 'unnamed' } }, defaults = '' },
