@@ -1,9 +1,18 @@
-// Linux has no schema for sysctl settings. The keys are read from the kernel's /proc/sys documentation, which is
-// incomplete, so unknown keys stay allowed.
+// Linux has no schema for sysctl settings. Keys, types and limits come from the `ctl_table` entries of the kernel's
+// source, descriptions from its documentation. Modules built elsewhere and newer kernels add keys, so unknown ones stay
+// allowed; `x-origin` says where a listed key comes from.
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
+const { execFileSync } = require('node:child_process');
+const { DIALECT, github, record, emit } = require('../lib/schema.cjs');
+const { read } = require('./sysctl/ctl-table.cjs');
 
 const REPOSITORY = 'torvalds/linux';
+// Where `ctl_table` entries and the constants they use are declared.
+const SOURCES = 'arch block crypto drivers fs include init io_uring ipc kernel lib mm net security Documentation'.split(
+  ' ',
+);
 const DIRECTORIES = [
   ['Documentation/admin-guide/sysctl', /^(?!index).*\.rst$/],
   ['Documentation/networking', /sysctl.*\.rst$/],
@@ -160,8 +169,26 @@ function guide(directory, source, add) {
   }
 }
 
-// `documents` maps a file name to its text; `*-sysctl.rst` are the networking documents.
-function convert(documents) {
+// The text of a document that names a key, from that paragraph to the end of its section.
+function mentioned(key, documents) {
+  const names = new RegExp(
+    `(?:/proc/sys/${key.replaceAll('.', '/')}|(?<![\\w.])${key.replaceAll('.', '\\.')})(?![\\w/]|\\.\\w)`,
+  );
+  for (const source of documents) {
+    const lines = source.split('\n');
+    let at = lines.findIndex(line => names.test(line));
+    if (at < 0) continue;
+    while (at > 0 && lines[at - 1].trim() && !underline(lines[at - 1])) at--;
+    const found = sectionText(lines, at);
+    return found.length > 3000 ? `${found.slice(0, found.lastIndexOf('\n\n', 3000))}\n\n…` : found;
+  }
+}
+
+const pattern = key => `^${key.replaceAll('.', '\\.').replaceAll('*', '[^.]+')}$`;
+
+// `documents` maps a file name to its text; `*-sysctl.rst` are the networking documents. `code` is what `read` found in
+// the source, and `others` are documents that only describe some of its keys.
+function convert(documents, code = new Map(), others = []) {
   const found = new Map();
   const add = (key, type, description) => {
     const keys = [key.replace(/\.(interface)(?=\.)/g, '.*')];
@@ -178,11 +205,27 @@ function convert(documents) {
     if (/-sysctl\.rst$/.test(file)) networking(source, add);
     else guide(file.replace(/\.rst$/, ''), source, add);
   }
+  const patterns = [...code]
+    .filter(([key]) => key.includes('*'))
+    .map(([key, entry]) => [new RegExp(pattern(key)), entry]);
+  const keys = new Map();
+  for (const key of new Set([...found.keys(), ...code.keys()])) {
+    const documented = found.get(key);
+    const entry = code.get(key) || patterns.find(([expression]) => expression.test(key))?.[1];
+    const { file, ...declared } = entry || {};
+    const description = documented?.description || (entry && mentioned(key, others));
+    keys.set(key, {
+      ...(documented?.type && { type: documented.type }),
+      ...declared,
+      ...(description && { description }),
+      'x-origin': entry ? 'source' : 'documentation',
+    });
+  }
   const properties = {},
     patternProperties = {};
-  for (const [key, schema] of [...found].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  for (const [key, schema] of [...keys].sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (!key.includes('*')) properties[key] = schema;
-    else patternProperties[`^${key.replaceAll('.', '\\.').replaceAll('*', '[^.]+')}$`] = schema;
+    else patternProperties[pattern(key)] = schema;
   }
   return { $schema: DIALECT, title: 'sysctl', type: 'object', properties, patternProperties };
 }
@@ -216,20 +259,73 @@ async function recent(since) {
   return found.length ? found : [{ version: all.find(tag => !prerelease(tag)), prerelease: false }];
 }
 
-async function main(version, out = path.join(__dirname, '../sysctl')) {
-  version ||= (await tags()).find(tag => !prerelease(tag));
-  const documents = {};
-  for (const [directory, wanted] of DIRECTORIES) {
-    const entries = (await github(`${REPOSITORY}/contents/${directory}?ref=${version}`)).filter(entry =>
-      wanted.test(entry.name),
-    );
-    for (const { name } of entries) {
-      documents[name] = await download(
-        `https://raw.githubusercontent.com/${REPOSITORY}/${version}/${directory}/${name}`,
+// The files under `root` whose name `wanted` accepts, as paths from it.
+const walk = (root, wanted) =>
+  fs
+    .readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)))
+    .filter(wanted)
+    .sort();
+
+// Checks out the parts of the kernel's tree that are read, and returns its commit.
+function checkout(version, directory) {
+  const git = (...args) =>
+    execFileSync('git', args, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  git(
+    'clone',
+    '-q',
+    '--depth=1',
+    '--filter=blob:none',
+    '--no-checkout',
+    `--branch=${version}`,
+    `https://github.com/${REPOSITORY}.git`,
+    '.',
+  );
+  git('sparse-checkout', 'set', '--no-cone', ...SOURCES.map(name => `/${name}/`));
+  git('checkout', '-q');
+  return git('rev-parse', 'HEAD').trim();
+}
+
+// The documents and source files of a checkout.
+function collect(root, version) {
+  const documents = {},
+    others = [],
+    code = {};
+  const text = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const provenance = (file, content) =>
+    record(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`, content);
+  for (const file of walk(root, file => /\.(c|h|rst)$/.test(file))) {
+    const content = text(file);
+    if (file.endsWith('.rst')) {
+      const described = DIRECTORIES.some(
+        ([dir, wanted]) => path.dirname(file) === dir && wanted.test(path.basename(file)),
       );
+      if (described) documents[path.basename(file)] = content;
+      else if (file.startsWith('Documentation/translations/') || !/proc\/sys\/|\bsysctl\b/.test(content)) continue;
+      // The security modules' guides first: they describe their keys, others mostly mention them.
+      else others[file.includes('/LSM/') ? 'unshift' : 'push'](content);
+      if (described) provenance(file, content);
+    } else if (file.startsWith('include/') || content.includes('ctl_table') || /sysctl|proc/.test(file)) {
+      code[file] = content;
     }
   }
-  const schema = convert(documents);
+  return { documents, others, code, provenance };
+}
+
+async function main(version, out = path.join(__dirname, '../sysctl')) {
+  version ||= (await tags()).find(tag => !prerelease(tag));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'sysctl-'));
+  let schema, commit, declared;
+  try {
+    commit = checkout(version, temporary);
+    const { documents, others, code, provenance } = collect(temporary, version);
+    declared = read(code);
+    for (const file of new Set([...declared.values()].map(entry => entry.file))) provenance(file, code[file]);
+    schema = convert(documents, declared, others);
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
   const keys = [
     ...Object.keys(schema.properties),
     ...Object.keys(schema.patternProperties).map(key => key.slice(1).replaceAll('\\', '')),
@@ -246,14 +342,27 @@ async function main(version, out = path.join(__dirname, '../sysctl')) {
     const count = keys.filter(key => key.startsWith(prefix)).length;
     if (count < expected) throw new Error(`Incomplete sysctl parse: ${count} keys under ${prefix}`);
   }
+  for (const key of ['fs.inotify.max_user_watches', 'kernel.yama.ptrace_scope', 'vm.swappiness']) {
+    if (schema.properties[key]?.type !== 'integer') throw new Error(`Incomplete sysctl parse: ${key}`);
+  }
+  if (declared.size < 900) throw new Error(`Incomplete sysctl parse: ${declared.size} keys in the source`);
+  const all = [...Object.entries(schema.properties), ...Object.entries(schema.patternProperties)];
+  const count = test => all.filter(([, value]) => test(value)).length;
+  const counts = {
+    source: count(value => value['x-origin'] === 'source'),
+    documented: count(value => value.description),
+    typed: count(value => value.type),
+    ranged: count(value => value.minimum !== undefined || value.maximum !== undefined),
+  };
   emit(out, {
     schemas: { sysctl: schema },
+    commit,
+    keys: counts,
+    documentedNotInSource: all.filter(([, value]) => value['x-origin'] === 'documentation').map(([key]) => key),
     version,
-    source: `https://github.com/${REPOSITORY}/tree/${version}/Documentation`,
+    source: `https://github.com/${REPOSITORY}/tree/${version}`,
   });
-  console.log(
-    `sysctl ${version}: ${Object.keys(schema.properties).length} keys, ${Object.keys(schema.patternProperties).length} patterns`,
-  );
+  console.log(`sysctl ${version}: ${all.length} keys, ${JSON.stringify(counts)}`);
 }
 module.exports = { convert, main, recent };
 if (require.main === module) main(process.argv[2]);
