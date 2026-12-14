@@ -10,7 +10,7 @@
     ]
   },
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "specifications"
   },
   "sources": [
@@ -50,25 +50,25 @@
       "properties": 51,
       "untyped": 0,
       "undescribed": 1,
-      "open": 0
+      "open": 3
     },
     "icon-theme": {
       "properties": 15,
       "untyped": 0,
       "undescribed": 1,
-      "open": 1
+      "open": 3
     },
     "mimeapps": {
       "properties": 3,
       "untyped": 0,
       "undescribed": 0,
-      "open": 0
+      "open": 1
     },
     "sound-theme": {
       "properties": 9,
       "untyped": 0,
       "undescribed": 1,
-      "open": 1
+      "open": 3
     },
     "user-dirs": {
       "properties": 9,
