@@ -103,7 +103,8 @@ The mapping is reversible through `x-path`, not through the object names:
 `metadata.json` follows [`metadata.schema.json`](metadata.schema.json): upstream version and source, the file format and
 file names of each schema, the generator's commit and method, the SHA-256 of everything downloaded, and `coverage`,
 which counts properties left untyped or without a description and objects that accept unknown keys. It does not list
-upstream settings a generator skipped.
+upstream settings a generator skipped. A build fails for a schema whose untyped or undescribed share rose more than one
+percentage point above the app folder's `metadata.json`, beyond what a change in its property count explains.
 
 ## Caddyfile view
 
