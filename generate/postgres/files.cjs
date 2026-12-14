@@ -77,6 +77,12 @@ const listed = (values, texts) => ({
 
 const DIRECTIVES = { include: 'file', include_if_exists: 'file', include_dir: 'directory' };
 
+// The manual's text of the file or directory an include directive names, for both files that have them.
+function includeTexts(sgml) {
+  const text = paragraph(section(sgml, 'auth-pg-hba-conf'), /The file or directory can be a relative or absolute path/);
+  return new Map(Object.values(DIRECTIVES).map(field => [field, text]));
+}
+
 // The records that stand for include directives, which releases from 16 have.
 function includes(hba, texts) {
   const words = new Set(matches(hba.root, COMPARISON).map(found => string(found.word)));
@@ -88,7 +94,7 @@ function includes(hba, texts) {
       required: ['type', field],
       properties: {
         type: described({ type: 'string', enum: [name] }, texts.get(name)),
-        [field]: { type: 'string', minLength: 1, description: texts.get(field) || 'UNDOCUMENTED.' },
+        [field]: { type: 'string', description: texts.get(field) || 'UNDOCUMENTED.' },
       },
     }));
 }
@@ -368,8 +374,7 @@ function hbaConf(hba, sgml) {
   const texts = terms(manual);
   for (const name of ['database', 'user']) texts.set(name, entry(manual, name));
   texts.set('address', entry(manual, 'address', /samehost|CIDR/));
-  for (const field of ['file', 'directory'])
-    texts.set(field, paragraph(manual, /The file or directory can be a relative or absolute path/));
+  for (const [field, text] of includeTexts(sgml)) texts.set(field, text);
   // UserAuth symbol to the name a record writes.
   const methods = new Map();
   for (const { subject, word, then } of matches(hba.root, METHOD)) {
@@ -508,7 +513,7 @@ function identConf(hba, sgml) {
     $schema: DIALECT,
     title: 'pg_ident.conf',
     description: 'The user name maps of pg_ident.conf, one entry for each line, in file order.',
-    ...lines(record, includes(hba, new Map())),
+    ...lines(record, includes(hba, includeTexts(sgml))),
   };
 }
 
