@@ -3,13 +3,13 @@
   "version": "159.0.8154.58",
   "source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.58/components/policy/resources/templates",
   "generator": {
-    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
+    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
     "method": "policy definition files"
   },
   "sources": [
     {
       "url": "https://chromium.googlesource.com/chromium/src/+archive/refs/tags/159.0.8154.58/components/policy/resources/templates.tar.gz",
-      "sha256": "326d46d3ccc57e58d836792d192ec87bd89701ccf6c22f796b749b76ce900fce"
+      "sha256": "bb4e3b0390d385d36dbc30bc901fc908f9dce210c18f72cd39552971a901b4d8"
     }
   ],
   "coverage": {
