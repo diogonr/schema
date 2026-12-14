@@ -649,23 +649,6 @@ function registrations(index, kind) {
   return new Map([...out].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-const escape = text => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-// Names one edit (insertion, deletion, substitution or swap of neighbours) from a known one and not known themselves:
-// almost always typos. Names shorter than four letters are left out, being too close to everything.
-function nearMiss(names) {
-  const alternatives = new Set();
-  const all = [...new Set(names)];
-  for (const name of all.filter(name => name.length >= 4)) {
-    const at = i => escape(name.slice(0, i));
-    for (let i = 0; i <= name.length; i++) alternatives.add(`${at(i)}.${escape(name.slice(i))}`);
-    for (let i = 0; i < name.length; i++) alternatives.add(`${at(i)}.?${escape(name.slice(i + 1))}`);
-    for (let i = 0; i < name.length - 1; i++)
-      alternatives.add(`${at(i)}${escape(name[i + 1] + name[i])}${escape(name.slice(i + 2))}`);
-  }
-  if (!alternatives.size) return;
-  return `^(?!(${all.map(escape).join('|')})$)(${[...alternatives].join('|')})$`;
-}
-
 // The Caddyfile as nested objects: { global: {option: value}, "(snippet)": block, "site address": block }. A block maps
 // directives and `@matcher` definitions to values; a value is `true` (no arguments), one argument, a list of them, an
 // object of subdirectives with its arguments under `args`, or a list of those for a repeated directive.
@@ -699,7 +682,7 @@ function caddyfile(index, found = modules(index)) {
   };
   let count = 0;
   const seen = new Map();
-  // A block's object, its subdirectives typed and near misses of their names refused.
+  // A block's object, its subdirectives typed.
   function block(node, lines) {
     if (node.routes) return { allOf: [ref('site')], properties: { args } };
     if (seen.has(node)) return ref(seen.get(node));
@@ -707,14 +690,13 @@ function caddyfile(index, found = modules(index)) {
     seen.set(node, name);
     const subs = [...node.subs.keys()].sort();
     const inner = node.doc ? syntax(node.doc) : lines;
-    const miss = nearMiss([...subs, 'args']);
     definitions[name] = {
       type: 'object',
       properties: {
         args,
         ...Object.fromEntries(subs.map(sub => [sub, describe(value(node.subs.get(sub), inner), lineOf(lines, sub))])),
       },
-      patternProperties: { '^@': {}, ...(miss && { [miss]: false }) },
+      patternProperties: { '^@': {} },
     };
     return ref(name);
   }
@@ -761,30 +743,27 @@ function caddyfile(index, found = modules(index)) {
       node.doc || found.get(id).doc,
     );
   }
-  const closed = (properties, extra = {}) => {
-    const miss = nearMiss(Object.keys(properties));
-    return {
-      type: 'object',
-      properties,
-      patternProperties: { ...extra, ...(miss && { [miss]: false }) },
-      additionalProperties: ref('any'),
-    };
-  };
+  const open = (properties, extra) => ({
+    type: 'object',
+    properties,
+    ...(extra && { patternProperties: extra }),
+    additionalProperties: ref('any'),
+  });
   definitions.matcher = {
     description: 'A named request matcher: matchers by name, all of which must match, or a CEL expression.',
-    anyOf: [string, closed(matchers)],
+    anyOf: [string, open(matchers)],
   };
-  definitions.site = closed(directives, { '^@.': ref('matcher') });
+  definitions.site = open(directives, { '^@.': ref('matcher') });
   // A snippet may hold anything it is imported into, so it only types what it knows.
   definitions.snippet = { type: 'object', properties: directives, patternProperties: { '^@.': ref('matcher') } };
   return {
     $schema: DIALECT,
     title: 'Caddyfile',
     description:
-      'A Caddyfile as nested objects: `global` holds the global options, `(name)` a snippet, `&(name)` a named route, and any other key is a site address. Directives Caddy does not ship are accepted, except names one letter away from one it does.',
+      'A Caddyfile as nested objects: `global` holds the global options, `(name)` a snippet, `&(name)` a named route, and any other key is a site address. Directives Caddy does not ship are accepted.',
     type: 'object',
     properties: {
-      global: { description: 'The global options block.', ...closed(options) },
+      global: { description: 'The global options block.', ...open(options) },
     },
     patternProperties: { '^\\(.+\\)$': ref('snippet'), '^&\\(.+\\)$': ref('site') },
     additionalProperties: ref('site'),
@@ -841,5 +820,5 @@ async function main(version, out = path.join(__dirname, '../caddy')) {
     `caddy ${version}: ${json.modules.size} modules, ${directives} directives, ${options} global options; open: ${json.open.join(', ')}`,
   );
 }
-module.exports = { config, caddyfile, convert, modules, nearMiss, text, main, recent };
+module.exports = { config, caddyfile, convert, modules, text, main, recent };
 if (require.main === module) main(process.argv[2]);

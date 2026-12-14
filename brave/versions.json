@@ -2,6 +2,21 @@
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
   "versions": [
     {
+      "version": "v1.103.37",
+      "prerelease": true,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/b52df8c129439bde22ef9f125dffd16b82c788f8aeb564a88c1e8857cafe5306/"
+    },
+    {
+      "version": "v1.103.36",
+      "prerelease": true,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/8963b391951f9ea6262eaafaf88848ab7c0c345fa9cbbc52cd976efa04d24a3f/"
+    },
+    {
+      "version": "v1.103.35",
+      "prerelease": true,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/c1de8bbdebd861de775b6165861235b2c01d40a1f7e26c95c9279b444d049d34/"
+    },
+    {
       "version": "v1.103.34",
       "prerelease": true,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/470fa0e50b746b923f28618869931d49b6085ffcb4b9419f7b2bbfb780f4fa68/"
@@ -170,6 +185,11 @@
       "version": "v1.103.1",
       "prerelease": true,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/75b4a2da587f7fcd7985315a325f3bd5cca9edfefd264c61f3bec00f13c0cd72/"
+    },
+    {
+      "version": "v1.102.68",
+      "prerelease": true,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/9ca41cd8b3e99a933a8f4aaa9d7882859f49c817caec06b3e6450b08e6c88aa3/"
     },
     {
       "version": "v1.102.67",

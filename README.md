@@ -177,6 +177,14 @@ node publish.cjs verify                 # download what the index and catalog na
 subschemas shared, union branches that differ only in values merged, and registry bookkeeping dropped. A `$ref` with
 sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code does.
 
+## Strictness
+
+The schemas follow [SchemaStore's authoring rules](https://github.com/SchemaStore/schemastore/blob/master/CONTRIBUTING.md):
+a program upgraded without repinning its schema must not fail validation. Unknown keys are accepted, every list of
+strings or numbers falls back to any value of its type, and `oneOf` is written as `anyOf`
+([`lib/lenient.cjs`](lib/lenient.cjs)). What is left rejects wrong types, ranges and formats, not typos. The output also
+compiles under Ajv's strict mode once editor keywords and formats are declared ([`lib/strict.cjs`](lib/strict.cjs)).
+
 ## Limits
 
 - **nats**: the server keys have no descriptions, and `$VARIABLE` values in non-string fields are rejected.
@@ -188,9 +196,8 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
   A local export on macOS records macOS settings.
 - **Zed**: language server options are open objects, since each comes from an installed server. Font and theme names
   accept any text.
-- **Chromium, Brave**: desktop policies only, not ChromeOS or mobile. Unknown keys are rejected.
+- **Chromium, Brave**: desktop policies only, not ChromeOS or mobile.
 - **Ghostty**: options with their own parser accept any scalar.
-- **topgrade** follows its parser, so it rejects unknown keys.
 - **JetBrains**: the IDE stores registry and advanced settings as XML, so those two schemas describe a JSON view of
   them. Enum settings give only their default. Options of `.idea/*.xml`, inspections and `.editorconfig` `ij_*` keys
   are not covered.
@@ -199,12 +206,10 @@ sibling keys becomes `allOf`, so strict draft-07 validators read it as VS Code d
 - **sysctl**: only the networking documents state types. **git**: keys read by Perl, Tcl or shell scripts (`gitweb.*`, `sendemail.*`, `gui.*`) are mostly untyped. Both allow unknown keys.
 - **openssh**: `Host` and `Match` blocks cannot be expressed.
 - **kde**: only what `.kcfg` files declare, plus a short list of keys that C++ reads by hand, so colour sections of `kdeglobals` are missing.
-- **caddy**: `config` closes the structs of Caddy's own modules, as Caddy decodes them strictly, but accepts any module
-  name it does not ship, with any keys; keys are matched in their exact case, though Go also takes other cases.
+- **caddy**: keys are matched in their exact case, though Go also takes other cases.
   Types from outside the repository, such as acmez's `acme.EAB`, are left open. `caddyfile` types the names of
-  directives, global options, matchers and subdirectives, not their arguments. Names Caddy does not ship are accepted
-  for plugins, except those one edit away from a name it does, which are taken as typos.
-- **mimir**: hidden settings are not in the descriptor, so they are rejected.
+  directives, global options, matchers and subdirectives, not their arguments.
+- **mimir**: hidden settings are not in the descriptor, so they are not described.
 - **1password**: 1Password documents no key of `settings.json`. `settings` names the managed-setting keys, assumed to be
   the same there, types only their switches and numbers, and leaves every other key and value open. `browsers.extension.enabled`
   and `developers.experience.enabled` are listed untyped, as undocumented. The CLI's `op/config` and shell plugin files

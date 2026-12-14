@@ -1,9 +1,39 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
   "version": "v7.3",
-  "source": "https://github.com/torvalds/linux/tree/v7.3/Documentation",
+  "source": "https://github.com/torvalds/linux/tree/v7.3",
+  "details": {
+    "commit": "c03c1a14507dfaf8b856c2608f9ac216021fc222",
+    "keys": {
+      "source": 1005,
+      "documented": 736,
+      "typed": 1011,
+      "ranged": 500
+    },
+    "documentedNotInSource": [
+      "abi.vsyscall32",
+      "kernel.firmware_config",
+      "kernel.pty",
+      "kernel.seccomp",
+      "kernel.sg-big-buff",
+      "net.ipv4.bc_forwarding",
+      "net.ipv4.force_igmp_version",
+      "net.ipv4.min_adv_mss",
+      "net.ipv4.min_pmtu",
+      "net.ipv4.mtu_expires",
+      "net.ipv6.nexthop_compat_mode",
+      "net.ipv6.skip_notify_on_dev_down",
+      "net.sctp.max_dgram_qlen",
+      "^net\\.ipv4\\.conf\\.[^.]+\\.app_solicit$",
+      "^net\\.ipv4\\.conf\\.[^.]+\\.mcast_resolicit$",
+      "^net\\.ipv4\\.conf\\.[^.]+\\.mcast_solicit$",
+      "^net\\.ipv4\\.conf\\.[^.]+\\.proxy_delay$",
+      "^net\\.ipv4\\.conf\\.[^.]+\\.ucast_solicit$",
+      "^net\\.ipv6\\.conf\\.[^.]+\\.ip_nonlocal_bind$"
+    ]
+  },
   "generator": {
-    "revision": "0b9fb74eb2dd1e0d0eb244e41aed115461f12100a247b631d4b3728a1367f379",
+    "revision": "a4aa80c448e4e6fc7e2f069d9b7b1fe211d37b220bc2bb45f743b8b9f8cad97c",
     "method": "Linux documentation"
   },
   "sources": [
@@ -82,13 +112,729 @@
     {
       "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/Documentation/networking/smc-sysctl.rst",
       "sha256": "0ce0a4e90f11c0f6be4bba865583d4928379e450cfe50c74fe17ddf5a37620a3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/arm/kernel/isa.c",
+      "sha256": "68b9c43e2c7f50221faf7ebb13a9eb6e26aa2d270e8b018c11d185bed4821261"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/arm64/kernel/fpsimd.c",
+      "sha256": "cf68ae964181e9daefa481019307692611c5086a1e98985efcd9af612d802b61"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/arm64/kernel/process.c",
+      "sha256": "a086db80bbea0b551a6c22cca1545d0b1db12f9ac4d148d2aac22865332568e9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/csky/abiv1/alignment.c",
+      "sha256": "88eb81f69b75bc2b8fe5b932bd0d5f59d37df1d5e6dd8ce17dcfcf48f3240458"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/powerpc/kernel/idle.c",
+      "sha256": "0186d3bca55b7f6564367a7a09d108bd5b09e9271fd4faa3d9c9b50446628de5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/powerpc/platforms/pseries/mobility.c",
+      "sha256": "5998ba9905dbf956ac72fa0cd476afdb13e8b75a4c71ee4c610f7b5ffd008fe2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/riscv/kernel/vector.c",
+      "sha256": "807ca1463c5c479013e071e00e355fc11d08e14310c8b574af6d98536beecbe8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/s390/kernel/debug.c",
+      "sha256": "5a591dd96d68ecb812d04554d9125acbe7b380bfcaf369407fa87ce19b3bb86f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/s390/kernel/hiperdispatch.c",
+      "sha256": "8b038d3bd4fb17760f45e7a2b830b6fb7d1807cd81270d646fe460d33bb9424f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/s390/kernel/topology.c",
+      "sha256": "d69ccb9810eeff0bd08964900bb834eb91efadbd8e3fb24e2fe0a354fdd406ce"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/s390/lib/spinlock.c",
+      "sha256": "69fab80981f7c19d6205bcadf7337f3117e5ac8781b33bfded9683dc8d7397cb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/s390/mm/cmm.c",
+      "sha256": "7d1366614798a884d2e4a687d1b128583646dc5d2509aa0a8dd40c909444a013"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/s390/mm/fault.c",
+      "sha256": "ec8c05294af3e7f17d94b665c3e4026f3298c9365622ec55bd4bbdfea8d81149"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/sh/kernel/vsyscall/vsyscall.c",
+      "sha256": "273966b5207042c89c95e3c1b918fe6cd9499d9abd11d0888b887d748e141647"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/sparc/kernel/setup.c",
+      "sha256": "cf4f5f1a2660df364c0dfe38ef576e08b24e2437001ca2f8f615cd22d2cd0619"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/x86/entry/vdso/vdso32-setup.c",
+      "sha256": "8c30e542a272aa36e5b662b815c054aa63933d6cbd80caaaedb6c1847bf53200"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/x86/kernel/cpu/bus_lock.c",
+      "sha256": "c93ea9e56bef8b94e28d8583b20e44d8e247ee7599009960b689d1585a92bedc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/arch/x86/kernel/setup.c",
+      "sha256": "c2f3ea2d833a5301a35ba395b7b7f2f464d008c08e30f14aec03a4e9035b4466"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/crypto/af_alg.c",
+      "sha256": "d995ee58792952d14f2839d9d7f5d7a45ea1f58094c4caa742fa1116151d2026"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/crypto/fips.c",
+      "sha256": "ae45e7d7522aafc3c7c6b6636127bc0b8a7fee75c21ec2468f2a0dd27853db27"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/base/firmware_loader/fallback_table.c",
+      "sha256": "0215efad70ab007511dd7c47a86f6349a91890182e35e3f38baa9dc54ffb105e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/base/power/main.c",
+      "sha256": "a704473ddbabfc19fea20d24944b12e6e1889a230d7a76b66ef92bce1cc77eb4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/cdrom/cdrom.c",
+      "sha256": "78ca85942d0aceada3fda89682b09cb45dc6140b11e93994c5322c10b645a65a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/char/hpet.c",
+      "sha256": "5b2374facaeb6d023b04b169e49fe585beeb9674fb2d8aaf72fe452abee1ef95"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/char/ipmi/ipmi_poweroff.c",
+      "sha256": "58dbe7ce41bcdc25adf7d1549324be4a2fa5aaa5a64ff35064ebca9d2bb51b59"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/char/random.c",
+      "sha256": "584182e70e42568d8bb9a44b15481c8732f0372bce810c462c94deebfc2613a5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/gpu/drm/i915/i915_perf.c",
+      "sha256": "9b9ab0d7527a802c1a047daf2b6f65d139acd6decdef2bf39273d005ed68a8ae"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/gpu/drm/xe/xe_observation.c",
+      "sha256": "0647856d070d70362a66b8d53878ee063729fb412a8f75f61f69070473aa0aca"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/hv/hv_common.c",
+      "sha256": "43c89d4fc69e53a2bfffbb7588999ec3ba1de91bdece0523da84b84a31155491"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/infiniband/core/iwcm.c",
+      "sha256": "b90afba8262e2f60d2b486fe3c66f82fc91ed0ee596ef74357ffabfe49a5bbe0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/infiniband/core/ucma.c",
+      "sha256": "065492232a4ea2c461dea9027809727a2e6813282ea158703e5c5cdafd60424b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/macintosh/mac_hid.c",
+      "sha256": "8f94fc4cd39f17a979439e70fedb45cf2835d26e0c5a644286ec9a84f76b6cc7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/md/md.c",
+      "sha256": "5e9439bd8b4c42a721c992956b7c58cfbf13abf3414e5ac4cceb0c76a32f021a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/net/vrf.c",
+      "sha256": "6d90e7ee97e0640a66777304e760b3f755efa252d5e8a24a579e0ded823f3040"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/parisc/power.c",
+      "sha256": "4f7df29d849af808d6620db0fac568c5a2d8bf61d94a314dfc8dc152d99bab2d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/perf/arm_pmuv3.c",
+      "sha256": "a64fa37ef434ad564ca97dc0b45e17deb72a4686e81a8c1701551d6550bf4692"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/scsi/scsi_sysctl.c",
+      "sha256": "937249ada074d611ed6dec7adfff14c9cb2f405c6601b2befc42f29a24f62a52"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/tty/sysrq.c",
+      "sha256": "aee137cb9164281795c0103d0aa87a7e1ea781b5efb90fd263c4886e2d562c44"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/tty/tty_io.c",
+      "sha256": "791c75935ca65e48af053e06774b9cd41dc89b16f23d0e07b5c22efbbb89df17"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/drivers/xen/balloon.c",
+      "sha256": "b44dc8967fda096e862f8fc8937d92e4ed626b2c010d35db1b1410fdee8992e1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/aio.c",
+      "sha256": "448fe2cde72c074eade1c5d60eabadf74a01c5a30d567721d092c50ef7a15469"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/cachefiles/error_inject.c",
+      "sha256": "85adb02a70a5116c3efb4de0c6997d7469857b2d14902184cddc9efd5495eb64"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/coda/sysctl.c",
+      "sha256": "28108f82c1d419f635a8b961d1bde2fc6d78c97a48f2109350953c27b16a8498"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/coredump.c",
+      "sha256": "5710454305cb1539ae25c8d1706d795758f59911cf0944c94a54e52606fa36fb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/dcache.c",
+      "sha256": "95ada97499674e7503a714f27d8df47feb6dae0418e8ee00de46fcf45baefdc4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/devpts/inode.c",
+      "sha256": "e1492ab16d289b4ecface213e014091c8c2a1a32ee32f5770be3927e6af9f1ec"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/drop_caches.c",
+      "sha256": "361baa2ed7e072064c529d34ece7709feb084a6014b6a0c098c2c3b2dbab0dc6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/eventpoll.c",
+      "sha256": "334e9bdb5b2e4366fcc6058681a93b3d5434663607401238fa73f63356cfe587"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/exec.c",
+      "sha256": "c600b1a1375dbe536e600c2677531dd9a0e4bb35b3a2452e9bce0d8a6db0e326"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/file_table.c",
+      "sha256": "b710d36910be2a9cebafad5972bbf298f50f08d277450db579165a37bd232702"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/fs-writeback.c",
+      "sha256": "d4536d22ba1e3f511c97b5dbef7bc8f08dd66e1b8684a2affafd958fb55434f1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/fuse/sysctl.c",
+      "sha256": "fd1153a67fdd8e1c7a4b76d081fcf88f9b572e327c0dfdba27b48836a7835446"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/inode.c",
+      "sha256": "93f7048474c5a6c4f15b6ab3d1e81a994be6240c129c6128eb9bf83de4fd6862"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/lockd/svc.c",
+      "sha256": "ff2be43599c22d006c217a4dc4e7529819c309048f7d104202919f65a2ab33f2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/locks.c",
+      "sha256": "a7fe7bd0036f42d9710cb195b14060819a64c106843a61de8b69c77419aa60d1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/namei.c",
+      "sha256": "f578a73e653e159b69e38714b350dd48754ca5f53224a8e89b67bf70dc831fb0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/namespace.c",
+      "sha256": "4e5f207a0a2c2ab8e5f525b5443214b436230c37e9ff6487f0090e007161bd82"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/nfs/nfs4sysctl.c",
+      "sha256": "9273123635d0df9f7f237bceb8ac1dd1f730327c56b87fb3a2ec11f37c5fa617"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/nfs/sysctl.c",
+      "sha256": "c35cc06c21b4186ee5c372c793dbc69f33aff337daf457271abc7a7f330f1411"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/notify/dnotify/dnotify.c",
+      "sha256": "62f7ffadef650d118f2368d099af16ab31dcf22af87c1348a98d9ec40b551ef6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/notify/fanotify/fanotify_user.c",
+      "sha256": "12e47bd00a647efd5325643c4d63fbc35d1a892264055cf2572393618eb9f0c7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/notify/inotify/inotify_user.c",
+      "sha256": "f5dd113ad7b7d457dc8453d29d240d6ffaf352d52a2ac8ad374cd703208e1ea0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/ntfs/sysctl.c",
+      "sha256": "1430e436bc5b478e735aeacc1d52b2b6a4cb10fdcb16c4d053d7a65adfec9b7b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/ocfs2/stackglue.c",
+      "sha256": "0989095cc835c59194471f2aada06e035dfe09003a204a69767e24d8a7915188"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/pipe.c",
+      "sha256": "c82a3530e61e80eb3da7e3516fc6c89acd56f7e603ea51077a510e5031a47fe6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/quota/dquot.c",
+      "sha256": "3ea340b2c2cd90ae8264f8ca4f4236d9905e059a4cc8a1f876d85c8d26e1e440"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/sysctls.c",
+      "sha256": "fdd4ff90f01d09eba7a3afe396fdc716a90dfe9e7f0535083c89183aa17bed9c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/verity/init.c",
+      "sha256": "726cb52e7e1a06e8001164d8c1e92e8e70ceac70ec29f6488379cb564938b466"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/fs/xfs/xfs_sysctl.c",
+      "sha256": "26d068ccfac3f683e7bb6f4552bf76c739cd565f4e22d521c46915eea8e345e3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/io_uring/io_uring.c",
+      "sha256": "217e40f6db07cd25f900a4ebe3514f46051f5d5c68a70abcd2f04940ea2fd243"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/ipc/ipc_sysctl.c",
+      "sha256": "d353c057dae0f77b7e9e6f7de8c48c31a88fecf9151a99797e1ca62be6a1b006"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/ipc/mq_sysctl.c",
+      "sha256": "fbc4983ddb334941cec41bf8df4201fdcb79a3a299924a16daf904861dcf43a9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/acct.c",
+      "sha256": "f785f45e41ce52332f9d0a372889ac7ccc309ccf8a0c5ee8fe8d8fa10a3d0bc9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/bpf/syscall.c",
+      "sha256": "be095c36676881a728d4ee11d419a05811c7d19c0f3694973b2cfd37a12101b5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/delayacct.c",
+      "sha256": "6a079867bb93f69265f92abb41f49194ad61d67104406af75a05bfc688efb9cc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/entry/syscall_user_dispatch.c",
+      "sha256": "170a013b6c1cd19469a5021a41cdccda6e8e13d376cb780dc8db113809658824"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/events/callchain.c",
+      "sha256": "104bf8f07d8953e2146f09607916413c7861a688ddc5c75cf24e3f9cec233ef2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/events/core.c",
+      "sha256": "d64ba24c52b98d983f7081511bc4483f364d57aa87305c3ac8e1c6166c1cdb52"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/exit.c",
+      "sha256": "f86ea9c4285eb0d630d4b3ece4f1e636221a7cd36719b54262cf20134eddc7ac"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/fork.c",
+      "sha256": "fa32ca5a79d4d00076022c959a452d936d31edfa0f3c0d4ef2774e0ea6ac0ba0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/hung_task.c",
+      "sha256": "b2eedb64f7e2eb173f16ed978cfb8d18bf79e466750531502448e81b85068998"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/kexec_core.c",
+      "sha256": "ccfec355ba94a68b704b5867f9a90611f77d394b695d32f580cb05dea1a43d58"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/kprobes.c",
+      "sha256": "35a1cbe2da6f549825fd9e498c610a8f89446d4a99f78b87d1bf161cc8b35f52"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/kstack_erase.c",
+      "sha256": "7bba670735fd952c1bf592c60fd4af1df3d9318612d6b3fdc768dd39191b5207"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/latencytop.c",
+      "sha256": "573daff0da2a8cde2c0b34f50d8f177dc5043a8717bb9a80fd209e234f1df7de"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/locking/lockdep.c",
+      "sha256": "c3ad13c96e71d0a7201d0930f0c66e6c70ae0c9a1bed42af5581fd4254b5801d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/locking/rtmutex_api.c",
+      "sha256": "efb779011a92ccc40adbb1d5894b48da139a70ac5605a6d91b3e377a145bb196"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/module/main.c",
+      "sha256": "1f5d5be6ab700c727b43eac28664fa5cefae747ce431f4e167a3a5523ca15da8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/panic.c",
+      "sha256": "7c00ccaf178a60ec6449365e7b240602d0f7d9ac92fba8b80f84acbee81d2344"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/pid.c",
+      "sha256": "b4e1eae7f1bb6aaa7ca90cbf6dd8898eee042985d58e8eb92fa4d622e312998a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/pid_namespace.c",
+      "sha256": "44d1fec6de6e37b4d576d108486bcdcc347a914a2370895f95c8fca245c05bd2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/pid_sysctl.h",
+      "sha256": "6078ed7df86864ac26c51a2694f66a977bd732f260f24315d2a4432180a0ee7b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/printk/sysctl.c",
+      "sha256": "4a95a21a3bd294f09f26c0478066174c3c727a16e6d6ea96023e7c1750d42881"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/rcu/tree_stall.h",
+      "sha256": "5f0eaae349ffc47aae87c4129255c29970565e995ca2060c19b90fad3d9074f5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/reboot.c",
+      "sha256": "f810b5c5d6919e64888b5b58178ed2895eba09c09d8ccf2f3b6d3868368b58a1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sched/autogroup.c",
+      "sha256": "44dd19526c7cb2f8c13d7b4c8d8761951b0bc0fd72f1c9589c5f52cde4494a25"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sched/core.c",
+      "sha256": "73f3071711962c72b3ea2dbb1e88c53feef950c8f243b185fb6206a5a19b67ee"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sched/deadline.c",
+      "sha256": "4b65a160f2a71c461780211e6b38c0a16b077bfe4ccc1632503ae85b193a3a47"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sched/fair.c",
+      "sha256": "e8ba582f2a77864eef9991735894b3945a86c69648e68c610f3d3002d8a11b85"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sched/rt.c",
+      "sha256": "b36ec6b58c10d3a30ab5e7ed889a9cf708c7ecfc392e33f2b9ff4e6b2d6722bc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sched/topology.c",
+      "sha256": "e8c93bf073370d88b029175731862bfda99a56144bc822708201a45ed07bd308"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/seccomp.c",
+      "sha256": "816096f7a7b4cf36a8d26b0089def033e0b648e736f1b206390b51b9e6aebebe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/signal.c",
+      "sha256": "46f6edf89590adf4176d01a691d31526782f024a6c335590d5c511161e9004ce"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sys.c",
+      "sha256": "aa89d4c1b7368e3cf9de9776a1499ecb4d663bc9f18d6afab79ba219b63d6d88"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/sysctl.c",
+      "sha256": "3f0888d907500192157dfc0d8edb030a8d566b5efb84185eb5b8a44b22a0790e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/time/timer.c",
+      "sha256": "6695f63fe4a4f58e1d7297ee106b68434aa842598dc055aae1a5572f98ce3fe8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/trace/ftrace.c",
+      "sha256": "4c1948e61d93f893486465c6f33250f7980a4f1154694c5c5345d0e9a8126784"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/trace/trace.c",
+      "sha256": "d68fc870e91a2d284dcc924d112f3493518d9aa4140a18201d2e0059683e95b9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/trace/trace_events_user.c",
+      "sha256": "db64b3d0a7db6a005bce4cb3f24d26e7604820ad7871cb256046ebd8750b1250"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/trace/trace_stack.c",
+      "sha256": "f1cd8879ce4451b0fc50ba52395f0a3ec3c1d850b598a95528573add0cab0901"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/ucount.c",
+      "sha256": "87237a629fe05a1c8b4e0b2afb462249a6c2fdced346643c92d69f09b2fccf7c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/umh.c",
+      "sha256": "287a44d01eaced5b23218f2ce559e31cba56b48493a3913a32ca8f1dc6367132"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/utsname_sysctl.c",
+      "sha256": "92076db069b7200d0ca3080e6a7437b56bd1f3bf5cf789265b60d51342f11e75"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/kernel/watchdog.c",
+      "sha256": "1f15e2e35a8852a95875f4c44fd5721a0db4e2ac20d2268e6559394b0f886225"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/lib/kobject_uevent.c",
+      "sha256": "bbcf120ea86f42c74dec10e255a8cd0b3034c9f34cd5bb911fd94015729dd076"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/lib/sys_info.c",
+      "sha256": "a40dfbc27b666dbe7a09cfbfdddc59ed5418bf1bedd8076c0a00c457798295e0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/alloc_tag.c",
+      "sha256": "cccb95b3f2db170dd66edcbe778fee54dec8ed4e2c89019ef30af36958be91dd"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/compaction.c",
+      "sha256": "3e234d2d39acc695b152ac335c36397e63da97421d23d9f286b399c92ff51a8b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/filemap.c",
+      "sha256": "98c5d6444d210a8ce65e3fc648a16a20bc8f7ca8b4d615aaed44b1f5b6bac0f6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/hugetlb_sysctl.c",
+      "sha256": "e06eeb99b2fbecfae23f5a1998cec5787339b5259823c418f2a2566dc91097c9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/hugetlb_vmemmap.c",
+      "sha256": "ec8886c76bba464dbe106527a7980515cc99822adb55334f312a2dd6f6c29b90"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/memory-failure.c",
+      "sha256": "94d24a605b61f94ad1d10ab3db26aed12cb6113af15431ff873da5b98ca48003"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/memory.c",
+      "sha256": "7821b17e8ad4fa5c3ffbd57109236a3869b241e246c24e96e2eb91e76edc45f7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/mmap.c",
+      "sha256": "8e51fb1c10fee6943c9edc26b72952137b4098b00cc050ea1e6ade6e27197feb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/nommu.c",
+      "sha256": "d22ab8bfc06f41dd3d2f3a7b8a261b0e2206f7bb6f10840e0bcadac50f740ab7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/oom_kill.c",
+      "sha256": "452f1348e79c252ee89215d55fb104591412bbcea4a3ee965e873a401f756b4e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/page-writeback.c",
+      "sha256": "15b0885b8723551ebee2055b96312d9b274354881edd88f71f1e7432ed26fc79"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/page_alloc.c",
+      "sha256": "315ef97b0ec1c6d759fe1d57c79177c2fcf00f5228bd8895ff718aa265fda33c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/swap_state.c",
+      "sha256": "5f4a3475b75c088db1882fefb4f1c667a853c40e4d0f31300c5b58dbbedffa77"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/userfaultfd.c",
+      "sha256": "9b192e9f034748347852dfb0dc4da29ce8de14987a10d0faefb5db3daf1eea12"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/util.c",
+      "sha256": "4dfcce2b8fa8f18c350565950a10248b3590e3d3c0c9335fef6d47daa7a9e1f2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/vmscan.c",
+      "sha256": "ddf36c7c3b676593484956bda319d9faf47c7dc08a2a3f94487c08ef3d14e06c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/mm/vmstat.c",
+      "sha256": "637aac81a55a905e93b1feae46ebdd31b97bc1727cbe56a621fe5cc3e82379e6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/bridge/br_netfilter_hooks.c",
+      "sha256": "33ab94cecb2bf9e883c188f1d599ede19f0427fbef8dc7dd7df1d43167a8070b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/core/neighbour.c",
+      "sha256": "457abe4bef4d041918ac21ef470aa404126aa41522931a41171285ad9e400a2a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/core/sysctl_net_core.c",
+      "sha256": "5d12437f760382ba86724c1ab1809fcf1a4058fc5e433d1a347b8cf97e0d0b99"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ieee802154/6lowpan/reassembly.c",
+      "sha256": "c1fe5b449a43632f6b4b23505728e475bb22af9cf991cf81cfbd8493bad8cd39"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv4/devinet.c",
+      "sha256": "ef3f4abc18a9e5907353068969bb59b834bee3675d1a7978fb4934bd142bed61"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv4/ip_fragment.c",
+      "sha256": "b681bd4df23132fc03d8cb4cce94dc444047999bd7996064bf2b2673d47ca8d3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv4/route.c",
+      "sha256": "3c8f6c5e2a3e943024e230ff54c2a08228ca851ff0d9514334c6426c20190323"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv4/sysctl_net_ipv4.c",
+      "sha256": "146b092a0ec2e2266d0b41624ff1abf66f3903808e460969ad0f8043cd68344e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv4/xfrm4_policy.c",
+      "sha256": "f7c4de9485ebe9ab59e1168e9c4b6e3b6d0065682dc1cbea3b4a5542dcbb52f0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv6/addrconf.c",
+      "sha256": "673c438fd27edbaf1b57b0ab4558cdea22a9b103a345400435d7d7ba4b60bf31"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv6/icmp.c",
+      "sha256": "30399cbac9084dc52e4a6c697c85cc9e6afdd787b27ab0d62ca1799d41a12a83"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv6/netfilter/nf_conntrack_reasm.c",
+      "sha256": "9e8088416b14b82ba8928fb72d0e43929fa2b6d5265603bcc8471cc9467dc8f7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv6/reassembly.c",
+      "sha256": "b53a2c69652ba4d95d96a007d9b8f46f552ba89998db769c245114039815684a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv6/route.c",
+      "sha256": "ae0a5ef57722404e2f3877905260531aa9c2fa9c4327929fb0ce6682557957ae"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv6/sysctl_net_ipv6.c",
+      "sha256": "6699446f2b36502502bbf698f07f88fce1aed5b8f3ad7eb96e175ea0a6d419b6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/ipv6/xfrm6_policy.c",
+      "sha256": "3b3ab8213917465b034a2891bd3e62e4a73ce21576af239191ebf2a8d44eea75"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/llc/sysctl_net_llc.c",
+      "sha256": "9f8c27e204a35062167d5867f584c0fe211563b5af8cf9a823c9a6e68ab1faf4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/mpls/af_mpls.c",
+      "sha256": "d6783030a384b1ff7e64707509a890d67aaa3dbe19a39ec120aafecc738019ef"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/mptcp/ctrl.c",
+      "sha256": "c182c7a9709cb8fb9385bddabc49663d5ac78093d691f7efe1dd860d1f5fb01f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/netfilter/ipvs/ip_vs_ctl.c",
+      "sha256": "4c6764b26938dd7f428e5b8ead4c254415329c8b7bdee6f5409fd8195587e358"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/netfilter/ipvs/ip_vs_lblc.c",
+      "sha256": "3e1ee2a32a9d1df987c958dea4299a046dafe0fa8a534f27985d1e3e8e05ebfa"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/netfilter/ipvs/ip_vs_lblcr.c",
+      "sha256": "e52b48e55f451f7c4d04f02dd3223768d5ec99b7e175339079cd362e17ecff20"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/netfilter/nf_conntrack_standalone.c",
+      "sha256": "baca6a95f13802aa3bc033fa4ba8bce0bad04dea0e34226ec1f4a6d9d6f0da6f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/netfilter/nf_hooks_lwtunnel.c",
+      "sha256": "efdfbcff1ff96900c4b7b9c28fda6692341d78db47482df3ea44b158cf197780"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/netfilter/nf_log.c",
+      "sha256": "9de3143c204e8d76733a2865cd8414789e86249e5dd4f765553ebd201e4c2814"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/phonet/sysctl.c",
+      "sha256": "8891f5d12a947bc7387d998755f40e937d00860e81f501416b5cb09eb32eff4b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/rds/ib_sysctl.c",
+      "sha256": "6e6a0b51c6f3ba4afd33db93a49c18bdbe943bf8264004838c736aedee3f86c1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/rds/sysctl.c",
+      "sha256": "e026895e058e08fa8ea24bbba0868b37c597f95f67c8ea519a5830911f0ce4ad"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/rds/tcp.c",
+      "sha256": "0406fa63aa6df56f3021a5670098f62db7146eb547bb48fa301dacf5a95f7788"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/rxrpc/sysctl.c",
+      "sha256": "14de16d0976c01366515bbc5f40e0c6c3cf14a1d3bf90e5e282d70a3a744a147"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/sctp/sysctl.c",
+      "sha256": "a2957261bc02c02f2b03a1106a9eda9d48fd500b170c8a893d1e174439f21373"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/smc/smc_sysctl.c",
+      "sha256": "162bf1499b67b8d3619ca65189acf72dd474c28c37cf7ef5eadf487ab363efa3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/sunrpc/sysctl.c",
+      "sha256": "0fd528971cd931f91db84e4831daa7c8534956c5f97ae9871bc469bbaafbfcd8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/sunrpc/xprtrdma/svc_rdma.c",
+      "sha256": "757efa79a0e928347474a55fa2f1c60598d9f82778be399bc1d86dda9f58a723"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/sunrpc/xprtrdma/transport.c",
+      "sha256": "92cdb371ea9bd08889c244df6c054352e65abcf0e8e203fc03305a0d3fc94bf0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/sunrpc/xprtsock.c",
+      "sha256": "eced7df82cd8496f66115e71e6c6f5aebd35d58e96aa112ed220670ba34d3089"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/tipc/sysctl.c",
+      "sha256": "1fd68c931e5128b6be10ae0053a7a1e0ce6b81479ba8f53df229be3c3d4f53f3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/unix/sysctl_net_unix.c",
+      "sha256": "eb2f705f1495d1929d9610aaa3aaabc54f83f99b1491c59e0485c1a1bf21eb2e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/vmw_vsock/af_vsock.c",
+      "sha256": "a5dd79f9dd711044ae76fcf4cf01e94398c134295678f91aba706b6f06daf03c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/x25/sysctl_net_x25.c",
+      "sha256": "88bb65419c6f792da5790c4a8bdf462cdb49a03a28384c939552639d3a923e09"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/net/xfrm/xfrm_sysctl.c",
+      "sha256": "bfc28f6b85a120e93f2414d28ed45ee3eac0a5833e2a43c03ffba7624b2384f5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/security/apparmor/lsm.c",
+      "sha256": "dd64b1bd1e82d28fdb5305c5e5373dfa7b9ed4bbc11eb5b8dab6d451edc1c9e5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/security/keys/sysctl.c",
+      "sha256": "fff8ee95bea7bcf26c21fbe43e2c8bc4964804372b8e8bb636e9a93c106a65fb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/security/loadpin/loadpin.c",
+      "sha256": "dd5ee09038692e503aa26e4a48729b2b48590f39011f29ddee9b72d38e565167"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/security/min_addr.c",
+      "sha256": "42c7ff213990591b6b698137dd318473e55bb6ff1a5045b1d409dc36483f0bba"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.3/security/yama/yama_lsm.c",
+      "sha256": "0e601a4efae00e81c858fc0c07d9d2d633a1e71f25428502d1efdcf489951c2b"
     }
   ],
   "coverage": {
     "sysctl": {
-      "properties": 604,
-      "untyped": 236,
-      "undescribed": 0,
+      "properties": 879,
+      "untyped": 13,
+      "undescribed": 19,
       "open": 1
     }
   },
