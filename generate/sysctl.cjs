@@ -212,13 +212,13 @@ function convert(documents, code = new Map(), others = []) {
   for (const key of new Set([...found.keys(), ...code.keys()])) {
     const documented = found.get(key);
     const entry = code.get(key) || patterns.find(([expression]) => expression.test(key))?.[1];
-    const { file, ...declared } = entry || {};
+    const { file, each, ...declared } = entry || {};
     const description = documented?.description || (entry && mentioned(key, others));
     keys.set(key, {
       ...(documented?.type && { type: documented.type }),
       ...declared,
-      // SchemaStore labels what upstream does not document.
-      description: description || 'UNDOCUMENTED.',
+      // SchemaStore labels what upstream does not document. The limits of each number of a vector are only told.
+      description: [description || 'UNDOCUMENTED.', each].filter(Boolean).join('\n\n'),
       'x-origin': entry ? 'source' : 'documentation',
     });
   }

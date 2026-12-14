@@ -97,6 +97,83 @@ function arrays(root, into) {
   }
 }
 
+// The size in bytes of the types a sysctl's data has, on a 64-bit build.
+const TYPE_SIZE = Object.fromEntries(
+  Object.entries({
+    1: 'char,signed char,unsigned char,bool,_Bool,u8,s8,__u8,__s8',
+    2: 'short,unsigned short,short int,unsigned short int,u16,s16,__u16,__s16',
+    4: 'int,signed,signed int,unsigned,unsigned int,uint,u32,s32,__u32,__s32,gid_t,uid_t,kgid_t,kuid_t,pid_t',
+    8: 'long,long int,signed long,unsigned long,unsigned long int,long unsigned int,ulong,long long,unsigned long long,u64,s64,__u64,__s64,size_t,ssize_t',
+  }).flatMap(([bytes, names]) => names.split(',').map(name => [name, Number(bytes)])),
+);
+
+// Each variable and field declared under `node`, as name to the shapes it is declared with: { type, dimensions }, the
+// type's text and the text of each array dimension (a number for `[]` with an initializer list), or { unknown } for a
+// pointer or a function. Text, not nodes, so that the trees of the headers can be let go.
+function declarations(node, into = new Map()) {
+  for (const { declaration } of matches(node, '[(declaration) (field_declaration)] @declaration')) {
+    const type = declaration.childForFieldName('type');
+    if (!type) continue;
+    for (let declarator of declaration.childrenForFieldName('declarator')) {
+      const shape = { type: type.text.replace(/\s+/g, ' '), dimensions: [] };
+      let values;
+      while (declarator && !/^(field_)?identifier$/.test(declarator.type)) {
+        if (declarator.type === 'init_declarator') values = declarator.childForFieldName('value');
+        else if (declarator.type === 'array_declarator') {
+          const size = declarator.childForFieldName('size');
+          shape.dimensions.push(
+            size ? size.text : values?.type === 'initializer_list' ? parts(values).length : undefined,
+          );
+        } else shape.unknown = true;
+        declarator = declarator.childForFieldName('declarator');
+      }
+      if (!declarator) continue;
+      into.set(declarator.text, [...(into.get(declarator.text) || []), shape]);
+    }
+  }
+  return into;
+}
+
+// The bytes a declared shape takes, or undefined.
+async function bytes(shape, scope) {
+  let total = shape.unknown ? undefined : TYPE_SIZE[shape.type];
+  for (const dimension of shape.dimensions) {
+    if (total === undefined) return;
+    const count = typeof dimension === 'number' ? dimension : await evaluate(await expression(dimension), scope);
+    total = count > 0 ? total * count : undefined;
+  }
+  return total;
+}
+
+// `sizeof(int)`, `sizeof(name)`, `sizeof(x.field)`, `sizeof(((struct s *)0)->field)`: the bytes, with `chain` the
+// declarations to look a name up in, nearest first. A name the nearest scope that has it declares in two ways has none.
+async function sizeOf(node, chain, scope) {
+  let inside = node.childForFieldName('value') ?? node.childForFieldName('type');
+  while (inside?.type === 'parenthesized_expression') inside = inside.namedChild(0);
+  if (!inside) return;
+  const text = inside.text.replace(/\s+/g, ' ');
+  // `sizeof(u32)` reads as the name of a variable.
+  if (/^(type_descriptor|identifier)$/.test(inside.type) && Object.hasOwn(TYPE_SIZE, text)) return TYPE_SIZE[text];
+  let name;
+  if (inside.type === 'field_expression') name = inside.childForFieldName('field').text;
+  else if (inside.type === 'identifier') name = inside.text;
+  // `sizeof(name)` of a name the grammar cannot tell from a type.
+  else if (inside.type === 'type_descriptor' && inside.namedChildren.length === 1) name = text;
+  const shapes = chain.find(names => names.has(name))?.get(name);
+  if (!shapes) return;
+  const sizes = new Set(await Promise.all(shapes.map(shape => bytes(shape, scope))));
+  return sizes.size === 1 ? [...sizes][0] : undefined;
+}
+
+// The element the generic vector handlers read: its bytes, and whether it may be negative.
+const ELEMENT = [
+  [/^proc_do(?:int|_roint)vec/, { bytes: 4, signed: true }],
+  [/^proc_douintvec/, { bytes: 4, signed: false }],
+  [/^proc_doulongvec/, { bytes: 8, signed: false }],
+  [/^proc_dou8vec/, { bytes: 1, signed: false }],
+];
+const element = handler => ELEMENT.find(([pattern]) => pattern.test(handler ?? ''))?.[1];
+
 // `int name = value;` and its relatives: the value a variable starts with.
 const INTEGER_TYPE = /(^|\s)(int|long|u8|u16|u32|uint)$/;
 function initialized(root) {
@@ -373,7 +450,9 @@ function classify(name, body, seen = new Set()) {
           value && matches(value, '(field_identifier) @field').some(found => /^extra[12]$/.test(found.field.text));
         return narrows ? undefined : value;
       };
-      return { ...found, extra: found.extra || { extra1: own('extra1'), extra2: own('extra2'), built } };
+      // The size it reads, `.maxlen = sizeof(range)` of an array declared here, and the code that declares it.
+      const extra = { extra1: own('extra1'), extra2: own('extra2'), maxlen: own('maxlen'), built, code };
+      return { ...found, extra: found.extra || extra };
     }
     return found;
   }
@@ -400,6 +479,8 @@ async function calculate(node, scope, depth) {
       const magnitude = /^0\d/.test(literal[2]) ? Number.parseInt(literal[2], 8) : Number(literal[2]);
       return literal[1] === '-' ? -magnitude : magnitude;
     }
+    case 'sizeof_expression':
+      return scope.sizeof?.(node);
     case 'identifier':
       if (Object.hasOwn(CONSTANTS, node.text)) return CONSTANTS[node.text];
       return evaluate(await scope.value(node.text), scope, depth + 1);
@@ -462,6 +543,30 @@ async function range({ handler, extra }, fields, scope) {
   return out;
 }
 
+// A text of 1 to `count` whole numbers, separated by white space, as the kernel reads a vector: fewer leave the others
+// as they are.
+const numbers = (count, signed) => {
+  const number = signed ? '-?\\d+' : '\\d+';
+  return `^\\s*${number}(?:\\s+${number}){0,${count - 1}}\\s*$`;
+};
+
+// The limits of each number of a vector, as prose: { each }. The generic handlers hold every element to the same
+// `*extra1` and `*extra2`; an array given there, such as `ip_local_port_range_min[]`, counts by its first element.
+async function each(kind, fields, scope) {
+  const first = {
+    ...scope,
+    value: async name => (await scope.value(name)) ?? (scope.element(name, 0) || undefined),
+  };
+  const { minimum, maximum } = await range(kind, fields, first);
+  const signed = element(kind.handler)?.signed;
+  // What the pattern already says: an unsigned number is at least 0.
+  if (maximum === undefined && (minimum === undefined || (!signed && minimum === 0))) return {};
+  const lowest = minimum ?? (signed ? undefined : 0);
+  if (maximum === undefined) return { each: `Each value: at least ${lowest}.` };
+  if (lowest === undefined) return { each: `Each value: at most ${maximum}.` };
+  return { each: `Each value: ${lowest}–${maximum}.` };
+}
+
 // The size `.maxlen` gives: { count } for `N * sizeof(…)`, { name } for `sizeof(name)` or `sizeof(x->name)`.
 function size(maxlen) {
   if (maxlen?.type === 'binary_expression' && maxlen.childForFieldName('operator').text === '*') {
@@ -496,6 +601,8 @@ async function read(files) {
     definitions = new Map();
   // The arrays of integers each file declares, those of the headers under ''.
   const vectors = new Map([['', new Set()]]);
+  // The variables and fields each file declares, those of the headers under ''.
+  const declaredIn = new Map([['', new Map()]]);
   for (const [, source] of headers) {
     const root = await parse('c', source);
     for (const { name, value, line } of defines(root)) {
@@ -503,6 +610,7 @@ async function read(files) {
       if (line && value && !globalDefines.has(name)) globalDefines.set(name, value);
     }
     arrays(root, vectors.get(''));
+    declarations(root, declaredIn.get(''));
     root.tree.delete();
   }
   const prepare = blanking(attributes(definitions));
@@ -514,6 +622,7 @@ async function read(files) {
     const root = await parse('c', prepare(source));
     vectors.set(file, new Set());
     arrays(root, vectors.get(file));
+    declaredIn.set(file, declarations(root));
     for (const { name, body } of functions(root)) {
       if (name) bodies.set(name, [...(bodies.get(name) || []), { file, body }]);
     }
@@ -535,6 +644,26 @@ async function read(files) {
       value: async name => (define(name) ? expression(define(name)) : variables.get(name)),
       element: (name, index) => initializers.has(name) && parts(initializers.get(name))[index],
     };
+    // How many numbers an integer entry reads: the bytes `.maxlen` gives, of the table its handler builds when it
+    // builds one, over those of the element its generic handler reads.
+    const elements = async (kind, fields, from) => {
+      const reads = element(kind.handler);
+      if (!reads) return;
+      const own = kind.extra?.maxlen;
+      // A table built without `.maxlen` reads nothing; `.maxlen = table->maxlen` is the entry's.
+      if (kind.extra?.built && !own) return;
+      const inherited = own?.type === 'field_expression' && own.childForFieldName('field').text === 'maxlen';
+      const maxlen = own && !inherited ? own : fields.maxlen;
+      // The handler's own variables first, such as `int range[2]`.
+      const chain = [
+        ...(own && maxlen === own ? [declarations(kind.extra.code)] : []),
+        declaredIn.get(from),
+        declaredIn.get(''),
+      ];
+      const sized = { ...scope, sizeof: node => sizeOf(node, chain, scope) };
+      const total = await evaluate(maxlen, sized);
+      return total > 0 && total % reads.bytes === 0 ? total / reads.bytes : undefined;
+    };
     const body = name => {
       const found = bodies.get(name);
       return (found?.find(f => f.file === file) || found?.[0])?.body;
@@ -547,11 +676,14 @@ async function read(files) {
         const handler = (pointer ? fields.proc_handler.childForFieldName('argument') : fields.proc_handler)?.text;
         const kind = classify(handler, body) || {};
         let { type } = kind;
+        const count = type === 'integer' ? await elements(kind, fields, file) : undefined;
         const sized = size(fields.maxlen);
         const vector =
-          type !== 'string' &&
-          sized &&
-          (sized.count > 1 || vectors.get('').has(sized.name) || vectors.get(file).has(sized.name));
+          count > 1 ||
+          (count === undefined &&
+            type !== 'string' &&
+            sized &&
+            (sized.count > 1 || vectors.get('').has(sized.name) || vectors.get(file).has(sized.name)));
         if (vector) type = 'string';
         const key = `${directory}/${name}`.replaceAll('/', '.');
         const mode = literalMode(fields.mode);
@@ -559,14 +691,18 @@ async function read(files) {
           ...(type && { type: type === 'boolean' ? 'integer' : type }),
           ...(type === 'boolean' && { minimum: 0, maximum: 1 }),
           ...(type === 'integer' && (await range(kind, fields, scope))),
+          ...(count > 1 && { pattern: numbers(count, element(kind.handler).signed) }),
+          ...(count > 1 && (await each(kind, fields, scope))),
           ...(mode !== undefined && !(mode & 0o222) && { readOnly: true }),
         };
         const known = keys.get(key);
         if (!known) keys.set(key, { ...schema, file });
         // Declared twice, such as once per architecture: only what both say holds.
-        else
-          for (const field of ['type', 'minimum', 'maximum', 'readOnly'])
+        else {
+          for (const field of ['type', 'minimum', 'maximum', 'pattern', 'each', 'readOnly'])
             if (known[field] !== schema[field]) delete known[field];
+          if (!known.type) delete known.pattern;
+        }
       }
     }
   }
