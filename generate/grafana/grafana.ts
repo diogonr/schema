@@ -203,7 +203,7 @@ const generator = defineGenerator({
   sources: FILES,
   convert: async files => ({ schemas: await convert(files) }),
   expect: {
-    grafana: { keys: 80, total: 600, has: ['server', 'auth.generic_oauth'] },
+    grafana: { keys: 80, total: 600, has: [['server', 'http_port'], 'auth.generic_oauth'] },
     // The fields of one item of a provisioning list.
     datasources: { at: '/properties/datasources/items', keys: 15 },
     dashboards: { at: '/properties/providers/items', keys: 8 },

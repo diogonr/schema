@@ -25,6 +25,13 @@ test('generator: names everything a result lacks', () => {
   assert.deepEqual(check(() => ['one'], { schemas }).problems, ['one']);
 });
 
+test('generator: a key that must be there may be a path through nested objects', () => {
+  const schemas = { a: { properties: { server: { properties: { port: {} } }, 'auth.oauth': {} } } };
+  const has = (...wanted: (string | string[])[]) => check({ a: { has: wanted } }, { schemas }).problems;
+  assert.deepEqual(has(['server', 'port'], 'auth.oauth'), []);
+  assert.deepEqual(has(['server', 'host'], ['auth.oauth', 'id']), ['a: no server → host, auth.oauth → id']);
+});
+
 test('generator: a check function may give counts for the log, and the schemas a release promises must be there', () => {
   const schemas = { a: { properties: {} } };
   const verdict = check(() => ({ problems: ['p'], counts: { modules: 3 } }), { schemas, promised: ['a', 'b'] });

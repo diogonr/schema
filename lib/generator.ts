@@ -74,8 +74,9 @@ export interface Output {
 export interface Expectation {
   // At least this many keys in `properties`.
   keys?: number;
-  // Keys that must be there.
-  has?: string[];
+  // Keys that must be there. A list is a path through nested objects' `properties`, for a key whose name may hold a
+  // dot itself, as an INI section's does.
+  has?: (string | string[])[];
   // Where the keys are, as a JSON pointer: the root by default.
   at?: string;
   // At least this many keys in all, those of nested objects counted in place of the objects.
@@ -167,6 +168,12 @@ function resolve(schema: Schema | undefined, pointer = ''): Schema | undefined {
 const leaves = (node: Schema): number =>
   Object.values<Schema>(node.properties ?? {}).reduce((sum, child) => sum + (child.properties ? leaves(child) : 1), 0);
 
+// Whether `path` names a key of `properties`, each step but the last an object with `properties` of its own.
+function holds(properties: Record<string, Schema> | undefined, [key, ...rest]: string[]): boolean {
+  if (!properties || !Object.hasOwn(properties, key)) return false;
+  return !rest.length || holds(properties[key]?.properties, rest);
+}
+
 // What is missing from `output`, and the counts of what is there.
 export function check(expect: Generator['expect'], output: Output): Required<Verdict> {
   const problems: string[] = [];
@@ -197,8 +204,8 @@ export function check(expect: Generator['expect'], output: Output): Required<Ver
     counts[`${name} keys`] = count.keys;
     counts[`${name} described`] = count.described;
     if (count.keys < keys) problems.push(`${name}: ${count.keys} keys, fewer than ${keys}`);
-    const missing = has.filter(key => !Object.hasOwn(properties, key));
-    if (missing.length) problems.push(`${name}: no ${missing.join(', ')}`);
+    const missing = has.filter(key => !holds(properties, [key].flat()));
+    if (missing.length) problems.push(`${name}: no ${missing.map(key => [key].flat().join(' → ')).join(', ')}`);
     if (wanted.total !== undefined && count.total < wanted.total)
       problems.push(`${name}: ${count.total} settings in all, fewer than ${wanted.total}`);
     if (described !== undefined && count.described < count.keys * described)
