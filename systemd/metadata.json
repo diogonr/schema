@@ -286,7 +286,7 @@
     "netdev": {
       "properties": 278,
       "untyped": 0,
-      "undescribed": 32,
+      "undescribed": 37,
       "open": 0
     },
     "network": {
