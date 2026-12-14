@@ -403,7 +403,11 @@ advice.*::
 --
 `,
   ]);
-  assert.deepEqual(properties['core.bare'], { type: 'boolean', description: 'A boolean to do it.' });
+  assert.deepEqual(properties['core.bare'], {
+    type: 'boolean',
+    description: 'A boolean to do it.',
+    'x-origin': 'documentation',
+  });
   assert.equal(properties['core.other'].type, 'boolean');
   assert.equal(properties['advice.detachedHead'].description, 'Shown when detached.');
   assert.deepEqual(Object.keys(patternProperties), ['^branch\\..+\\.remote$']);
@@ -1114,4 +1118,152 @@ test('sysctl: marks where each key comes from and describes source keys from oth
   assert.match(properties['kernel.yama.ptrace_scope'].description, /0 - classic/);
   assert.equal(properties['vm.gone']['x-origin'], 'documentation');
   assert.equal(patternProperties['^net\\.ipv4\\.conf\\.[^.]+\\.rp_filter$']['x-origin'], 'source');
+});
+
+test('git: takes types, values and ranges from the C source', () => {
+  const { read } = require('../generate/git/source.cjs');
+  const source = read({
+    'x.c': `#define BEST 9
+static enum mode parse_mode(const char *value)
+{
+	if (!strcasecmp(value, "always"))
+		return ALWAYS;
+	else if (!strcmp(value, "gone"))
+		die("removed");
+	else if (!strcmp(value, "never"))
+		return NEVER;
+	die("unknown value");
+}
+
+static int config(const char *var, const char *value, const struct config_context *ctx, void *cb)
+{
+	const char *slot, *name, *key;
+	size_t len;
+	if (!strcmp(var, "pack.window")) {
+		window = git_config_int(var, value, ctx->kvi);
+		return 0;
+	}
+	if (!strcmp(var, "core.compression")) {
+		int level = git_config_int(var, value, ctx->kvi);
+		if (level == -1)
+			level = 1;
+		else if (level < 0 || level > BEST)
+			die("bad level");
+		return 0;
+	}
+	if (!strcmp(var, "core.autocrlf")) {
+		if (value && !strcasecmp(value, "input"))
+			return 0;
+		crlf = git_config_bool(var, value);
+		return 0;
+	}
+	if (!strcmp(var, "push.default")) {
+		if (!value)
+			return config_error_nonbool(var);
+		else if (!strcmp(value, "simple"))
+			push = SIMPLE;
+		else if (!strcmp(value, "current"))
+			push = CURRENT;
+		else
+			return error("must be simple or current");
+		return 0;
+	}
+	/* A list of words, so no value is refused for not being one. */
+	if (!strcmp(var, "core.whitespace")) {
+		if (!strncmp(value, "-", 1) || !strcmp(value, "tab"))
+			return 0;
+		return error("x");
+	}
+	/* Unknown words only warn here, and another reader stores the text. */
+	if (!strcmp(var, "commit.cleanup")) {
+		if (!value)
+			return config_error_nonbool(var);
+		if (!strcmp(value, "strip"))
+			strip = 1;
+		else
+			warning("x");
+	}
+	if (!strcmp(var, "commit.cleanup"))
+		return git_config_string(&cleanup, var, value);
+	/* Unknown words only warn, and are ignored. */
+	if (!strcmp(var, "core.fsyncmethod")) {
+		if (!strcmp(value, "batch"))
+			batch = 1;
+		else
+			warning("x");
+	}
+	if (skip_prefix(var, "color.branch.", &slot))
+		return color_parse(value, colors);
+	if (parse_config_key(var, "branch", &name, &len, &key) >= 0) {
+		if (!strcmp(key, "rebase"))
+			rebase = git_config_bool(var, value);
+	}
+	if (parse_config_key(var, "url", &name, &len, &key) >= 0) {
+		if (!strcmp(key, "insteadof"))
+			return git_config_string(&instead, var, value);
+	}
+	return 0;
+}
+
+static void lookups(struct repository *r, const char *type)
+{
+	char *key = xstrfmt("protocol.%s.allow", type);
+	char *value;
+	repo_cfg_ulong(r, "core.bigfilethreshold", &big, 512);
+	if (!repo_config_get_string(r, key, &value))
+		allow = parse_mode(value);
+	key = xstrfmt("submodule.%s.url", type);
+	repo_config_get_string(r, key, &url);
+	repo_config_get_bool(r, "Core.FileMode", &mode);
+}
+`,
+  });
+  const { properties, patternProperties } = gitConfig.convert(
+    [
+      `pack.window::
+core.compression::
+core.autocrlf::
+push.default::
+core.whitespace::
+core.bigFileThreshold::
+core.fileMode::
+color.branch.<slot>::
+branch.<name>.rebase::
+url.<base>.insteadOf::
+protocol.<name>.allow::
+submodule.<name>.url::
+	Text.
+
+commit.cleanup::
+core.fsyncMethod::
+	Text.
+
+gui.editor::
+	A boolean.
+`,
+    ],
+    {},
+    source,
+  );
+  const schema = key => {
+    const { description, 'x-origin': origin, ...rest } = properties[key] || patternProperties[key];
+    return rest;
+  };
+  const integer = { type: ['integer', 'string'], pattern: '^[-+]?[0-9]+[kKmMgG]?$' };
+  assert.deepEqual(schema('pack.window'), integer);
+  assert.deepEqual(schema('core.compression'), { ...integer, minimum: -1, maximum: 9 });
+  assert.deepEqual(schema('core.bigFileThreshold'), { ...integer, pattern: '^[+]?[0-9]+[kKmMgG]?$', minimum: 0 });
+  assert.deepEqual(schema('core.autocrlf'), { type: ['boolean', 'string'], enum: [true, false, 'input'] });
+  assert.deepEqual(schema('push.default'), { type: 'string', enum: ['current', 'simple'] });
+  assert.deepEqual(schema('core.fileMode'), { type: 'boolean' });
+  assert.deepEqual(schema('core.fsyncMethod'), { type: 'string', enum: ['batch'] });
+  for (const key of ['core.whitespace', 'commit.cleanup', '^color\\.branch\\..+$', '^url\\..+\\.insteadOf$']) {
+    assert.deepEqual(schema(key), { type: 'string' }, key);
+  }
+  assert.deepEqual(schema('^branch\\..+\\.rebase$'), { type: 'boolean' });
+  assert.deepEqual(schema('^protocol\\..+\\.allow$'), { type: 'string', enum: ['always', 'never'] });
+  assert.deepEqual(schema('^submodule\\..+\\.url$'), { type: 'string' });
+  assert.equal(properties['push.default']['x-origin'], 'source');
+  assert.equal(properties['gui.editor']['x-origin'], 'documentation');
+  assert.equal(properties['gui.editor'].type, 'boolean');
 });
