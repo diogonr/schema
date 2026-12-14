@@ -1,12 +1,14 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { verifyFormat } = require('../lib/format.ts');
-const oracle = require('../generate/systemd/oracle.cjs');
-const systemd = require('../generate/systemd.cjs');
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as oracle from '../generate/systemd/oracle.ts';
+import { reader } from '../generate/systemd/parsers.ts';
+import * as systemd from '../generate/systemd.ts';
+import { verifyFormat } from '../lib/format.ts';
 
 test('systemd oracle: tells the rules apart by what systemctl shows', () => {
   // `none`, `a`, `b`, `ab` (a then b), `aeb` (a, empty, b); `a2` is a's name with b's value, `aa2` a then a2.
-  const shown = (ab, aeb, extra = {}) => oracle.classify({ none: '', a: 'A', b: 'B', ab, aeb, ...extra });
+  const shown = (ab: string, aeb: string, extra = {}) =>
+    oracle.classify({ none: '', a: 'A', b: 'B', ab, aeb, ...extra });
   assert.deepEqual(shown('A', 'A'), { repeat: 'first-wins' });
   assert.deepEqual(shown('B', 'B'), { repeat: 'last-wins' });
   assert.deepEqual(shown('A B', 'A B'), { repeat: 'append' });
@@ -48,7 +50,6 @@ test('systemd oracle: derives sample values from the schema and named items from
 });
 
 test('systemd: reads how lines combine from the parsers where systemd shows nothing', async () => {
-  const { reader } = require('../generate/systemd/parsers.cjs');
   const read = await reader({
     'src/shared/conf-parser.c': `int config_parse_strv(const char *unit, const char *rvalue, void *data) {
         char ***sv = data;
@@ -103,7 +104,7 @@ test('systemd: writes a format file per unit type from what systemd showed, else
     'Service.ExecStart': { repeat: 'append', resets: true },
     'Service.IOReadBandwidthMax': { repeat: 'append', resets: true, keyed: 'last-wins' },
   };
-  const read = { repeat: parser => (parser === 'config_parse_strv' ? 'append-empty-resets' : 'last-wins') };
+  const read = { repeat: (parser: string) => (parser === 'config_parse_strv' ? 'append-empty-resets' : 'last-wins') };
   const decided = systemd.rules(table, seen, read);
   assert.deepEqual(decided['Install.WantedBy'], {
     rule: 'append-empty-resets',
@@ -115,7 +116,10 @@ test('systemd: writes a format file per unit type from what systemd showed, else
   assert.equal(decided['Service.IOReadBandwidthMax'].rule, 'keyed-last-wins');
 
   const property = { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] };
-  const section = keys => ({ type: 'object', properties: Object.fromEntries(keys.map(key => [key, property])) });
+  const section = (keys: string[]) => ({
+    type: 'object',
+    properties: Object.fromEntries(keys.map(key => [key, property])),
+  });
   const schemas = {
     service: {
       type: 'object',
@@ -126,8 +130,11 @@ test('systemd: writes a format file per unit type from what systemd showed, else
       },
     },
   };
-  const page = (keys, since = {}) =>
-    Object.assign(new Map(keys.map(key => [key, 'Text.'])), { since: new Map(Object.entries(since)), volume: '5' });
+  const page = (keys: string[], since: Record<string, string> = {}): systemd.Page =>
+    Object.assign(new Map(keys.map((key): [string, string] => [key, 'Text.'])), {
+      since: new Map(Object.entries(since)),
+      volume: '5',
+    });
   const pages = new Map([
     ['systemd.unit', page(['After', 'Description', 'WantedBy'], { After: 'v201' })],
     ['systemd.service', page(['ExecStart'])],
@@ -156,7 +163,7 @@ test('systemd: writes a format file per unit type from what systemd showed, else
 
 test('systemd: a key that keeps one line takes one value, only where systemd showed it', () => {
   const value = { type: 'string' };
-  const property = description => ({ anyOf: [value, { type: 'array', items: value }], description });
+  const property = (description: string) => ({ anyOf: [value, { type: 'array', items: value }], description });
   const schemas = {
     service: {
       properties: {
@@ -172,7 +179,7 @@ test('systemd: a key that keeps one line takes one value, only where systemd sho
       },
     },
   };
-  const keys = {
+  const keys: Record<string, { repeat: string; 'x-source': 'source' | 'observed'; scope: string[] }> = {
     Type: { repeat: 'last-wins', 'x-source': 'observed', scope: ['Service'] },
     ExecStart: { repeat: 'append-empty-resets', 'x-source': 'observed', scope: ['Service'] },
     KillMode: { repeat: 'first-wins', 'x-source': 'observed', scope: ['Service'] },
@@ -210,7 +217,12 @@ test('format: keys of an ini file stand under the sections their scope names', (
     },
     definitions: { s: { type: 'object', properties: { ExecStart: {} }, patternProperties: { '^X-': {} } } },
   };
-  const format = keys => ({ $schema: 's', syntax: 'systemd', upstream: { url: 'u', version: 'v' }, keys });
+  const format = (keys: Record<string, unknown>) => ({
+    $schema: 's',
+    syntax: 'systemd',
+    upstream: { url: 'u', version: 'v' },
+    keys,
+  });
   verifyFormat(format({ After: { repeat: 'append', scope: ['Unit'] } }), schema);
   verifyFormat(
     format({ ExecStart: { repeat: 'append', scope: ['Service'] }, 'X-A': { repeat: 'last-wins', scope: ['Service'] } }),
