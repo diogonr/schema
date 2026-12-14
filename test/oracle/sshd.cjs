@@ -58,6 +58,7 @@ const SAMPLES = {
   PubkeyAcceptedAlgorithms: ['ssh-ed25519', 'rsa-sha2-512'],
   PubkeyAcceptedKeyTypes: ['ssh-ed25519', 'rsa-sha2-512'],
   PubkeyAuthOptions: ['touch-required', 'verify-required'],
+  RDomain: ['%D', 'none'],
   RekeyLimit: ['1G', '2G'],
   RequiredRSASize: ['2048', '3072'],
   RevokedKeys: ['/a', '/b'],
@@ -148,6 +149,12 @@ async function oracle(file) {
       if (made.status !== 0) return { skipped: `ssh-keygen: ${made.stderr}` };
     }
     SAMPLES.HostKey = SAMPLES.HostDSAKey = keys;
+    // Host certificates, signed by a CA of their own, for both host keys.
+    const ca = path.join(directory, 'ca');
+    spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', ca]);
+    for (const key of keys) spawnSync('ssh-keygen', ['-q', '-s', ca, '-I', 'oracle', '-h', '-n', 'host', `${key}.pub`]);
+    SAMPLES.HostCertificate = keys.map(key => `${key}-cert.pub`);
+    NEEDS.HostCertificate = keys.map(key => `HostKey ${key}`);
     // `sshd -T` on these lines, after a host key unless the lines name one and after what the keyword needs: the
     // lines it prints, or the error.
     let count = 0;
@@ -166,7 +173,42 @@ async function oracle(file) {
     if (bare.error) return { skipped: `sshd -T fails on a bare configuration: ${bare.error}` };
 
     const mismatches = [];
-    const checked = { repeat: 0, scope: 0 };
+    const checked = { repeat: 0, scope: 0, join: 0, blocks: 0 };
+
+    // Every Match line opens a block that applies: each of two Match blocks sets the value its user sees.
+    if (format.keys.Match) {
+      const lines = ['Match User one', '  Banner /one', 'Match User two', '  Banner /two'];
+      const seen = user => {
+        const config = path.join(directory, `sshd_config_match_${user}`);
+        fs.writeFileSync(config, `HostKey ${keys[0]}\n${lines.join('\n')}\n`);
+        const out = spawnSync(SSHD, ['-T', '-f', config, '-C', `user=${user},host=h,addr=127.0.0.1`], {
+          encoding: 'utf8',
+        });
+        return out.stdout.split('\n').find(line => /^banner /i.test(line));
+      };
+      const both = /\/one$/.test(seen('one') ?? '') && /\/two$/.test(seen('two') ?? '');
+      checked.blocks++;
+      if ((format.keys.Match.repeat === 'append') !== both)
+        mismatches.push(`Match: repeat says ${format.keys.Match.repeat}, sshd ${both ? 'append' : 'not append'}`);
+    }
+    // Every Include line reads its file: users allowed in two included files are both allowed.
+    if (format.keys.Include) {
+      const included = ['a', 'b'].map(user => {
+        const file = path.join(directory, `include_${user}`);
+        fs.writeFileSync(file, `AllowUsers ${user}\n`);
+        return file;
+      });
+      const result = await run(
+        included.map(file => `Include ${file}`),
+        'Include',
+      );
+      const both = ['a', 'b'].every(
+        user => result.lines?.has(`allowusers ${user}`) || result.lines?.has(`AllowUsers ${user}`),
+      );
+      checked.blocks++;
+      if ((format.keys.Include.repeat === 'append') !== both)
+        mismatches.push(`Include: repeat says ${format.keys.Include.repeat}, sshd ${both ? 'append' : 'not append'}`);
+    }
     const omitted = [];
     await pool(Object.entries(format.keys), 8, async ([name, rule]) => {
       if (STRUCTURE.has(name)) return;
@@ -211,6 +253,26 @@ async function oracle(file) {
         else seen = 'append';
       }
       checked.repeat++;
+
+      // An array written on one line with `join`: sshd prints each value as an item of its own, as it prints them
+      // alone. A wrong separator makes one other value, such as `publickey,password`.
+      if (rule.join) {
+        const joined = await run([line(name, `${a}${rule.join}${b}`)], name);
+        // The words sshd prints after the keyword.
+        const items = result =>
+          new Set(
+            [...result.lines]
+              .filter(text => text.split(' ')[0].toLowerCase() === name.toLowerCase())
+              .flatMap(text => text.split(' ').slice(1)),
+          );
+        checked.join++;
+        if (joined.error) mismatches.push(`${name}: join ${JSON.stringify(rule.join)} fails: ${joined.error}`);
+        else {
+          const got = items(joined);
+          if (![...items(first), ...items(second)].every(item => got.has(item)))
+            mismatches.push(`${name}: join ${JSON.stringify(rule.join)} does not keep both values as items`);
+        }
+      }
       if (seen !== rule.repeat) mismatches.push(`${name}: repeat says ${rule.repeat}, sshd ${seen}`);
     });
     return { sshd: SSHD, file, checked, omitted: omitted.sort(), mismatches: mismatches.sort() };
@@ -224,7 +286,8 @@ if (require.main === module) {
   oracle(process.argv[2] ? path.resolve(process.argv[2]) : undefined).then(result => {
     if (result.skipped) return console.log(`Skipped: ${result.skipped}`);
     console.log(
-      `${result.sshd} on ${result.file}: ${result.checked.repeat} repeat rules and ${result.checked.scope} scopes checked, ` +
+      `${result.sshd} on ${result.file}: ${result.checked.repeat} repeat rules, ${result.checked.scope} scopes, ` +
+        `${result.checked.join} joins and ${result.checked.blocks} block keywords checked, ` +
         `${result.omitted.length} keywords left out (${result.omitted.join(', ')})`,
     );
     for (const mismatch of result.mismatches) console.log(mismatch);

@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
   "syntax": "openssh",
-  "origin": {
+  "upstream": {
     "url": "https://github.com/openssh/openssh-portable/tree/V_10_6_P2",
     "version": "V_10_6_P2"
   },
@@ -64,6 +64,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-docs": "sshd_config(5)#AuthenticationMethods"
     },
     "AuthorizedKeysCommand": {
@@ -86,6 +87,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-value": "path",
       "x-docs": "sshd_config(5)#AuthorizedKeysFile"
     },
@@ -138,6 +140,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-docs": "sshd_config(5)#ChannelTimeout"
     },
     "ChrootDirectory": {
@@ -362,6 +365,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-docs": "sshd_config(5)#LogVerbose"
     },
     "LoginGraceTime": {
@@ -444,6 +448,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-docs": "sshd_config(5)#PermitListen"
     },
     "PermitOpen": {
@@ -451,6 +456,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-docs": "sshd_config(5)#PermitOpen"
     },
     "PermitRootLogin": {
@@ -520,6 +526,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-docs": "sshd_config(5)#PubkeyAuthOptions"
     },
     "PubkeyAuthentication": {
@@ -562,6 +569,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-value": "path",
       "x-docs": "sshd_config(5)#RevokedKeys"
     },
@@ -581,6 +589,7 @@
       "scope": [
         "Match"
       ],
+      "join": " ",
       "x-docs": "sshd_config(5)#SetEnv"
     },
     "SshdAuthPath": {

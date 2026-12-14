@@ -23,22 +23,23 @@ test('format: every format file follows format.schema.json and names only keys i
 
 test('format: refuses an unknown word and a key the schema does not have', () => {
   const schema = { type: 'object', properties: { Port: {} }, patternProperties: { '^X-': {} } };
-  const format = keys => ({ $schema: 's', syntax: 'openssh', origin: { url: 'u', version: 'v' }, keys });
+  const format = keys => ({ $schema: 's', syntax: 'openssh', upstream: { url: 'u', version: 'v' }, keys });
   verifyFormat(format({ Port: { repeat: 'append' }, 'X-a': { repeat: 'last-wins' } }), schema);
   assert.throws(() => verifyFormat(format({ Port: { repeat: 'append', 'x-value': 'socket' } }), schema), /x-value/);
   assert.throws(() => verifyFormat(format({ Port: { repeat: 'sometimes' } }), schema), /repeat/);
   assert.throws(() => verifyFormat(format({ Gone: { repeat: 'append' } }), schema), /Gone/);
+  assert.throws(() => verifyFormat({ ...format({}), origin: { url: 'u', version: 'v' } }), /origin/);
 });
 
 test('format: emit writes the format file beside its schema and lists it', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'format-'));
   const schemas = { x: { $schema: 'http://json-schema.org/draft-07/schema#', type: 'object', properties: { A: {} } } };
-  const origin = { url: 'u', version: '1' };
-  emit(out, { schemas, formats: { x: { syntax: 's', origin, keys: { A: { repeat: 'append' } } } }, version: '1' });
+  const upstream = { url: 'u', version: '1' };
+  emit(out, { schemas, formats: { x: { syntax: 's', upstream, keys: { A: { repeat: 'append' } } } }, version: '1' });
   assert.deepEqual(load(path.join(out, 'x.format.json')).keys, { A: { repeat: 'append' } });
   assert.ok(load(path.join(out, 'metadata.json')).files.includes('x.format.json'));
   assert.throws(
-    () => emit(out, { schemas, formats: { x: { syntax: 's', origin, keys: { B: { repeat: 'append' } } } } }),
+    () => emit(out, { schemas, formats: { x: { syntax: 's', upstream, keys: { B: { repeat: 'append' } } } } }),
     /B/,
   );
   fs.rmSync(out, { recursive: true, force: true });
@@ -159,6 +160,12 @@ test('openssh: reads how repeated lines combine, where keywords may stand and wh
     PubkeyAuthOptions: 'first-wins',
     Match: 'append',
   });
+  // An array is one line's values where lines do not add up, and one line per item where they do.
+  assert.equal(keys.AuthenticationMethods.join, ' ');
+  assert.equal(keys.AuthorizedKeysFile.join, ' ');
+  assert.equal(keys.AllowUsers.join, undefined);
+  assert.equal(keys.Subsystem.join, undefined);
+  assert.equal(keys.FingerprintHash.join, undefined);
   assert.deepEqual(keys.AllowUsers.scope, ['Match']);
   assert.equal(keys.PidFile.scope, undefined);
   assert.equal(keys.PidFile['x-value'], 'path');

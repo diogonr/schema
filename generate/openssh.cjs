@@ -454,6 +454,8 @@ async function read(source, page, title, header = '') {
     keys[name] = {
       repeat,
       ...(/\bSSHCFG_(MATCH|ALL)\b/.test(table.flags.get(lower)) && { scope: ['Match'] }),
+      // An array of a keyword whose lines do not add up is the values of one line, separated by spaces.
+      ...(properties[name].anyOf && ['first-wins', 'last-wins'].includes(repeat) && { join: ' ' }),
       ...value,
       ...(documented.has(lower) && { 'x-docs': `${title}(5)#${documented.get(lower).name}` }),
     };
@@ -523,7 +525,7 @@ async function main(version, out = path.join(__dirname, '../openssh')) {
     summaries.push(`${name} ${summarise(name, schema)}`);
     schemas[name] = schema;
     // sshd -T checks sshd's rules; ssh_config's wait for an oracle of their own.
-    if (name === 'sshd_config') formats[name] = { syntax: 'openssh', origin: { url: upstream, version }, keys };
+    if (name === 'sshd_config') formats[name] = { syntax: 'openssh', upstream: { url: upstream, version }, keys };
   }
   emit(out, { schemas, formats, version, source: upstream });
   console.log(`openssh ${version}: ${summaries.join(', ')}`);
