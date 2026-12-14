@@ -654,22 +654,24 @@ test('freedesktop: reads desktop entry tables and environment defaults', () => {
       )
       .join('')}</tgroup>`;
   const schema = freedesktop.convert(
-    table([
-      ['Exec', 'string'],
-      ['Name', 'localestring'],
-      ['OnlyShowIn, NotShowIn', 'string(s)'],
-    ]) + table([['Exec', 'string']]),
+    `<book>${
+      table([
+        ['Exec', 'string'],
+        ['Name', 'localestring'],
+        ['OnlyShowIn, NotShowIn', 'string(s)'],
+      ]) + table([['Exec', 'string']])
+    }</book>`,
   );
   const entry = schema.properties['Desktop Entry'];
   assert.ok(entry.properties.NotShowIn.anyOf && entry.properties.OnlyShowIn.anyOf);
   assert.ok(Object.keys(entry.patternProperties).some(pattern => new RegExp(pattern).test('Name[pt_PT]')));
   const environment = freedesktop.environment(
-    ['DATA', 'CONFIG', 'STATE', 'CACHE', 'DATA_X', 'CONFIG_X']
+    `<section>${['DATA', 'CONFIG', 'STATE', 'CACHE', 'DATA_X', 'CONFIG_X']
       .map(
         name =>
           `<para>If <literal>$XDG_${name}_HOME</literal> is unset, a default equal to <literal>$HOME</literal>/x should be used.</para>`,
       )
-      .join(''),
+      .join('')}</section>`,
   );
   assert.equal(environment.properties.XDG_DATA_HOME.default, '$HOME/x');
 });
@@ -835,7 +837,7 @@ test('kde: nests groups, adds hand-read keys and takes a one-value list', () => 
   ]);
   const schemas = kde.declare(found, file =>
     file.endsWith('main.xml')
-      ? '<entry name="Image" type="String"/>'
+      ? '<kcfg><entry name="Image" type="String"/></kcfg>'
       : file.endsWith('device.cpp')
         ? 'ConfigData<bool>>(QByteArrayLiteral("NaturalScroll") ConfigData<QString>>(QByteArrayLiteral("PointerAcceleration")'
         : '"Show Inline Previews" "Show hidden files" "Sort by" "Sort directories first" "View Style" "Show Speedbar" "Places Icons Auto-resize" "Places Icons Static Size" "BrowserApplication" "MenuBar" "LayoutName" "autoload" "next activity" "previous activity" "IgnoreDefaults" "Prepend" "Append"',
@@ -984,7 +986,7 @@ test('1password: types policies from the ADMX template and settings.json only wh
 <policy name="app.defaultVaultForSaving" class="Both" displayName="$(string.v)" explainText="$(string.e)" key="K" presentation="p"><elements><text id="v" valueName="app.defaultVaultForSaving"/></elements></policy>
 <policy name="ManagedInstall" class="Both" displayName="$(string.i)" explainText="$(string.e)" key="K" presentation="p"><elements><enum id="i" valueName="ManagedInstall"><item displayName="$(string.b)"><value><string>1</string></value></item></enum></elements></policy></policies>`;
   const resources =
-    '<string id="t">Reveal</string><string id="m">Minutes</string><string id="u">Channel</string><string id="v">Vault</string><string id="i">Install</string><string id="b">Beta</string><string id="e">For information about this setting, visit https://x\n\nReference: k</string>';
+    '<resources><string id="t">Reveal</string><string id="m">Minutes</string><string id="u">Channel</string><string id="v">Vault</string><string id="i">Install</string><string id="b">Beta</string><string id="e">For information about this setting, visit https://x\n\nReference: k</string></resources>';
   const template = op.admx(definitions, resources);
   assert.deepEqual(
     template.map(p => p.kind),

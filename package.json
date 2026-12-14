@@ -16,6 +16,7 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "ajv-formats-draft2019": "^1.6.1",
+    "fast-xml-parser": "5.12.1",
     "jszip": "^3.10.2",
     "semver": "^7.8.6",
     "smol-toml": "^1.9.1",

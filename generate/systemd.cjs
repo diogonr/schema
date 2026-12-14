@@ -7,6 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, download, github, emit, record } = require('../lib/schema.cjs');
 const { reader } = require('./systemd/parsers.cjs');
+const { parse } = require('../lib/xml.cjs');
 
 const REPOSITORY = 'systemd/systemd';
 // Tables by the group of files that share them: section names repeat between groups. `core` is required at every release,
@@ -171,24 +172,17 @@ function keys(gperf) {
   return sections;
 }
 
-const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", nbsp: ' ', mdash: '-', ndash: '-', hellip: '...' };
-// `&#8212;` or `&#x2014;`
-const NUMERIC_ENTITY = /&#(x?)([0-9a-fA-F]+);/g;
-// `&lt;`; a name that is not in ENTITIES, such as `&MOUNT_PATH;`, stands for itself.
-const NAMED_ENTITY = /&([\w.-]+);/g;
+// `&MOUNT_PATH;` and the like are declared in a file the man page names: such a name stands for itself. The text of
+// the parser has the other entities decoded.
+const UNDECLARED_ENTITY = /&([\w.-]+);/g;
 
-// XML text with its entities decoded, on one line.
+// XML text on one line.
 const plain = text =>
   text
-    .replace(NUMERIC_ENTITY, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
-    .replace(NAMED_ENTITY, (_, name) => ENTITIES[name] ?? name)
+    .replace(UNDECLARED_ENTITY, (_, name) => name)
     .replace(/\s+/g, ' ')
     .trim();
 
-const XML_COMMENT = /<!--[\s\S]*?-->/g;
-// One token of XML: a tag (`<para>`, `</para>`, `<xi:include href="x"/>`: groups are the closing slash, the name and the
-// self-closing slash), a declaration (`<!DOCTYPE …>`, `<?xml …?>`) or a run of text.
-const XML_TOKEN = /<(\/?)([\w:.-]+)(?:\s[^<>]*?)?(\/?)>|<[!?][^>]*>|[^<]+/g;
 // A title such as `[Route] Section Options`.
 const SECTION_TITLE = /^\s*\[([\w-]+)\]/;
 // A term such as `Metric=`.
@@ -267,10 +261,19 @@ function manReader() {
 // the key is `Route.Key`: many sections share key names.
 function describe(xml) {
   const reader = manReader();
-  for (const [token, closing, name, selfClosing] of xml.replace(XML_COMMENT, '').matchAll(XML_TOKEN)) {
-    if (name) reader.tag(name, closing, selfClosing);
-    else if (!token.startsWith('<')) reader.text(token);
-  }
+  // The reader is fed the tags and the text in document order, as a stream: a <para> that holds another ends at the
+  // first </para>.
+  const feed = element => {
+    // The reader does not take an empty <para> or <varname>, which the parser does not tell from `<x/>`.
+    if (!element.children.length && (element.name === 'para' || element.name === 'varname')) return;
+    reader.tag(element.name, false, false);
+    for (const child of element.children) {
+      if (typeof child === 'string') reader.text(child);
+      else feed(child);
+    }
+    reader.tag(element.name, true, false);
+  };
+  feed(parse(xml));
   return reader.found;
 }
 

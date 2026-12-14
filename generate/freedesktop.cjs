@@ -2,6 +2,7 @@
 // JSON view of an ini-like file, { "Group": { Key: value } }, or of an environment as { VARIABLE: value }.
 const path = require('node:path');
 const { DIALECT, download, emit } = require('../lib/schema.cjs');
+const { parse } = require('../lib/xml.cjs');
 
 const GITLAB = 'https://gitlab.freedesktop.org';
 const SPECS = `${GITLAB}/xdg/xdg-specs/-/raw`;
@@ -10,34 +11,14 @@ const ICONS = 'https://specifications.freedesktop.org/icon-theme/latest/';
 const SOUNDS = `${GITLAB}/xdg/sound-theme-spec/-/raw/master/spec/sound-theme-spec.xml`;
 const DIRS = `${GITLAB}/xdg/xdg-user-dirs/-/raw/master/data/user-dirs.defaults`;
 
-const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", nbsp: ' ', mdash: '-', ndash: '-', hellip: '...' };
-
-// Markup as one line of plain text.
-const plain = text =>
-  text
-    // Comments, then tags.
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<[^>]+>/g, '')
-    // `&#8212;`, `&#x2014;` and `&lt;`; unknown names stay.
-    .replace(/&#(x?)([0-9a-fA-F]+);/g, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
-    .replace(/&(\w+);/g, (all, name) => ENTITIES[name] ?? all)
-    .replace(/\s+/g, ' ')
-    .trim();
-
-// A table of DocBook (`<tgroup>`) or HTML (`<table>`).
-const TABLE = /<(tgroup|table)\b[\s\S]*?<\/\1>/g;
-// A row and its content.
-const ROW = /<(row|tr)\b[^>]*>([\s\S]*?)<\/\1>/g;
-// A cell and its content.
-const CELL = /<(entry|td|th)\b[^>]*>([\s\S]*?)<\/\1>/g;
-
-const cells = row => [...row.matchAll(CELL)].map(cell => plain(cell[2]));
-const rowsOf = table => [...table.matchAll(ROW)].map(([, , row]) => cells(row));
+// DocBook (`<tgroup>`) or HTML (`<table>`) tables as rows of cells, each the text of one `<entry>`, `<td>` or `<th>`.
+const rowsOf = table => table.find(['row', 'tr']).map(row => row.find(['entry', 'td', 'th']).map(cell => cell.line));
 
 // DocBook and HTML key tables: [key, description, value type, …]. Tables are told apart by their fifth heading.
-function tables(source) {
-  return [...source.matchAll(TABLE)]
-    .map(([table]) => rowsOf(table))
+function tables(root) {
+  return root
+    .find(['tgroup', 'table'])
+    .map(rowsOf)
     .filter(rows => rows[0]?.[0] === 'Key' && rows[0][2] === 'Value Type');
 }
 
@@ -82,19 +63,27 @@ function group(rows, more = {}) {
   };
 }
 
-const appendix = (xml, id) => xml.match(new RegExp(`<appendix id="${id}"[\\s\\S]*?</appendix>`))?.[0] || '';
-const names = xml => [
-  ...new Set([...xml.matchAll(/<(?:varname|literal)>([A-Z][A-Za-z]+)<\/(?:varname|literal)>/g)].map(match => match[1])),
+// The key names an appendix writes as `<varname>` or `<literal>`.
+const names = (root, id) => [
+  ...new Set(
+    root
+      .find('appendix')
+      .filter(appendix => appendix.attributes.id === id)
+      .flatMap(appendix => appendix.find(['varname', 'literal']))
+      .map(element => element.text)
+      .filter(name => /^[A-Z][A-Za-z]+$/.test(name)),
+  ),
 ];
 
 function desktop(xml) {
+  const root = parse(xml);
   // The main group's table, then the one of the actions.
-  const [main, ...rest] = tables(xml).filter(rows => rows.some(row => row[0] === 'Exec'));
+  const [main, ...rest] = tables(root).filter(rows => rows.some(row => row[0] === 'Exec'));
   const actions = rest[0];
   if (!main || !actions) throw new Error('No desktop entry key tables');
   const old = Object.fromEntries([
-    ...names(appendix(xml, 'historical-items')).map(key => [key, { description: 'Reserved for historical reasons.' }]),
-    ...names(appendix(xml, 'deprecated-items')).map(key => [key, { description: 'Deprecated.', deprecated: true }]),
+    ...names(root, 'historical-items').map(key => [key, { description: 'Reserved for historical reasons.' }]),
+    ...names(root, 'deprecated-items').map(key => [key, { description: 'Deprecated.', deprecated: true }]),
   ]);
   return {
     $schema: DIALECT,
@@ -109,9 +98,8 @@ function desktop(xml) {
 
 // index.theme: the theme's own group, then one group per directory it lists.
 function theme(source, title, heading) {
-  const [main, directory] = tables(source);
+  const [main, directory, icons] = tables(parse(source, { html: true }));
   if (!main || !directory) throw new Error(`No key tables in ${heading}`);
-  const icons = tables(source)[2];
   return {
     $schema: DIALECT,
     title,
@@ -126,9 +114,10 @@ function theme(source, title, heading) {
 
 function mimeapps(xml) {
   const value = { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] };
-  const groups = [...new Set([...xml.matchAll(/^\[([A-Z][a-z]+ [A-Za-z]+)\]/gm)].map(match => match[1]))];
+  const root = parse(xml);
+  const groups = [...new Set([...root.text.matchAll(/^\[([A-Z][a-z]+ [A-Za-z]+)\]/gm)].map(match => match[1]))];
   if (groups.length < 3) throw new Error('No mimeapps.list groups');
-  const paragraphs = [...xml.matchAll(/<para>([\s\S]*?)<\/para>/g)].map(match => plain(match[1]));
+  const paragraphs = root.find('para').map(para => para.line);
   return {
     $schema: DIALECT,
     title: 'mimeapps.list',
@@ -149,7 +138,9 @@ function mimeapps(xml) {
 
 // The XDG_* variables of the base directory specification and their stated defaults.
 function environment(xml) {
-  const paragraphs = [...xml.matchAll(/<para>([\s\S]*?)<\/para>/g)].map(match => plain(match[1]));
+  const paragraphs = parse(xml)
+    .find('para')
+    .map(para => para.line);
   const properties = {};
   for (const text of paragraphs) {
     const name = text.match(/^(?:If )?\$(XDG_[A-Z_]+)/)?.[1];
