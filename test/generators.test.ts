@@ -718,7 +718,7 @@ func (o *Options) processConfigFileLine(k string, v any) {
 	}
 }
 `;
-  const schema = (await natsServer.convert([source])).get('server');
+  const schema = await natsServer.convert([source]);
   assert.deepEqual(schema.properties.port, { type: 'integer' });
   assert.equal(schema.additionalProperties, false);
 });
@@ -807,15 +807,13 @@ test('macos: takes only keys and types from a preference manifest', () => {
 test('grafana: typed defaults, expansions, dynamic sections', async () => {
   const grafana = grafanaGrafana;
   const s = name => `type ${name} struct {\n\tName values.StringValue \`yaml:"name"\`\n}\n`;
-  const schema = (
-    await grafana.convert({
-      ini: '[server]\nhttp_port = 3000\n',
-      datasourceSample: '',
-      dashboardSample: '',
-      datasourceTypes: s('upsertDataSourceFromConfigV1') + s('deleteDatasourceConfigV1'),
-      dashboardTypes: s('configs'),
-    })
-  ).get('grafana');
+  const { grafana: schema } = await grafana.convert({
+    ini: '[server]\nhttp_port = 3000\n',
+    datasourceSample: '',
+    dashboardSample: '',
+    datasourceTypes: s('upsertDataSourceFromConfigV1') + s('deleteDatasourceConfigV1'),
+    dashboardTypes: s('configs'),
+  });
   const validate = new Ajv({ strict: false }).compile(schema);
   assert.ok(validate({ server: { http_port: '${PORT}' }, 'auth.x': { a: 'b' } }));
   assert.ok(!validate({ server: { http_port: 'many' } }));

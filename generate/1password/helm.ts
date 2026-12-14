@@ -1,9 +1,14 @@
 // What the 1Password Helm chart and operator generators share. A chart that publishes no values.schema.json is
 // described from its values.yaml: the comment above each key, and a type from its default.
-const { LineCounter, isMap, parse, parseDocument } = require('yaml');
-const { github } = require('../../lib/upstream.ts');
+import { type Document, isMap, LineCounter, parse, parseDocument, type Scalar, type YAMLMap } from 'yaml';
+import type { Schema } from '../../lib/emit.ts';
+import { githubReleases, type Release } from '../../lib/versions.ts';
 
-const yaml = text => parse(text, { maxAliasCount: -1, merge: true, uniqueKeys: false }) ?? null;
+export const yaml = (text: string): unknown =>
+  parse(text, { maxAliasCount: -1, merge: true, uniqueKeys: false }) ?? null;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Values Helm hands to Kubernetes as they are: their defaults are examples of a Kubernetes type, so only their
 // container is typed. A resource quantity default of "125m" must not reject `cpu: 1`.
@@ -14,14 +19,15 @@ const PASSTHROUGH =
 // a type as `# -- (string) text`. The parser finds the keys; comments are not part of a document's data, so the lines
 // above each key are read from the text: the block ends at a blank line or a commented-out key or list item, and only
 // lines at the key's own indentation count. Keys inside list items are not followed.
-function comments(source, document, counter) {
+export function comments(source: string, document: Document, counter: LineCounter): Map<string, string[]> {
   const lines = source.split('\n');
-  const found = new Map();
-  const walk = (map, path) => {
+  const found = new Map<string, string[]>();
+  const walk = (map: YAMLMap, path: string[]) => {
     for (const pair of map.items) {
-      const here = [...path, String(pair.key.value)];
-      const { line, col } = counter.linePos(pair.key.range[0]);
-      const above = [];
+      const key = pair.key as Scalar;
+      const here = [...path, String(key.value)];
+      const { line, col } = counter.linePos((key.range as [number, number, number])[0]);
+      const above: string[] = [];
       for (let index = line - 2; index >= 0; index--) {
         const comment = lines[index].match(/^(\s*)#\s?(.*)$/);
         if (!comment || /^(- |[\w-]+:(\s|$))/.test(comment[2])) break;
@@ -37,9 +43,9 @@ function comments(source, document, counter) {
 
 // A comment as a description and an optional type: helm-docs markers are dropped, and so is a commented-out key that
 // follows the text.
-function described(lines = []) {
-  let type;
-  const text = [];
+function described(lines: string[] = []): { description: string; type?: string } {
+  let type: string | undefined;
+  const text: string[] = [];
   for (const raw of lines) {
     if (/^@default\b/.test(raw.trim())) continue;
     let line = raw.replace(/^--\s?/, '');
@@ -53,9 +59,16 @@ function described(lines = []) {
   return { description: text.join(' ').replace(/\s+/g, ' ').trim(), type };
 }
 
-const HINTS = { string: 'string', int: 'integer', bool: 'boolean', list: 'array', object: 'object', float: 'number' };
+const HINTS: Record<string, string> = {
+  string: 'string',
+  int: 'integer',
+  bool: 'boolean',
+  list: 'array',
+  object: 'object',
+  float: 'number',
+};
 
-function typeOf(value) {
+function typeOf(value: unknown): string | undefined {
   if (value === null) return undefined;
   if (Array.isArray(value)) return 'array';
   if (Number.isInteger(value)) return 'integer';
@@ -63,12 +76,12 @@ function typeOf(value) {
 }
 
 // The schema of the value at `path`, its default `value`.
-function node(value, path, docs) {
+function node(value: unknown, path: string[], docs: Map<string, string[]>): Schema {
   const { description, type: hint } = described(docs.get(path.join('\0')));
-  const type = HINTS[hint] || typeOf(value);
-  const name = path.at(-1);
-  const out = { ...(type && { type }) };
-  if (type === 'object' && value && typeof value === 'object' && !Array.isArray(value) && !PASSTHROUGH.test(name)) {
+  const type = (hint && HINTS[hint]) || typeOf(value);
+  const name = path.at(-1) as string;
+  const out: Schema = { ...(type && { type }) };
+  if (type === 'object' && isRecord(value) && !PASSTHROUGH.test(name)) {
     const keys = Object.keys(value);
     if (keys.length)
       out.properties = Object.fromEntries(keys.map(key => [key, node(value[key], [...path, key], docs)]));
@@ -80,17 +93,26 @@ function node(value, path, docs) {
 }
 
 // The values of a chart. Every object stays open: charts pass values on to templates and subcharts.
-function values(source, title) {
-  const tree = yaml(source) || {};
+export function values(source: string, title: string): Schema {
   const counter = new LineCounter();
   const docs = comments(source, parseDocument(source, { lineCounter: counter, uniqueKeys: false }), counter);
-  const root = node(tree, [], docs);
+  const root = node(yaml(source) || {}, [], docs);
   return { $schema: 'http://json-schema.org/draft-07/schema#', title, type: 'object', properties: root.properties };
+}
+
+// The parts of a CustomResourceDefinition that become a manifest's schema.
+export interface Crd {
+  kind: string;
+  spec: {
+    group: string;
+    names: { kind: string };
+    versions: { name: string; served?: boolean; schema: { openAPIV3Schema: Schema } }[];
+  };
 }
 
 // A CustomResourceDefinition as the schema of a manifest of its kind: one branch per served version, `apiVersion` and
 // `kind` fixed, `status` left to the controller.
-function manifest(crd) {
+export function manifest(crd: Crd): Schema {
   const { group, names, versions } = crd.spec;
   const branches = versions
     .filter(version => version.served !== false)
@@ -120,29 +142,22 @@ function manifest(crd) {
   return branches.length === 1 ? { ...head, ...branches[0] } : { ...head, oneOf: branches };
 }
 
-// Releases of a repository whose tags start with `prefix`, newest first: { version, tag, published }.
-async function releases(repository, prefix) {
-  const found = [];
-  for (let page = 1; page <= 5; page++) {
-    const batch = await github(`${repository}/releases?per_page=100&page=${page}`);
-    for (const release of batch)
-      if (!release.draft && release.tag_name.startsWith(prefix))
-        found.push({
-          version: release.tag_name.slice(prefix.length),
-          tag: release.tag_name,
-          prerelease: release.prerelease,
-          published: Date.parse(release.published_at),
-        });
-    if (batch.length < 100) break;
-  }
-  if (!found.length) throw new Error(`No ${prefix} release in ${repository}`);
-  return found.sort((a, b) => b.published - a.published);
+// The releases of a repository that publishes several things, told apart by the start of their tag. The version is
+// the tag without it, and the sources are read at the tag. Newest first by date, as a late patch of an old line is no
+// newer than the line.
+export function tagged(repository: string, prefix: string) {
+  const releases = githubReleases(repository, { filter: item => item.tag_name.startsWith(prefix), pages: 5 });
+  return {
+    async versions(since: number): Promise<Release[]> {
+      const found = await releases(since);
+      return found
+        .sort((a, b) => (b.published ?? 0) - (a.published ?? 0))
+        .map(({ version, ...release }) => ({ ...release, version: version.slice(prefix.length), ref: version }));
+    },
+    // A version named on the command line may carry the prefix.
+    async release(version: string): Promise<Release> {
+      const bare = version.startsWith(prefix) ? version.slice(prefix.length) : version;
+      return { version: bare, prerelease: false, ref: `${prefix}${bare}` };
+    },
+  };
 }
-async function recent(repository, prefix, since) {
-  const all = await releases(repository, prefix);
-  const found = all.filter(release => release.published >= since);
-  const stable = all.find(release => !release.prerelease) || all[0];
-  return (found.length ? found : [stable]).map(({ version, prerelease }) => ({ version, prerelease }));
-}
-
-module.exports = { yaml, comments, values, manifest, releases, recent };

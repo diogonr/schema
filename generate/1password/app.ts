@@ -5,14 +5,16 @@
 //   names those keys and leaves every other key open.
 // - `agent`: the SSH agent's agent.toml, from its documentation page.
 // - `environments`: `.1password/environments.toml`, read by 1Password's agent hooks (github.com/1Password/agent-hooks).
-const path = require('node:path');
-const JSZip = require('jszip');
-const { DIALECT, emit } = require('../../lib/emit.ts');
-const { bytes, download, github } = require('../../lib/upstream.ts');
-const { parse } = require('../../lib/xml.ts');
+import JSZip from 'jszip';
+import type { Schema } from '../../lib/emit.ts';
+import { type Context, cli, defineGenerator, type Output } from '../../lib/generator.ts';
+import { document, sorted } from '../../lib/shape.ts';
+import { download } from '../../lib/upstream.ts';
+import type { Release } from '../../lib/versions.ts';
+import { type Element, parse } from '../../lib/xml.ts';
 
 const FEED = 'https://releases.1password.com/windows/stable/index.xml';
-const admxUrl = version => `https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-${version}.zip`;
+const admxUrl = (version: string) => `https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-${version}.zip`;
 const MDM = 'https://support.1password.com/mobile-device-management/';
 const SETTINGS = 'https://support.1password.com/settings-security/';
 const AGENT = 'https://www.1password.dev/ssh/agent/config.md';
@@ -26,10 +28,10 @@ const UNDOCUMENTED = ['browsers.extension.enabled', 'developers.experience.enabl
 // Policies that are about the installation, not a setting the app stores.
 const INSTALL_ONLY = new Set(['ManagedInstall']);
 
-const PLATFORMS = { m: 'Mac', w: 'Windows', i: 'iOS' };
+const PLATFORMS: Record<string, string> = { m: 'Mac', w: 'Windows', i: 'iOS' };
 
 // HTML as plain text.
-const text = html =>
+const text = (html: string) =>
   html
     .replace(/<br\s*\/?>/g, ' ')
     .replace(/<[^>]+>/g, '')
@@ -43,12 +45,20 @@ const text = html =>
     .replace(/\s+/g, ' ')
     .trim();
 
+// How the MDM article documents a key on one platform.
+interface Documented {
+  platform: string;
+  title: string;
+  type: string;
+  note?: string;
+}
+
 // The MDM article: per key, the platforms whose table lists it, with the title, type and footnote of each.
-function mdm(html) {
-  const found = new Map();
+export function mdm(html: string): Map<string, Documented[]> {
+  const found = new Map<string, Documented[]>();
   // Sections are `<h2 id=general-opm8>`: the suffix names the platform.
   for (const section of html.split(/<h2 id=/).slice(1)) {
-    const platform = PLATFORMS[section.match(/^[\w-]*-op([mwi])8>/)?.[1]];
+    const platform = PLATFORMS[section.match(/^[\w-]*-op([mwi])8>/)?.[1] ?? ''];
     if (!platform) continue;
     const notes = new Map(
       [...section.matchAll(/<p class=note>([*†‡§])&#8201;([\s\S]*?)<\/p>/g)].map(([, mark, note]) => [
@@ -71,51 +81,70 @@ function mdm(html) {
   return found;
 }
 
-// The ADMX policies with the ADML strings they name: { name, title, explain, kind, values, minimum, maximum }.
-function admx(definitions, resources) {
+// What a policy of the ADMX template holds, by the kind of value.
+type Kind =
+  | { kind: 'enum'; values: { value: string; title?: string }[] }
+  | { kind: 'integer'; minimum?: number; maximum?: number }
+  | { kind: 'string' }
+  | { kind: 'boolean' };
+export type Policy = { name: string; title?: string; explain?: string } & Kind;
+
+// The kind of value a policy's element says it takes.
+function kindOf(element: Element, name: string, string: (reference?: string) => string | undefined): Kind {
+  const decimal = element.find('decimal').find(found => 'id' in found.attributes);
+  const enumeration = element.first('enum');
+  if (enumeration) {
+    const values = enumeration.find('item').map(item => ({
+      value: item.first('string')?.text ?? '',
+      title: string(item.attributes.displayName),
+    }));
+    return { kind: 'enum', values };
+  }
+  if (decimal) {
+    const { minValue, maxValue } = decimal.attributes;
+    return {
+      kind: 'integer',
+      ...(minValue !== undefined && { minimum: Number(minValue) }),
+      ...(maxValue !== undefined && { maximum: Number(maxValue) }),
+    };
+  }
+  if (element.first('text')) return { kind: 'string' };
+  if (element.first('enabledValue')?.first('decimal')?.attributes.value === '1') return { kind: 'boolean' };
+  throw new Error(`Unknown kind of policy ${name}`);
+}
+
+// The ADMX policies with the ADML strings they name.
+export function admx(definitions: string, resources: string): Policy[] {
   const strings = new Map(
     parse(resources)
       .find('string')
       .filter(element => element.attributes.id)
       .map(element => [element.attributes.id, element.text]),
   );
-  const string = reference => strings.get(reference?.match(/^\$\(string\.(.+)\)$/)?.[1]);
+  const string = (reference?: string) => strings.get(reference?.match(/^\$\(string\.(.+)\)$/)?.[1] ?? '');
   return parse(definitions)
     .find('policy')
     .map(element => {
       const { attributes } = element;
-      const policy = { name: attributes.name, title: string(attributes.displayName) };
       // The text is a link to the MDM article and the key, unless the template says more.
       const explain = (string(attributes.explainText) || '')
         .replace(/^For information about this setting, visit \S+\s*/, '')
         .replace(/\s*Reference: \S+\s*$/, '')
         .trim();
-      if (explain) policy.explain = explain;
-      const decimal = element.find('decimal').find(found => 'id' in found.attributes);
-      const enumeration = element.first('enum');
-      if (enumeration) {
-        policy.kind = 'enum';
-        policy.values = enumeration.find('item').map(item => ({
-          value: item.first('string')?.text,
-          title: string(item.attributes.displayName),
-        }));
-      } else if (decimal) {
-        policy.kind = 'integer';
-        const { minValue, maxValue } = decimal.attributes;
-        if (minValue !== undefined) policy.minimum = Number(minValue);
-        if (maxValue !== undefined) policy.maximum = Number(maxValue);
-      } else if (element.first('text')) policy.kind = 'string';
-      else if (element.first('enabledValue')?.first('decimal')?.attributes.value === '1') policy.kind = 'boolean';
-      else throw new Error(`Unknown kind of policy ${policy.name}`);
-      return policy;
+      return {
+        name: attributes.name,
+        title: string(attributes.displayName),
+        ...(explain && { explain }),
+        ...kindOf(element, attributes.name, string),
+      };
     });
 }
 
 // An enum value the template writes in quotes, `"one-day"`, is also accepted bare, as the MDM article shows it.
-const unquoted = value => value.replace(/^"(.*)"$/, '$1');
+const unquoted = (value: string) => value.replace(/^"(.*)"$/, '$1');
 
 // The value of a policy as the template types it. A switch is a DWORD 1 or 0 in the registry, a boolean in a profile.
-function policyValue(policy) {
+function policyValue(policy: Policy): Schema {
   if (policy.kind === 'boolean') return { enum: [true, false, 1, 0] };
   if (policy.kind === 'integer') {
     const { minimum, maximum } = policy;
@@ -128,32 +157,40 @@ function policyValue(policy) {
   return { type: 'string' };
 }
 
-const MDM_TYPES = { Boolean: { type: 'boolean' }, Integer: { type: 'integer' }, String: { type: 'string' } };
-const fits = (schema, type) =>
+const MDM_TYPES: Record<string, Schema> = {
+  Boolean: { type: 'boolean' },
+  Integer: { type: 'integer' },
+  String: { type: 'string' },
+};
+const fits = (schema: Schema, type: string) =>
   type === 'Boolean'
     ? schema.enum?.includes(true)
     : type === 'Integer'
       ? schema.type === 'integer'
       : schema.type === 'string';
 
-function describe(policy, documented = []) {
-  const lines = [];
+// The description of a policy: what the template and the MDM article say of it.
+function describe(
+  policy: { explain?: string; values?: Extract<Kind, { kind: 'enum' }>['values'] },
+  documented: Documented[],
+) {
+  const lines: string[] = [];
   if (policy.explain) lines.push(policy.explain);
   // Platforms that document a key alike share a line.
-  const alike = new Map();
+  const alike = new Map<string, string[]>();
   for (const { platform, title, type, note } of documented) {
     const line = `${title} (${type}).${note ? ` ${note}` : ''}`;
     alike.set(line, [...(alike.get(line) || []), platform]);
   }
   for (const [line, platforms] of alike) lines.push(`${platforms.join(', ')}: ${line}`);
-  if (policy.kind === 'enum')
+  if (policy.values)
     lines.push(`Values: ${policy.values.map(({ value, title }) => `${unquoted(value)} (${title})`).join(', ')}.`);
   if (!documented.length) lines.push('Not in the MDM article; only the ADMX template lists it.');
   return lines.join('\n\n');
 }
 
-function policies(template, article) {
-  const properties = {};
+export function policies(template: Policy[], article: Map<string, Documented[]>): Schema {
+  const properties: Record<string, Schema> = {};
   for (const policy of [...template].sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const documented = article.get(policy.name) || [];
     let schema = policyValue(policy);
@@ -167,7 +204,11 @@ function policies(template, article) {
     // The article may type a key otherwise than the template: both are accepted.
     const other = [...new Set(documented.map(({ type }) => type))].filter(type => !fits(schema, type));
     if (other.length) schema = { anyOf: [schema, ...other.map(type => MDM_TYPES[type])] };
-    properties[policy.name] = { title: policy.title, ...schema, description: describe(policy, documented) };
+    properties[policy.name] = {
+      title: policy.title,
+      ...schema,
+      description: describe(policy, documented),
+    };
   }
   // Keys the article lists that the template does not.
   for (const [key, documented] of article) {
@@ -176,22 +217,20 @@ function policies(template, article) {
     const value = types.length === 1 ? MDM_TYPES[types[0]] : { anyOf: types.map(type => MDM_TYPES[type]) };
     properties[key] = {
       ...value,
-      description: describe({ name: key }, documented).replace(/\n\nNot in the MDM.*$/, ''),
+      description: describe({}, documented).replace(/\n\nNot in the MDM.*$/, ''),
     };
   }
-  return {
-    $schema: DIALECT,
+  return document({
     title: '1Password managed settings',
     description:
       'Settings an administrator enforces: the com.1password.1password preference domain on Mac and iOS, as JSON, or the values under Software\\Policies\\Agilebits Inc.\\1Password on Windows. Policies set on 1Password.com take precedence.',
-    type: 'object',
     properties,
-  };
+  });
 }
 
 // settings.json: the managed keys, typed only where the value is a plain switch or number, and the undocumented keys.
-function settings(template) {
-  const properties = {};
+export function settings(template: Policy[]): Schema {
+  const properties: Record<string, Schema> = {};
   const note =
     'Undocumented in settings.json: 1Password names this key as a managed setting, and the file is taken to use the same name.';
   for (const policy of template) {
@@ -214,33 +253,30 @@ function settings(template) {
   }
   for (const key of UNDOCUMENTED)
     properties[key] = { description: 'Undocumented: no 1Password source names this key or its values.' };
-  return {
-    $schema: DIALECT,
+  return document({
     title: '1Password settings.json',
     description:
       'The desktop app stores the settings changed from their defaults here. It signs sensitive settings and resets a sensitive setting changed outside the app; appearance and keyboard shortcut settings can be edited. 1Password does not support configuring this file directly: keys are not documented, so any other key is allowed.',
-    type: 'object',
-    properties: Object.fromEntries(Object.entries(properties).sort(([a], [b]) => (a < b ? -1 : 1))),
-  };
+    properties: sorted(properties),
+  });
 }
 
 // agent.toml: the keys of an `[[ssh-keys]]` entry, as the page's TOML syntax rules list them.
-const AGENT_KEYS = {
+const AGENT_KEYS: Record<string, string> = {
   item: 'Item name or ID of the SSH key.',
   vault: 'Vault name or ID: every SSH key in it.',
   account: 'Account name, sign-in address (with or without https://) or ID: every SSH key in it.',
 };
-function agent(page) {
+
+export function agent(page: string): Schema {
   const rule = page.match(/Keys must be lowercase and can be one or more of ([^.]+)\./)?.[1];
   const keys = [...(rule || '').matchAll(/`(\w+)`/g)].map(([, key]) => key);
   if (!page.includes('[[ssh-keys]]') || keys.join() !== Object.keys(AGENT_KEYS).join())
     throw new Error(`The agent.toml page changed: keys ${keys.join(', ')}`);
-  return {
-    $schema: DIALECT,
+  return document({
     title: '1Password SSH agent agent.toml',
     description:
       'Which SSH keys the 1Password SSH agent offers, in order. Without the file it offers the keys of the Personal, Private and Employee vaults.',
-    type: 'object',
     additionalProperties: false,
     properties: {
       'ssh-keys': {
@@ -257,18 +293,16 @@ function agent(page) {
         },
       },
     },
-  };
+  });
 }
 
 // environments.toml: the hook reads a top-level `mount_paths` array of strings.
-function environments(hook) {
+export function environments(hook: string): Schema {
   if (!/\^mount_paths\[\[:space:\]\]\*=/.test(hook)) throw new Error(`No mount_paths in ${HOOK}`);
-  return {
-    $schema: DIALECT,
+  return document({
     title: '1Password environments.toml',
     description:
       "Which locally mounted .env files 1Password's agent hooks check before an AI agent runs a command. Without the file, or without mount_paths, the hook checks every mount 1Password has in the project.",
-    type: 'object',
     properties: {
       mount_paths: {
         description: 'The .env files to check, relative to the project root or absolute. An empty list checks none.',
@@ -276,72 +310,66 @@ function environments(hook) {
         items: { type: 'string' },
       },
     },
-  };
+  });
 }
 
 // Stable Windows releases of the feed, newest first.
-async function releases() {
-  const feed = await download(FEED);
-  const found = parse(feed)
+async function versions(): Promise<Release[]> {
+  const found = parse(await download(FEED))
     .find('item')
-    .map(item => ({
-      version: item.first('title')?.text.match(/^1Password for Windows (\d[\w.-]*)$/)?.[1],
-      published: Date.parse(item.first('pubDate')?.text),
-    }))
-    .filter(release => release.version);
+    .flatMap(item => {
+      const version = item.first('title')?.text.match(/^1Password for Windows (\d[\w.-]*)$/)?.[1];
+      return version ? [{ version, prerelease: false, published: Date.parse(item.first('pubDate')?.text ?? '') }] : [];
+    });
   if (found.length < 10) throw new Error(`Incomplete feed ${FEED}`);
   return found.sort((a, b) => b.published - a.published);
 }
-async function recent(since) {
-  const all = await releases();
-  const found = all.filter(release => release.published >= since);
-  return (found.length ? found : all.slice(0, 1)).map(({ version }) => ({ version, prerelease: false }));
-}
 
-async function main(version, out = path.join(__dirname, '../../1password/app')) {
-  version ||= (await releases())[0].version;
-  const zip = await JSZip.loadAsync(await bytes(admxUrl(version)));
-  const file = name => {
+const SOURCES = { mdm: MDM, settings: SETTINGS, hooksDoc: HOOKS_DOC, agent: AGENT };
+
+export async function convert(files: Record<keyof typeof SOURCES, string>, context: Context): Promise<Output> {
+  const url = admxUrl(context.release.version);
+  const zip = await JSZip.loadAsync(await context.bytes(url));
+  const file = (name: string) => {
     const found = Object.values(zip.files).find(entry => entry.name.endsWith(name));
-    if (!found) throw new Error(`No ${name} in ${admxUrl(version)}`);
+    if (!found) throw new Error(`No ${name} in ${url}`);
     return found.async('string');
   };
   const template = admx(await file('PolicyDefinitions/1Password.admx'), await file('en-US/1Password.adml'));
-  const article = mdm(await download(MDM));
   // The settings page is where 1Password says what settings.json is; it lists no keys.
-  if (!/settings\.json/.test(await download(SETTINGS)))
-    throw new Error(`${SETTINGS} no longer describes settings.json`);
-  const [commit] = await github(`${HOOKS}/commits?per_page=1`);
-  const hook = await download(`https://raw.githubusercontent.com/${HOOKS}/${commit.sha}/${HOOK}`);
-  if (!(await download(HOOKS_DOC)).includes('environments.toml')) throw new Error(`${HOOKS_DOC} changed`);
-  const schemas = {
-    policies: policies(template, article),
-    settings: settings(template),
-    agent: agent(await download(AGENT)),
-    environments: environments(hook),
+  if (!/settings\.json/.test(files.settings)) throw new Error(`${SETTINGS} no longer describes settings.json`);
+  const [commit] = await context.github<{ sha: string }[]>(`${HOOKS}/commits?per_page=1`);
+  const hook = await context.download(`https://raw.githubusercontent.com/${HOOKS}/${commit.sha}/${HOOK}`);
+  if (!files.hooksDoc.includes('environments.toml')) throw new Error(`${HOOKS_DOC} changed`);
+  return {
+    schemas: {
+      policies: policies(template, mdm(files.mdm)),
+      settings: settings(template),
+      agent: agent(files.agent),
+      environments: environments(hook),
+    },
+    details: {
+      mdm: MDM,
+      agent: AGENT,
+      hooks: `https://github.com/${HOOKS}/tree/${commit.sha}`,
+      undocumented: UNDOCUMENTED,
+    },
   };
-  const counts = Object.fromEntries(
-    Object.entries(schemas).map(([name, s]) => [name, Object.keys(s.properties).length]),
-  );
-  if (counts.policies < 30) throw new Error(`Incomplete ADMX template: ${counts.policies} policies`);
-  emit(out, {
-    schemas,
-    version,
-    source: admxUrl(version),
-    mdm: MDM,
-    agent: AGENT,
-    hooks: `https://github.com/${HOOKS}/tree/${commit.sha}`,
-    undocumented: UNDOCUMENTED,
-  });
-  console.log(
-    `1password ${version}: ${Object.entries(counts)
-      .map(([name, count]) => `${count} ${name}`)
-      .join(', ')}`,
-  );
 }
-module.exports = { admx, mdm, policies, settings, agent, environments, main, recent };
-if (require.main === module)
-  main(process.argv[2]).catch(error => {
-    console.error(error);
-    process.exitCode = 1;
-  });
+
+const generator = defineGenerator({
+  app: '1password',
+  versions,
+  sources: SOURCES,
+  convert,
+  expect: {
+    policies: { keys: 30 },
+    settings: {},
+    agent: { has: ['ssh-keys'] },
+    environments: { has: ['mount_paths'] },
+  },
+  source: ({ release }) => admxUrl(release.version),
+});
+
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);
