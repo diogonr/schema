@@ -8,6 +8,7 @@ const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 const JSZip = require('jszip');
 const { DIALECT, download, save, write, metadata } = require('../lib/schema.cjs');
+const { parse } = require('../lib/xml.cjs');
 
 const FEED = 'https://data.services.jetbrains.com/products/releases';
 // Schema files inside the jars, by the name they are published under.
@@ -46,19 +47,13 @@ const properties = text =>
       ]),
   );
 
-const entities = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
-// The attributes of every `<tag …>` in a plugin descriptor.
-const elements = (xml, tag) =>
-  [
-    ...xml.replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<${tag}\\b((?:\\s+[\\w.-]+="[^"]*")*)\\s*/?>`, 'g')),
-  ].map(([, attributes]) =>
-    Object.fromEntries(
-      [...attributes.matchAll(/([\w.-]+)="([^"]*)"/g)].map(([, key, value]) => [
-        key,
-        value.replace(/&(lt|gt|quot|apos|amp);/g, (_, name) => entities[name]),
-      ]),
-    ),
-  );
+// The attributes of every `<tag …>` in a plugin descriptor, and in the descriptors it carries as CDATA inside
+// `<content><module name="…">`.
+const elements = (root, tag) =>
+  root.find([tag, 'module']).flatMap(element => {
+    if (element.name === tag) return [element.attributes];
+    return element.text.trim().startsWith('<') ? elements(parse(element.text), tag) : [];
+  });
 
 // A registry or setting value is text; its default tells what kind. `[a|b*|c]` is a choice, `*` marking the default.
 function typed(value) {
@@ -113,21 +108,12 @@ function convert({ registry, keys, settings, messages }) {
 
 // The published table of platform properties: [key, default, description] per row.
 const REFERENCE = 'https://www.jetbrains.com/help/pycharm/file-idea-properties.html';
-const plain = html =>
-  html
-    .replace(/<[^>]*>/g, '')
-    .replace(/&#(x?)([0-9a-f]+);/gi, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
-    .replace(/&(lt|gt|quot|apos|amp);/g, (_, name) => entities[name])
-    .replace(/&nbsp;/g, ' ')
-    .trim();
+// The page's `<head>` is not well-formed (a `</meta>` closing a tag HTML leaves open), and nothing is read from it.
 const reference = html =>
-  [
-    ...html.matchAll(
-      /<tr\b[^>]*>\s*<td\b[^>]*>([\s\S]*?)<\/td>\s*<td\b[^>]*>([\s\S]*?)<\/td>\s*<td\b[^>]*>([\s\S]*?)<\/td>/g,
-    ),
-  ]
-    .map(row => row.slice(1).map(plain))
-    .filter(([key]) => /^[a-z][\w.]+$/i.test(key));
+  parse(html.slice(Math.max(0, html.indexOf('<body'))), { html: true })
+    .find('tr')
+    .map(row => row.find('td').map(cell => cell.text.trim()))
+    .filter(([key, , description]) => description !== undefined && /^[a-z][\w.]+$/i.test(key));
 
 // idea.properties, from the file the IDE ships (commented-out keys included) and the reference page. Any Java system
 // property may also be set there, so unknown keys are allowed. Values that are commented out are examples, not defaults.
@@ -176,7 +162,7 @@ async function scan(home) {
     for (const name of Object.keys(zip.files)) {
       const text = () => zip.files[name].async('string');
       if (/^(META-INF\/)?[^/]+\.xml$/.test(name)) {
-        const xml = await text();
+        const xml = parse(await text());
         found.keys.push(...elements(xml, 'registryKey').filter(e => e.key));
         found.settings.push(...elements(xml, 'advancedSetting').filter(e => e.id));
       } else if (name.endsWith('.class') && !name.startsWith('META-INF/')) {

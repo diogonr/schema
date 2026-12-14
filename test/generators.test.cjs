@@ -517,7 +517,7 @@ test('mimir: nests the config descriptor and rejects unknown keys', () => {
 });
 test('jetbrains: reads idea.properties and the reference table', () => {
   const rows = jetbrains.reference(
-    '<tr><td><p><code>idea.a.b</code></p></td><td><code>true</code></td><td>Does &amp; so.</td></tr>',
+    '<body><table><tr><td><p><code>idea.a.b</code></p></td><td><code>true</code></td><td>Does &amp; so.</td></tr></table></body>',
   );
   const { properties } = jetbrains.platform(
     '# ----- \n# Size.\n# -----\nidea.max=10\n\n# idea.config.path=${user.home}/x\n',
