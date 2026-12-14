@@ -1,6 +1,7 @@
 // OpenSSH has no schema for sshd_config and ssh_config. The keywords come from the parser's tables, their types from
 // what its switch does with the argument, and their descriptions from the manual pages.
 const path = require('node:path');
+const oracle = require('./openssh/oracle.cjs');
 const { DIALECT, github, download, emit } = require('../lib/schema.cjs');
 const { parse, matches, match, string } = require('../lib/source.cjs');
 
@@ -453,7 +454,7 @@ async function read(source, page, title, header = '') {
     const { repeat, ...value } = BLOCKS.includes(opcode) ? { repeat: 'append' } : rule(code, labels);
     keys[name] = {
       repeat,
-      // Read from servconf.c; test/oracle/sshd.cjs checks them against `sshd -T`, but not as part of the build.
+      // Read from servconf.c; confirm() marks those `sshd -T` showed.
       'x-source': 'source',
       ...(/\bSSHCFG_(MATCH|ALL)\b/.test(table.flags.get(lower)) && { scope: ['Match'] }),
       // An array of a keyword whose lines do not add up is the values of one line, separated by spaces.
@@ -526,8 +527,12 @@ async function main(version, out = path.join(__dirname, '../openssh')) {
     const { schema, keys } = await read(code, await get(`${name}.5`), name, header);
     summaries.push(`${name} ${summarise(name, schema)}`);
     schemas[name] = schema;
-    // sshd -T checks sshd's rules; ssh_config's wait for an oracle of their own.
-    if (name === 'sshd_config') formats[name] = { syntax: 'openssh', upstream: { url: upstream, version }, keys };
+    // sshd -T decides sshd's rules where it shows them; ssh_config's wait for an oracle of their own.
+    if (name === 'sshd_config') {
+      const record = path.join(__dirname, 'openssh/observed', `${version}.json`);
+      const decided = await oracle.decide(version, keys, schema, record);
+      formats[name] = { syntax: 'openssh', upstream: { url: upstream, version }, keys: decided };
+    }
   }
   emit(out, { schemas, formats, version, source: upstream });
   console.log(`openssh ${version}: ${summaries.join(', ')}`);

@@ -1,0 +1,540 @@
+{
+  "version": "V_10_6_P2",
+  "observed": {
+    "AcceptEnv": {
+      "repeat": "append",
+      "match": true,
+      "pair": ["LANG", "LC_TEST"]
+    },
+    "AddressFamily": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["inet", "inet6"]
+    },
+    "AgentSocketPath": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["shared:/a", "shared:/b"]
+    },
+    "AllowAgentForwarding": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "AllowGroups": {
+      "repeat": "append",
+      "match": true,
+      "pair": ["a", "b"]
+    },
+    "AllowStreamLocalForwarding": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "AllowTcpForwarding": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "AllowUsers": {
+      "repeat": "append",
+      "match": true,
+      "pair": ["a", "b"]
+    },
+    "AuthenticationMethods": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["publickey", "password"]
+    },
+    "AuthorizedKeysCommand": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["/bin/a", "/bin/b"]
+    },
+    "AuthorizedKeysCommandUser": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["nobody", "root"]
+    },
+    "AuthorizedKeysFile": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["/a", "/b"]
+    },
+    "AuthorizedPrincipalsCommand": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["/bin/a", "/bin/b"]
+    },
+    "AuthorizedPrincipalsCommandUser": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["nobody", "root"]
+    },
+    "AuthorizedPrincipalsFile": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["/a", "/b"]
+    },
+    "Banner": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["/a", "/b"]
+    },
+    "CASignatureAlgorithms": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["ssh-ed25519", "rsa-sha2-512"]
+    },
+    "ChallengeResponseAuthentication": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "ChannelTimeout": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["session=1m", "session=2m"]
+    },
+    "ChrootDirectory": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["/a", "/b"]
+    },
+    "Ciphers": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["aes128-ctr", "aes256-ctr"]
+    },
+    "ClientAliveCountMax": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["1", "2"]
+    },
+    "ClientAliveInterval": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["1", "2"]
+    },
+    "Compression": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "DSAAuthentication": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "DenyGroups": {
+      "repeat": "append",
+      "match": true,
+      "pair": ["a", "b"]
+    },
+    "DenyUsers": {
+      "repeat": "append",
+      "match": true,
+      "pair": ["a", "b"]
+    },
+    "DisableForwarding": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "ExposeAuthInfo": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "FingerprintHash": {
+      "repeat": "last-wins",
+      "match": false,
+      "pair": ["md5", "sha256"]
+    },
+    "ForceCommand": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["/bin/a", "/bin/b"]
+    },
+    "GatewayPorts": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["clientspecified", "yes"]
+    },
+    "HostBasedAcceptedKeyTypes": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["ssh-ed25519", "rsa-sha2-512"]
+    },
+    "HostCertificate": {
+      "repeat": "append",
+      "match": false,
+      "pair": ["/work/host_a-cert.pub", "/work/host_b-cert.pub"]
+    },
+    "HostDSAKey": {
+      "repeat": "append",
+      "match": false,
+      "pair": ["/work/host_a", "/work/host_b"]
+    },
+    "HostKey": {
+      "repeat": "append",
+      "match": false,
+      "pair": ["/work/host_a", "/work/host_b"]
+    },
+    "HostKeyAgent": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["/a", "/b"]
+    },
+    "HostKeyAlgorithms": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["ssh-ed25519", "rsa-sha2-512"]
+    },
+    "HostbasedAcceptedAlgorithms": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["ssh-ed25519", "rsa-sha2-512"]
+    },
+    "HostbasedAuthentication": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "HostbasedUsesNameFromPacketOnly": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "IPQoS": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["af11", "af21"]
+    },
+    "IgnoreRhosts": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "IgnoreUserKnownHosts": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "Include": {
+      "repeat": "append",
+      "match": true
+    },
+    "KbdInteractiveAuthentication": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "KeepAlive": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["true", "false"]
+    },
+    "KexAlgorithms": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["curve25519-sha256", "diffie-hellman-group16-sha512"]
+    },
+    "ListenAddress": {
+      "repeat": "append",
+      "match": false,
+      "pair": ["127.0.0.1", "127.0.0.2"]
+    },
+    "LogLevel": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["INFO", "DEBUG"]
+    },
+    "LogVerbose": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["kex.c:*:1", "packet.c:*:1"]
+    },
+    "LoginGraceTime": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["1", "2"]
+    },
+    "MACs": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["hmac-sha2-256", "hmac-sha2-512"]
+    },
+    "Match": {
+      "repeat": "append",
+      "match": true
+    },
+    "MaxAuthTries": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["1", "2"]
+    },
+    "MaxSessions": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["1", "2"]
+    },
+    "MaxStartups": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["10:30:100", "20:30:100"]
+    },
+    "ModuliFile": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["/a", "/b"]
+    },
+    "PasswordAuthentication": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "PerSourceMaxStartups": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["1", "2"]
+    },
+    "PerSourceNetBlockSize": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["32:128", "24:64"]
+    },
+    "PerSourcePenalties": {
+      "repeat": "append",
+      "match": false,
+      "pair": ["crash:10s", "authfail:7s"]
+    },
+    "PerSourcePenaltyExemptList": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["10.0.0.0/8", "192.168.0.0/16"]
+    },
+    "PermitEmptyPasswords": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "PermitListen": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["1.2.3.4:5", "1.2.3.4:6"]
+    },
+    "PermitOpen": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["1.2.3.4:5", "1.2.3.4:6"]
+    },
+    "PermitRootLogin": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["prohibit-password", "forced-commands-only"]
+    },
+    "PermitTTY": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "PermitTunnel": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["point-to-point", "ethernet"]
+    },
+    "PermitUserEnvironment": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "PermitUserRC": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "PidFile": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["/a", "/b"]
+    },
+    "Port": {
+      "repeat": "append",
+      "match": false,
+      "pair": ["2222", "2223"]
+    },
+    "PrintLastLog": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "PrintMotd": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "PubkeyAcceptedAlgorithms": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["ssh-ed25519", "rsa-sha2-512"]
+    },
+    "PubkeyAcceptedKeyTypes": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["ssh-ed25519", "rsa-sha2-512"]
+    },
+    "PubkeyAuthOptions": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["touch-required", "verify-required"]
+    },
+    "PubkeyAuthentication": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "RefuseConnection": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "RekeyLimit": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["1G", "2G"]
+    },
+    "RequiredRSASize": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["2048", "3072"]
+    },
+    "RevokedKeys": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["/a", "/b"]
+    },
+    "SKeyAuthentication": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "SecurityKeyProvider": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["/a", "/b"]
+    },
+    "SetEnv": {
+      "repeat": "first-wins",
+      "match": true,
+      "join": " ",
+      "pair": ["A=1", "B=2"]
+    },
+    "SshdAuthPath": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["/a", "/b"]
+    },
+    "SshdSessionPath": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["/a", "/b"]
+    },
+    "StreamLocalBindMask": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["0111", "0222"]
+    },
+    "StreamLocalBindUnlink": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "StrictModes": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "Subsystem": {
+      "repeat": "keyed-first-wins",
+      "match": true,
+      "pair": ["/bin/a", "/bin/b"]
+    },
+    "SyslogFacility": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["AUTH", "LOCAL0"]
+    },
+    "TCPKeepAlive": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["true", "false"]
+    },
+    "TrustedUserCAKeys": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["/a", "/b"]
+    },
+    "UnusedConnectionTimeout": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["1m", "2m"]
+    },
+    "UseDNS": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["yes", "no"]
+    },
+    "VersionAddendum": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["a", "b"]
+    },
+    "WarnWeakCrypto": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["true", "false"]
+    },
+    "X11DisplayOffset": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["1", "2"]
+    },
+    "X11Forwarding": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "X11UseLocalhost": {
+      "repeat": "first-wins",
+      "match": true,
+      "pair": ["yes", "no"]
+    },
+    "XAuthLocation": {
+      "repeat": "first-wins",
+      "match": false,
+      "pair": ["/a", "/b"]
+    }
+  },
+  "untested": [
+    "GSSAPIAuthentication",
+    "GSSAPICleanupCredentials",
+    "GSSAPIDelegateCredentials",
+    "GSSAPIStrictAcceptorCheck",
+    "KerberosAuthentication",
+    "KerberosGetAFSToken",
+    "KerberosOrLocalPasswd",
+    "KerberosTicketCleanup",
+    "PAMServiceName",
+    "RDomain",
+    "UsePAM"
+  ]
+}
