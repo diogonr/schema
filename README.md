@@ -114,6 +114,9 @@ key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `
 `command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). So far
 `openssh/sshd_config` has one, read from `servconf.c`; `node test/oracle/sshd.cjs` checks it against `sshd -T`.
 
+`node test/oracle/pg_hba.cjs` checks `postgres/pg_hba` against the server itself: it puts many records into the
+`pg_hba.conf` of a PostgreSQL in Docker and compares what `pg_hba_file_rules` rejects with what the schema does.
+
 ## Caddyfile view
 
 `caddy/caddyfile` describes a Caddyfile as nested objects: `global` is the global options block, `(name)` a snippet,
