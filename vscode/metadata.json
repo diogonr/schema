@@ -8,9 +8,15 @@
     "thirdPartyExtensions": false
   },
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "a53d8493b88a00a7dcf644dd1542a2c1d7b343e1112ecdbc5c2abebb68ae0839",
     "method": "settings registry of a running VS Code"
   },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoft/vscode/1.150.0/LICENSE.txt",
+      "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+    }
+  ],
   "coverage": {
     "machine": {
       "properties": 5776,
@@ -38,6 +44,7 @@
     }
   },
   "files": [
+    "UPSTREAM-LICENSE.txt",
     "machine.lean.schema.json",
     "machine.nested.schema.json",
     "machine.schema.json",
@@ -78,6 +85,5 @@
         "**/.vscode/settings.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/vscode/versions.json"
+  }
 }
