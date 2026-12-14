@@ -1252,6 +1252,8 @@ static enum mode parse_mode(const char *value)
 	if (!strcasecmp(value, "always"))
 		return ALWAYS;
 	else if (!strcmp(value, "gone"))
+});
+
 		die("removed");
 	else if (!strcmp(value, "never"))
 		return NEVER;
