@@ -18,6 +18,7 @@ jobs:
           node-version: 26
       - run: npm ci --ignore-scripts
       - run: npx biome ci .
+      - run: npx tsc
       - run: npm test
       # A second validator, independent of the Ajv the generators check with.
       - uses: actions/setup-python@v7
