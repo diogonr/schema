@@ -361,6 +361,31 @@ test('minimize: definitions of two schemas have different names', () => {
   assert.deepEqual(names('kde_kwalletrc'), ['kde_kwalletrc_0']);
 });
 
+test('strict: keeps `$schema` on the root only, and a property of that name', () => {
+  const $schema = 'http://json-schema.org/draft-07/schema#';
+  const out = strict({
+    $schema,
+    type: 'object',
+    properties: {
+      launch: { $schema, type: 'object', properties: { $schema: { type: 'string' } } },
+      list: { type: 'array', items: { $schema, anyOf: [{ $schema, type: 'string' }] } },
+    },
+    definitions: { d: { $schema, type: 'string' } },
+  });
+  assert.equal(out.$schema, $schema);
+  const nested: string[] = [];
+  const walk = (node: unknown, at: string, map = false): void => {
+    if (!node || typeof node !== 'object') return;
+    for (const [key, value] of Object.entries(node)) {
+      if (!map && key === '$schema' && at) nested.push(at);
+      walk(value, `${at}/${key}`, !map && ['properties', 'definitions'].includes(key));
+    }
+  };
+  walk(out, '');
+  assert.deepEqual(nested, []);
+  assert.deepEqual(out.properties.launch.properties.$schema, { type: 'string' });
+});
+
 test('strict: what SchemaStore refuses is rewritten, and SchemaStore validates the result', () => {
   const $schema = 'http://json-schema.org/draft-07/schema#';
   const many = Object.fromEntries(Array.from({ length: 1200 }, (_, i) => [`k${i}`, { type: 'string' }]));
