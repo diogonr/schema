@@ -654,5 +654,6 @@
       ],
       "view": "{section: {key: value}}"
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/kde/versions.json"
 }

@@ -36,5 +36,6 @@
       "format": "yaml",
       "filenames": []
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/operator/versions.json"
 }

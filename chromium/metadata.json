@@ -34,5 +34,6 @@
         "**/etc/chromium/policies/recommended/*.json"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/chromium/versions.json"
 }
