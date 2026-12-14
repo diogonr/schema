@@ -3,12 +3,13 @@
 // both with an empty line between: one `daemon-reload` loads a batch of them, and `systemctl show` says what each
 // holds. A unit with a setting it refuses (a mount whose name does not match Where=, a timer with no trigger) still
 // shows what it parsed, so the units need nothing beside the key they try.
-const os = require('node:os');
-const { execFileSync, spawn, spawnSync } = require('node:child_process');
+import { type ExecFileSyncOptionsWithStringEncoding, execFileSync, spawn, spawnSync } from 'node:child_process';
+import os from 'node:os';
+import type { Schema } from '../../lib/emit.ts';
 
 const IMAGE = 'schemas-systemd';
 // The release, built over the libraries of a distribution that builds systemd itself, as PID 1.
-const DOCKERFILE = `FROM fedora:42
+export const DOCKERFILE = `FROM fedora:42
 ARG VERSION
 RUN dnf -y install dnf-plugins-core git meson ninja-build gcc && dnf -y builddep systemd && dnf clean all
 RUN git clone -q --depth=1 --branch=\${VERSION} https://github.com/systemd/systemd.git /src \\
@@ -19,20 +20,27 @@ STOPSIGNAL SIGRTMIN+3
 CMD ["/usr/lib/systemd/systemd"]
 `;
 
-const docker = (args, options = {}) =>
+const docker = (args: string[], options: Partial<ExecFileSyncOptionsWithStringEncoding> = {}) =>
   execFileSync('docker', args, { encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'pipe'], ...options });
-const available = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
+export const available = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
 
 // The image of a release, built once.
-function image(version) {
+function image(version: string): string {
   const tag = `${IMAGE}:${version}`;
   if (spawnSync('docker', ['image', 'inspect', tag], { stdio: 'ignore' }).status !== 0)
     docker(['build', '-q', '--build-arg', `VERSION=${version}`, '-t', tag, '-'], { input: DOCKERFILE, stdio: 'pipe' });
   return tag;
 }
 
+// A container running the release as PID 1.
+interface System {
+  // Runs a shell command in the container: its output.
+  exec(command: string, input?: string): Promise<string>;
+  stop(): void;
+}
+
 // A container running the release as PID 1, once it has booted.
-async function boot(version) {
+async function boot(version: string): Promise<System> {
   const id = docker([
     'run',
     '-d',
@@ -44,12 +52,11 @@ async function boot(version) {
     '--tmpfs=/tmp',
     image(version),
   ]).trim();
-  // Runs a shell command in the container: its output.
-  const exec = (command, input = '') =>
-    new Promise((resolve, reject) => {
+  const exec = (command: string, input = '') =>
+    new Promise<string>((resolve, reject) => {
       const child = spawn('docker', ['exec', '-i', id, 'sh', '-c', command]);
-      const out = [];
-      const err = [];
+      const out: Buffer[] = [];
+      const err: Buffer[] = [];
       child.stdout.on('data', chunk => out.push(chunk));
       child.stderr.on('data', chunk => err.push(chunk));
       child.on('error', reject);
@@ -63,7 +70,7 @@ async function boot(version) {
   for (let i = 0; i < 120; i++) {
     const state = spawnSync('docker', ['exec', id, 'systemctl', 'is-system-running'], { encoding: 'utf8' }).stdout;
     if (/^(running|degraded)/.test(state))
-      return { exec, stop: () => spawnSync('docker', ['kill', id], { stdio: 'ignore' }) };
+      return { exec, stop: () => void spawnSync('docker', ['kill', id], { stdio: 'ignore' }) };
     await new Promise(resolve => setTimeout(resolve, 500));
   }
   docker(['kill', id]);
@@ -72,7 +79,7 @@ async function boot(version) {
 
 // Values a parser takes, in pairs, tried in this order after the schema's own. The first word of the two differs, so
 // a key that keeps one value per first word shows both.
-const SAMPLES = [
+const SAMPLES: Pair[] = [
   ['/bin/true a', '/bin/true b'],
   ['/aa', '/bb'],
   ['aa', 'bb'],
@@ -115,10 +122,12 @@ const SAMPLES = [
   ['500ms', '700ms'],
 ];
 
+type Pair = [string, string];
+
 // Pairs of values the schema of a key lists: its words, booleans, and numbers in its range.
-function schemaPairs(schema) {
-  const values = [];
-  const walk = node => {
+export function schemaPairs(schema: Schema | undefined): Pair[] {
+  const values: string[] = [];
+  const walk = (node: Schema | undefined) => {
     if (!node || typeof node !== 'object') return;
     if (node.type === 'boolean') values.push('yes', 'no');
     for (const value of node.enum || [])
@@ -132,18 +141,36 @@ function schemaPairs(schema) {
   };
   walk(schema);
   const distinct = [...new Set(values)];
-  const pairs = [];
+  const pairs: Pair[] = [];
   for (let i = 0; i + 1 < distinct.length && pairs.length < 3; i += 2) pairs.push([distinct[i], distinct[i + 1]]);
   return pairs;
 }
 
 // A value with its first word replaced by another value's: `/dev/null 2M` from `/dev/null 1M` and `/dev/zero 2M`,
 // `A=2` from `A=1` and `B=2`. Undefined when the values have no first word of their own.
-function sameName(a, b) {
-  const split = value => value.match(/^([^\s=:]+)([\s=:])(.+)$/);
+export function sameName(a: string, b: string): string | undefined {
+  const split = (value: string) => value.match(/^([^\s=:]+)([\s=:])(.+)$/);
   const [x, y] = [split(a), split(b)];
   if (!x || !y || x[2] !== y[2] || x[1] === y[1]) return;
   return `${x[1]}${x[2]}${y[3]}`;
+}
+
+// What `systemctl show` printed for the units that tried a key, by the lines they were given.
+interface Seen {
+  none: string;
+  a: string;
+  b: string;
+  ab: string;
+  aeb: string;
+  a2?: string;
+  aa2?: string;
+}
+
+// How lines that repeat a key combine.
+export interface Rule {
+  repeat: string;
+  resets?: boolean;
+  keyed?: string;
 }
 
 // What `systemctl show` printed for each unit that tried a key, by the lines given. The keys are:
@@ -153,7 +180,7 @@ function sameName(a, b) {
 //
 // `valid` says both values are ones the key takes, as its schema's are: then one may be its default, which shows as
 // nothing set, and a single value is told from the last of two. Otherwise such a value may have been refused.
-function classify(seen, { valid = false } = {}) {
+export function classify(seen: Seen, { valid = false } = {}): Rule | undefined {
   const { none, a, b, ab, aeb } = seen;
   if (a === none || a === b) return;
   if (b === none) {
@@ -161,11 +188,11 @@ function classify(seen, { valid = false } = {}) {
     if (ab === a) return { repeat: 'first-wins' };
     return ab === b ? { repeat: 'last-wins' } : undefined;
   }
-  let repeat;
+  let repeat: string;
   if (ab === a) repeat = 'first-wins';
   else if (ab === b) repeat = 'last-wins';
   else repeat = 'append';
-  const result = { repeat };
+  const result: Rule = { repeat };
   if (repeat === 'append') {
     if (aeb === b) result.resets = true;
     else if (aeb !== ab) return { repeat: 'unclear' };
@@ -178,7 +205,7 @@ function classify(seen, { valid = false } = {}) {
 }
 
 // The rule a format file writes: systemd's per-name rule where the format has a word for it.
-function rule({ repeat, resets, keyed }) {
+export function rule({ repeat, resets, keyed }: Rule): string {
   if (keyed === 'first-wins' && !resets) return 'keyed-first-wins';
   if (keyed === 'last-wins' && resets) return 'keyed-last-wins';
   if (repeat === 'append' && resets) return 'append-empty-resets';
@@ -191,7 +218,7 @@ function rule({ repeat, resets, keyed }) {
 const VOLATILE = /^(LoadState|LoadError|InvocationID|MemoryAvailable|\w*Timestamp\w*)$/;
 // A unit's properties as text that compares equal where systemd holds the same: its own name, `name`, written `@`,
 // and the words of a value sorted, since sets print in no fixed order.
-function normal(block, name, noisy = new Set()) {
+function normal(block: string, name: string, noisy = new Set<string>()): string {
   const own = new RegExp(`\\b${name}\\b`, 'g');
   return block
     .split('\n')
@@ -202,21 +229,38 @@ function normal(block, name, noisy = new Set()) {
     .join('\n');
 }
 // The properties two units print differently, each unit's own name read as the same.
-function differing([one, two], names) {
-  const values = (block, name) => new Map(block.split('\n').map(line => line.replaceAll(name, '@').split(/=(.*)/s)));
+function differing([one, two]: [string, string], names: [string, string]): Set<string> {
+  const values = (block: string, name: string) =>
+    new Map(block.split('\n').map(line => line.replaceAll(name, '@').split(/=(.*)/s) as [string, string]));
   const [a, b] = [values(one, names[0]), values(two, names[1])];
   return new Set([...a.keys(), ...b.keys()].filter(property => a.get(property) !== b.get(property)));
+}
+
+// What systemd is asked to try: a key of a section, given each of `values` in turn.
+export interface Item {
+  id: string;
+  // The unit's suffix.
+  type: string;
+  section: string;
+  key: string;
+  parser: string;
+  // The schema of its value.
+  schema?: Schema;
+}
+interface Unit extends Item {
+  unit: string;
+  values: string[];
 }
 
 // Loads `groups` of units into `systems`, the containers, each holding a share of the batch: a unit is
 // { unit, type, section, key, values }. Answers unit to what `systemctl show` printed for it, made comparable: its own
 // name written `@`, and properties that change between two units with nothing set left out.
 let counter = 0;
-async function load(systems, groups) {
+async function load(systems: System[], groups: Unit[][]): Promise<Map<string, string>> {
   // The units of a group are compared with each other, so they load in one container: no two boot the same.
-  const shares = systems.map(() => []);
+  const shares: Unit[][] = systems.map(() => []);
   groups.forEach((group, index) => shares[index % systems.length].push(...group));
-  const shown = new Map();
+  const shown = new Map<string, string>();
   await Promise.all(
     systems.map(async (system, index) => {
       const share = shares[index];
@@ -232,7 +276,7 @@ async function load(systems, groups) {
       }
       await system.exec('sh', `${script.join('\n')}\nsystemctl daemon-reload\n`);
       const names = [...controls.map(({ unit }) => unit), ...share.map(({ unit }) => unit)];
-      const raw = new Map();
+      const raw = new Map<string, string>();
       for (let i = 0; i < names.length; i += 500) {
         const chunk = names.slice(i, i + 500);
         const blocks = (await system.exec(`systemctl show --no-pager ${chunk.join(' ')}`)).split('\n\n');
@@ -241,25 +285,29 @@ async function load(systems, groups) {
         chunk.forEach((unit, j) => raw.set(unit, blocks[j]));
       }
       const noisy = new Map(
-        types.map(type => [type, differing([raw.get(`zqc1.${type}`), raw.get(`zqc2.${type}`)], ['zqc1', 'zqc2'])]),
+        types.map(type => [
+          type,
+          differing([raw.get(`zqc1.${type}`) as string, raw.get(`zqc2.${type}`) as string], ['zqc1', 'zqc2']),
+        ]),
       );
-      for (const { unit, type } of share) shown.set(unit, normal(raw.get(unit), unit.split('.')[0], noisy.get(type)));
+      for (const { unit, type } of share)
+        shown.set(unit, normal(raw.get(unit) as string, unit.split('.')[0], noisy.get(type)));
     }),
   );
   return shown;
 }
 // A unit that sets an item's key to `values`, in a unit of its own type.
-const unitOf = (item, values) => ({ ...item, unit: `zq${counter++}.${item.type}`, values });
+const unitOf = (item: Item, values: string[]): Unit => ({ ...item, unit: `zq${counter++}.${item.type}`, values });
 
 // The values an item may take, and pairs of them, in the order they are tried: the schema's own, then the samples.
-function candidates(item) {
+function candidates(item: Item) {
   const pairs = [...schemaPairs(item.schema), ...SAMPLES];
   return { pairs, values: [...new Set(pairs.flat())] };
 }
 
 // Of the pairs an item may take, those whose values systemd took and holds differently, from what it showed for each
 // value alone (`alone`, value to its unit's text) and for none (`none`).
-function working(item, alone, none, skip = new Set()) {
+function working(item: Item, alone: Map<string, string>, none: string | undefined, skip = new Set<string>()): Pair[] {
   return candidates(item).pairs.filter(
     ([a, b]) =>
       !skip.has(`${a}\0${b}`) &&
@@ -273,11 +321,15 @@ function working(item, alone, none, skip = new Set()) {
 
 // What each item's single values show: the item (or the first item of each parser, standing for the others) is set to
 // each value it may take. Answers item id to its working pairs.
-async function discover(systems, items, skip = new Map()) {
-  const units = [];
+async function discover(
+  systems: System[],
+  items: Item[],
+  skip = new Map<string, Set<string>>(),
+): Promise<Map<string, Pair[]>> {
+  const units: Unit[][] = [];
   const plans = items.map(item => {
     const none = unitOf(item, []);
-    const alone = candidates(item).values.map(value => [value, unitOf(item, [value])]);
+    const alone = candidates(item).values.map((value): [string, Unit] => [value, unitOf(item, [value])]);
     units.push([none, ...alone.map(([, unit]) => unit)]);
     return { item, none, alone };
   });
@@ -287,7 +339,7 @@ async function discover(systems, items, skip = new Map()) {
       item.id,
       working(
         item,
-        new Map(alone.map(([value, { unit }]) => [value, shown.get(unit)])),
+        new Map(alone.map(([value, { unit }]) => [value, shown.get(unit) as string])),
         shown.get(none.unit),
         skip.get(item.id),
       ),
@@ -296,8 +348,8 @@ async function discover(systems, items, skip = new Map()) {
 }
 
 // Tries one pair per item: the units classify() reads. Answers item id to its result, or undefined.
-async function attempt(systems, tries) {
-  const units = [];
+async function attempt(systems: System[], tries: { item: Item; pair: Pair }[]): Promise<Map<string, Rule | undefined>> {
+  const units: Unit[][] = [];
   const plans = tries.map(({ item, pair }) => {
     const [a, b] = pair;
     const a2 = sameName(a, b);
@@ -311,39 +363,48 @@ async function attempt(systems, tries) {
   return new Map(
     plans.map(({ item, made, valid }) => [
       item.id,
-      classify(Object.fromEntries(Object.entries(made).map(([tag, { unit }]) => [tag, shown.get(unit)])), { valid }),
+      classify(
+        Object.fromEntries(Object.entries(made).map(([tag, { unit }]) => [tag, shown.get(unit)])) as unknown as Seen,
+        {
+          valid,
+        },
+      ),
     ]),
   );
 }
 
-// `cases` are { id, type (the unit's suffix), section, key, parser, schema (of its value) }. Answers id to
-// { repeat, resets, keyed, pair }, or { repeat: 'unclear', pair } where every pair that showed a change showed none of
+// What systemd showed for a key, and the pair of values that showed it.
+export interface Observed extends Rule {
+  pair: Pair;
+}
+
+// `cases` are the keys to try. Answers id to { repeat, resets, keyed, pair }, or { repeat: 'unclear', pair } where every pair that showed a change showed none of
 // the rules. A key no pair of values changed is not in the answer.
 //
 // The values come in three steps, each one batch: the first key of each parser tries every sample value alone, and
 // the pairs it holds apart are tried for every key of that parser; a key they decide nothing for tries every sample
 // value itself; and a key whose pair showed no rule tries its next pairs.
-async function observe(
-  version,
-  cases,
-  { log = () => {}, containers = Math.max(1, Math.min(8, os.availableParallelism() - 2)) } = {},
+export async function observe(
+  version: string,
+  cases: Item[],
+  { log = (_message: string) => {}, containers = Math.max(1, Math.min(8, os.availableParallelism() - 2)) } = {},
 ) {
   const systems = await Promise.all(Array.from({ length: containers }, () => boot(version)));
-  const found = new Map();
-  const unclear = new Map();
-  const tried = new Map(cases.map(item => [item.id, new Set()]));
+  const found = new Map<string, Observed>();
+  const unclear = new Map<string, Observed>();
+  const tried = new Map(cases.map(item => [item.id, new Set<string>()]));
   // Tries the next working pair of each item, until each is decided or out of pairs.
-  const settle = async (pairs, rounds) => {
+  const settle = async (pairs: Map<string, Pair[]>, rounds: number) => {
     for (let round = 0; round < rounds; round++) {
       const tries = [...pairs]
         .filter(([id]) => !found.has(id))
         .map(([id, list]) => ({
-          item: cases.find(item => item.id === id),
-          pair: list.find(pair => !tried.get(id).has(pair.join('\0'))),
+          item: cases.find(item => item.id === id) as Item,
+          pair: list.find(pair => !tried.get(id)?.has(pair.join('\0'))),
         }))
-        .filter(({ pair }) => pair);
+        .filter((attempt): attempt is { item: Item; pair: Pair } => !!attempt.pair);
       if (!tries.length) return;
-      for (const { item, pair } of tries) tried.get(item.id).add(pair.join('\0'));
+      for (const { item, pair } of tries) tried.get(item.id)?.add(pair.join('\0'));
       const results = await attempt(systems, tries);
       for (const { item, pair } of tries) {
         const result = results.get(item.id);
@@ -354,7 +415,7 @@ async function observe(
     }
   };
   try {
-    const byParser = new Map();
+    const byParser = new Map<string, Item>();
     for (const item of cases) if (!byParser.has(item.parser)) byParser.set(item.parser, item);
     const shared = await discover(systems, [...byParser.values()]);
     log(`${byParser.size} parsers tried their sample values`);
@@ -364,13 +425,16 @@ async function observe(
       new Map(
         cases.map(item => [
           item.id,
-          [...schemaPairs(item.schema).slice(0, 1), ...(shared.get(byParser.get(item.parser).id) || []).slice(0, 1)],
+          [
+            ...schemaPairs(item.schema).slice(0, 1),
+            ...(shared.get((byParser.get(item.parser) as Item).id) || []).slice(0, 1),
+          ],
         ]),
       ),
       2,
     );
     const rest = cases.filter(item => !found.has(item.id));
-    const own = await discover(systems, rest, new Map(rest.map(item => [item.id, tried.get(item.id)])));
+    const own = await discover(systems, rest, new Map(rest.map(item => [item.id, tried.get(item.id) as Set<string>])));
     log(`${rest.length} keys tried their sample values`);
     await settle(own, 3);
   } finally {
@@ -379,5 +443,3 @@ async function observe(
   for (const [id, result] of unclear) if (!found.has(id)) found.set(id, result);
   return found;
 }
-
-module.exports = { available, observe, classify, rule, sameName, schemaPairs, DOCKERFILE };
