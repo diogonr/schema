@@ -8,6 +8,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, github, emit, save } = require('../../lib/schema.cjs');
 const apple = require('./profiles.cjs');
+const { parse } = require('../../lib/xml.cjs');
 
 const REPOSITORY = 'nix-darwin/nix-darwin';
 const DEFAULTS = 'modules/system/defaults';
@@ -197,47 +198,34 @@ function manifest({ pfm_domain: domain, pfm_subkeys: keys }) {
   };
 }
 
-// The tokens of a property list, one alternative each:
-// `<dict/>`, `<array/>` (group 1); `<dict>`, `</array>` (2, 3); `<key>…</key>` and the other valued elements (4, 5);
-// `<string/>` and the like (none); `<true/>`, `<false/>` (6).
-const PLIST_TOKEN =
-  /<(dict|array)\s*\/>|<(\/?)(dict|array)>|<(key|string|integer|real|date|data)>([\s\S]*?)<\/\4>|<(?:key|string|data)\s*\/>|<(true|false)\s*\/>/g;
-
-// XML entities; `&amp;` last, so that `&amp;lt;` stays `&lt;`.
-const decode = value =>
-  value
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
-
-// The manifests are property lists; yq reads them as XML, so this reads the few elements needed instead.
-function plist(xml) {
-  const tokens = xml.replace(/<!--[\s\S]*?-->/g, '').matchAll(PLIST_TOKEN);
-  const root = [],
-    stack = [{ value: root }];
-  // Into the open array, or under the last key of the open dictionary.
-  const add = value => {
-    const top = stack.at(-1);
-    if (Array.isArray(top.value)) top.value.push(value);
-    else top.value[top.key] = value;
-  };
-  for (const [token, empty, close, container, tag, body, flag] of tokens) {
-    if (empty) add(empty === 'dict' ? {} : []);
-    else if (container && close) stack.pop();
-    else if (container) {
-      const value = container === 'dict' ? {} : [];
-      add(value);
-      stack.push({ value });
-    } else if (tag === 'key') stack.at(-1).key = decode(body);
-    else if (tag === 'integer' || tag === 'real') add(Number(body));
-    else if (tag) add(decode(body));
-    else if (flag) add(flag === 'true');
-    // An empty <string/> or <data/>; an empty <key/> names nothing.
-    else if (!token.startsWith('<key')) add('');
+// The value of a property list element: `<dict>` holds `<key>` and value pairs, `<array>` values; `<string/>` and
+// the like are empty text.
+function value(element) {
+  const children = element.children.filter(child => typeof child !== 'string');
+  switch (element.name) {
+    case 'dict': {
+      const out = {};
+      for (let i = 0; i + 1 < children.length; i += 2) out[children[i].text] = value(children[i + 1]);
+      return out;
+    }
+    case 'array':
+      return children.map(value);
+    case 'integer':
+    case 'real':
+      return Number(element.text);
+    case 'true':
+    case 'false':
+      return element.name === 'true';
+    default:
+      return element.text;
   }
-  return root[0];
+}
+
+// The manifests are property lists: the value inside `<plist>`.
+function plist(xml) {
+  const root = parse(xml);
+  const top = root.name === 'plist' ? root.children.find(child => typeof child !== 'string') : root;
+  return top && value(top);
 }
 
 // Before each `    system.defaults.…` of a module.
