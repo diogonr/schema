@@ -1,20 +1,23 @@
 // Reads what systemd's config parsers accept from their C source: the string tables behind enum parsers, boolean
 // spellings and the range checks of numbers. A value is only narrowed when every use of it is understood, so a parser
 // that reads it any other way (a time span, a size, a list, a path) stays untyped.
-const { evaluate, uncomment, closing, split } = require('../sysctl/ctl-table.cjs');
+const { Parser } = require('web-tree-sitter');
+const { grammar, matches, match, string } = require('../../lib/source.cjs');
 
 // Constants of libc and the kernel's headers, which the tree does not carry.
 const EXTERNAL = {
-  PRIO_MIN: '-20',
-  PRIO_MAX: '20',
-  OOM_SCORE_ADJ_MIN: '-1000',
-  OOM_SCORE_ADJ_MAX: '1000',
-  LOG_DEBUG: '7',
-  'LOG_FAC(~0)': '127',
-  UINT8_MAX: '255',
-  UINT16_MAX: '65535',
-  UINT32_MAX: '4294967295',
-  INT32_MAX: '2147483647',
+  PRIO_MIN: -20,
+  PRIO_MAX: 20,
+  OOM_SCORE_ADJ_MIN: -1000,
+  OOM_SCORE_ADJ_MAX: 1000,
+  LOG_DEBUG: 7,
+  'LOG_FAC(~0)': 127,
+  UINT8_MAX: 255,
+  UINT16_MAX: 65535,
+  UINT32_MAX: 4294967295,
+  INT32_MAX: 2147483647,
+  INT_MAX: 2147483647,
+  UINT_MAX: 4294967295,
 };
 // What a number of each width holds, for `safe_atou16` and its like.
 const WIDTHS = {
@@ -117,42 +120,135 @@ const LABELS = {
   OTHER: undefined,
 };
 
-const DEFINITION = /^[A-Za-z_][\w \t*]*?[ \t*\n](\w+)\s*\(([^;{}()]*(?:\([^()]*\)[^;{}()]*)*)\)\s*(?:_\w+_\s*)?\{/gm;
-const CONFIG_PARSE =
-  /^(?:static )?DEFINE_(?:CONFIG_PARSE(_ENUM_FULL|_ENUM_WITH_DEFAULT|_ENUMV|_ENUM|_PTR)?|SETTER)\(\s*(\w+)\s*,\s*(\w+)/gm;
-// `DEFINE_PARSER(uint8, uint8_t, safe_atou8)` makes config_parse_uint8.
-const NUMBER_PARSE = /^DEFINE_PARSER\(\s*(\w+)\s*,[^,]+,\s*(\w+)/gm;
-const LOOKUP =
-  /^DEFINE_(?:PRIVATE_)?STRING_TABLE_LOOKUP(_FROM_STRING)?(_WITH_BOOLEAN|_WITH_FALLBACK|_FROM_STRING_FALLBACK|_FALLBACK)?\(\s*(\w+)\s*,[^,)]+(?:,\s*([^;\n]+?))?\s*\)\s*;/gm;
-const TABLE = /\b(\w+)_table\s*\[[^\]]*\]\s*=\s*\{/g;
 // Tests, fuzzers and the boot loader define names of their own.
 const IGNORED = /^src\/(?:test|fuzz|boot)\/|\/(?:test|fuzz)-[^/]*$/;
 
+// The macros that define a parser, a number parser or a string table's lookup; the suffix of the name is the kind.
+// `DEFINE_CONFIG_PARSE_ENUM(config_parse_x, x, X)`, `DEFINE_SETTER(config_parse_x, x_parse, …)`
+const CONFIG_PARSE = /^DEFINE_(?:CONFIG_PARSE(_ENUM_FULL|_ENUM_WITH_DEFAULT|_ENUMV|_ENUM|_PTR)?|SETTER)$/;
+// `DEFINE_PARSER(uint8, uint8_t, safe_atou8)` makes config_parse_uint8.
+const NUMBER_PARSE = /^DEFINE_PARSER$/;
+// `DEFINE_STRING_TABLE_LOOKUP_WITH_FALLBACK(level, int, LOG_FAC(~0))`
+const LOOKUP =
+  /^DEFINE_(?:PRIVATE_)?STRING_TABLE_LOOKUP(?:_FROM_STRING)?(_WITH_BOOLEAN|_WITH_FALLBACK|_FROM_STRING_FALLBACK|_FALLBACK)?$/;
+// A macro used at the top of a file. The grammar does not know macros: the use reads as a call, a declaration of a
+// function or a type, depending on its arguments.
+const MACRO_USE = '((identifier) @macro (#match? @macro "^DEFINE_"))';
+// `#define WEIGHT_MAX UINT64_C(10000)`
+const DEFINE = '(preproc_def name: (identifier) @name value: (preproc_arg) @value)';
+// `static const char *const x_table[] = { … }`: a table, whatever the pointers around its name.
+const TABLE = '(array_declarator declarator: (identifier) @name (#match? @name "_table$"))';
+const FUNCTION = '(function_definition declarator: (_) @declarator body: (compound_statement)) @function';
+// In parse_boolean(): `if (STRCASE_IN_SET(v, "1", "yes")) return 1;`
+const SPELLINGS = `(if_statement
+  condition: (parenthesized_expression (call_expression) @condition)
+  consequence: (return_statement (number_literal) @value))`;
+// In unit_dump_config_items(): `{ config_parse_bool, "BOOLEAN" }`.
+const LABEL =
+  '(initializer_list . (identifier) @parser . (string_literal) @label . (#match? @parser "^config_parse_"))';
+// Logging and assertions read a value without accepting it.
+const LOGGING = /^(?:log_(?:syntax|oom|warning|error|debug|notice|info|full|unit)\w*|assert\w*)$/;
+
+// A C parser that answers at once, for the code a question needs; the grammar loads once, before.
+async function cParser() {
+  const language = await grammar('c');
+  const parser = new Parser();
+  parser.setLanguage(language);
+  return text => parser.parse(text).rootNode;
+}
+
+// The arguments of a macro's use, as text: what lies between its parentheses, split at the commas the grammar found,
+// whatever it made of the pieces in between.
+function macroArguments(name) {
+  const parent = name.parent;
+  let list;
+  if (parent?.type === 'call_expression') list = parent.childForFieldName('arguments');
+  else if (parent?.type === 'function_declarator') list = parent.childForFieldName('parameters');
+  else if (parent?.type === 'macro_type_specifier') list = parent;
+  else return;
+  const groups = [[]];
+  const add = node => {
+    if (node.type === 'ERROR') node.children.forEach(add);
+    else if (node.type === ',') groups.push([]);
+    else if (node.isNamed && node.type !== 'comment' && node.id !== name.id) groups.at(-1).push(node);
+  };
+  list.children.forEach(add);
+  const text = list.text;
+  return groups
+    .filter(group => group.length)
+    .map(group => text.slice(group[0].startIndex - list.startIndex, group.at(-1).endIndex - list.startIndex));
+}
+
+// The function a declarator declares, under any pointers: its name and its parameters' names.
+function declared(declarator) {
+  let node = declarator;
+  while (node && node.type !== 'function_declarator') node = node.childForFieldName('declarator');
+  const name = node?.childForFieldName('declarator');
+  if (name?.type !== 'identifier') return;
+  const params = node
+    .childForFieldName('parameters')
+    .namedChildren.filter(param => param.type !== 'comment')
+    .map(param => {
+      let inner = param.childForFieldName('declarator');
+      while (inner && inner.type !== 'identifier') inner = inner.childForFieldName('declarator');
+      return inner?.text;
+    });
+  return { name: name.text, params };
+}
+
 // Every definition of a name, by the file that has it.
-function index(files) {
+function index(files, c) {
   const found = { functions: new Map(), parsers: new Map(), lookups: new Map(), tables: new Map(), defines: new Map() };
   const add = (map, name, entry) => map.set(name, [...(map.get(name) || []), entry]);
-  for (const [file, raw] of Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))) {
+  for (const [file, text] of Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (IGNORED.test(file)) continue;
-    const source = uncomment(raw);
-    for (const [, name, value] of source.matchAll(/^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+([^\n\\]+)$/gm))
-      add(found.defines, name, { file, value: value.trim() });
-    for (const [, kind = '', name, from] of source.matchAll(CONFIG_PARSE))
-      add(found.parsers, name, { file, kind, from });
-    for (const [, type, from] of source.matchAll(NUMBER_PARSE))
-      add(found.parsers, `config_parse_${type}`, { file, kind: '', from });
-    for (const [, , kind = '', name, extra] of source.matchAll(LOOKUP)) add(found.lookups, name, { file, kind, extra });
-    for (const match of source.matchAll(TABLE)) {
-      const open = match.index + match[0].length - 1;
-      add(found.tables, `${match[1]}_table`, { file, body: source.slice(open + 1, closing(source, open)) });
+    const root = c(text);
+    // Only a one-line value: a macro that continues is code, not a constant.
+    for (const { name, value } of matches(root, DEFINE))
+      if (!value.text.includes('\n')) add(found.defines, name.text, { file, value: value.text.trim() });
+    for (const { macro } of matches(root, MACRO_USE)) {
+      const args = macroArguments(macro);
+      if (!args?.length) continue;
+      const config = macro.text.match(CONFIG_PARSE);
+      const lookup = macro.text.match(LOOKUP);
+      if (config) add(found.parsers, args[0], { file, kind: config[1] || '', from: args[1] });
+      else if (NUMBER_PARSE.test(macro.text))
+        add(found.parsers, `config_parse_${args[0]}`, { file, kind: '', from: args[2] });
+      else if (lookup)
+        add(found.lookups, args[0], { file, kind: lookup[1] || '', extra: args.slice(2).join(', ') || undefined });
     }
-    for (const match of source.matchAll(DEFINITION)) {
-      const open = match.index + match[0].length - 1;
-      const params = split(match[2]).map(param => param.match(/(\w+)\s*(?:\[\s*\])?$/)?.[1]);
-      add(found.functions, match[1], { file, params, code: () => source.slice(open, closing(source, open) + 1) });
+    for (const { name } of matches(root, TABLE)) {
+      let node = name.parent;
+      while (node && node.type !== 'init_declarator') node = node.parent;
+      const body = node?.childForFieldName('value');
+      if (body?.type === 'initializer_list') add(found.tables, name.text, { file, entries: entries(body) });
     }
+    for (const { function: definition, declarator } of matches(root, FUNCTION)) {
+      const function_ = declared(declarator);
+      if (!function_) continue;
+      const source = definition.text;
+      let parsed;
+      // Parsed again on its own when a question needs it, so that no file's tree is kept.
+      const code = () => (parsed ??= match(c(source), FUNCTION).function);
+      add(found.functions, function_.name, { file, params: function_.params, code });
+    }
+    root.tree.delete();
   }
   return found;
+}
+
+// The values of a table's initializer, in order, `[KEY] = "value"` read as its value. Rows inside `#if` blocks are
+// read too: the grammar wraps the directive in an error and may read the next row as an assignment.
+function entries(list) {
+  const out = [];
+  const add = node => {
+    if (node.type === 'ERROR') node.children.forEach(add);
+    else if (node.type === 'initializer_pair') out.push(node.childForFieldName('value'));
+    else if (node.type === 'assignment_expression') out.push(node.childForFieldName('right'));
+    else if (node.isNamed && node.type !== 'comment' && !node.type.startsWith('preproc_')) out.push(node);
+  };
+  list.children.forEach(add);
+  return out.map(node => ({ text: node.text, literal: node.type === 'string_literal' ? string(node) : undefined }));
 }
 
 // The definition a use in `file` means: its own, else the only one.
@@ -185,29 +281,144 @@ function union(a, b) {
   });
 }
 
-function reader(files) {
-  const source = index(files);
+// The nodes under `node` in source order, `node` included.
+function* descendants(node) {
+  yield node;
+  for (const child of node.children) yield* descendants(child);
+}
+
+// The name of the function a call calls: `f(…)` or `x->f(…)`.
+function callee(call) {
+  const function_ = call?.childForFieldName('function');
+  if (function_?.type === 'identifier') return function_.text;
+  if (function_?.type === 'field_expression') return function_.childForFieldName('field').text;
+}
+const logs = node => node.type === 'call_expression' && LOGGING.test(callee(node) || '');
+// Whether `node` is inside a call to a logging function, below `top`.
+function logged(node, top) {
+  for (let up = node.parent; up && up.id !== top.id; up = up.parent) if (logs(up)) return true;
+  return false;
+}
+
+// `a || b || c` as [a, b, c]; parentheses keep a group whole.
+function operands(node, operator) {
+  if (node.type !== 'binary_expression' || node.childForFieldName('operator').type !== operator) return [node];
+  return [
+    ...operands(node.childForFieldName('left'), operator),
+    ...operands(node.childForFieldName('right'), operator),
+  ];
+}
+// The expression inside `( … )`.
+const inner = node =>
+  node?.type === 'parenthesized_expression' ? node.namedChildren.find(n => n.type !== 'comment') : node;
+
+// A C integer literal: decimal, octal or hexadecimal, with any suffix. The grammar reads a sign as part of it.
+function literal(text) {
+  const [, sign, digits] = text.replace(/[uUlL]+$/, '').match(/^([-+]?)(\w+)$/) || [];
+  let value;
+  if (/^0[xX][\da-fA-F]+$/.test(digits)) value = BigInt(digits);
+  else if (/^0[0-7]+$/.test(digits)) value = BigInt(`0o${digits.slice(1)}`);
+  else if (/^\d+$/.test(digits)) value = BigInt(digits);
+  return sign === '-' && value !== undefined ? -value : value;
+}
+
+// The parts a bound may be made of: sums of numbers and constants, and macros such as `UINT64_C(5)`.
+const BOUND_NODES = new Set([
+  'number_literal',
+  'identifier',
+  'call_expression',
+  'argument_list',
+  'binary_expression',
+  'unary_expression',
+  'parenthesized_expression',
+]);
+const BOUND_TOKENS = new Set(['(', ')', '+', '-']);
+// Whether a comparison's other side is a constant. A variable, or libc's real-time signals, is only known at run time;
+// a product or a shift is left alone.
+function constant(node) {
+  for (const part of descendants(node)) {
+    if (part.isNamed ? !BOUND_NODES.has(part.type) : !BOUND_TOKENS.has(part.type)) return false;
+    if (part.type === 'number_literal' && literal(part.text) === undefined) return false;
+    const called = part.parent?.type === 'call_expression' && part.parent.childForFieldName('function').id === part.id;
+    if (part.type === 'identifier' && !called && /^(?:[a-z]|SIGRT)/.test(part.text)) return false;
+  }
+  return true;
+}
+
+async function reader(files) {
+  const c = await cParser();
+  const source = index(files, c);
   const used = new Set();
 
-  // The number of a C expression in `file`.
-  function number(expression, file) {
-    if (Object.hasOwn(EXTERNAL, expression)) return Number(EXTERNAL[expression]);
-    const lookup = name => EXTERNAL[name] ?? pick(source.defines, name, file)?.value;
-    const value = evaluate(expression.replace(/\bU?INT\d+_C\s*\(\s*(\w+)\s*\)/g, '$1'), name =>
-      lookup(name)?.replace(/\bU?INT\d+_C\s*\(\s*(\w+)\s*\)/g, '$1'),
-    );
-    if (value === undefined) throw new Error(`Unknown bound in ${file}: ${expression}`);
-    return value;
+  // An expression on its own, as the value of a declaration.
+  const expressions = new Map();
+  const expression = text => {
+    if (!expressions.has(text))
+      expressions.set(text, match(c(`int x = ${text};`), '(init_declarator value: (_) @value)')?.value);
+    return expressions.get(text);
+  };
+
+  // The number of a C expression in `file`, or undefined.
+  function evaluate(node, file, depth = 0) {
+    if (!node || depth > 5) return;
+    if (Object.hasOwn(EXTERNAL, node.text)) return BigInt(EXTERNAL[node.text]);
+    const operand = name => evaluate(node.childForFieldName(name), file, depth);
+    switch (node.type) {
+      case 'number_literal':
+        return literal(node.text);
+      case 'identifier': {
+        const value = pick(source.defines, node.text, file)?.value;
+        return value === undefined ? undefined : evaluate(expression(value), file, depth + 1);
+      }
+      case 'parenthesized_expression':
+        return evaluate(inner(node), file, depth);
+      case 'cast_expression':
+        return operand('value');
+      case 'call_expression': {
+        // `UINT64_C(5)` is 5.
+        const args = node.childForFieldName('arguments').namedChildren;
+        return /^U?INT\d+_C$/.test(callee(node)) && args.length === 1 ? evaluate(args[0], file, depth) : undefined;
+      }
+      case 'unary_expression': {
+        const value = operand('argument');
+        const operator = node.childForFieldName('operator').type;
+        if (value === undefined) return;
+        return { '-': -value, '+': value }[operator];
+      }
+      case 'binary_expression': {
+        const [left, right] = [operand('left'), operand('right')];
+        if (left === undefined || right === undefined) return;
+        const operator = node.childForFieldName('operator').type;
+        if (operator === '/' && !right) return;
+        return {
+          '+': left + right,
+          '-': left - right,
+          '*': left * right,
+          '/': left / right,
+          '<<': left << right,
+          '>>': left >> right,
+        }[operator];
+      }
+    }
+  }
+  function number(node, file) {
+    const value = evaluate(node, file);
+    if (value === undefined || !Number.isSafeInteger(Number(value)))
+      throw new Error(`Unknown bound in ${file}: ${node?.text}`);
+    return Number(value);
   }
 
   function booleans() {
     const found = pick(source.functions, 'parse_boolean');
-    const sets = [
-      ...(found?.code().matchAll(/STRCASE_IN_SET\s*\(\s*v\s*,([^)]*)\)\s*\)\s*return\s+([01])\s*;/g) || []),
-    ];
+    const sets = [];
+    for (const { condition, value } of found ? matches(found.code(), SPELLINGS) : []) {
+      const [subject, ...words] = condition.childForFieldName('arguments').namedChildren;
+      if (callee(condition) === 'STRCASE_IN_SET' && subject.text === found.params[0] && /^[01]$/.test(value.text))
+        sets.push({ words: words.map(string), value: value.text });
+    }
     if (sets.length !== 2) throw new Error('Cannot read the spellings of parse_boolean');
     used.add(found.file);
-    const spelled = value => split(sets.find(set => set[2] === value)[1]).map(word => JSON.parse(word));
+    const spelled = value => sets.find(set => set.value === value).words;
     return { true: spelled('1'), false: spelled('0') };
   }
 
@@ -217,12 +428,17 @@ function reader(files) {
     if (!found) throw new Error(`Unknown string table: ${name}`);
     used.add(found.file);
     const words = [];
-    for (const entry of split(found.body.replace(/^[ \t]*#.*$/gm, ''))) {
-      const value = entry.replace(/^\[[^\]]*\]\s*=\s*/, '');
-      if (value === 'NULL') continue;
-      const literal = /^"(?:\\.|[^"\\])*"$/.test(value) ? value : pick(source.defines, value, found.file)?.value;
-      if (!/^"(?:\\.|[^"\\])*"$/.test(literal || '')) throw new Error(`Unknown entry of ${name}: ${entry}`);
-      words.push(JSON.parse(literal));
+    for (const entry of found.entries) {
+      if (entry.text === 'NULL') continue;
+      // A name stands for the string its macro is.
+      let word = entry.literal;
+      const value = word === undefined && pick(source.defines, entry.text, found.file)?.value;
+      if (value) {
+        const defined = expression(value);
+        if (defined?.type === 'string_literal') word = string(defined);
+      }
+      if (word === undefined) throw new Error(`Unknown entry of ${name}: ${entry.text}`);
+      words.push(word);
     }
     return words;
   }
@@ -231,7 +447,7 @@ function reader(files) {
   function lookup(name, kind, extra, file) {
     const found = accepted({ words: table(name, file) });
     if (kind.includes('BOOLEAN')) found.booleans = ['false', 'true'];
-    if (kind.includes('FALLBACK')) found.integer = { minimum: 0, maximum: number(extra, file) };
+    if (kind.includes('FALLBACK')) found.integer = { minimum: 0, maximum: number(expression(extra), file) };
     return found;
   }
 
@@ -251,85 +467,121 @@ function reader(files) {
     return body(found.code(), param, found.file, new Set([...seen, name]));
   }
 
-  // The bounds the conditions that reject `variable` leave it.
+  // The bounds a validator such as `nice_is_valid` puts on its argument: `return n >= PRIO_MIN && n < PRIO_MAX;`.
+  function validator(check, file) {
+    const found = check && pick(source.functions, check, file);
+    const statements = found
+      ?.code()
+      .childForFieldName('body')
+      .namedChildren.filter(n => n.type !== 'comment');
+    const returned =
+      statements?.length === 1 && statements[0].type === 'return_statement' && statements[0].namedChild(0);
+    if (!returned) return;
+    used.add(found.file);
+    const out = [];
+    for (const part of operands(returned, '&&')) {
+      const operator = part.type === 'binary_expression' && part.childForFieldName('operator').type;
+      const limit = operator && part.childForFieldName('right');
+      const known =
+        /^[<>]=?$/.test(operator) &&
+        part.childForFieldName('left').text === found.params[0] &&
+        /^(identifier|number_literal)$/.test(limit.type);
+      if (!known) throw new Error(`Unknown condition of ${check}: ${returned.text}`);
+      out.push([operator, number(limit, found.file)]);
+    }
+    return out;
+  }
+
+  // The bounds the conditions that reject `variable` leave it, in the function `code`.
   function range(code, variable, file) {
     const out = {};
     const narrow = (side, value) => {
       const choose = side === 'minimum' ? Math.max : Math.min;
       out[side] = out[side] === undefined ? value : choose(out[side], value);
     };
-    const escaped = variable.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const comparison = new RegExp(`^${escaped}\\s*(<=|>=|<|>)\\s*([\\w()+\\- ]+)$`);
-    const validator = new RegExp(`^!\\s*(\\w+_is_valid)\\s*\\(\\s*${escaped}\\s*\\)$`);
+    const top = code.childForFieldName('body');
+    const all = [...descendants(top)].filter(node => !logged(node, top));
     // Where the parser branches on the key, a nested condition, or an `else if`, may hold for one key only.
-    const branches = /\b(?:lvalue|ltype|switch)\b/.test(code);
-    for (const match of code.matchAll(/\bif\s*\(/g)) {
-      const before = code.slice(0, match.index);
-      if (branches && (before.split('{').length - before.split('}').length > 1 || /\belse\s*$/.test(before))) continue;
-      const open = match.index + match[0].length - 1;
-      const end = closing(code, open);
-      const rest = code.slice(end + 1).trimStart();
-      const block = rest.startsWith('{') ? rest.slice(0, closing(rest, 0) + 1) : rest.slice(0, rest.indexOf(';') + 1);
-      // Only a condition that gives up bounds the value.
-      if (!/\breturn\s+(?:LOG|-E)|\bLOG\b[\s\S]*\breturn\b/.test(block)) continue;
-      for (const term of code.slice(open + 1, end).split('||')) {
-        const [, operator, bound] = term.trim().match(comparison) || [];
-        // A variable, or libc's real-time signals, is only known at run time.
-        if (operator && !/\b(?:SIGRT\w+|[a-z]\w*)\b(?!\s*\()/.test(bound)) {
-          const value = number(bound.trim(), file);
+    const branches = all.some(
+      node =>
+        node.type === 'switch_statement' ||
+        (/^(field_)?identifier$/.test(node.type) && /^(lvalue|ltype)$/.test(node.text)),
+    );
+    const nested = node => {
+      for (let up = node.parent; up.id !== top.id; up = up.parent)
+        if (/^(compound_statement|initializer_list|field_declaration_list)$/.test(up.type)) return true;
+      return false;
+    };
+    for (const statement of all) {
+      if (statement.type !== 'if_statement') continue;
+      if (branches && (nested(statement) || statement.parent.type === 'else_clause')) continue;
+      // Only a condition that gives up bounds the value: one that returns an error, or logs and returns.
+      const block = [...descendants(statement.childForFieldName('consequence'))];
+      const logging = block.find(logs);
+      const gives = block.some(node => {
+        if (node.type !== 'return_statement') return false;
+        const value = node.namedChild(0);
+        return (
+          (value && (logs(value) || value.text.startsWith('-E'))) || (logging && node.startIndex > logging.startIndex)
+        );
+      });
+      if (!gives) continue;
+      for (const term of operands(inner(statement.childForFieldName('condition')), '||')) {
+        const operator = term.type === 'binary_expression' && term.childForFieldName('operator').type;
+        const bound = operator && term.childForFieldName('right');
+        if (/^[<>]=?$/.test(operator) && term.childForFieldName('left').text === variable && constant(bound)) {
+          const value = number(bound, file);
           // Rejecting `< 5` leaves at least 5.
           if (operator === '<') narrow('minimum', value);
           if (operator === '<=') narrow('minimum', value + 1);
           if (operator === '>') narrow('maximum', value);
           if (operator === '>=') narrow('maximum', value - 1);
         }
-        const check = term.trim().match(validator)?.[1];
-        const found = check && pick(source.functions, check, file);
-        const condition = found?.code().match(/^\{\s*return\s+([^;]+);\s*\}$/)?.[1];
-        if (!condition) continue;
-        used.add(found.file);
-        for (const part of condition.split('&&')) {
-          const [, inner, limit] = part.trim().match(new RegExp(`^${found.params[0]}\\s*(<=|>=|<|>)\\s*(\\w+)$`)) || [];
-          if (!inner) throw new Error(`Unknown condition of ${check}: ${condition}`);
-          const value = number(limit, found.file);
-          if (inner === '<') narrow('maximum', value - 1);
-          if (inner === '<=') narrow('maximum', value);
-          if (inner === '>') narrow('minimum', value + 1);
-          if (inner === '>=') narrow('minimum', value);
+        // `!nice_is_valid(n)` rejects what the validator does not accept.
+        const call =
+          term.type === 'unary_expression' &&
+          term.childForFieldName('operator').type === '!' &&
+          term.childForFieldName('argument');
+        const args = call?.type === 'call_expression' && call.childForFieldName('arguments').namedChildren;
+        const check =
+          args?.length === 1 && args[0].text === variable && callee(call)?.match(/_is_valid$/) && callee(call);
+        for (const [limit, value] of (check && validator(check, file)) || []) {
+          if (limit === '<') narrow('maximum', value - 1);
+          if (limit === '<=') narrow('maximum', value);
+          if (limit === '>') narrow('minimum', value + 1);
+          if (limit === '>=') narrow('minimum', value);
         }
       }
     }
     return out;
   }
 
-  // The innermost call around `at`: its name and arguments.
-  function call(code, at) {
-    let depth = 0;
-    for (let i = at - 1; i >= 0; i--) {
-      if (code[i] === ')') depth++;
-      else if (code[i] === '(' && !depth--) {
-        const name = code.slice(0, i).match(/(\w+)\s*$/)?.[1];
-        const end = closing(code, i);
-        return name && { name, args: split(code.slice(i + 1, end)), end };
-      }
-    }
-  }
-
-  // What one call makes of the parameter, or undefined when it is not understood.
-  function use(code, param, { name, args, end }, file, seen) {
+  // What the call around one use of the parameter makes of it, or undefined when it is not understood.
+  function use(code, param, call, file, seen) {
+    const name = callee(call);
+    const nodes = call.childForFieldName('arguments').namedChildren.filter(n => n.type !== 'comment');
+    const args = nodes.map(n => n.text);
     const at = args.indexOf(param);
-    if (at < 0) return;
-    const others = args.filter((_, i) => i !== at);
-    const literals = others.every(other => /^"(?:\\.|[^"\\])*"$/.test(other));
+    if (!name || at < 0) return;
+    const others = nodes.filter((_, i) => i !== at);
+    const literals = others.every(other => other.type === 'string_literal');
     if (name === 'isempty') return accepted({ words: [''] });
     if (/^(streq|STR_IN_SET|STRCASE_IN_SET|strcaseeq)$/.test(name))
-      return literals ? accepted({ words: others.map(word => JSON.parse(word)) }) : undefined;
-    if (name === 'parse_boolean')
-      return accepted({ booleans: /^\s*==\s*0\b/.test(code.slice(end + 1)) ? ['false'] : ['false', 'true'] });
+      return literals ? accepted({ words: others.map(string) }) : undefined;
+    if (name === 'parse_boolean') {
+      // `parse_boolean(v) == 0` only tests for false.
+      const parent = call.parent;
+      const compared =
+        parent?.type === 'binary_expression' &&
+        parent.childForFieldName('left').id === call.id &&
+        parent.childForFieldName('operator').type === '==' &&
+        parent.childForFieldName('right').text === '0';
+      return accepted({ booleans: compared ? ['false'] : ['false', 'true'] });
+    }
     const variable = args[at + 1]?.replace(/^&\s*/, '');
     // `safe_atou_bounded(s, min, max, &v)` and `config_parse_uint32_bounded(…, rvalue, min, max, …)`
     if (/^(?:safe_atou|config_parse_\w+)_bounded$/.test(name))
-      return accepted({ integer: { minimum: number(args[at + 1], file), maximum: number(args[at + 2], file) } });
+      return accepted({ integer: { minimum: number(nodes[at + 1], file), maximum: number(nodes[at + 2], file) } });
     if (Object.hasOwn(WIDTHS, name)) return accepted({ integer: { ...WIDTHS[name], ...range(code, variable, file) } });
     const direct = name.match(/^string_table_lookup_from_string(_with_boolean|_fallback)?$/);
     if (direct) return lookup(args[0], (direct[1] || '').toUpperCase(), args[3], file);
@@ -339,21 +591,15 @@ function reader(files) {
     return found;
   }
 
-  function body(text, param, file, seen) {
-    // Logging reads a value without accepting it.
-    let code = text.replace(/^[ \t]*#(?:[^\n]*\\\n)*[^\n]*/gm, '');
-    for (
-      let match;
-      (match = /\b(?:log_(?:syntax|oom|warning|error|debug|notice|info|full|unit)\w*|assert\w*)\s*\(/.exec(code));
-    ) {
-      const end = closing(code, match.index + match[0].length - 1);
-      code = `${code.slice(0, match.index)}LOG${code.slice(end + 1)}`;
-    }
-    const blanked = code.replace(/"(?:\\.|[^"\\\n])*"/g, literal => ' '.repeat(literal.length));
+  // What the function `code` makes of its parameter `param`, from every use of it but logging's.
+  function body(code, param, file, seen) {
+    const top = code.childForFieldName('body');
     let out = accepted();
-    for (const match of blanked.matchAll(new RegExp(`(?<![.\\w]|->)${param}\\b`, 'g'))) {
-      const around = call(code, match.index);
-      const found = around && use(code, param, around, file, seen);
+    for (const node of descendants(top)) {
+      if (node.type !== 'identifier' || node.text !== param || logged(node, top)) continue;
+      // Only an argument of a call is understood.
+      const call = node.parent?.type === 'argument_list' ? node.parent.parent : undefined;
+      const found = call?.type === 'call_expression' && use(code, param, call, file, seen);
       if (!found) return;
       out = union(out, found);
     }
@@ -381,16 +627,16 @@ function reader(files) {
     return found.every(Boolean) ? found.reduce(union) : undefined;
   }
 
-  // Parser to the type systemd itself gives it.
+  // Parser to the type systemd itself gives it: `{ config_parse_bool, "BOOLEAN" }` rows in unit_dump_config_items().
   function labels() {
     const found = source.functions.get('unit_dump_config_items')?.[0];
     if (!found) return new Map();
     used.add(found.file);
-    const entries = [...found.code().matchAll(/\{\s*(config_parse_\w+),\s*"([^"]*)"\s*\}/g)];
     return new Map(
-      entries.map(([, parser, label]) => {
-        if (!Object.hasOwn(LABELS, label)) throw new Error(`Unknown label of ${parser}: ${label}`);
-        return [parser, LABELS[label]];
+      matches(found.code(), LABEL).map(({ parser, label: node }) => {
+        const label = string(node);
+        if (!Object.hasOwn(LABELS, label)) throw new Error(`Unknown label of ${parser.text}: ${label}`);
+        return [parser.text, LABELS[label]];
       }),
     );
   }
@@ -420,4 +666,20 @@ function reader(files) {
   return Object.assign(parserSchema, { used });
 }
 
-module.exports = { reader };
+// A row of a ConfigTableItem array, `{ "Sleep", "AllowSuspend", config_parse_tristate, 0, &x }`: the section, the key,
+// the parser and its first argument. A comment may stand before the parser.
+const TABLE_ITEM = `(initializer_list . (string_literal) @section . (string_literal) @key . (comment)?
+  . (identifier) @parser (#match? @parser "^config_parse_") . (_) @argument)`;
+
+// The rows of the ConfigTableItem arrays of a C file, as the lines of a gperf table: `Sleep.AllowSuspend,
+// config_parse_tristate, 0`.
+async function tableItems(source) {
+  const c = await cParser();
+  return matches(c(source), TABLE_ITEM)
+    .map(
+      ({ section, key, parser, argument }) => `${string(section)}.${string(key)}, ${parser.text}, ${argument.text}\n`,
+    )
+    .join('');
+}
+
+module.exports = { reader, tableItems };
