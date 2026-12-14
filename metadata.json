@@ -12,7 +12,7 @@
     ]
   },
   "generator": {
-    "revision": "ee90550b278158d08f825e76a72df54af1f0a3beec250acc978dad2674c44276",
+    "revision": "d55285e67e6ede811121815173739f6ca6fc6f718ece0f3b791d16e72d680bd6",
     "method": "ADMX template, MDM article and documentation"
   },
   "sources": [
@@ -46,7 +46,7 @@
       "properties": 4,
       "untyped": 0,
       "undescribed": 0,
-      "open": 0
+      "open": 2
     },
     "environments": {
       "properties": 1,
