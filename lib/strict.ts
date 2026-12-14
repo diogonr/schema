@@ -61,8 +61,8 @@ const allowed = (node: unknown, context: string[]): boolean =>
   node.type === undefined ||
   [].concat(node.type).some(type => context.some(other => family(other) === family(type)));
 
-// `context` holds the types the schemas around the node allow.
-export function strict(node: Schema, context: string[] = []): Schema {
+// `context` holds the types the schemas around the node allow; `nested` says the node is not the document's root.
+export function strict(node: Schema, context: string[] = [], nested = false): Schema {
   if (!isObject(node)) return node;
   const out = { ...node };
   deprecation(out);
@@ -70,6 +70,8 @@ export function strict(node: Schema, context: string[] = []): Schema {
   for (const key of Object.keys(out)) if (!KEYWORDS.has(key)) delete out[key];
   // A format the validator does not know fails strict mode; it checks nothing in the others either.
   if (typeof out.format === 'string' && !FORMATS.has(out.format)) delete out.format;
+  // Below the root, a subschema without `$id` may not name a dialect: the document's own `$schema` applies.
+  if (nested) delete out.$schema;
   if (/draft\/20(19-09|20-12)/.test(out.$schema)) out.$schema = 'http://json-schema.org/draft-07/schema#';
   if (Array.isArray(out.items) && !('additionalItems' in out)) out.items = { anyOf: out.items };
 
@@ -117,14 +119,17 @@ export function strict(node: Schema, context: string[] = []): Schema {
     const around = SAME.has(key) ? inner : [];
     if (MAPS.has(key) || key === 'definitions')
       out[key] = Object.fromEntries(
-        Object.entries<Schema>(value).map(([name, child]) => [name, Array.isArray(child) ? child : strict(child)]),
+        Object.entries<Schema>(value).map(([name, child]) => [
+          name,
+          Array.isArray(child) ? child : strict(child, [], true),
+        ]),
       );
     else if (Array.isArray(value) && (LISTS.has(key) || key === 'items')) {
       // A branch of a type the schema around it refuses never matches.
       const possible = key === 'anyOf' && around.length ? value.filter(child => allowed(child, around)) : value;
-      out[key] = (possible.length ? possible : value).map(child => strict(child, around));
+      out[key] = (possible.length ? possible : value).map(child => strict(child, around, true));
     } // Key names are strings.
-    else if (SINGLE.has(key)) out[key] = strict(value, key === 'propertyNames' ? ['string'] : around);
+    else if (SINGLE.has(key)) out[key] = strict(value, key === 'propertyNames' ? ['string'] : around, true);
   }
   // Required names stay beside `required`, which strict mode wants declared there. Where an `additionalProperties`
   // schema checks the names not listed, every name stays listed as `true`, which Ajv generates no check for.
