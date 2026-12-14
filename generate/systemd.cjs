@@ -507,6 +507,18 @@ const mark = (section, parser) =>
 const RECORDS = path.join(__dirname, 'systemd/repeat');
 const recordFile = version => path.join(RECORDS, `${version}.json`);
 
+// Each key's rule and what decided it: `systemd` when a running systemd showed it (`systemd [Slice]` when a scope key
+// took the rule its Slice key showed), `source` when only the parser's C source gives it.
+const decidedFile = version => path.join(RECORDS, `${version}.decided.json`);
+function writeDecided(version, decided, formats) {
+  const published = Object.values(formats).flatMap(format =>
+    Object.entries(format.keys).flatMap(([key, entry]) => entry.scope.map(section => `${section}.${key}`)),
+  );
+  const keys = [...new Set(published)].sort();
+  const out = Object.fromEntries(keys.map(key => [key, { repeat: decided[key].rule, decided: decided[key].decided }]));
+  fs.writeFileSync(decidedFile(version), `${JSON.stringify(out, null, 2)}\n`);
+}
+
 // A scope is never read from a file, so its keys take the rule the same key has in these sections.
 const LIKE = { Scope: ['Slice', 'Service'] };
 
@@ -633,6 +645,7 @@ async function main(version, out = path.join(__dirname, '../systemd')) {
   const decided = rules(table, await observed(version, table, schemas), read);
   const pages = new Map(Object.entries(man).map(([name, xml]) => [name, describe(xml)]));
   const formats = unitFormats(version, table, decided, pages, schemas);
+  writeDecided(version, decided, formats);
   emit(out, { schemas, formats, version, source: `https://github.com/${REPOSITORY}/tree/${version}` });
   console.log(`systemd ${version}: ${counts.join(', ')} keys`);
 }

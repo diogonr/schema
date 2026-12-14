@@ -1,0 +1,5874 @@
+{
+  "Automount.DirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Automount.ExtraOptions": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Automount.TimeoutIdleSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Automount.Where": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Install.Alias": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Install.Also": {
+    "repeat": "append",
+    "decided": "source"
+  },
+  "Install.DefaultInstance": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Install.RequiredBy": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Install.UpheldBy": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Install.WantedBy": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Mount.AllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.AllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.AmbientCapabilities": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.AppArmorProfile": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BPFDelegateAttachments": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BPFDelegateCommands": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BPFDelegateMaps": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BPFDelegatePrograms": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BPFProgram": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BindLogSockets": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.BindNetworkInterface": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.BindPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.BindReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.BlockIOAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BlockIODeviceWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BlockIOReadBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.BlockIOWriteBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.CPUAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.CPUAffinity": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.CPUPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUQuotaPeriodSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUSchedulingPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUSchedulingResetOnFork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUSetPartition": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.CPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CacheDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.CacheDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CacheDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CacheDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Capabilities": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.CapabilityBoundingSet": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ConfigurationDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ConfigurationDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CoredumpFilter": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.CoredumpReceive": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.DefaultMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.DefaultMemoryMin": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.DefaultStartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.Delegate": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.DelegateNamespaces": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.DelegateSubgroup": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.DeviceAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.DevicePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.DirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.DisableControllers": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.DynamicUser": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Environment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.EnvironmentFile": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ExecSearchPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ExtensionDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ExtensionImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ExtensionImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.FinalKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ForceUnmount": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Group": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IOAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IODeviceLatencyTargetSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IODeviceWeight": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IOPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IOPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IOReadBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IOReadIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IOSchedulingClass": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IOSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IOWriteBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IOWriteIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IPAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IPAddressAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IPAddressDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IPCNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.IPEgressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IPIngressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.IgnoreSIGPIPE": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ImportCredential": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.InaccessibleDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.InaccessiblePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.KeyringMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.KillMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.KillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LazyUnmount": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitAS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitCORE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitCPU": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitDATA": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitFSIZE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitLOCKS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitMEMLOCK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitMSGQUEUE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitNICE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitNOFILE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitNPROC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitRSS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitRTPRIO": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitRTTIME": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitSIGPENDING": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LimitSTACK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LoadCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.LoadCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.LockPersonality": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LogExtraFields": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.LogFilterPatterns": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.LogLevelMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LogNamespace": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LogRateLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LogRateLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LogsDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.LogsDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LogsDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.LogsDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ManagedOOMMemoryPressure": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ManagedOOMMemoryPressureDurationSec": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ManagedOOMMemoryPressureLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ManagedOOMPreference": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ManagedOOMSwap": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.MemoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.MemoryDenyWriteExecute": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryKSM": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.MemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryMin": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryTHP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MemoryZSwapWriteback": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.MountAPIVFS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.MountFlags": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.MountImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.MountImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.NFTSet": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.NUMAMask": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.NUMAPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.NetClass": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.NetworkNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Nice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.NoExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.NoNewPrivileges": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.OOMRules": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Mount.OOMScoreAdjust": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Options": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.PAMName": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.PassEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.Personality": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.PrivateBPF": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.PrivateDevices": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.PrivateIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.PrivateMounts": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.PrivateNetwork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.PrivatePIDs": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.PrivateTmp": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.PrivateUsers": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProcSubset": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ProtectClock": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProtectControlGroups": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProtectHome": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProtectHostname": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.ProtectKernelLogs": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProtectKernelModules": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProtectKernelTunables": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProtectProc": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ProtectSystem": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ReadOnlyDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ReadWriteDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.ReadWriteOnly": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.ReadWritePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.RemoveIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RestartKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RestrictAddressFamilies": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.RestrictFileSystems": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.RestrictNamespaces": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.RestrictNetworkInterfaces": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.RestrictRealtime": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RestrictSUIDSGID": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootEphemeral": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootHash": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootHashSignature": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootImage": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootImageOptions": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.RootMStack": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RootVerity": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RuntimeDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.RuntimeDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.RuntimeDirectoryPreserve": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SELinuxContext": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SecureBits": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.SendSIGHUP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SendSIGKILL": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.SetCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.SetCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.SetLoginEnvironment": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Slice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SloppyOptions": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SmackProcessLabel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SocketBindAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.SocketBindDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.StandardError": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.StandardInput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.StandardInputData": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.StandardInputText": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.StandardOutput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.StartupAllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.StartupAllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.StartupBlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.StartupCPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.StartupCPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StartupIOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StartupMemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StartupMemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StartupMemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StartupMemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StateDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.StateDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StateDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.StateDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SupplementaryGroups": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.SyslogFacility": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SyslogIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SyslogLevel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SyslogLevelPrefix": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.SystemCallArchitectures": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.SystemCallErrorNumber": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.SystemCallFilter": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.SystemCallLog": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.TTYColumns": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.TTYPath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.TTYReset": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.TTYRows": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.TTYVHangup": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.TTYVTDisallocate": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.TasksAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.TasksMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.TemporaryFileSystem": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.TimeoutCleanSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.TimeoutSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.TimerSlackNSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Type": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.UMask": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.UnsetEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Mount.User": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.UserNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.UtmpIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.UtmpMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Mount.WatchdogSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.What": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.Where": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Mount.WorkingDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Path.DirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Path.DirectoryNotEmpty": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Path.MakeDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Path.PathChanged": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Path.PathExists": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Path.PathExistsGlob": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Path.PathModified": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Path.TriggerLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Path.TriggerLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Path.Unit": {
+    "repeat": "first-wins",
+    "decided": "systemd"
+  },
+  "Scope.AllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.AllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.BPFProgram": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.BindNetworkInterface": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.BlockIOAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.BlockIODeviceWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.BlockIOReadBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.BlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.BlockIOWriteBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.CPUAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.CPUPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.CPUPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.CPUQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.CPUQuotaPeriodSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.CPUSetPartition": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.CPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.CPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.CoredumpReceive": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.DefaultMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.DefaultMemoryMin": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.DefaultStartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.Delegate": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Service]"
+  },
+  "Scope.DelegateSubgroup": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.DeviceAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.DevicePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.DisableControllers": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.FinalKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.IOAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IODeviceLatencyTargetSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IODeviceWeight": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IOPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IOPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IOReadBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IOReadIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IOWriteBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IOWriteIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IPAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IPAddressAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IPAddressDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IPEgressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.IPIngressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.KillMode": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.KillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.ManagedOOMMemoryPressure": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.ManagedOOMMemoryPressureDurationSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.ManagedOOMMemoryPressureLimit": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.ManagedOOMPreference": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.ManagedOOMSwap": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.MemoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.MemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemoryLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.MemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemoryMin": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemoryPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemoryPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.MemoryZSwapWriteback": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.NFTSet": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.NetClass": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.OOMPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.OOMRules": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.RestartKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.RestrictNetworkInterfaces": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.RuntimeMaxSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.RuntimeRandomizedExtraSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.SendSIGHUP": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.SendSIGKILL": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.Slice": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.SocketBindAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.SocketBindDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupAllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupAllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupBlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.StartupCPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.StartupCPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupIOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupMemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupMemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupMemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.StartupMemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.TasksAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Scope.TasksMax": {
+    "repeat": "last-wins",
+    "decided": "systemd [Slice]"
+  },
+  "Scope.TimeoutStopSec": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Scope.WatchdogSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd [Service]"
+  },
+  "Service.AllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.AllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.AmbientCapabilities": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.AppArmorProfile": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BPFDelegateAttachments": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BPFDelegateCommands": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BPFDelegateMaps": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BPFDelegatePrograms": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BPFProgram": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BindLogSockets": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.BindNetworkInterface": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.BindPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.BindReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.BlockIOAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BlockIODeviceWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BlockIOReadBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BlockIOWriteBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.BusName": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.BusPolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.CPUAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.CPUAffinity": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.CPUPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUQuotaPeriodSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUSchedulingPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUSchedulingResetOnFork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUSetPartition": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.CPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CacheDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.CacheDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CacheDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CacheDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.Capabilities": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.CapabilityBoundingSet": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ConfigurationDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ConfigurationDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CoredumpFilter": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.CoredumpReceive": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.DefaultMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.DefaultMemoryMin": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.DefaultStartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.Delegate": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.DelegateNamespaces": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.DelegateSubgroup": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.DeviceAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.DevicePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.DisableControllers": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.DynamicUser": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.Environment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.EnvironmentFile": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecCondition": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecReload": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecReloadPost": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecSearchPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecStart": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecStartPost": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecStartPre": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecStop": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExecStopPost": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExitType": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ExtensionDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ExtensionImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ExtensionImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.FailureAction": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.FileDescriptorStoreMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.FileDescriptorStorePreserve": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.FinalKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.Group": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.GuessMainPID": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.IOAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IODeviceLatencyTargetSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IODeviceWeight": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IOPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IOPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IOReadBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IOReadIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IOSchedulingClass": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IOSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IOWriteBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IOWriteIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IPAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IPAddressAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IPAddressDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IPCNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.IPEgressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IPIngressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.IgnoreSIGPIPE": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ImportCredential": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.InaccessibleDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.InaccessiblePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.KeyringMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.KillMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.KillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LUOSession": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.LimitAS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitCORE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitCPU": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitDATA": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitFSIZE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitLOCKS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitMEMLOCK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitMSGQUEUE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitNICE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitNOFILE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitNPROC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitRSS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitRTPRIO": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitRTTIME": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitSIGPENDING": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LimitSTACK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LoadCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.LoadCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.LockPersonality": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LogExtraFields": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.LogFilterPatterns": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.LogLevelMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LogNamespace": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LogRateLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LogRateLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LogsDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.LogsDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LogsDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.LogsDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ManagedOOMMemoryPressure": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ManagedOOMMemoryPressureDurationSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ManagedOOMMemoryPressureLimit": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ManagedOOMPreference": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ManagedOOMSwap": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.MemoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.MemoryDenyWriteExecute": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryKSM": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.MemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryMin": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryTHP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MemoryZSwapWriteback": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.MountAPIVFS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.MountFlags": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.MountImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.MountImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.NFTSet": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.NUMAMask": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.NUMAPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.NetClass": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.NetworkNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.Nice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.NoExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.NoNewPrivileges": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.NonBlocking": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.NotifyAccess": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.OOMPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.OOMRules": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.OOMScoreAdjust": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.OpenFile": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.PAMName": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.PIDFile": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.PassEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.PermissionsStartOnly": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.Personality": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.PrivateBPF": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.PrivateDevices": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.PrivateIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.PrivateMounts": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.PrivateNetwork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.PrivatePIDs": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.PrivateTmp": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.PrivateUsers": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProcSubset": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ProtectClock": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProtectControlGroups": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProtectHome": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProtectHostname": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ProtectKernelLogs": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProtectKernelModules": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProtectKernelTunables": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProtectProc": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ProtectSystem": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.ReadOnlyDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ReadWriteDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.ReadWritePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.RebootArgument": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RefreshOnReload": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.ReloadSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RemainAfterExit": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RemoveIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.Restart": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RestartForceExitStatus": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.RestartKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RestartMaxDelaySec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RestartMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.RestartPreventExitStatus": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.RestartRandomizedDelaySec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RestartSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RestartSteps": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RestrictAddressFamilies": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.RestrictFileSystems": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.RestrictNamespaces": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.RestrictNetworkInterfaces": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.RestrictRealtime": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RestrictSUIDSGID": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootDirectoryStartOnly": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootEphemeral": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootHash": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootHashSignature": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootImage": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootImageOptions": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.RootMStack": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RootVerity": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RuntimeDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.RuntimeDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RuntimeDirectoryPreserve": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RuntimeMaxSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.RuntimeRandomizedExtraSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SELinuxContext": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SecureBits": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.SendSIGHUP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SendSIGKILL": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.SetCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.SetCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.SetLoginEnvironment": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.Slice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SmackProcessLabel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SocketBindAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.SocketBindDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.Sockets": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Service.StandardError": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.StandardInput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.StandardInputData": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.StandardInputText": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.StandardOutput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.StartLimitAction": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartLimitInterval": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartupAllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.StartupAllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.StartupBlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.StartupCPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.StartupCPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartupIOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartupMemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartupMemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartupMemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StartupMemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StateDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.StateDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StateDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.StateDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SuccessExitStatus": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.SupplementaryGroups": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.SysVStartPriority": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.SyslogFacility": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SyslogIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SyslogLevel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SyslogLevelPrefix": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.SystemCallArchitectures": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.SystemCallErrorNumber": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.SystemCallFilter": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.SystemCallLog": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.TTYColumns": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.TTYPath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TTYReset": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TTYRows": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.TTYVHangup": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TTYVTDisallocate": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TasksAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.TasksMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TemporaryFileSystem": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.TimeoutAbortSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TimeoutCleanSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TimeoutSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TimeoutStartFailureMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.TimeoutStartSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TimeoutStopFailureMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.TimeoutStopSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.TimerSlackNSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.Type": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.UMask": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.USBFunctionDescriptors": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.USBFunctionStrings": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.UnsetEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Service.User": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.UserNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.UtmpIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.UtmpMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.WatchdogSec": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Service.WatchdogSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Service.WorkingDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.ActivatingConcurrencyMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.AllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.AllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.BPFProgram": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.BindNetworkInterface": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.BlockIOAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.BlockIODeviceWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.BlockIOReadBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.BlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.BlockIOWriteBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.CPUAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.CPUPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.CPUPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.CPUQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.CPUQuotaPeriodSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.CPUSetPartition": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.CPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.CPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.ConcurrencyHardMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.ConcurrencySoftMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.CoredumpReceive": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.DefaultMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.DefaultMemoryMin": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.DefaultStartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.Delegate": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.DelegateSubgroup": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.DeviceAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.DevicePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.DisableControllers": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IOAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.IODeviceLatencyTargetSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IODeviceWeight": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IOPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.IOPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.IOReadBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IOReadIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.IOWriteBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IOWriteIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IPAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.IPAddressAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IPAddressDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IPEgressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.IPIngressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.ManagedOOMMemoryPressure": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.ManagedOOMMemoryPressureDurationSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.ManagedOOMMemoryPressureLimit": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.ManagedOOMPreference": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.ManagedOOMSwap": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.MemoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.MemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemoryLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.MemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemoryMin": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemoryPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemoryPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.MemoryZSwapWriteback": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.NFTSet": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.NetClass": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.OOMRules": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.RestrictNetworkInterfaces": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.Slice": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.SocketBindAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.SocketBindDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.StartupAllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.StartupAllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Slice.StartupBlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.StartupCPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.StartupCPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.StartupIOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.StartupMemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.StartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.StartupMemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.StartupMemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.StartupMemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Slice.TasksAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Slice.TasksMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Accept": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.AcceptFileDescriptors": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.AllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.AllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.AmbientCapabilities": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.AppArmorProfile": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BPFDelegateAttachments": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BPFDelegateCommands": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BPFDelegateMaps": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BPFDelegatePrograms": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BPFProgram": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.Backlog": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.BindIPv6Only": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.BindLogSockets": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.BindNetworkInterface": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.BindPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.BindReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.BindToDevice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.BlockIOAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BlockIODeviceWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BlockIOReadBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.BlockIOWriteBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.Broadcast": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.CPUAffinity": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.CPUPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUQuotaPeriodSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUSchedulingPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUSchedulingResetOnFork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUSetPartition": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.CPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CacheDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.CacheDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CacheDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CacheDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Capabilities": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.CapabilityBoundingSet": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ConfigurationDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ConfigurationDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CoredumpFilter": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.CoredumpReceive": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.DefaultMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.DefaultMemoryMin": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.DefaultStartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.DeferAcceptSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.DeferTrigger": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.DeferTriggerMaxSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Delegate": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.DelegateNamespaces": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.DelegateSubgroup": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.DeviceAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.DevicePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.DirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.DisableControllers": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.DynamicUser": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Environment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.EnvironmentFile": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExecSearchPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExecStartPost": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExecStartPre": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExecStopPost": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExecStopPre": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExtensionDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ExtensionImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ExtensionImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.FileDescriptorName": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.FinalKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.FlushPending": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.FreeBind": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Group": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IOAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IODeviceLatencyTargetSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IODeviceWeight": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IOPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IOPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IOReadBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IOReadIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IOSchedulingClass": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IOSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IOWriteBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IOWriteIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IPAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IPAddressAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IPAddressDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IPCNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IPEgressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IPIngressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.IPTOS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IPTTL": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.IgnoreSIGPIPE": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ImportCredential": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.InaccessibleDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.InaccessiblePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.KeepAlive": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.KeepAliveIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.KeepAliveProbes": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.KeepAliveTimeSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.KeyringMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.KillMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.KillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitAS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitCORE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitCPU": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitDATA": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitFSIZE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitLOCKS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitMEMLOCK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitMSGQUEUE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitNICE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitNOFILE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitNPROC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitRSS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitRTPRIO": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitRTTIME": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitSIGPENDING": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LimitSTACK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ListenDatagram": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ListenFIFO": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ListenMessageQueue": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ListenNetlink": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ListenSequentialPacket": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ListenSpecial": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ListenStream": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ListenUSBFunction": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.LoadCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.LoadCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.LockPersonality": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LogExtraFields": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.LogFilterPatterns": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.LogLevelMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LogNamespace": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LogRateLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LogRateLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LogsDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.LogsDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LogsDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.LogsDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ManagedOOMMemoryPressure": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ManagedOOMMemoryPressureDurationSec": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ManagedOOMMemoryPressureLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ManagedOOMPreference": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ManagedOOMSwap": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.Mark": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MaxConnections": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MaxConnectionsPerSource": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.MemoryDenyWriteExecute": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryKSM": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.MemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryMin": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryTHP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MemoryZSwapWriteback": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.MessageQueueMaxMessages": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MessageQueueMessageSize": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MountAPIVFS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.MountFlags": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.MountImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.MountImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.NFTSet": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.NUMAMask": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.NUMAPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.NetClass": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.NetworkNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Nice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.NoDelay": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.NoExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.NoNewPrivileges": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.OOMRules": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Socket.OOMScoreAdjust": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PAMName": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PassCredentials": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PassEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.PassFileDescriptorsToExec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PassPIDFD": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PassPacketInfo": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PassSecurity": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Personality": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.PipeSize": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PollLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PollLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Priority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PrivateBPF": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.PrivateDevices": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PrivateIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PrivateMounts": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PrivateNetwork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PrivatePIDs": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.PrivateTmp": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.PrivateUsers": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProcSubset": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ProtectClock": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProtectControlGroups": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProtectHome": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProtectHostname": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.ProtectKernelLogs": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProtectKernelModules": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProtectKernelTunables": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProtectProc": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ProtectSystem": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ReadOnlyDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ReadWriteDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ReadWritePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.ReceiveBuffer": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RemoveIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RemoveOnStop": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RestartKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RestrictAddressFamilies": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.RestrictFileSystems": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.RestrictNamespaces": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.RestrictNetworkInterfaces": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.RestrictRealtime": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RestrictSUIDSGID": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.ReusePort": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootEphemeral": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootHash": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootHashSignature": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootImage": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootImageOptions": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.RootMStack": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RootVerity": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RuntimeDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.RuntimeDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.RuntimeDirectoryPreserve": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SELinuxContext": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SELinuxContextFromNet": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.SecureBits": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.SendBuffer": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SendSIGHUP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SendSIGKILL": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.Service": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SetCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.SetCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.SetLoginEnvironment": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Slice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SmackLabel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SmackLabelIPIn": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SmackLabelIPOut": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SmackProcessLabel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SocketBindAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.SocketBindDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.SocketGroup": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SocketMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SocketProtocol": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.SocketUser": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StandardError": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.StandardInput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.StandardInputData": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.StandardInputText": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.StandardOutput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.StartupAllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.StartupAllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.StartupBlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.StartupCPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.StartupCPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StartupIOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StartupMemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StartupMemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StartupMemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StartupMemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StateDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.StateDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StateDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.StateDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SupplementaryGroups": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.Symlinks": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.SyslogFacility": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SyslogIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SyslogLevel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SyslogLevelPrefix": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.SystemCallArchitectures": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.SystemCallErrorNumber": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.SystemCallFilter": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.SystemCallLog": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.TCPCongestion": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TTYColumns": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.TTYPath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TTYReset": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TTYRows": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.TTYVHangup": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TTYVTDisallocate": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TasksAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.TasksMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TemporaryFileSystem": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.TimeoutCleanSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TimeoutSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TimerSlackNSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Timestamping": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.Transparent": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TriggerLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.TriggerLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.UMask": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.UnsetEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Socket.User": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.UserNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.UtmpIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.UtmpMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Socket.WatchdogSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.WorkingDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.Writable": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Socket.XAttrAccept": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Socket.XAttrEntryPoint": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Socket.XAttrListen": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Swap.AllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.AllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.AmbientCapabilities": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.AppArmorProfile": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BPFDelegateAttachments": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BPFDelegateCommands": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BPFDelegateMaps": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BPFDelegatePrograms": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BPFProgram": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BindLogSockets": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.BindNetworkInterface": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.BindPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.BindReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.BlockIOAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BlockIODeviceWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BlockIOReadBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.BlockIOWriteBandwidth": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.CPUAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.CPUAffinity": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.CPUPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUQuotaPeriodSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUSchedulingPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUSchedulingResetOnFork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUSetPartition": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.CPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CacheDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.CacheDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CacheDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CacheDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.Capabilities": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.CapabilityBoundingSet": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ConfigurationDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ConfigurationDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CoredumpFilter": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.CoredumpReceive": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.DefaultMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.DefaultMemoryMin": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.DefaultStartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.Delegate": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.DelegateNamespaces": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.DelegateSubgroup": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.DeviceAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.DevicePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.DisableControllers": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.DynamicUser": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.Environment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.EnvironmentFile": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ExecSearchPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ExtensionDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ExtensionImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ExtensionImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.FinalKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.Group": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IOAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IODeviceLatencyTargetSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IODeviceWeight": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IOPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IOPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IOReadBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IOReadIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IOSchedulingClass": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IOSchedulingPriority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IOWriteBandwidthMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IOWriteIOPSMax": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IPAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IPAddressAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IPAddressDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IPCNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.IPEgressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IPIngressFilterPath": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.IgnoreSIGPIPE": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ImportCredential": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.InaccessibleDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.InaccessiblePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.KeyringMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.KillMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.KillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitAS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitCORE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitCPU": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitDATA": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitFSIZE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitLOCKS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitMEMLOCK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitMSGQUEUE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitNICE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitNOFILE": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitNPROC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitRSS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitRTPRIO": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitRTTIME": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitSIGPENDING": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LimitSTACK": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LoadCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.LoadCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.LockPersonality": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LogExtraFields": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.LogFilterPatterns": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.LogLevelMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LogNamespace": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LogRateLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LogRateLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LogsDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.LogsDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LogsDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.LogsDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ManagedOOMMemoryPressure": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ManagedOOMMemoryPressureDurationSec": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ManagedOOMMemoryPressureLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ManagedOOMPreference": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ManagedOOMSwap": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.MemoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.MemoryDenyWriteExecute": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryKSM": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryLimit": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.MemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryMin": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryPressureThresholdSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryPressureWatch": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryTHP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MemoryZSwapWriteback": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.MountAPIVFS": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.MountFlags": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.MountImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.MountImages": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.NFTSet": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.NUMAMask": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.NUMAPolicy": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.NetClass": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.NetworkNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.Nice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.NoExecPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.NoNewPrivileges": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.OOMRules": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Swap.OOMScoreAdjust": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.Options": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PAMName": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PassEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.Personality": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.Priority": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PrivateBPF": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.PrivateDevices": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PrivateIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PrivateMounts": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PrivateNetwork": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PrivatePIDs": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.PrivateTmp": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.PrivateUsers": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProcSubset": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ProtectClock": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProtectControlGroups": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProtectHome": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProtectHostname": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.ProtectKernelLogs": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProtectKernelModules": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProtectKernelTunables": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProtectProc": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ProtectSystem": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.ReadOnlyDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ReadOnlyPaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ReadWriteDirectories": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.ReadWritePaths": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.RemoveIPC": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RestartKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RestrictAddressFamilies": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.RestrictFileSystems": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.RestrictNamespaces": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.RestrictNetworkInterfaces": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.RestrictRealtime": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RestrictSUIDSGID": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootEphemeral": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootHash": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootHashSignature": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootImage": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootImageOptions": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootImagePolicy": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.RootMStack": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RootVerity": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RuntimeDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.RuntimeDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.RuntimeDirectoryPreserve": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SELinuxContext": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SecureBits": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.SendSIGHUP": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SendSIGKILL": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.SetCredential": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.SetCredentialEncrypted": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.SetLoginEnvironment": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.Slice": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SmackProcessLabel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SocketBindAllow": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.SocketBindDeny": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.StandardError": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.StandardInput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.StandardInputData": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.StandardInputText": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.StandardOutput": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.StartupAllowedCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.StartupAllowedMemoryNodes": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.StartupBlockIOWeight": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.StartupCPUShares": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.StartupCPUWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StartupIOWeight": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StartupMemoryHigh": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StartupMemoryLow": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StartupMemoryMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StartupMemorySwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StartupMemoryZSwapMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StateDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.StateDirectoryAccounting": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StateDirectoryMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.StateDirectoryQuota": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SupplementaryGroups": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.SyslogFacility": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SyslogIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SyslogLevel": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SyslogLevelPrefix": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.SystemCallArchitectures": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.SystemCallErrorNumber": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.SystemCallFilter": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.SystemCallLog": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.TTYColumns": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.TTYPath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.TTYReset": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.TTYRows": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.TTYVHangup": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.TTYVTDisallocate": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.TasksAccounting": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.TasksMax": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.TemporaryFileSystem": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.TimeoutCleanSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.TimeoutSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.TimerSlackNSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.UMask": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.UnsetEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Swap.User": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.UserNamespacePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.UtmpIdentifier": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.UtmpMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Swap.WatchdogSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.What": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Swap.WorkingDirectory": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.AccuracySec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.DeferReactivation": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.FixedRandomDelay": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.OnActiveSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Timer.OnBootSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Timer.OnCalendar": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Timer.OnClockChange": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.OnStartupSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Timer.OnTimezoneChange": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.OnUnitActiveSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Timer.OnUnitInactiveSec": {
+    "repeat": "append-empty-resets",
+    "decided": "systemd"
+  },
+  "Timer.Persistent": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.RandomizedDelaySec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.RandomizedOffsetSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Timer.RemainAfterElapse": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Timer.Unit": {
+    "repeat": "first-wins",
+    "decided": "systemd"
+  },
+  "Timer.WakeSystem": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.After": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.AllowIsolate": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.AssertACPower": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertArchitecture": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertCPUFeature": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertCPUPressure": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertCapability": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertControlGroupController": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertCredential": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertDirectoryNotEmpty": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertFileIsExecutable": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertFileNotEmpty": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertFirstBoot": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertFraction": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertGroup": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertHost": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertIOPressure": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertKernelCommandLine": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertKernelModuleLoaded": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertKernelVersion": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertMachineTag": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertMemory": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertMemoryPressure": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertNeedsUpdate": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertOSRelease": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathExists": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathExistsGlob": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathIsDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathIsEncrypted": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathIsMountPoint": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathIsReadWrite": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathIsSocket": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertPathIsSymbolicLink": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertSecurity": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertUser": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertVersion": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.AssertVirtualization": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.Before": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.BindTo": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.BindsTo": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.CollectMode": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Unit.ConditionACPower": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionArchitecture": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionCPUFeature": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionCPUPressure": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionCPUs": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionCapability": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionControlGroupController": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionCredential": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionDirectoryNotEmpty": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionEnvironment": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionFileIsExecutable": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionFileNotEmpty": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionFirmware": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionFirstBoot": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionFraction": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionGroup": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionHost": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionIOPressure": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionKernelCommandLine": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionKernelModuleLoaded": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionKernelVersion": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionMachineTag": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionMemory": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionMemoryPressure": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionNeedsUpdate": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionOSRelease": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathExists": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathExistsGlob": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathIsDirectory": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathIsEncrypted": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathIsMountPoint": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathIsReadWrite": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathIsSocket": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionPathIsSymbolicLink": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionSecurity": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionUser": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionVersion": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.ConditionVirtualization": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.Conflicts": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.DefaultDependencies": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Unit.Description": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.Documentation": {
+    "repeat": "append-empty-resets",
+    "decided": "source"
+  },
+  "Unit.FailureAction": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.FailureActionExitStatus": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.IgnoreOnIsolate": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.IgnoreOnSnapshot": {
+    "repeat": "last-wins",
+    "decided": "source"
+  },
+  "Unit.JobRunningTimeoutSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.JobTimeoutAction": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.JobTimeoutRebootArgument": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.JobTimeoutSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.JoinsNamespaceOf": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.OnFailure": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.OnFailureIsolate": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.OnFailureJobMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.OnSuccess": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.OnSuccessJobMode": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.PartOf": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.PropagateReloadFrom": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.PropagateReloadTo": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.PropagatesReloadTo": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.PropagatesStopTo": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.RebootArgument": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.RefuseManualStart": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.RefuseManualStop": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.ReloadPropagatedFrom": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.Requires": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.RequiresMountsFor": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.RequiresOverridable": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.Requisite": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.RequisiteOverridable": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.SourcePath": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.StartLimitAction": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.StartLimitBurst": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.StartLimitInterval": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.StartLimitIntervalSec": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.StopPropagatedFrom": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.StopWhenUnneeded": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.SuccessAction": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.SuccessActionExitStatus": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.SurviveFinalKillSignal": {
+    "repeat": "last-wins",
+    "decided": "systemd"
+  },
+  "Unit.Upholds": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.Wants": {
+    "repeat": "append",
+    "decided": "systemd"
+  },
+  "Unit.WantsMountsFor": {
+    "repeat": "append",
+    "decided": "systemd"
+  }
+}
