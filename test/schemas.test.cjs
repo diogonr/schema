@@ -282,6 +282,24 @@ test('write: the same input in another order gives the same bytes, and annotatio
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+test('coverage: a share that rises fails, unless the property count explains it', () => {
+  const { regressions } = require('../lib/coverage.cjs');
+  const of = (properties, untyped, undescribed) => ({ config: { properties, untyped, undescribed, open: 0 } });
+  const before = of(200, 20, 40);
+  assert.deepEqual(regressions(before, of(200, 23, 43)), [
+    'config: untyped rose from 20 of 200 (10.0%) to 23 of 200 (11.5%)',
+    'config: undescribed rose from 40 of 200 (20.0%) to 43 of 200 (21.5%)',
+  ]);
+  assert.deepEqual(regressions(before, of(200, 22, 42)), [], 'within the tolerance');
+  assert.deepEqual(regressions(before, of(200, 0, 10)), [], 'a drop');
+  assert.deepEqual(regressions(before, of(250, 70, 90)), [], 'all that was added may lack both');
+  assert.deepEqual(regressions(before, of(150, 20, 40)), [], 'all that was removed may have had both');
+  assert.equal(regressions(before, of(210, 20, 80)).length, 1, 'more than the added properties');
+  assert.equal(regressions(before, of(190, 20, 60)).length, 1, 'more, though properties were removed');
+  assert.deepEqual(regressions(before, { added: of(10, 10, 10).config }), [], 'a new schema');
+  assert.deepEqual(regressions(undefined, before), [], 'a new app');
+});
+
 test('minimize: definitions of two schemas have different names', () => {
   const shared = { type: 'object', properties: { key: { type: 'string', description: 'x'.repeat(100) } } };
   const names = prefix => {
