@@ -1,6 +1,6 @@
-// Reads the `struct ctl_table` entries of the kernel's C source: every /proc/sys key with its type, range and mode.
-// This is pattern matching, not a C parser: what it cannot resolve is left out of the schema, never guessed.
-const { uncomment, closing, split } = require('../../lib/c.cjs');
+// Reads the `struct ctl_table` entries of the kernel's C source as syntax trees: every /proc/sys key with its type,
+// range and mode. What it cannot resolve is left out of the schema, never guessed.
+const { parse, matches, match, string, functions, declared } = require('../../lib/source.cjs');
 
 // Tables registered under a path built at run time, one per network device.
 const PER_DEVICE = {
@@ -38,98 +38,284 @@ const CONSTANTS = {
   USHRT_MAX: 65535,
 };
 
-// Expands the macros that stand for table entries, such as `UCOUNT_ENTRY("max_user_namespaces")`.
-function expand(source) {
-  const macros = new Map();
-  for (const [, name, params, body] of source.matchAll(
-    /^[ \t]*#[ \t]*define[ \t]+(\w+)\(([^)]*)\)((?:[^\n]*\\\n)*[^\n]*)/gm,
-  ))
-    macros.set(name, { params: split(params), body: body.replace(/\\\n/g, '\n') });
-  // A macro is an entry's when it sets .procname, itself or through another one.
-  const entries = new Set([...macros].filter(([, m]) => m.body.includes('.procname')).map(([name]) => name));
+// Attributes and annotations the kernel's headers define as macros, such as `__read_mostly`, `__init` and `__user`:
+// lower-case names that stand for nothing, for an `__attribute__`, for a section, or for another of them. The grammar
+// does not know them, and reads a declaration that has one as an error.
+function attributes(definitions) {
+  const found = new Set();
   for (let grown = true; grown; ) {
     grown = false;
-    for (const [name, { body }] of macros) {
-      if (entries.has(name) || ![...entries].some(other => new RegExp(`\\b${other}\\s*\\(`).test(body))) continue;
-      entries.add(name);
+    for (const [name, bodies] of definitions) {
+      if (found.has(name) || !/^__[a-z][a-z0-9_]*$/.test(name)) continue;
+      if (!bodies.some(body => !body || /^(__attribute__|__section)\s*\(/.test(body) || found.has(body))) continue;
+      found.add(name);
       grown = true;
     }
   }
-  let out = source.replace(/^[ \t]*#(?:[^\n]*\\\n)*[^\n]*/gm, '');
-  for (let pass = 0; pass < 4 && entries.size; pass++) {
-    const call = new RegExp(`\\b(${[...entries].join('|')})\\s*\\(`, 'g');
-    let next = '',
-      last = 0;
-    for (let match = call.exec(out); match; match = call.exec(out)) {
-      const open = match.index + match[0].length - 1;
-      const end = closing(out, open);
-      if (end < 0) break;
-      const { params, body } = macros.get(match[1]);
-      const args = split(out.slice(open + 1, end));
-      const substituted = params.length
-        ? body.replace(new RegExp(`(?<![.\\w])(?:${params.join('|')})\\b`, 'g'), p => args[params.indexOf(p)] ?? p)
-        : body;
-      next += out.slice(last, match.index) + substituted.replace(/\s*##\s*/g, '');
-      last = call.lastIndex = end + 1;
-    }
-    if (!last) break;
-    out = next + out.slice(last);
-  }
-  return out;
+  return found;
+}
+// The preprocessor's work on them, which the grammar does not do: each is blanked before a file is parsed, with as many
+// spaces so that positions hold.
+const blanking = names => {
+  const pattern = new RegExp(`\\b(?:${[...names].join('|')})\\b`, 'g');
+  return text => text.replace(pattern, name => ' '.repeat(name.length));
+};
+
+// The parts of an initializer or an argument list, comments left out.
+const parts = node => node.namedChildren.filter(child => child.type !== 'comment');
+
+// Each `#define` without parameters, and whether its body is on one line.
+const DEFINE = '(preproc_def name: (identifier) @name value: (preproc_arg)? @body)';
+const defines = root =>
+  matches(root, DEFINE).map(({ name, body }) => ({
+    name: name.text,
+    value: body?.text.trim() ?? '',
+    line: !body?.text.includes('\\'),
+  }));
+
+// A C expression read on its own, as the initializer of a declaration. Results are kept, as the same text recurs.
+const VALUE = '(translation_unit . (declaration declarator: (init_declarator value: (_) @value)) .)';
+const expressions = new Map();
+async function expression(text) {
+  if (text === undefined) return;
+  if (!expressions.has(text)) expressions.set(text, match(await parse('c', `int _ = ${text};`), VALUE)?.value);
+  return expressions.get(text);
 }
 
-// The entries of a file, each with the name of the table that declares it and its fields.
-function entries(source) {
-  const tables = [
-    ...source.matchAll(
-      /\bstruct\s+ctl_table\s+(\w+)\s*\[[^\]]*\]\s*(?:\w+\s+)?=\s*\{|\}\s*(\w+)\s+(?:__\w+\s+)?=\s*\{/g,
-    ),
-  ].map(match => ({ name: match[1] || match[2], start: match.index }));
-  const found = [];
-  for (const match of source.matchAll(/\.procname\s*=/g)) {
-    let open = match.index,
-      depth = 0;
-    for (; open >= 0; open--) {
-      if (source[open] === '}') depth++;
-      else if (source[open] === '{' && !depth--) break;
-    }
-    const end = open < 0 ? -1 : closing(source, open);
-    if (end < 0) continue;
-    const fields = {};
-    for (const part of split(source.slice(open + 1, end))) {
-      const field = part.match(/^\.(\w+)\s*=\s*([\s\S]*)$/);
-      if (field) fields[field[1]] = field[2].trim();
-    }
-    const name = fields.procname?.match(/^"([^"]+)"$/)?.[1];
-    const table = tables.findLast(table => table.start < open)?.name;
-    if (name && table) found.push({ name, table, fields });
+// The integer types whose arrays a sysctl reads as a vector of numbers.
+const VECTOR_TYPE = /(^|\s)(int|long|u8|u16|u32|unsigned)$/;
+// `int name[N]`, as a variable, a field or a parameter: the names of the arrays of integers that are not of one.
+function arrays(root, into) {
+  for (const { array } of matches(root, '(array_declarator) @array')) {
+    const name = array.childForFieldName('declarator');
+    if (!/^(identifier|field_identifier)$/.test(name?.type ?? '')) continue;
+    if (array.childForFieldName('size')?.text === '1') continue;
+    let holder = array.parent;
+    while (holder?.type === 'init_declarator' || holder?.type === 'array_declarator') holder = holder.parent;
+    const type = /declaration$/.test(holder?.type ?? '') && holder.childForFieldName('type');
+    if (type && VECTOR_TYPE.test(type.text.replace(/\s+/g, ' '))) into.add(name.text);
+  }
+}
+
+// `int name = value;` and its relatives: the value a variable starts with.
+const INTEGER_TYPE = /(^|\s)(int|long|u8|u16|u32|uint)$/;
+function initialized(root) {
+  const found = new Map();
+  for (const { type, declarator, value } of matches(
+    root,
+    '(declaration type: (_) @type declarator: (init_declarator declarator: (_) @declarator value: (_) @value))',
+  )) {
+    const name = declared(declarator);
+    if (value.type === 'initializer_list' || !INTEGER_TYPE.test(type.text.replace(/\s+/g, ' '))) continue;
+    if (name && !found.has(name)) found.set(name, value);
   }
   return found;
 }
 
+// A macro with parameters: `#define UCOUNT_ENTRY(name) { .procname = name, … }`.
+const MACRO =
+  '(preproc_function_def name: (identifier) @name parameters: (preproc_params) @parameters value: (preproc_arg) @body)';
+// The grammar cannot read `##`, the operator that pastes two tokens: in the copy of a body that is parsed to find the
+// parameters it stands as a `+` of the same length.
+const PASTE = /##/g;
+const unpasted = body => body.replace(PASTE, '+ ');
+
+// A text as a list of entries, so that the rows of a table, a designated row and a macro's body all parse alike.
+const LIST = 'int _[] = {\n';
+const list = async text => match(await parse('c', `${LIST}${text}\n};`), '(initializer_list) @list')?.list;
+
+// Whether an initializer list is an entry: it sets `.procname`.
+const PROCNAME = '(initializer_pair designator: (field_designator (field_identifier) @field (#eq? @field "procname")))';
+const designated = pair => {
+  const designator = pair.type === 'initializer_pair' && pair.childForFieldName('designator');
+  return designator?.type === 'field_designator' ? designator.namedChild(0).text : undefined;
+};
+const isEntry = node => node.type === 'initializer_list' && parts(node).some(part => designated(part) === 'procname');
+
+// The macros of a file that stand for table entries, such as `UCOUNT_ENTRY("max_user_namespaces")`, as name to
+// { parameters, body }: those that set `.procname`, themselves or through another one.
+async function entryMacros(root) {
+  const macros = new Map();
+  for (const { name, parameters, body } of matches(root, MACRO)) {
+    const text = body.text.replace(/\\\r?\n/g, '\n');
+    const tree = (await list(unpasted(text)))?.tree.rootNode;
+    if (!tree) continue;
+    macros.set(name.text, {
+      parameters: parts(parameters).map(parameter => parameter.text),
+      body: text,
+      tree,
+      calls: new Set(matches(tree, '(call_expression function: (identifier) @call)').map(found => found.call.text)),
+      sets: Boolean(match(tree, PROCNAME)),
+    });
+  }
+  const entries = new Map([...macros].filter(([, macro]) => macro.sets));
+  for (let grown = true; grown; ) {
+    grown = false;
+    for (const [name, macro] of macros) {
+      if (entries.has(name) || ![...macro.calls].some(call => entries.has(call))) continue;
+      entries.set(name, macro);
+      grown = true;
+    }
+  }
+  return entries;
+}
+
+// The text a call of an entry macro stands for: its body with the arguments in place of the parameters, tokens joined
+// where it pastes them, and the macros it calls expanded in turn.
+async function expand(call, macros, depth = 0) {
+  const macro = macros.get(call.childForFieldName('function').text);
+  const args = parts(call.childForFieldName('arguments')).map(argument => argument.text);
+  let text = '',
+    at = 0;
+  for (const { name } of matches(macro.tree, '(identifier) @name')) {
+    const index = macro.parameters.indexOf(name.text);
+    if (index < 0 || args[index] === undefined || name.startIndex < LIST.length) continue;
+    const start = name.startIndex - LIST.length;
+    text += macro.body.slice(at, start) + args[index];
+    at = start + name.text.length;
+  }
+  text = (text + macro.body.slice(at)).replace(/\s*##\s*/g, '');
+  return depth < 4 ? expandAll(text, macros, depth + 1) : text;
+}
+
+// A text with each call of an entry macro in it expanded.
+async function expandAll(text, macros, depth) {
+  const tree = await list(text);
+  let out = '',
+    at = 0;
+  for (const call of outermost(tree, macros)) {
+    const start = call.startIndex - LIST.length;
+    out += text.slice(at, start) + (await expand(call, macros, depth));
+    at = start + call.text.length;
+  }
+  return out + text.slice(at);
+}
+
+// The calls of entry macros under `node` that no other one holds.
+function outermost(node, macros) {
+  if (!node) return [];
+  if (node.type === 'call_expression' && macros.has(node.childForFieldName('function')?.text)) return [node];
+  return node.namedChildren.flatMap(child => outermost(child, macros));
+}
+
+// The entries under `node`, those its entry macros stand for included, each as its fields: name to value.
+async function entriesUnder(node, macros) {
+  if (isEntry(node)) {
+    const fields = {};
+    for (const part of parts(node)) if (designated(part)) fields[designated(part)] = part.childForFieldName('value');
+    return [fields];
+  }
+  if (node.type === 'call_expression' && macros.has(node.childForFieldName('function')?.text)) {
+    return entriesUnder(await list(await expand(node, macros)), macros);
+  }
+  const found = [];
+  for (const child of node.namedChildren) found.push(...(await entriesUnder(child, macros)));
+  return found;
+}
+
+// `struct ctl_table name[] = { … }`, or a struct that holds one: `struct … { … } name = { … }`.
+const TABLE = `(declaration
+  type: (_) @type
+  declarator: (init_declarator declarator: (_) @declarator value: (initializer_list) @value)) @declaration`;
+
+// The tables of a file and their entries, each as { name, table, fields }.
+async function entries(root, macros) {
+  const found = [];
+  for (const { type, declarator, value } of matches(root, TABLE)) {
+    const table = type.type === 'struct_specifier' && type.childForFieldName('name')?.text === 'ctl_table';
+    const holder = type.type === 'struct_specifier' && type.childForFieldName('body');
+    if (!(table && declarator.type === 'array_declarator') && !holder) continue;
+    const name = declared(declarator);
+    for (const fields of await entriesUnder(value, macros)) {
+      const procname = fields.procname?.type === 'string_literal' && string(fields.procname);
+      if (procname && !procname.includes('"')) found.push({ name: procname, table: name, fields });
+    }
+  }
+  return found;
+}
+
+// The calls that register a table under a path.
+const REGISTER = /^(?:__)?register_(?:net_)?sysctl(?:_table|_sz|_init)?$/;
+const CALL = '(call_expression function: (identifier) @function arguments: (argument_list) @arguments)';
+
+// The variable an argument names: `table`, `&table`, `table[0]`, `&table->field`.
+function named(node) {
+  if (node?.type === 'pointer_expression' && node.childForFieldName('operator').text === '&') {
+    node = node.childForFieldName('argument');
+  }
+  while (node && /^(subscript_expression|field_expression)$/.test(node.type)) node = node.childForFieldName('argument');
+  return node?.type === 'identifier' ? node.text : undefined;
+}
+
+const ASSIGNMENT = `
+  (assignment_expression left: (_) @left operator: "=" right: (_) @right)
+  (init_declarator declarator: (_) @declarator value: (_) @value)`;
+
+// What a variable is set to in the file: `variable = template;`, `= kmemdup(template, …)`, `= &template[0]`, or
+// `memcpy(variable, template, …)`. The first assignment counts, then the first copy.
+function origins(root) {
+  const assigned = new Map(),
+    copied = new Map();
+  const source = value => {
+    if (value?.type === 'call_expression') {
+      if (!/^kmemdup\w*$/.test(value.childForFieldName('function').text)) return;
+      value = parts(value.childForFieldName('arguments'))[0];
+    }
+    if (value?.type === 'pointer_expression' && value.childForFieldName('operator').text === '&') {
+      value = value.childForFieldName('argument');
+    }
+    if (value?.type === 'subscript_expression') value = value.childForFieldName('argument');
+    return value?.type === 'identifier' ? value.text : undefined;
+  };
+  // In source order, assignments and declarations alike.
+  for (const { left, right, declarator, value } of matches(root, ASSIGNMENT)) {
+    let target = declarator ? declared(declarator) : left;
+    if (target?.type === 'pointer_expression') target = target.childForFieldName('argument');
+    if (target?.type === 'field_expression') target = target.childForFieldName('field');
+    const name = declarator ? target : target?.type.endsWith('identifier') && target.text;
+    const from = name && source(right ?? value);
+    if (from && !assigned.has(name)) assigned.set(name, from);
+  }
+  for (const { function: called, arguments: list } of matches(root, CALL)) {
+    const [target, from] = parts(list);
+    if (called.text !== 'memcpy' || target?.type !== 'identifier' || copied.has(target.text)) continue;
+    const name = named(from);
+    if (name) copied.set(target.text, name);
+  }
+  return variable => assigned.get(variable) ?? copied.get(variable);
+}
+
 // The directories each table of a file is registered under.
-function paths(source, tables, defines) {
+async function paths(root, tables, define) {
   const registered = new Map();
   const all = new Set();
+  const origin = origins(root);
   const alias = variable => {
     const seen = new Set();
     while (variable && !tables.has(variable) && !seen.has(variable)) {
       seen.add(variable);
-      const from = source.match(new RegExp(`\\b${variable}\\s*=\\s*(?:kmemdup\\w*\\(\\s*)?&?(\\w+)\\s*[,;[]`));
-      const copy = source.match(new RegExp(`\\bmemcpy\\(\\s*${variable}\\s*,\\s*&?(\\w+)`));
-      variable = from?.[1] || copy?.[1];
+      variable = origin(variable);
     }
     return tables.has(variable) ? variable : undefined;
   };
-  for (const match of source.matchAll(/\b(?:__)?register_(?:net_)?sysctl(?:_table|_sz|_init)?\s*\(/g)) {
-    const open = match.index + match[0].length - 1;
-    const args = split(source.slice(open + 1, closing(source, open)));
-    const at = args.findIndex(arg => /^"[^"]*"$/.test(arg) || /^"/.test(defines(arg) || ''));
-    if (at < 0) continue;
-    const path = (args[at].startsWith('"') ? args[at] : defines(args[at])).slice(1, -1);
-    if (path.includes('%')) continue;
+  // A path is a string, or a macro that stands for one.
+  const pathOf = async argument => {
+    if (argument.type === 'string_literal') return string(argument);
+    const value = argument.type === 'identifier' && (await expression(define(argument.text)));
+    return value?.type === 'string_literal' ? string(value) : undefined;
+  };
+  for (const { function: called, arguments: list } of matches(root, CALL)) {
+    if (!REGISTER.test(called.text)) continue;
+    const args = parts(list);
+    let at = -1,
+      path;
+    for (let i = 0; i < args.length && at < 0; i++) {
+      path = await pathOf(args[i]);
+      if (path !== undefined) at = i;
+    }
+    if (at < 0 || path.includes('%')) continue;
     all.add(path);
-    const table = alias(args[at + 1]?.match(/^&?(\w+)/)?.[1]);
+    const table = alias(named(args[at + 1]));
     if (table) registered.set(table, [...new Set([...(registered.get(table) || []), path])]);
   }
   // A file with one path registers its other tables there, through a variable this does not follow.
@@ -144,7 +330,22 @@ function paths(source, tables, defines) {
 // The last two parse one number with their own code: debug flags and RDMA counters.
 const INTEGER = /^(?:proc_do(?:u8|uint|ulong|int)vec\w*|proc_do_rointvec|proc_dodebug|svcrdma_counter_handler)$/;
 const TEXT = /^proc_do(?:string|_uts_string|_large_bitmap|_uuid)$/;
-const DELEGATE = /\b((?:\w+_)?(?:proc|sysctl)_\w+|\w+_handler|\w+_sysctl\w*)\s*\(/g;
+// The names of the functions a handler may hand its work to.
+const DELEGATE = /^(?:(?:\w+_)?(?:proc|sysctl)_\w+|\w+_handler|\w+_sysctl\w*)$/;
+
+// A copy of the entry a handler is given: `struct ctl_table copy;` or `copy = *table;`. One with an initializer list is
+// a table built there.
+const COPY = `
+  (declaration type: (struct_specifier name: (type_identifier) @type (#eq? @type "ctl_table"))
+    declarator: (identifier) @copy)
+  (declaration type: (struct_specifier name: (type_identifier) @type (#eq? @type "ctl_table"))
+    declarator: (init_declarator declarator: (identifier) @copy value: (_) @value))
+  (assignment_expression left: (identifier) @copy
+    right: (pointer_expression operator: "*" argument: (identifier) @entry (#match? @entry "^(table|ctl)$")))`;
+// A field the code sets: `.extra1 = …` in an initializer, or `copy.extra1 = …`.
+const SETS = `
+  (initializer_pair designator: (field_designator (field_identifier) @field) value: (_) @value)
+  (assignment_expression left: (field_expression operator: "." field: (field_identifier) @field) operator: "=" right: (_) @value)`;
 
 // What a handler reads and writes: { type, handler: the generic one it ends in, extra: the range it sets itself }.
 function classify(name, body, seen = new Set()) {
@@ -155,18 +356,22 @@ function classify(name, body, seen = new Set()) {
   if (INTEGER.test(name)) return { type: 'integer', handler: name };
   const code = body(name);
   if (!code) return;
-  if (/\bproc_dostring\s*\(/.test(code)) return { type: 'string', handler: 'proc_dostring' };
-  for (const [, called] of code.matchAll(DELEGATE)) {
+  const calls = matches(code, '(call_expression function: (identifier) @call)').map(found => found.call.text);
+  if (calls.includes('proc_dostring')) return { type: 'string', handler: 'proc_dostring' };
+  for (const called of calls.filter(call => DELEGATE.test(call))) {
     const found = classify(called, body, seen);
     if (!found) continue;
     // A table built here has its own limits; a copy of the entry keeps those it does not replace.
-    const built = /\bstruct\s+ctl_table\s+\w+\s*=\s*\{/.test(code);
-    const copied = /\bstruct\s+ctl_table\s+\w+\s*[;,=]|\b\w+\s*=\s*\*\s*(?:table|ctl)\b/.test(code);
-    if (built || copied) {
+    const copies = matches(code, COPY);
+    const built = copies.some(copy => copy.value?.type === 'initializer_list');
+    if (copies.length) {
+      const set = matches(code, SETS);
       const own = field => {
-        const value = code.match(new RegExp(`\\.${field}\\s*=\\s*([^,;\\n}]+)`))?.[1];
+        const value = set.find(found => found.field.text === field)?.value;
         // `copy.extra1 = copy.extra2` narrows the limits while running.
-        return /\.extra[12]\b/.test(value || '') ? undefined : value;
+        const narrows =
+          value && matches(value, '(field_identifier) @field').some(found => /^extra[12]$/.test(found.field.text));
+        return narrows ? undefined : value;
       };
       return { ...found, extra: found.extra || { extra1: own('extra1'), extra2: own('extra2'), built } };
     }
@@ -174,34 +379,73 @@ function classify(name, body, seen = new Set()) {
   }
 }
 
-// The number a C expression stands for, or undefined. Only digits and operators are ever evaluated.
-function evaluate(expression, lookup, depth = 0) {
-  if (!expression || depth > 5) return;
-  const value = expression.trim().replace(/^\(\s*(?:void|unsigned\s+\w+|int|long)\s*\*?\s*\)\s*/, '');
-  const fixed = value.match(/^&\s*sysctl_(?:long_)?vals\[(\d+)\]$/);
-  if (fixed) return Object.values(CONSTANTS)[Number(fixed[1])];
-  let unknown = false;
-  const numbers = value
-    .replace(/^&\s*/, '')
-    .replace(/\b(0x[\da-f]+|\d+)[ul]*\b/gi, (_, n) => String(Number(n)))
-    .replace(/\b[A-Za-z_]\w*\b/g, word => {
-      const known = Object.hasOwn(CONSTANTS, word) ? CONSTANTS[word] : evaluate(lookup(word), lookup, depth + 1);
-      if (known === undefined) unknown = true;
-      return `(${known})`;
-    });
-  if (unknown || !/^[\d\s()+\-*/<>]+$/.test(numbers)) return;
-  try {
-    const result = Math.trunc(new Function(`return (${numbers});`)());
-    return Number.isSafeInteger(result) ? result : undefined;
-  } catch {}
+// `(void *)`, `(unsigned long)`, `(int)`, `(long)`: casts that leave a number as it is.
+const PLAIN_CAST = /^(?:void|unsigned\s+\w+|int|long)\s*\*?$/;
+
+// The number a C expression stands for, or undefined. `scope` gives the expression a name stands for (`value`), and an
+// element of an array (`element`).
+async function evaluate(node, scope, depth = 0) {
+  if (!node || depth > 5) return;
+  const value = await calculate(node, scope, depth);
+  const result = value === undefined ? undefined : Math.trunc(Number(value));
+  return Number.isSafeInteger(result) ? result : undefined;
 }
 
-const C_TYPE = /^(?:int|long|short|char|unsigned|u?\d+|u(?:8|16|32|64))$/;
+async function calculate(node, scope, depth) {
+  const inner = child => calculate(child, scope, depth);
+  switch (node.type) {
+    case 'number_literal': {
+      const literal = node.text.match(/^([-+]?)(0x[\da-f]+|\d+)[ul]*$/i);
+      if (!literal) return;
+      const magnitude = /^0\d/.test(literal[2]) ? Number.parseInt(literal[2], 8) : Number(literal[2]);
+      return literal[1] === '-' ? -magnitude : magnitude;
+    }
+    case 'identifier':
+      if (Object.hasOwn(CONSTANTS, node.text)) return CONSTANTS[node.text];
+      return evaluate(await scope.value(node.text), scope, depth + 1);
+    case 'parenthesized_expression':
+      return node.namedChildren.length === 1 ? inner(node.namedChild(0)) : undefined;
+    case 'cast_expression':
+      return PLAIN_CAST.test(node.childForFieldName('type').text) ? inner(node.childForFieldName('value')) : undefined;
+    // `&limit`: the limit.
+    case 'pointer_expression':
+      return node.childForFieldName('operator').text === '&' ? inner(node.childForFieldName('argument')) : undefined;
+    // `sysctl_vals[2]`: an element of an array of constants.
+    case 'subscript_expression': {
+      const index = node.childForFieldName('index');
+      if (!/^\d+$/.test(index?.text ?? '')) return;
+      const element = scope.element(node.childForFieldName('argument').text, Number(index.text));
+      return element ? evaluate(element, scope, depth + 1) : undefined;
+    }
+    case 'unary_expression': {
+      const value = await inner(node.childForFieldName('argument'));
+      const operator = node.childForFieldName('operator').text;
+      if (value === undefined || !/^[-+]$/.test(operator)) return;
+      return operator === '-' ? -value : value;
+    }
+    case 'binary_expression': {
+      const a = await inner(node.childForFieldName('left'));
+      const b = await inner(node.childForFieldName('right'));
+      if (a === undefined || b === undefined) return;
+      const operations = {
+        '+': () => a + b,
+        '-': () => a - b,
+        '*': () => a * b,
+        '/': () => (b ? Math.trunc(a / b) : undefined),
+        '<<': () => a * 2 ** b,
+        '>>': () => Math.floor(a / 2 ** b),
+        '<': () => Number(a < b),
+        '>': () => Number(a > b),
+      };
+      return operations[node.childForFieldName('operator').text]?.();
+    }
+  }
+}
 
-const literalMode = mode => (/^0[0-7]{3}$/.test(mode || '') ? Number.parseInt(mode, 8) : undefined);
+const literalMode = mode => (/^0[0-7]{3}$/.test(mode?.text || '') ? Number.parseInt(mode.text, 8) : undefined);
 
 // The limits of an integer entry.
-function range({ handler, extra }, fields, lookup) {
+async function range({ handler, extra }, fields, scope) {
   // Jiffies and millisecond handlers compare in another unit than the one written.
   if (/jiffies/.test(handler)) return {};
   const out = {};
@@ -209,8 +453,8 @@ function range({ handler, extra }, fields, lookup) {
   else if (/uintvec|ulongvec/.test(handler)) out.minimum = 0;
   if (extra || /_minmax/.test(handler)) {
     const limit = field => (extra?.built ? extra[field] : (extra?.[field] ?? fields[field]));
-    const minimum = evaluate(limit('extra1'), lookup);
-    const maximum = evaluate(limit('extra2'), lookup);
+    const minimum = await evaluate(limit('extra1'), scope);
+    const maximum = await evaluate(limit('extra2'), scope);
     if (minimum !== undefined) out.minimum = minimum;
     if (maximum !== undefined) out.maximum = maximum;
   }
@@ -218,75 +462,103 @@ function range({ handler, extra }, fields, lookup) {
   return out;
 }
 
+// The size `.maxlen` gives: { count } for `N * sizeof(…)`, { name } for `sizeof(name)` or `sizeof(x->name)`.
+function size(maxlen) {
+  if (maxlen?.type === 'binary_expression' && maxlen.childForFieldName('operator').text === '*') {
+    const count = maxlen.childForFieldName('left');
+    if (count.type === 'number_literal' && maxlen.childForFieldName('right').type === 'sizeof_expression')
+      return { count: Number(count.text) };
+    return;
+  }
+  if (maxlen?.type !== 'sizeof_expression') return;
+  let inside = maxlen.childForFieldName('value') ?? maxlen.childForFieldName('type');
+  if (inside?.type === 'parenthesized_expression') inside = inside.namedChild(0);
+  if (inside?.type === 'field_expression') return { name: inside.childForFieldName('field').text };
+  if (inside?.type === 'identifier') return { name: inside.text };
+  // `sizeof(name)` of a name the grammar cannot tell from a type.
+  if (inside?.type === 'type_descriptor' && inside.namedChildren.length === 1) return { name: inside.text };
+}
+
+// `name[] = { … }`: the values of an array.
+const ARRAY = `(declaration declarator: (init_declarator
+  declarator: (array_declarator declarator: (identifier) @name) value: (initializer_list) @values))`;
+
 // `files` maps a path in the kernel tree to its source. Returns a Map of key, `*` standing for a device, to
 // { type, minimum, maximum, readOnly, file }.
-function read(files) {
+async function read(files) {
   const sources = Object.entries(files)
     .filter(([file]) => !/(^|\/)(tests?\/|test[_-])|_test\.c$/.test(file))
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([file, source]) => [file, uncomment(source)]);
-  const globalDefines = new Map();
-  // The arrays each file declares, those of the headers under ''.
-  const arrays = new Map([['', new Set()]]);
-  for (const [file, source] of sources) {
-    for (const [, name, value] of source.matchAll(/^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+([^\n\\]+)$/gm))
-      if (file.startsWith('include/') && !globalDefines.has(name)) globalDefines.set(name, value.trim());
-    const scope = file.startsWith('include/') ? '' : file;
-    if (!arrays.has(scope)) arrays.set(scope, new Set());
-    for (const [, name] of source.matchAll(
-      /\b(?:int|long|u8|u16|u32|unsigned)\s+(?:__\w+\s+)?(\w+)\s*\[\s*(?!1\s*\])[^\]]*\]/g,
-    ))
-      if (!C_TYPE.test(name)) arrays.get(scope).add(name);
-  }
-  const functions = new Map();
-  const define = /^[A-Za-z_][\w \t*]*?[ \t*\n](\w+)\s*\([^;{}()]*(?:\([^()]*\)[^;{}()]*)*\)\s*\{/gm;
-  for (const [file, source] of sources) {
-    if (file.startsWith('include/')) continue;
-    for (const match of source.matchAll(define)) {
-      const open = match.index + match[0].length - 1;
-      const found = { file, code: () => source.slice(open, closing(source, open) + 1) };
-      functions.set(match[1], [...(functions.get(match[1]) || []), found]);
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  const headers = sources.filter(([file]) => file.startsWith('include/')),
+    others = sources.filter(([file]) => !file.startsWith('include/'));
+  // The macros of the headers that stand for a number or a string, and those that are attributes.
+  const globalDefines = new Map(),
+    definitions = new Map();
+  // The arrays of integers each file declares, those of the headers under ''.
+  const vectors = new Map([['', new Set()]]);
+  for (const [, source] of headers) {
+    const root = await parse('c', source);
+    for (const { name, value, line } of defines(root)) {
+      definitions.set(name, [...(definitions.get(name) || []), value]);
+      if (line && value && !globalDefines.has(name)) globalDefines.set(name, value);
     }
+    arrays(root, vectors.get(''));
+    root.tree.delete();
+  }
+  const prepare = blanking(attributes(definitions));
+
+  const bodies = new Map(),
+    initializers = new Map(),
+    tables = [];
+  for (const [file, source] of others) {
+    const root = await parse('c', prepare(source));
+    vectors.set(file, new Set());
+    arrays(root, vectors.get(file));
+    for (const { name, body } of functions(root)) {
+      if (name) bodies.set(name, [...(bodies.get(name) || []), { file, body }]);
+    }
+    for (const { name, values } of matches(root, ARRAY))
+      if (!initializers.has(name.text)) initializers.set(name.text, values);
+    if (source.includes('ctl_table')) tables.push([file, root]);
   }
 
   const keys = new Map();
-  for (const [file, source] of sources) {
-    if (!source.includes('ctl_table') || file.startsWith('include/')) continue;
+  for (const [file, root] of tables) {
     const local = new Map(
-      [...source.matchAll(/^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+([^\n\\]+)$/gm)].map(m => [m[1], m[2].trim()]),
+      defines(root)
+        .filter(({ line, value }) => line && value)
+        .map(({ name, value }) => [name, value]),
     );
-    const defines = name => local.get(name) || globalDefines.get(name);
-    const lookup = name =>
-      defines(name) ||
-      source.match(
-        new RegExp(
-          `\\b(?:int|long|u8|u16|u32|uint)\\s+(?:__\\w+\\s+)?${name}(?:\\s+__\\w+)?\\s*=\\s*([^;{]+?)\\s*[;,]`,
-        ),
-      )?.[1];
-    const body = name => {
-      const found = functions.get(name);
-      return (found?.find(f => f.file === file) || found?.[0])?.code();
+    const define = name => local.get(name) || globalDefines.get(name);
+    const variables = initialized(root);
+    const scope = {
+      value: async name => (define(name) ? expression(define(name)) : variables.get(name)),
+      element: (name, index) => initializers.has(name) && parts(initializers.get(name))[index],
     };
-    const expanded = expand(source);
-    const declared = entries(expanded);
-    const registered = paths(expanded, new Set(declared.map(entry => entry.table)), defines);
-    for (const { name, table, fields } of declared) {
+    const body = name => {
+      const found = bodies.get(name);
+      return (found?.find(f => f.file === file) || found?.[0])?.body;
+    };
+    const listed = await entries(root, await entryMacros(root));
+    const registered = await paths(root, new Set(listed.map(entry => entry.table)), define);
+    for (const { name, table, fields } of listed) {
       for (const directory of registered.get(table) || []) {
-        const handler = fields.proc_handler?.replace(/^&\s*/, '');
+        const pointer = fields.proc_handler?.type === 'pointer_expression';
+        const handler = (pointer ? fields.proc_handler.childForFieldName('argument') : fields.proc_handler)?.text;
         const kind = classify(handler, body) || {};
         let { type } = kind;
-        const sized = fields.maxlen?.match(/^(\d+)\s*\*\s*sizeof|^sizeof\s*\(\s*(?:[\w.]+(?:->|\.))?(\w+)\s*\)$/);
+        const sized = size(fields.maxlen);
         const vector =
           type !== 'string' &&
           sized &&
-          (Number(sized[1]) > 1 || arrays.get('').has(sized[2]) || arrays.get(file).has(sized[2]));
+          (sized.count > 1 || vectors.get('').has(sized.name) || vectors.get(file).has(sized.name));
         if (vector) type = 'string';
         const key = `${directory}/${name}`.replaceAll('/', '.');
         const mode = literalMode(fields.mode);
         const schema = {
           ...(type && { type: type === 'boolean' ? 'integer' : type }),
           ...(type === 'boolean' && { minimum: 0, maximum: 1 }),
-          ...(type === 'integer' && range(kind, fields, lookup)),
+          ...(type === 'integer' && (await range(kind, fields, scope))),
           ...(mode !== undefined && !(mode & 0o222) && { readOnly: true }),
         };
         const known = keys.get(key);
@@ -301,4 +573,6 @@ function read(files) {
   return keys;
 }
 
-module.exports = { read, evaluate, uncomment, closing, split };
+// The old text helpers, which generate/systemd/parsers.cjs still takes from here until it is ported.
+const { evaluate: evaluateText, uncomment, closing, split } = require('../../lib/c.cjs');
+module.exports = { read, evaluate: evaluateText, uncomment, closing, split };

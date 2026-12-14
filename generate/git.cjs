@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { DIALECT, download, github, release, record, emit } = require('../lib/schema.cjs');
+const { parse, matches, match, string } = require('../lib/source.cjs');
 const { read: readSource, schemaOf } = require('./git/source.cjs');
 
 const REPOSITORY = 'git/git';
@@ -204,38 +205,73 @@ function typed(key, source, documented) {
 }
 
 // `bool`, `usize` and so on as JSON types. git writes every value as text, so a number held in a string may be either.
-function deltaType(type, attribute, field) {
-  const bare = type.replace(/^Option<(.+)>$/, '$1');
+// `settings` are those of the field's `#[arg(…)]`.
+function deltaType(type, settings, field) {
+  const bare =
+    type.type === 'generic_type' && type.childForFieldName('type').text === 'Option'
+      ? type.childForFieldName('type_arguments').namedChild(0).text
+      : type.text;
   if (bare === 'bool') return 'boolean';
   if (bare === 'usize') return 'integer';
   if (bare === 'f64') return 'number';
   // `side-by-side` takes a switch, `hunk` or a width.
   if (bare === 'SideBySide') return ['boolean', 'integer', 'string'];
-  if (bare !== 'String') throw new Error(`Unknown type of Delta's ${field}: ${type}`);
-  const preset = attribute.match(/default_value = "(\d+(\.\d+)?)"/);
-  if (preset) return [preset[2] ? 'number' : 'integer', 'string'];
-  return /value_name = "N"/.test(attribute) ? ['integer', 'string'] : 'string';
+  if (bare !== 'String') throw new Error(`Unknown type of Delta's ${field}: ${type.text}`);
+  const preset = settings.get('default_value')?.match(/^\d+(\.\d+)?$/);
+  if (preset) return [preset[1] ? 'number' : 'integer', 'string'];
+  return settings.get('value_name') === 'N' ? ['integer', 'string'] : 'string';
+}
+
+// `set_options!([a, b, …], …)`: the fields it sets from git config.
+const SET_OPTIONS = `(macro_invocation macro: (identifier) @macro (#eq? @macro "set_options")
+  (token_tree . (token_tree) @fields))`;
+// `pub struct Opt { … }`: the fields of the command line.
+const OPT = '(struct_item name: (type_identifier) @name (#eq? @name "Opt") body: (field_declaration_list) @fields)';
+
+// The `name = "value"` settings of attributes such as `#[arg(long = "tabs", value_name = "N")]`; the first of a name.
+function attributeSettings(attributes) {
+  const settings = new Map();
+  for (const attribute of attributes) {
+    for (const { arguments: list } of matches(attribute, '(attribute arguments: (token_tree) @arguments)')) {
+      for (const token of list.namedChildren) {
+        const value = token.nextSibling?.text === '=' && token.nextSibling.nextSibling;
+        if (token.type === 'identifier' && value?.type === 'string_literal' && !settings.has(token.text))
+          settings.set(token.text, string(value));
+      }
+    }
+  }
+  return settings;
 }
 
 // The options Delta reads from git config, as { name: schema }: the fields `set_options!` lists in options/set.rs, and
 // the builtin features that have a flag, each named and typed by its declaration in cli.rs.
-function deltaOptions(cli, set) {
-  const listed = [...set.matchAll(/set_options!\(\s*\[([^\]]*)\]/g)].flatMap(
-    match => match[1].replace(/\/\/.*$/gm, '').match(/\w+/g) || [],
+async function deltaOptions(cli, set) {
+  const listed = matches(await parse('rust', set), SET_OPTIONS).flatMap(({ fields }) =>
+    fields.namedChildren.filter(token => token.type === 'identifier').map(token => token.text),
   );
   const read = new Set([...listed, 'features', 'diff_highlight', 'diff_so_fancy']);
-  const body = cli.match(/^pub struct Opt \{\n([\s\S]*?)^\}/m)?.[1] || '';
   const options = {};
-  // Each piece is the attributes and documentation of one field, then its name and type.
-  const pieces = body.split(/^ {4}pub (\w+): ([^\n]+),\n/m);
-  for (let i = 1; i < pieces.length; i += 3) {
-    const [attribute, field, type] = [pieces[i - 1], pieces[i], pieces[i + 1]];
-    if (!read.delete(field)) continue;
-    const name = attribute.match(/\blong = "([^"]+)"/)?.[1];
-    if (!name) throw new Error(`No name of Delta's ${field}`);
-    const docs = [...attribute.matchAll(/^ {4}\/\/\/ ?(.*)$/gm)].map(match => match[1]).join('\n');
-    const description = docs.split('\n\n')[0].trim();
-    options[name] = { type: deltaType(type, attribute, field), ...(description && { description }) };
+  // The attributes and documentation that come before a field are its own.
+  let attributes = [],
+    docs = [];
+  for (const item of match(await parse('rust', cli), OPT)?.fields.namedChildren ?? []) {
+    if (item.type === 'attribute_item') attributes.push(item);
+    else if (item.type === 'line_comment' && item.childForFieldName('doc')) {
+      docs.push(item.childForFieldName('doc').text.replace(/\n$/, '').replace(/^ /, ''));
+    } else if (item.type === 'field_declaration') {
+      const field = item.childForFieldName('name').text;
+      const settings = attributeSettings(attributes);
+      const description = docs.join('\n').split('\n\n')[0].trim();
+      attributes = [];
+      docs = [];
+      if (!read.delete(field)) continue;
+      const name = settings.get('long');
+      if (!name) throw new Error(`No name of Delta's ${field}`);
+      options[name] = {
+        type: deltaType(item.childForFieldName('type'), settings, field),
+        ...(description && { description }),
+      };
+    }
   }
   if (read.size) throw new Error(`Delta options without a declaration: ${[...read].join(', ')}`);
   return options;
@@ -379,9 +415,9 @@ async function main(version, out = path.join(__dirname, '../git')) {
   if (attributes.includes('diff.<name>.algorithm')) texts.push(DRIVER_ALGORITHM);
   const delta = await release(DELTA, { prefix: '' });
   const deltaSource = file => download(`https://raw.githubusercontent.com/${DELTA}/${delta}/src/${file}`);
-  const options = deltaOptions(await deltaSource('cli.rs'), await deltaSource('options/set.rs'));
+  const options = await deltaOptions(await deltaSource('cli.rs'), await deltaSource('options/set.rs'));
   const { commit, files } = checkout(version);
-  const source = readSource(files);
+  const source = await readSource(files);
   for (const file of new Set([...source.values()].flatMap(entry => [...entry.files]))) {
     record(`https://raw.githubusercontent.com/${REPOSITORY}/${version}/${file}`, files[file]);
   }
