@@ -35,5 +35,6 @@
       ],
       "view": "{key: value}"
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/readline/versions.json"
 }

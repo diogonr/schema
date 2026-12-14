@@ -34,5 +34,6 @@
         "mimir.yml"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/grafana/mimir/versions.json"
 }

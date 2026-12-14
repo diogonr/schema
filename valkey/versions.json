@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "9.2.2",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/ecdf9eec95d082a6e0bb4c4a4412923c31584ddf401ae0d342b673084bf7c8f0/"
+    },
+    {
+      "version": "9.2.1",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/4b8cbffbf85e6676e91a89ca64b5cda06b62f664c6145686dbc6418af4a12c37/"
+    },
+    {
+      "version": "9.2.0",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/6368cac0afbe325a308199681456846715e181ad601b6adcf453b112d5a659a5/"
+    },
+    {
+      "version": "9.1.5",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/86abb85ef2d39be2ff8f0853a326cdd1c7ebacdda7ffa15c15e3e71c0d6ffeb4/"
+    },
+    {
+      "version": "9.1.4",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/dee2e9d8835982aa9f4ca311a79cfed7a14ef7ed4eb95fe3785d6c3f80c2989c/"
+    },
+    {
+      "version": "9.0.9",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/0a78e0070ce121eacfde30ad79b86f9c5afda6883bcea4e056b218b1515063c8/"
+    },
+    {
+      "version": "9.0.8",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/d12d56fb32f5546b8aace8ffed3e9c0dadf16def4e71c48efae8eeb27d1ee0a4/"
+    },
+    {
+      "version": "8.1.13",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/aa52786aae6f79eb32a0342ddc4bcce4c950a3fb1fb933c64dd84dec3466a3f8/"
+    },
+    {
+      "version": "8.1.12",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/cdf54cc5054ee7718e8d9a5704f25af3961b5df6cb053ffdf99ee5ce41736d96/"
+    },
+    {
+      "version": "8.0.14",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/15da9ea45918ddc93a0bed07a97907c8ec65524ca8cb841bb1aa4f5fff1166de/"
+    },
+    {
+      "version": "8.0.13",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/d3e0b889a1a6e18f5c79b7b73923a8b491da199aef75af7b56438f1dc8bedd02/"
+    },
+    {
+      "version": "7.2.17",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/d49fe544e75c4b06a91ab4cb67119ee90078656bfd6d5e9d1e3ec34b8fa7a19f/"
+    },
+    {
+      "version": "7.2.16",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/c4e58d0c1c3f9d714eb1d2ce8ca14378e4be2480d8beceed718c969702d85a86/"
+    }
+  ]
+}

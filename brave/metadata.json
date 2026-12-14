@@ -161,5 +161,6 @@
         "**/etc/brave/policies/recommended/*.json"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/brave/versions.json"
 }

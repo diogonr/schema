@@ -86,5 +86,6 @@
       ],
       "view": "{section: {key: value}}"
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/grafana/grafana/versions.json"
 }
