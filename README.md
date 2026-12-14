@@ -112,7 +112,7 @@ refuses keywords it does not know. So `NAME.format.json`, beside the schema and 
 key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `append-empty-resets`, `keyed-first-wins` or
 `keyed-last-wins`), whether that rule was seen on the program itself or only read from its source (`x-source`: `observed` or
 `source`), what separates an array's items written on one line (`join`), the blocks it may stand in (`scope`), what its value is (`x-value`: `path`, `unit`, `image` or
-`command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). `openssh/sshd_config` has one, its rules shown by `sshd -T` of the release, built in a container, where it can show them and read from `servconf.c` where it cannot (`node test/oracle/sshd.cjs` checks it against this machine's sshd), and so does each
+`command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). `openssh/sshd_config` has one, its rules shown by `sshd -T` of the release, built in a container, where it can show them and read from `servconf.c` where it cannot (`node test/oracle/sshd.ts` checks it against this machine's sshd), and so does each
 systemd unit type, its rules shown by a running systemd where it can show them.
 
 `node test/oracle/pg_hba.ts` checks `postgres/pg_hba` against the server itself: it puts many records into the

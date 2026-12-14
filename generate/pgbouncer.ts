@@ -1,20 +1,25 @@
 // PgBouncer publishes no schema of pgbouncer.ini. The settings of [pgbouncer] are the table in src/main.c, the
 // parameters of the other sections are what src/loader.c compares each key with, and doc/config.md describes them.
-const path = require('node:path');
-const { DIALECT, emit } = require('../lib/emit.ts');
-const { download, github } = require('../lib/upstream.ts');
-const { choose } = require('../lib/versions.ts');
-const { parse, matches, match, string } = require('../lib/source.ts');
+import type { Schema } from '../lib/emit.ts';
+import { cli, defineGenerator } from '../lib/generator.ts';
+import { choice, document, many } from '../lib/shape.ts';
+import { args, match, matches, type Node, parse, string, table } from '../lib/source.ts';
+import { githubReleases } from '../lib/versions.ts';
 
 const REPOSITORY = 'pgbouncer/pgbouncer';
 const TAG = /^pgbouncer_\d+_\d+_\d+/;
 
 // `[text](#anchor)` is its text.
-const unlink = text => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+const unlink = (text: string) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 
 // The text of each `### name` of each `## …` part: parts 'databases', 'users', 'peers', and the general one.
-function manual(markdown) {
-  const found = { pgbouncer: new Map(), databases: new Map(), users: new Map(), peers: new Map() };
+function manual(markdown: string): Record<string, Map<string, string>> {
+  const found: Record<string, Map<string, string>> = {
+    pgbouncer: new Map(),
+    databases: new Map(),
+    users: new Map(),
+    peers: new Map(),
+  };
   for (const part of markdown.split(/^## /m).slice(1)) {
     const section = part.match(/^Section \[(\w+)\]/)?.[1] ?? 'pgbouncer';
     for (const item of part.split(/^### /m).slice(1)) {
@@ -28,10 +33,6 @@ function manual(markdown) {
   return found;
 }
 
-// `bouncer_params[] = { … }`: the table of settings.
-const SETTINGS_TABLE = `(init_declarator
-  declarator: (array_declarator declarator: (identifier) @name (#eq? @name "bouncer_params"))
-  value: (initializer_list) @rows)`;
 // A `CF_ABS("name", OPS, variable, flags, default)` row.
 const SETTING =
   '(call_expression function: (identifier) @macro (#eq? @macro "CF_ABS") arguments: (argument_list) @arguments)';
@@ -46,7 +47,7 @@ const LOOKUP = `(declaration
 const LOOKUP_WORD = '(initializer_list . (string_literal) @word)';
 
 // The words of each `struct CfLookup` of main.c.
-const lookupsOf = root =>
+const lookupsOf = (root: Node): Map<string, string[]> =>
   new Map(
     matches(root, LOOKUP).map(({ name, rows }) => [
       name.text,
@@ -54,9 +55,17 @@ const lookupsOf = root =>
     ]),
   );
 
+interface Row {
+  name: string;
+  ops: string;
+  lookup?: string;
+  // The node of the default.
+  written: Node;
+}
+
 // A row of bouncer_params as its name, ops, lookup table and default, or undefined when it has another shape.
-function setting(args) {
-  const [name, ops, variable, flags, written, ...rest] = args.namedChildren.filter(arg => arg.type !== 'comment');
+function setting(list: Node): Row | undefined {
+  const [name, ops, variable, flags, written, ...rest] = args(list);
   const lookup = ops?.type === 'call_expression' ? match(ops, LOOKUP_OPS)?.lookup.text : undefined;
   const plain = ops?.type === 'identifier';
   if (name?.type !== 'string_literal' || !(plain || lookup) || !variable || !flags || rest.length) return;
@@ -64,34 +73,28 @@ function setting(args) {
   return { name: string(name), ops: ops.text, lookup, written };
 }
 
-const anyCase = word => [...word].map(c => (/[a-z]/i.test(c) ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c)).join('');
 // One of the words, in any case.
-const oneOf = words => ({
-  anyOf: [
-    { type: 'string', enum: words },
-    { type: 'string', pattern: `^(${words.map(anyCase).join('|')})$` },
-  ],
-});
+const oneOf = (words: string[]) => choice(words, { ignoreCase: true });
 // What strtol() reads with base 0, the whole value.
-const integer = { type: ['integer', 'string'], pattern: '^[+-]?(0[xX][0-9a-fA-F]+|[0-9]+)$' };
+const INTEGER: Schema = { type: ['integer', 'string'], pattern: '^[+-]?(0[xX][0-9a-fA-F]+|[0-9]+)$' };
 // Seconds, possibly with a fraction.
-const time = {
+const TIME: Schema = {
   type: ['number', 'string'],
   minimum: 0,
   pattern: '^\\+?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$',
 };
 
-const TYPES = {
+const TYPES: Record<string, Schema> = {
   CF_STR: { type: 'string' },
   CF_AUTHDB: { type: 'string' },
-  CF_INT: integer,
-  DEFER_OPS: integer,
-  CF_UINT: { ...integer, minimum: 0 },
-  CF_TIME_USEC: time,
+  CF_INT: INTEGER,
+  DEFER_OPS: INTEGER,
+  CF_UINT: { ...INTEGER, minimum: 0 },
+  CF_TIME_USEC: TIME,
 };
 
 // The default the table writes, where it is a literal.
-function initial(ops, written) {
+function initial(ops: string, written: Node): string | number | undefined {
   if (written.type !== 'string_literal') return;
   const value = string(written);
   if (!value) return;
@@ -100,14 +103,14 @@ function initial(ops, written) {
   return value;
 }
 
-function settings(root, lookups, texts) {
-  const table = match(root, SETTINGS_TABLE)?.rows;
-  if (!table) throw new Error('No bouncer_params');
-  const all = matches(table, SETTING);
-  const rows = all.map(({ arguments: args }) => setting(args)).filter(Boolean);
-  if (rows.length !== all.length) throw new Error(`Read ${rows.length} of ${all.length} rows of bouncer_params`);
-  const properties = {};
-  for (const { name, ops, lookup, written } of rows) {
+function settings(root: Node, lookups: Map<string, string[]>, texts: Map<string, string>): Record<string, Schema> {
+  const rows = table(root, 'bouncer_params');
+  if (!rows) throw new Error('No bouncer_params');
+  const all = matches(rows, SETTING);
+  const read = all.map(({ arguments: list }) => setting(list)).filter(row => row !== undefined);
+  if (read.length !== all.length) throw new Error(`Read ${read.length} of ${all.length} rows of bouncer_params`);
+  const properties: Record<string, Schema> = {};
+  for (const { name, ops, lookup, written } of read) {
     const words = lookup && lookups.get(lookup);
     const schema = words ? oneOf(words) : TYPES[ops];
     if (!schema) throw new Error(`Unknown ops of ${name}: ${ops}`);
@@ -123,7 +126,7 @@ function settings(root, lookups, texts) {
 }
 
 // `bool parse_database(…) { … }`: the parser of a section.
-const PARSER = name => `(function_definition
+const PARSER = (name: string) => `(function_definition
   type: (primitive_type) @type (#eq? @type "bool")
   declarator: (function_declarator declarator: (identifier) @name (#eq? @name "${name}"))
   body: (compound_statement) @body)`;
@@ -149,19 +152,25 @@ const READS_INTEGER = `(call_expression
   arguments: (argument_list . (identifier) @val (#eq? @val "val") .))`;
 
 // The parameters a connection string or a list of user settings can have, from the parser of a section.
-function parameters(loader, lookups, name, texts) {
+function parameters(
+  loader: Node,
+  lookups: Map<string, string[]>,
+  name: string,
+  texts: Map<string, string>,
+): Record<string, Schema> {
   const source = match(loader, PARSER(name))?.body;
   if (!source) throw new Error(`No ${name}()`);
   const values = new Map(matches(source, EXTRA).map(({ value, map }) => [value.text, lookups.get(map.text)]));
   const keys = matches(source, KEY_CASE);
   if (!keys.length) throw new Error(`No parameters in ${name}()`);
-  const properties = {};
+  const properties: Record<string, Schema> = {};
   for (const { key: literal, code } of keys) {
     const key = string(literal);
     const lookup = match(code, SET_LOOKUP)?.lookup.text;
-    if (lookup && !values.get(lookup)) throw new Error(`Unknown values of ${key}`);
-    let schema = { type: 'string' };
-    if (lookup) schema = oneOf(values.get(lookup));
+    const words = lookup === undefined ? undefined : values.get(lookup);
+    if (lookup && !words) throw new Error(`Unknown values of ${key}`);
+    let schema: Schema = { type: 'string' };
+    if (words) schema = oneOf(words);
     else if (match(code, READS_INTEGER)) schema = { type: ['integer', 'string'], pattern: '^-?[0-9]+$' };
     // An older spelling shares the text of the newer one.
     const description = texts.get(key) ?? (key === 'reserve_pool' ? 'Old name of reserve_pool_size.' : undefined);
@@ -175,7 +184,7 @@ function parameters(loader, lookups, name, texts) {
 }
 
 // A section of lines `name = key=value …`, whose value the JSON view may also give as an object.
-function entries(properties, description, required) {
+function entries(properties: Record<string, Schema>, description: string, required?: string[]): Schema {
   return {
     type: 'object',
     description,
@@ -188,18 +197,22 @@ function entries(properties, description, required) {
   };
 }
 
-// `sources` holds the texts of src/main.c, src/loader.c and doc/config.md.
-async function convert({ main, loader, markdown }) {
+// The texts of src/main.c, src/loader.c and doc/config.md.
+interface Files {
+  main: string;
+  loader: string;
+  markdown: string;
+}
+
+export async function convert({ main, loader, markdown }: Files): Promise<Schema> {
   const texts = manual(markdown);
   const [code, parsers] = [await parse('c', main), await parse('c', loader)];
   const lookups = lookupsOf(code);
-  const of = (parser, section) => parameters(parsers, lookups, parser, texts[section]);
+  const of = (parser: string, section: string) => parameters(parsers, lookups, parser, texts[section]);
   const peers = entries(of('parse_peer', 'peers'), 'Other PgBouncer processes, by peer_id.', ['host']);
   peers.propertyNames = { pattern: '^[0-9]+$' };
-  return {
-    $schema: DIALECT,
+  return document({
     title: 'pgbouncer.ini',
-    type: 'object',
     additionalProperties: false,
     properties: {
       pgbouncer: { type: 'object', additionalProperties: false, properties: settings(code, lookups, texts.pgbouncer) },
@@ -211,48 +224,34 @@ async function convert({ main, loader, markdown }) {
       peers,
       '%include': {
         description: 'The files that `%include` lines name.',
-        anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }],
+        ...many({ type: 'string' }),
       },
     },
-  };
+  });
 }
 
-async function releases() {
-  const found = (await github(`${REPOSITORY}/releases?per_page=100`))
-    .filter(release => !release.draft && TAG.test(release.tag_name))
-    .map(release => ({
-      version: release.tag_name,
-      prerelease: release.prerelease,
-      published: Date.parse(release.published_at),
-    }));
-  if (!found.length) throw new Error('No PgBouncer release');
-  return found;
+// Nearly every setting has a text in the manual: fewer is a parse that went wrong.
+function incomplete({ schemas }: { schemas: Record<string, Schema> }): string[] {
+  const all: Schema[] = Object.values(schemas.pgbouncer.properties.pgbouncer.properties);
+  const described = all.filter(property => property.description).length;
+  return all.length < 80 || described < all.length - 10
+    ? [`pgbouncer: ${all.length} settings, ${described} described`]
+    : [];
 }
-const recent = async since => choose(await releases(), since, 'PgBouncer');
 
-async function main(version, out = path.join(__dirname, '../pgbouncer')) {
-  version ||= choose(await releases(), Number.POSITIVE_INFINITY, 'PgBouncer')[0].version;
-  if (!TAG.test(version)) throw new Error(`Not a PgBouncer release: ${version}`);
-  const base = `https://raw.githubusercontent.com/${REPOSITORY}/${version}`;
-  const get = file => download(`${base}/${file}`);
-  const schema = await convert({
-    main: await get('src/main.c'),
-    loader: await get('src/loader.c'),
-    markdown: await get('doc/config.md'),
-  });
-  const all = schema.properties.pgbouncer.properties;
-  const count = Object.keys(all).length;
-  const described = Object.values(all).filter(property => property.description).length;
-  if (count < 80 || described < count - 10) {
-    throw new Error(`Incomplete parse: ${count} settings, ${described} described`);
-  }
-  emit(out, {
-    schemas: { pgbouncer: schema },
-    license: await get('COPYRIGHT'),
-    version,
-    source: `https://github.com/${REPOSITORY}/tree/${version}`,
-  });
-  console.log(`PgBouncer ${version}: ${count} settings (${described} described)`);
-}
-module.exports = { convert, main, recent };
-if (require.main === module) main(process.argv[2]);
+const generator = defineGenerator({
+  app: 'pgbouncer',
+  repository: REPOSITORY,
+  versions: githubReleases(REPOSITORY, { filter: release => TAG.test(release.tag_name) }),
+  release(version) {
+    if (!TAG.test(version)) throw new Error(`Not a PgBouncer release: ${version}`);
+    return Promise.resolve({ version, prerelease: false });
+  },
+  sources: { main: 'src/main.c', loader: 'src/loader.c', markdown: 'doc/config.md' },
+  convert: async files => ({ schemas: { pgbouncer: await convert(files) } }),
+  expect: incomplete,
+  license: 'COPYRIGHT',
+});
+
+export default generator;
+if (import.meta.main) cli(generator, process.argv[2]);

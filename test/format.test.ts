@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import sshdOracle from '../generate/openssh/oracle.cjs';
+import * as sshdOracle from '../generate/openssh/oracle.ts';
 import { emit } from '../lib/emit.ts';
 import { verifyFormat } from '../lib/format.ts';
 import { holds } from '../lib/tag.ts';
