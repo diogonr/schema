@@ -1,22 +1,22 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "version": "2026-11-21-63c87dba6b",
-  "source": "https://github.com/nix-darwin/nix-darwin/tree/63c87dba6b/modules/system/defaults",
+  "version": "2026-12-14-05e8d934e3",
+  "source": "https://github.com/nix-darwin/nix-darwin/tree/05e8d934e3/modules/system/defaults",
   "details": {
     "also": [
       "https://github.com/nix-community/home-manager/tree/38b2bf3ede19e787e16709f3e770e3b06d87ffca/modules/targets/darwin",
       "https://github.com/apple/device-management/tree/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles",
-      "https://github.com/ProfileManifests/ProfileManifests/tree/0d01e64347b3b9d2b9931b46b593f425499ff7c0/Manifests"
+      "https://github.com/ProfileManifests/ProfileManifests/tree/79550079f0a1ab6822bdb29d8b78519147edb0e9/Manifests"
     ]
   },
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "93c4df26231b6877ec227f1fcfaa97690f0fc67ec38c8c3fb31a094c7b4f6efb",
     "method": "nix-darwin options"
   },
   "sources": [
     {
-      "url": "https://codeload.github.com/ProfileManifests/ProfileManifests/tar.gz/0d01e64347b3b9d2b9931b46b593f425499ff7c0",
-      "sha256": "a03293b66e298071ccabae7135ae91c493ff009bdbc3d4ed71b56cddbaf7b53e"
+      "url": "https://codeload.github.com/ProfileManifests/ProfileManifests/tar.gz/79550079f0a1ab6822bdb29d8b78519147edb0e9",
+      "sha256": "1add62ceb6058af5007e2320f6a6025f2b93de11be397f6b5b18bbd4c90e8420"
     },
     {
       "url": "https://codeload.github.com/apple/device-management/tar.gz/9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
@@ -27,15 +27,15 @@
       "sha256": "c6b236e8a007a0df95be4003991d447c023896a43e0ff83bec422347ccebcee1"
     },
     {
-      "url": "https://codeload.github.com/nix-darwin/nix-darwin/tar.gz/63c87dba6b",
-      "sha256": "4350242598b8bf2fcdc4d0ada7dd59a472cc6f963eaef3e44bc6c10bcbaf3ab9"
+      "url": "https://codeload.github.com/nix-darwin/nix-darwin/tar.gz/05e8d934e3",
+      "sha256": "fc1759b628426b1b3d4566ccaea7e9dd5b5be6afe73511bec2dd949a0a62d0b1"
     }
   ],
   "coverage": {
     "defaults": {
-      "properties": 6919,
+      "properties": 6923,
       "untyped": 12,
-      "undescribed": 5080,
+      "undescribed": 5084,
       "open": 411
     }
   },
@@ -54,6 +54,5 @@
       ],
       "view": "{domain: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/macos/versions.json"
+  }
 }
