@@ -1,0 +1,1 @@
+{"previous":"macos/2026-11-21-63c87dba6b","schemas":{"defaults.schema.json":{"added":["/com.apple.dt.Xcode/DVTWorkspaceDimUnfocusedEditorPanes","/com.jamf.setupmanager/showUserEntryForUserIDs","/com.jamf.setupmanager/userEntries","/com.jamf.setupmanager/versionCheck"],"removed":[],"deprecated":[],"modified":[],"breaking":[]}},"grown":[],"removedSchemas":[]}

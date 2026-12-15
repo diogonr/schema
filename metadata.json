@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "2026-12-14-05e8d934e3",
+  "source": "https://github.com/nix-darwin/nix-darwin/tree/05e8d934e3/modules/system/defaults",
+  "details": {
+    "also": [
+      "https://github.com/nix-community/home-manager/tree/38b2bf3ede19e787e16709f3e770e3b06d87ffca/modules/targets/darwin",
+      "https://github.com/apple/device-management/tree/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles",
+      "https://github.com/ProfileManifests/ProfileManifests/tree/79550079f0a1ab6822bdb29d8b78519147edb0e9/Manifests"
+    ]
+  },
+  "generator": {
+    "revision": "93c4df26231b6877ec227f1fcfaa97690f0fc67ec38c8c3fb31a094c7b4f6efb",
+    "method": "nix-darwin options"
+  },
+  "sources": [
+    {
+      "url": "https://codeload.github.com/ProfileManifests/ProfileManifests/tar.gz/79550079f0a1ab6822bdb29d8b78519147edb0e9",
+      "sha256": "1add62ceb6058af5007e2320f6a6025f2b93de11be397f6b5b18bbd4c90e8420"
+    },
+    {
+      "url": "https://codeload.github.com/apple/device-management/tar.gz/9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
+      "sha256": "25cb92ad26367f1f3efcf7bd9584f728c55d004b24ef451a5ee3540198c87fe1"
+    },
+    {
+      "url": "https://codeload.github.com/nix-community/home-manager/tar.gz/38b2bf3ede19e787e16709f3e770e3b06d87ffca",
+      "sha256": "c6b236e8a007a0df95be4003991d447c023896a43e0ff83bec422347ccebcee1"
+    },
+    {
+      "url": "https://codeload.github.com/nix-darwin/nix-darwin/tar.gz/05e8d934e3",
+      "sha256": "fc1759b628426b1b3d4566ccaea7e9dd5b5be6afe73511bec2dd949a0a62d0b1"
+    }
+  ],
+  "coverage": {
+    "defaults": {
+      "properties": 6923,
+      "untyped": 12,
+      "undescribed": 5084,
+      "open": 411
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "defaults.lean.schema.json",
+    "defaults.schema.json"
+  ],
+  "prerelease": false,
+  "app": "macos",
+  "schemas": {
+    "defaults": {
+      "format": "plist",
+      "filenames": [
+        "**/Library/Preferences/*.plist"
+      ],
+      "view": "{domain: {key: value}}"
+    }
+  }
+}
