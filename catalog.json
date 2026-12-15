@@ -239,7 +239,9 @@
         "v1.103.35": "https://raw.githubusercontent.com/diogonr/schemas/c1de8bbdebd861de775b6165861235b2c01d40a1f7e26c95c9279b444d049d34/policies.schema.json",
         "v1.103.36": "https://raw.githubusercontent.com/diogonr/schemas/8963b391951f9ea6262eaafaf88848ab7c0c345fa9cbbc52cd976efa04d24a3f/policies.schema.json",
         "v1.103.37": "https://raw.githubusercontent.com/diogonr/schemas/b52df8c129439bde22ef9f125dffd16b82c788f8aeb564a88c1e8857cafe5306/policies.schema.json",
-        "v1.103.38": "https://raw.githubusercontent.com/diogonr/schemas/3510e684a31167d2371b58063b76a871b6ae62b51d6a723274ba7d33b270f2ae/policies.schema.json"
+        "v1.103.38": "https://raw.githubusercontent.com/diogonr/schemas/3510e684a31167d2371b58063b76a871b6ae62b51d6a723274ba7d33b270f2ae/policies.schema.json",
+        "v1.103.39": "https://raw.githubusercontent.com/diogonr/schemas/49fbf3ebd0da467ab216c4e3cdc7d1bc9e50be386fc0175aa3c6a5f7ef00c247/policies.schema.json",
+        "v1.103.40": "https://raw.githubusercontent.com/diogonr/schemas/c247aa2a3dc3a0907d2976a3bae19ef34cecb6030af623255675e9375b873b19/policies.schema.json"
       }
     },
     {
@@ -858,7 +860,8 @@
       "description": "Unofficial: macOS defaults as JSON (plist file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/apple/macos/defaults.schema.json",
       "versions": {
-        "2026-11-21-63c87dba6b": "https://raw.githubusercontent.com/diogonr/schemas/6df82cd8787d870fa4ea7ddfc7501eb62ce54a86e61504637c9dc84a6defbe6f/defaults.schema.json"
+        "2026-11-21-63c87dba6b": "https://raw.githubusercontent.com/diogonr/schemas/6df82cd8787d870fa4ea7ddfc7501eb62ce54a86e61504637c9dc84a6defbe6f/defaults.schema.json",
+        "2026-12-14-05e8d934e3": "https://raw.githubusercontent.com/diogonr/schemas/937d365d841b8a8474e206a2f216fe50e33a7b435d1bf38b7f96f04acb64f8f7/defaults.schema.json"
       }
     },
     {
