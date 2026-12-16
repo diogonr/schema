@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "1.152.0-insider",
+  "platform": "linux",
+  "arch": "x64",
+  "source": "https://github.com/microsoft/vscode/tree/1.152.0-insider",
+  "details": {
+    "thirdPartyExtensions": false
+  },
+  "generator": {
+    "revision": "7b4cb9f49955b0587413033b866a4118e7bb07b6df0ec435753053b6bdcee06f",
+    "method": "settings registry of a running VS Code"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoft/vscode/main/LICENSE.txt",
+      "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+    }
+  ],
+  "coverage": {
+    "machine": {
+      "properties": 5817,
+      "untyped": 4,
+      "undescribed": 53,
+      "open": 164
+    },
+    "profile": {
+      "properties": 5811,
+      "untyped": 4,
+      "undescribed": 53,
+      "open": 164
+    },
+    "user": {
+      "properties": 6067,
+      "untyped": 4,
+      "undescribed": 55,
+      "open": 169
+    },
+    "workspace": {
+      "properties": 5784,
+      "untyped": 4,
+      "undescribed": 53,
+      "open": 163
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "machine.lean.schema.json",
+    "machine.nested.schema.json",
+    "machine.schema.json",
+    "profile.lean.schema.json",
+    "profile.nested.schema.json",
+    "profile.schema.json",
+    "user.lean.schema.json",
+    "user.nested.schema.json",
+    "user.schema.json",
+    "workspace.lean.schema.json",
+    "workspace.nested.schema.json",
+    "workspace.schema.json"
+  ],
+  "prerelease": true,
+  "app": "vscode",
+  "schemas": {
+    "machine": {
+      "format": "jsonc",
+      "filenames": [
+        "**/data/Machine/settings.json"
+      ]
+    },
+    "profile": {
+      "format": "jsonc",
+      "filenames": [
+        "**/Code/User/profiles/*/settings.json"
+      ]
+    },
+    "user": {
+      "format": "jsonc",
+      "filenames": [
+        "**/Code/User/settings.json"
+      ]
+    },
+    "workspace": {
+      "format": "jsonc",
+      "filenames": [
+        "**/.vscode/settings.json"
+      ]
+    }
+  }
+}
