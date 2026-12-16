@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "pgbouncer_1_26_2",
+  "source": "https://github.com/pgbouncer/pgbouncer/tree/pgbouncer_1_26_2",
+  "generator": {
+    "revision": "7b4cb9f49955b0587413033b866a4118e7bb07b6df0ec435753053b6bdcee06f",
+    "method": "src/main.c, src/loader.c and config.md"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/pgbouncer/pgbouncer/pgbouncer_1_26_2/COPYRIGHT",
+      "sha256": "af68760b7e2115d97b35680d5f84c0096857d581e8c19c5f7642cfe98eda9f4c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pgbouncer/pgbouncer/pgbouncer_1_26_2/doc/config.md",
+      "sha256": "58f586b8dc36e824185acc721610c06e23ea8bd84354db0d63d4fa565b8cbe54"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pgbouncer/pgbouncer/pgbouncer_1_26_2/src/loader.c",
+      "sha256": "26ef0c7f99943d2d89303803ef24e04bda8dd35d48c4d0d6012b906341d6a78c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pgbouncer/pgbouncer/pgbouncer_1_26_2/src/main.c",
+      "sha256": "7f5ce3e2a284430ea50bbaba3e5c27bb24374f847f9e93c679a86c204230fdd6"
+    }
+  ],
+  "coverage": {
+    "pgbouncer": {
+      "properties": 141,
+      "untyped": 0,
+      "undescribed": 2,
+      "open": 5
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "pgbouncer.lean.schema.json",
+    "pgbouncer.schema.json"
+  ],
+  "prerelease": false,
+  "app": "pgbouncer",
+  "schemas": {
+    "pgbouncer": {
+      "format": "ini",
+      "filenames": [
+        "**/pgbouncer/pgbouncer.ini",
+        "pgbouncer.ini"
+      ],
+      "view": "{section: {key: value}}"
+    }
+  }
+}
