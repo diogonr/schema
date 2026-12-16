@@ -40,5 +40,6 @@
         "litellm-config.yaml"
       ]
     }
-  }
+  },
+  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/litellm/versions.json"
 }
