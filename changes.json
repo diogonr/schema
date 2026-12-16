@@ -1,0 +1,1 @@
+{"previous":"nats/v2.15.3","schemas":{"server.schema.json":{"added":["/allowed_algorithms","/max_connect_line"],"removed":[],"deprecated":[],"modified":["/ocsp"],"breaking":[]}},"grown":[],"removedSchemas":[]}

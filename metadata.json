@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v2.15.4",
+  "source": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/opts.go",
+  "generator": {
+    "revision": "7b4cb9f49955b0587413033b866a4118e7bb07b6df0ec435753053b6bdcee06f",
+    "method": "server/opts.go"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/ocsp_peer.go",
+      "sha256": "53f6e0fa7ef337766a985df458bbd3fe04c79dea0a4bd5025b2863745cd0ef59"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/ocsp_responsecache.go",
+      "sha256": "aa7313019427d8ef1d5fc0b327a542df8cc5c23aa2b7cd8b546ec0a2f7a77550"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/opts.go",
+      "sha256": "875f850b55a30245305e30e357ce6777fc4eb0d455a726ab8e8684e9040ed6e1"
+    }
+  ],
+  "coverage": {
+    "server": {
+      "properties": 501,
+      "untyped": 7,
+      "undescribed": 251,
+      "open": 41
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "server.lean.schema.json",
+    "server.schema.json"
+  ],
+  "prerelease": false,
+  "app": "nats",
+  "schemas": {
+    "server": {
+      "format": "nats-conf",
+      "filenames": [
+        "nats-server.conf"
+      ],
+      "view": "blocks as objects, variables resolved"
+    }
+  }
+}
