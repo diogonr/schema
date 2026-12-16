@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "version": "8.12.48",
-  "source": "https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-8.12.48.zip",
+  "version": "8.12.50",
+  "source": "https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-8.12.50.zip",
   "details": {
     "mdm": "https://support.1password.com/mobile-device-management/",
     "agent": "https://www.1password.dev/ssh/agent/config.md",
@@ -12,13 +12,13 @@
     ]
   },
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "7b4cb9f49955b0587413033b866a4118e7bb07b6df0ec435753053b6bdcee06f",
     "method": "ADMX template, MDM article and documentation"
   },
   "sources": [
     {
-      "url": "https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-8.12.48.zip",
-      "sha256": "4a48b6676ded71f83edaee089c2c38d51620a9153c085b7524c63b024773265f"
+      "url": "https://c.1password.com/dist/1P/win8/1PasswordAdmxTemplates-8.12.50.zip",
+      "sha256": "3d2311a5f222313d59e1126ee83c5991fbae59dee2cb2df62722d590fcc2c8d9"
     },
     {
       "url": "https://raw.githubusercontent.com/1Password/agent-hooks/b5cc50468e89b0bacdda74568ecf56b84a997df6/hooks/1password-validate-mounted-env-files/hook.sh",
@@ -109,6 +109,5 @@
         "**/1Password/Data/settings/settings.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/1password/app/versions.json"
+  }
 }

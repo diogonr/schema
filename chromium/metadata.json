@@ -1,15 +1,15 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "version": "159.0.8154.58",
-  "source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.58/components/policy/resources/templates",
+  "version": "159.0.8154.107",
+  "source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.107/components/policy/resources/templates",
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "7b4cb9f49955b0587413033b866a4118e7bb07b6df0ec435753053b6bdcee06f",
     "method": "policy definition files"
   },
   "sources": [
     {
-      "url": "https://chromium.googlesource.com/chromium/src/+archive/refs/tags/159.0.8154.58/components/policy/resources/templates.tar.gz",
-      "sha256": "bb4e3b0390d385d36dbc30bc901fc908f9dce210c18f72cd39552971a901b4d8"
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/refs/tags/159.0.8154.107/components/policy/resources/templates.tar.gz",
+      "sha256": "c627b1da8e1c126c0d0f51531e9b34309c4db9d9b30813f671dc3421307eb1ce"
     }
   ],
   "coverage": {
@@ -21,8 +21,8 @@
     }
   },
   "files": [
-    "policies.schema.json",
-    "policies.lean.schema.json"
+    "policies.lean.schema.json",
+    "policies.schema.json"
   ],
   "prerelease": false,
   "app": "chromium",
@@ -34,6 +34,5 @@
         "**/etc/chromium/policies/recommended/*.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/chromium/versions.json"
+  }
 }

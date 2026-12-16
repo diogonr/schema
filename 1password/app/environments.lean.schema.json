@@ -1,1 +1,1 @@
-{"$id":"https://raw.githubusercontent.com/diogonr/schemas/refs/tags/1password/8.12.48/environments.lean.schema.json","$schema":"http://json-schema.org/draft-07/schema#","properties":{"mount_paths":{"items":{"type":"string"},"type":"array"}},"type":"object"}
+{"$id":"https://raw.githubusercontent.com/diogonr/schemas/refs/tags/1password/8.12.50/environments.lean.schema.json","$schema":"http://json-schema.org/draft-07/schema#","properties":{"mount_paths":{"items":{"type":"string"},"type":"array"}},"type":"object"}

@@ -1,43 +1,43 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "version": "1.150.0",
+  "version": "1.151.0",
   "platform": "linux",
   "arch": "x64",
-  "source": "https://github.com/microsoft/vscode/tree/1.150.0",
+  "source": "https://github.com/microsoft/vscode/tree/1.151.0",
   "details": {
     "thirdPartyExtensions": false
   },
   "generator": {
-    "revision": "a53d8493b88a00a7dcf644dd1542a2c1d7b343e1112ecdbc5c2abebb68ae0839",
+    "revision": "7b4cb9f49955b0587413033b866a4118e7bb07b6df0ec435753053b6bdcee06f",
     "method": "settings registry of a running VS Code"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/microsoft/vscode/1.150.0/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/microsoft/vscode/1.151.0/LICENSE.txt",
       "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
     }
   ],
   "coverage": {
     "machine": {
-      "properties": 5776,
+      "properties": 5807,
       "untyped": 4,
       "undescribed": 53,
       "open": 164
     },
     "profile": {
-      "properties": 5770,
+      "properties": 5801,
       "untyped": 4,
       "undescribed": 53,
       "open": 164
     },
     "user": {
-      "properties": 6002,
+      "properties": 6050,
       "untyped": 4,
       "undescribed": 55,
       "open": 169
     },
     "workspace": {
-      "properties": 5744,
+      "properties": 5774,
       "untyped": 4,
       "undescribed": 53,
       "open": 163
@@ -85,6 +85,5 @@
         "**/.vscode/settings.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/vscode/versions.json"
+  }
 }

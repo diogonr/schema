@@ -1,34 +1,34 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "version": "v2.15.3",
-  "source": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.3/server/opts.go",
+  "version": "v2.15.4",
+  "source": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/opts.go",
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "7b4cb9f49955b0587413033b866a4118e7bb07b6df0ec435753053b6bdcee06f",
     "method": "server/opts.go"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.3/LICENSE",
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/LICENSE",
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     {
-      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.3/server/ocsp_peer.go",
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/ocsp_peer.go",
       "sha256": "53f6e0fa7ef337766a985df458bbd3fe04c79dea0a4bd5025b2863745cd0ef59"
     },
     {
-      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.3/server/ocsp_responsecache.go",
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/ocsp_responsecache.go",
       "sha256": "aa7313019427d8ef1d5fc0b327a542df8cc5c23aa2b7cd8b546ec0a2f7a77550"
     },
     {
-      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.3/server/opts.go",
-      "sha256": "7f05e66f8e552552b5056cb5b7b9c428d4ecafbfc1369fac44fa7e4b9d37b515"
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/v2.15.4/server/opts.go",
+      "sha256": "875f850b55a30245305e30e357ce6777fc4eb0d455a726ab8e8684e9040ed6e1"
     }
   ],
   "coverage": {
     "server": {
-      "properties": 498,
+      "properties": 501,
       "untyped": 7,
-      "undescribed": 253,
+      "undescribed": 251,
       "open": 41
     }
   },
@@ -47,6 +47,5 @@
       ],
       "view": "blocks as objects, variables resolved"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/nats/server/versions.json"
+  }
 }
