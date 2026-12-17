@@ -1,0 +1,151 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "quadlet",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "AllTags": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "Arch": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "AuthFile": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "CertDir": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "Creds": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "DecryptionKey": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "Image": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "observed",
+      "x-value": "image"
+    },
+    "ImageTag": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "observed"
+    },
+    "OS": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "Policy": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "Retry": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "RetryDelay": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "TLSVerify": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    },
+    "Variant": {
+      "repeat": "last-wins",
+      "scope": [
+        "Image"
+      ],
+      "x-source": "source"
+    }
+  }
+}

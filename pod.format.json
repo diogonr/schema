@@ -1,0 +1,227 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "quadlet",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "AddHost": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "DNS": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "DNSOption": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "DNSSearch": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "ExitPolicy": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "GIDMap": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "HostName": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "observed"
+    },
+    "IP": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "IP6": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "Label": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "Network": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "NetworkAlias": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "PodName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "PublishPort": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "observed"
+    },
+    "RemapGid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "RemapUid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "RemapUidSize": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "RemapUsers": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "ShmSize": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "StopTimeout": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "SubGIDMap": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "SubUIDMap": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "UIDMap": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "UserNS": {
+      "repeat": "last-wins",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "source"
+    },
+    "Volume": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Pod"
+      ],
+      "x-source": "observed"
+    }
+  }
+}
