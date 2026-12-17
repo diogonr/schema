@@ -1026,7 +1026,7 @@
       "description": "Unofficial: Podman Quadlet artifact as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/artifact.schema.json",
       "versions": {
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/artifact.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/artifact.schema.json"
       }
     },
     {
@@ -1035,7 +1035,7 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/build.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/build.schema.json",
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/build.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/build.schema.json"
       }
     },
     {
@@ -1044,7 +1044,7 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/container.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/container.schema.json",
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/container.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/container.schema.json"
       }
     },
     {
@@ -1053,7 +1053,7 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/image.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/image.schema.json",
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/image.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/image.schema.json"
       }
     },
     {
@@ -1061,7 +1061,7 @@
       "description": "Unofficial: Podman Quadlet kube as JSON (ini file)",
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/kube.schema.json",
       "versions": {
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/kube.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/kube.schema.json"
       }
     },
     {
@@ -1070,7 +1070,7 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/network.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/network.schema.json",
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/network.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/network.schema.json"
       }
     },
     {
@@ -1079,7 +1079,7 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/pod.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/pod.schema.json",
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/pod.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/pod.schema.json"
       }
     },
     {
@@ -1088,7 +1088,7 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/volume.schema.json",
       "versions": {
         "v5.8.11": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/volume.schema.json",
-        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/6d3bf6ee1090fb2ba95b48795aeaabd6e64073658c04e9482e9302e9a42df21c/volume.schema.json"
+        "v6.2.1": "https://raw.githubusercontent.com/diogonr/schemas/e3a6db5f2d74c37144e3438915181d76747c3bbcea039a7fa12a0c754d91c80a/volume.schema.json"
       }
     },
     {
