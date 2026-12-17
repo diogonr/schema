@@ -1,0 +1,1 @@
+{"previous":"clickhouse/v26.10.33.35-stable","schemas":{"server.schema.json":{"added":[],"removed":[],"deprecated":[],"modified":["/handshake_timeout_milliseconds","/max_connections"],"breaking":[]},"users.schema.json":{"added":[],"removed":[],"deprecated":[],"modified":[],"breaking":[]}},"grown":[],"removedSchemas":[]}
