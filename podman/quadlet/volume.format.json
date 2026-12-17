@@ -1,0 +1,137 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "quadlet",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "Copy": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "Device": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "Driver": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "GID": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "Group": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "Image": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source",
+      "x-value": "image"
+    },
+    "Label": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "observed"
+    },
+    "Options": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "Type": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "UID": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "User": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    },
+    "VolumeName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Volume"
+      ],
+      "x-source": "source"
+    }
+  }
+}

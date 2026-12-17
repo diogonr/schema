@@ -1,6 +1,8 @@
 // Podman Quadlet publishes no schema. quadlet.go lists the keys each unit type supports and reads some of them as booleans
 // or integers; the man pages describe them. A schema describes the JSON view of the file: { Section: { Key: value(s) } }.
+import fs from 'node:fs';
 import { DIALECT, type Schema } from '../../lib/emit.ts';
+import type { Format } from '../../lib/format.ts';
 import { type Context, cli, defineGenerator, type Expectation } from '../../lib/generator.ts';
 import { match, matches, type Node, parse, string } from '../../lib/source.ts';
 import { githubReleases, semverVersioning } from '../../lib/versions.ts';
@@ -13,6 +15,13 @@ type Type = keyof typeof TYPES;
 const NEWER = new Set<Type>(['kube', 'artifact']);
 // Read as text before it is read as a boolean.
 const MIXED: Record<string, string[]> = { 'Container.Notify': ['boolean', 'string'] };
+// Compound bind specifications (Volume and Mount) are not paths.
+const VALUES: Record<string, string> = {
+  Image: 'image',
+  EnvironmentFile: 'path',
+  Exec: 'command',
+  ReloadCmd: 'command',
+};
 const title = (name: string) => name[0].toUpperCase() + name.slice(1);
 
 // `KeyImage = "Image"`: the Go constant and the key.
@@ -32,13 +41,13 @@ const QUADLET_KEYS = `(var_spec
 // The keys of a map literal that are key constants: `KeyImage: true`.
 const KEY_ENTRY = '(keyed_element key: (literal_element (identifier) @id (#match? @id "^Key")))';
 // `.LookupBoolean(ContainerGroup, KeyNotify`: how the value is read, the group argument and the key.
-const TYPED_LOOKUP = `(call_expression
+const LOOKUP = `(call_expression
   function: (selector_expression
-    field: (field_identifier) @method (#match? @method "^Lookup(Boolean|BooleanWithDefault|Int|Uint32)$"))
+    field: (field_identifier) @method (#match? @method "^Lookup(Boolean|BooleanWithDefault|Int|Uint32|All|AllStrv|AllArgs|AllKeyVal)$"))
   arguments: (argument_list . (identifier) @group . [(identifier) (interpreted_string_literal)] @key))`;
-// `boolKeys := map[string]string{…}`, which the next statement passes to `lookupAndAddBoolean(unit, ContainerGroup,`.
-const BOOLEAN_KEYS = `(short_var_declaration
-  left: (expression_list (identifier) @name (#eq? @name "boolKeys"))
+// Key maps passed to lookupAndAddBoolean, lookupAndAddAllStrings and lookupAndAddKeyVals.
+const KEY_MAP = `(short_var_declaration
+  left: (expression_list (identifier) @name)
   right: (expression_list (composite_literal body: (literal_value) @keys))) @declaration`;
 
 // The key constants, and those a comment on their line deprecates.
@@ -83,26 +92,35 @@ const lookupType = (method: string) => {
   return method === 'Int' ? 'integer' : 'unsigned';
 };
 
-// "Group.Key" to type; the group is "*" where shared code reads the key for any group.
-function keyTypes(root: Node, constants: Map<string, string>) {
+// "Group.Key" to type and repeat rule; the group is "*" where shared code reads the key for any group.
+function keyRules(root: Node, constants: Map<string, string>) {
   const types = new Map<string, string>();
+  const repeats = new Map<string, string>();
   // `key` is a constant or a key's name.
-  const typed = (group: string, key: string, type: string) => types.set(`${group}.${constants.get(key) || key}`, type);
+  const record = (group: string, key: string, method: string) => {
+    const id = `${group}.${constants.get(key) || key}`;
+    // UnitFile.LookupAllRaw clears earlier values on an empty line. LookupAllKeyVal then overwrites by name.
+    if (method.startsWith('All') || method === 'KeyVals')
+      repeats.set(id, method === 'KeyVals' || method === 'AllKeyVal' ? 'keyed-last-wins' : 'append-empty-resets');
+    else types.set(id, lookupType(method));
+  };
   const groupOf = (id: string) => id.match(/^([A-Z]\w*)Group$/)?.[1] || '*';
-  for (const { method, group, key } of matches(root, TYPED_LOOKUP)) {
+  for (const { method, group, key } of matches(root, LOOKUP)) {
     const name = key.type === 'identifier' ? key.text : string(key);
     if (key.type === 'identifier' ? !/^Key/.test(name) : !/^\w+$/.test(name)) continue;
-    typed(groupOf(group.text), name, lookupType(method.text.slice('Lookup'.length)));
+    record(groupOf(group.text), name, method.text.slice('Lookup'.length));
   }
-  for (const { keys, declaration } of matches(root, BOOLEAN_KEYS)) {
-    const call = declaration.nextNamedSibling?.namedChild(0);
-    if (call?.type !== 'call_expression' || call.childForFieldName('function')?.text !== 'lookupAndAddBoolean')
-      continue;
-    const group = call.childForFieldName('arguments')?.namedChild(1);
+  for (const { name, keys, declaration } of matches(root, KEY_MAP)) {
+    const statement = declaration.nextNamedSibling;
+    const call = statement?.descendantsOfType('call_expression')[0];
+    const method = call?.childForFieldName('function')?.text.match(/^lookupAndAdd(Boolean|AllStrings|KeyVals)$/)?.[1];
+    const args = call?.childForFieldName('arguments');
+    if (!method || args?.namedChild(2)?.text !== name.text) continue;
+    const group = args.namedChild(1);
     if (group?.type !== 'identifier') continue;
-    for (const id of entries(keys)) typed(groupOf(group.text), id, 'boolean');
+    for (const id of entries(keys)) record(groupOf(group.text), id, method);
   }
-  return types;
+  return { types, repeats };
 }
 
 // The supported keys and the typed ones, per section.
@@ -110,8 +128,7 @@ async function keys(source: string) {
   const root = await parse('go', source);
   const { constants, deprecated } = keyConstants(root);
   const sections = supportedKeys(root, constants);
-  const types = keyTypes(root, constants);
-  return { sections, types, deprecated };
+  return { sections, deprecated, ...keyRules(root, constants) };
 }
 
 // Lines of the option files that only say where they are included.
@@ -216,7 +233,8 @@ export async function convert(
   source: string,
   docs: Partial<Record<Type | 'quadlet', string>> = {},
   options: Record<string, string> = {},
-): Promise<Partial<Record<Type, Schema>>> {
+  version = '',
+) {
   const parsed = await keys(source);
   const { sections } = parsed;
   const shared = describe(docs.quadlet || '', options, 'quadlet');
@@ -238,7 +256,41 @@ export async function convert(
     };
   };
   const present = (Object.keys(TYPES) as Type[]).filter(type => sections.has(title(type)));
-  return Object.fromEntries(present.map(type => [type, unitSchema(type)]));
+  const schemas = Object.fromEntries(present.map(type => [type, unitSchema(type)]));
+  const formats: Record<string, Format> = {};
+  const file = new URL(`./repeat/${encodeURIComponent(version)}.json`, import.meta.url);
+  const evidence = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined;
+  if (evidence && evidence.version !== version) throw new Error(`Wrong Quadlet release in ${file}`);
+  const observed: Record<string, string> = evidence?.observed ?? {};
+  for (const type of present) {
+    if (type === 'artifact') continue;
+    const keys: Schema = {};
+    for (const section of [title(type), 'Quadlet']) {
+      for (const key of sections.get(section) ?? []) {
+        const id = `${section}.${key}`;
+        const repeat = parsed.repeats.get(id) ?? parsed.repeats.get(`*.${key}`) ?? 'last-wins';
+        if (observed[id] && observed[id] !== repeat)
+          throw new Error(`${id}: Quadlet showed ${observed[id]}, source gave ${repeat}`);
+        keys[key] = {
+          repeat,
+          scope: [section],
+          'x-source': observed[id] ? 'observed' : 'source',
+          ...(VALUES[key] && { 'x-value': VALUES[key] }),
+        };
+        if (observed[id] === 'last-wins') {
+          const properties = schemas[type].properties[section].properties;
+          const { anyOf, ...rest } = properties[key];
+          properties[key] = { ...anyOf[0], ...rest };
+        }
+      }
+    }
+    formats[type] = {
+      syntax: 'quadlet',
+      upstream: { url: `https://github.com/${REPOSITORY}/tree/${version}`, version },
+      keys,
+    };
+  }
+  return { schemas, formats };
 }
 
 // Podman 6 has one page per unit type; before it, one page had a `## … [Type]` section for each.
@@ -273,7 +325,7 @@ const generator = defineGenerator({
         [...names].map(async name => [name, await context.download(context.raw(`${MARKDOWN}/options/${name}.md`))]),
       ),
     );
-    return { schemas: (await convert(quadlet, docs, options)) as Record<string, Schema> };
+    return convert(quadlet, docs, options, context.release.version);
   },
   expect: Object.fromEntries(
     Object.entries(TYPES).map(([type, keys]): [string, Expectation] => [

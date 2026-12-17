@@ -118,6 +118,12 @@ systemd unit type, its rules shown by a running systemd where it can show them.
 `node test/oracle/pg_hba.ts` checks `postgres/pg_hba` against the server itself: it puts many records into the
 `pg_hba.conf` of a PostgreSQL in Docker and compares what `pg_hba_file_rules` rejects with what the schema does.
 
+Quadlet formats cover container, volume, network, kube, pod, image and build units. They describe the unit's own
+section and `[Quadlet]`. For sections passed through to systemd, see the service format. In a disposable Linux
+container with Podman installed, `node test/oracle/quadlet.ts` prints the release and the rules shown by
+`quadlet -dryrun`. Save that output in `generate/podman/repeat/VERSION.json`. Other rules come from the lookup
+methods in `quadlet.go`. Only observed last-wins keys lose the array form.
+
 The systemd unit types (`service`, `socket`, `mount`, …) have one too. An ini file's keys stand
 under sections, which `scope` names. systemd's rules come from systemd itself:
 [`generate/systemd/oracle.cjs`](generate/systemd/oracle.cjs) builds the release from its tag in a container, runs it as

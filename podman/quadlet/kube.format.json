@@ -1,0 +1,157 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "quadlet",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "AutoUpdate": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "ConfigMap": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "ExitCodePropagation": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "KubeDownForce": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "LogDriver": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "LogOpt": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "Network": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "PublishPort": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "observed"
+    },
+    "RemapGid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "RemapUid": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "RemapUidSize": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "RemapUsers": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "SetWorkingDirectory": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "UserNS": {
+      "repeat": "last-wins",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    },
+    "Yaml": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Kube"
+      ],
+      "x-source": "source"
+    }
+  }
+}
