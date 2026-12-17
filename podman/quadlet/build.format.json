@@ -1,0 +1,220 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "quadlet",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "Annotation": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Arch": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "AuthFile": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "BuildArg": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "DNS": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "DNSOption": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "DNSSearch": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "Environment": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "observed"
+    },
+    "File": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "ForceRM": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "GroupAdd": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "IgnoreFile": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "ImageTag": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "observed"
+    },
+    "Label": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Network": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Pull": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Retry": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "RetryDelay": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Secret": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "SetWorkingDirectory": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "TLSVerify": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Target": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Variant": {
+      "repeat": "last-wins",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    },
+    "Volume": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Build"
+      ],
+      "x-source": "source"
+    }
+  }
+}

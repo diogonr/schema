@@ -1,0 +1,22 @@
+{
+  "version": "v6.2.1",
+  "observed": {
+    "Container.Volume": "append-empty-resets",
+    "Container.HostName": "last-wins",
+    "Pod.Volume": "append-empty-resets",
+    "Pod.HostName": "append-empty-resets",
+    "Container.PublishPort": "append-empty-resets",
+    "Pod.PublishPort": "append-empty-resets",
+    "Kube.PublishPort": "append-empty-resets",
+    "Container.Environment": "keyed-last-wins",
+    "Build.Environment": "keyed-last-wins",
+    "Container.Image": "last-wins",
+    "Image.Image": "last-wins",
+    "Build.ImageTag": "append-empty-resets",
+    "Image.ImageTag": "last-wins",
+    "Container.EnvironmentFile": "append-empty-resets",
+    "Container.Mount": "append-empty-resets",
+    "Network.Options": "keyed-last-wins",
+    "Volume.Label": "keyed-last-wins"
+  }
+}

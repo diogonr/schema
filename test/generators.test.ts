@@ -227,8 +227,15 @@ Service.ExecStart, config_parse_exec, 0, 0
   assert.deepEqual(properties.SendSIGHUP.anyOf[0], { type: 'boolean' });
 });
 test('quadlet: reads supported keys, types and descriptions', async () => {
-  const { container } = await quadlet.convert(
+  const {
+    schemas: { container },
+    formats: {
+      container: { keys },
+    },
+  } = await quadlet.convert(
     `const (
+	KeyVolume = "Volume"
+	KeyEnvironment = "Environment"
 	KeyImage    = "Image"
 	KeyReadOnly = "ReadOnly"
 )
@@ -237,12 +244,17 @@ var groupsInfo = map[string]*GroupInfo{
 		GroupName:  ContainerGroup,
 		XGroupName: XContainerGroup,
 		SupportedKeys: map[string]bool{
+			KeyVolume: true,
+			KeyEnvironment: true,
 			KeyImage:    true,
 			KeyReadOnly: true,
 		},
 	},
 }
 func convert() {
+	unit.LookupAll(groupName, KeyVolume)
+	keyValKeys := map[string]string{KeyEnvironment: "--env"}
+	warn = lookupAndAddKeyVals(container, ContainerGroup, keyValKeys, podman)
 	readOnly, ok := container.LookupBoolean(ContainerGroup, KeyReadOnly)
 }
 `,
@@ -251,6 +263,10 @@ func convert() {
   );
   const { properties } = container.properties.Container;
   assert.equal(properties.Image.description, 'The image.');
+  assert.equal(keys.Volume.repeat, 'append-empty-resets');
+  assert.equal(keys.Environment.repeat, 'keyed-last-wins');
+  assert.deepEqual(keys.Image, { repeat: 'last-wins', scope: ['Container'], 'x-source': 'source', 'x-value': 'image' });
+  assert.equal(properties.Image.anyOf[1].type, 'array');
   assert.deepEqual(properties.ReadOnly.anyOf[0], { type: 'boolean' });
 });
 test('sysctl: reads headings and networking entries, with per-interface patterns', () => {

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "quadlet",
+  "upstream": {
+    "url": "https://github.com/containers/podman/tree/v6.2.1",
+    "version": "v6.2.1"
+  },
+  "keys": {
+    "ContainersConfModule": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "DNS": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "DisableDNS": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "Driver": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "Gateway": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "GlobalArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "IPAMDriver": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "IPRange": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "IPv6": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "InterfaceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "Internal": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "Label": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "NetworkDeleteOnStop": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "NetworkName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "Options": {
+      "repeat": "keyed-last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "observed"
+    },
+    "PodmanArgs": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "ServiceName": {
+      "repeat": "last-wins",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    },
+    "SetMountsDependency": {
+      "repeat": "last-wins",
+      "scope": [
+        "Quadlet"
+      ],
+      "x-source": "source"
+    },
+    "Subnet": {
+      "repeat": "append-empty-resets",
+      "scope": [
+        "Network"
+      ],
+      "x-source": "source"
+    }
+  }
+}
