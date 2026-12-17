@@ -1,0 +1,1 @@
+{"previous":"litellm/v1.113.5","schemas":{"config.schema.json":{"added":["/general_settings/mcp_stdio_true_passthrough_key_sign_in","/general_settings/team_guardrails_apply_to_all_teams","/general_settings/team_guardrails_resolve_os_environ"],"removed":[],"deprecated":[],"modified":[],"breaking":[]}},"grown":[],"removedSchemas":[]}
