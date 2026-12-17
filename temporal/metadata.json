@@ -1,24 +1,24 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "version": "v1.32.3",
-  "source": "https://raw.githubusercontent.com/temporalio/temporal/v1.32.3/common/dynamicconfig/constants.go",
+  "version": "v1.33.0",
+  "source": "https://raw.githubusercontent.com/temporalio/temporal/v1.33.0/common/dynamicconfig/constants.go",
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "f230ea20e85e98baff03ae4139af8b40052ec810f9d71463bf13f72dd14dd4d2",
     "method": "constants.go"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/temporalio/temporal/v1.32.3/LICENSE",
+      "url": "https://raw.githubusercontent.com/temporalio/temporal/v1.33.0/LICENSE",
       "sha256": "6aab9afd99ceb1dcaf6a0d91386b46baef9bce17ae4006044e0f231e31430b69"
     },
     {
-      "url": "https://raw.githubusercontent.com/temporalio/temporal/v1.32.3/common/dynamicconfig/constants.go",
-      "sha256": "39f2f2235bc6b8304f749792f98273b127219ea3d52c9fe73bde3c983d3b28a9"
+      "url": "https://raw.githubusercontent.com/temporalio/temporal/v1.33.0/common/dynamicconfig/constants.go",
+      "sha256": "fa880bf7180cb6bdbb684ef87fa5645c08c32401084ae7b97688e90e315585ab"
     }
   ],
   "coverage": {
     "dynamicconfig": {
-      "properties": 656,
+      "properties": 712,
       "untyped": 1,
       "undescribed": 17,
       "open": 12
@@ -39,6 +39,5 @@
         "**/dynamicconfig/*.yaml"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/temporal/versions.json"
+  }
 }
