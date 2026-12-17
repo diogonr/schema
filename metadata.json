@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "159.0.8154.112",
+  "source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.112/components/policy/resources/templates",
+  "generator": {
+    "revision": "f230ea20e85e98baff03ae4139af8b40052ec810f9d71463bf13f72dd14dd4d2",
+    "method": "policy definition files"
+  },
+  "sources": [
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+archive/refs/tags/159.0.8154.112/components/policy/resources/templates.tar.gz",
+      "sha256": "684d3123743ed5d1d6f2e57dd1d12bb66e1829d68cd6f21f4f45ba1de53cd74d"
+    }
+  ],
+  "coverage": {
+    "policies": {
+      "properties": 786,
+      "untyped": 0,
+      "undescribed": 112,
+      "open": 57
+    }
+  },
+  "files": [
+    "policies.lean.schema.json",
+    "policies.schema.json"
+  ],
+  "prerelease": false,
+  "app": "chromium",
+  "schemas": {
+    "policies": {
+      "format": "json",
+      "filenames": [
+        "**/etc/chromium/policies/managed/*.json",
+        "**/etc/chromium/policies/recommended/*.json"
+      ]
+    }
+  }
+}
