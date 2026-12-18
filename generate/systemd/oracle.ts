@@ -6,6 +6,8 @@
 import { type ExecFileSyncOptionsWithStringEncoding, execFileSync, spawn, spawnSync } from 'node:child_process';
 import os from 'node:os';
 import type { Schema } from '../../lib/emit.ts';
+import type { Format, FormatExample } from '../../lib/format.ts';
+import { schemaExamples } from '../format-examples.ts';
 
 const IMAGE = 'schemas-systemd';
 // The release, built over the libraries of a distribution that builds systemd itself, as PID 1.
@@ -212,6 +214,50 @@ export function rule({ repeat, resets, keyed }: Rule): string {
   return repeat;
 }
 
+// The same probe lines are written to the unit and exposed as writer examples.
+function unitText(section: string, key: string, values: string[]): string {
+  return `[${section}]\n${values.map(value => `${key}=${value}`).join('\n')}\n`;
+}
+
+export function examples(schema: Schema, format: Format, seen: Record<string, Observed>): FormatExample[] {
+  const probes: FormatExample[] = [];
+  for (const key of Object.keys(format.keys).sort()) {
+    const entry = format.keys[key];
+    // Source-only rules and inferred Scope rules have no probe in this section.
+    if (entry['x-source'] !== 'observed') continue;
+    for (const section of entry.scope ?? []) {
+      const shown = seen[`${section}.${key}`];
+      if (!shown || rule(shown) !== entry.repeat) continue;
+      const [a, b] = shown.pair;
+      const a2 = sameName(a, b);
+      let input: string | string[];
+      switch (entry.repeat) {
+        case 'first-wins':
+          input = a;
+          break;
+        case 'last-wins':
+          input = b;
+          break;
+        case 'append':
+          input = [a, b];
+          break;
+        case 'append-empty-resets':
+          input = [a, '', b];
+          break;
+        case 'keyed-first-wins':
+        case 'keyed-last-wins':
+          if (!a2) continue;
+          input = [a, a2];
+          break;
+        default:
+          continue;
+      }
+      probes.push({ input: { [section]: { [key]: input } }, output: unitText(section, key, [input].flat()) });
+    }
+  }
+  return schemaExamples(schema, probes);
+}
+
 // Properties of `systemctl show` that differ between two units for reasons other than the key: its load state (a unit
 // may be refused for a missing setting), and what the machine has now. The units of each round add those that two
 // units with nothing set show differently.
@@ -271,8 +317,7 @@ async function load(systems: System[], groups: Unit[][]): Promise<Map<string, st
       const controls = types.flatMap(type => ['zqc1', 'zqc2'].map(name => ({ name, unit: `${name}.${type}`, type })));
       for (const { unit } of controls) script.push(`printf '[Unit]\\n' > /etc/systemd/system/${unit}`);
       for (const { unit, section, key, values } of share) {
-        const lines = values.map(value => `${key}=${value}`).join('\n');
-        script.push(`cat > /etc/systemd/system/${unit} <<'UNIT'\n[${section}]\n${lines}\nUNIT`);
+        script.push(`cat > /etc/systemd/system/${unit} <<'UNIT'\n${unitText(section, key, values)}UNIT`);
       }
       await system.exec('sh', `${script.join('\n')}\nsystemctl daemon-reload\n`);
       const names = [...controls.map(({ unit }) => unit), ...share.map(({ unit }) => unit)];

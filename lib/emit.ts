@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RAW } from './catalog.ts';
 import { coverage } from './coverage.ts';
-import { type Format, formatDocument, verifyFormat } from './format.ts';
+import { type Format, formatDocument, serializeExamples, verifyExamples, verifyFormat } from './format.ts';
 import { lenient } from './lenient.ts';
 import { minimize } from './minimize.ts';
 import { git } from './repo.ts';
@@ -254,6 +254,16 @@ export function emit(
     verifyFormat(document, schemas[name], `${name}.format.json`);
     fs.writeFileSync(path.join(out, `${name}.format.json`), `${JSON.stringify(document, null, 2)}\n`);
     files.push(`${name}.format.json`);
+    if (format.examples) {
+      const schema = JSON.parse(fs.readFileSync(path.join(out, `${name}.schema.json`), 'utf8'));
+      const examples = { examples: format.examples(schema) };
+      if (examples.examples.length) {
+        const file = `${name}.format.examples.json`;
+        verifyExamples(examples, document, schema, file);
+        fs.writeFileSync(path.join(out, file), serializeExamples(examples.examples));
+        files.push(file);
+      }
+    }
   }
   if (license) {
     fs.writeFileSync(path.join(out, 'UPSTREAM-LICENSE.txt'), license);

@@ -2,10 +2,12 @@
 // or integers; the man pages describe them. A schema describes the JSON view of the file: { Section: { Key: value(s) } }.
 import fs from 'node:fs';
 import { DIALECT, type Schema } from '../../lib/emit.ts';
-import type { Format } from '../../lib/format.ts';
+import type { Format, FormatExample } from '../../lib/format.ts';
 import { type Context, cli, defineGenerator, type Expectation } from '../../lib/generator.ts';
 import { match, matches, type Node, parse, string } from '../../lib/source.ts';
 import { githubReleases, semverVersioning } from '../../lib/versions.ts';
+import { schemaExamples } from '../format-examples.ts';
+import { type Evidence, probeText } from './probes.ts';
 
 const REPOSITORY = 'containers/podman';
 // Unit type to the fewest keys its section may have.
@@ -228,6 +230,35 @@ function section(name: string, described: Map<string, string>, { sections, types
   };
 }
 
+export function examples(schema: Schema, format: Format, evidence?: Evidence): FormatExample[] {
+  const probes: FormatExample[] = [];
+  for (const key of Object.keys(format.keys).sort()) {
+    const entry = format.keys[key];
+    if (entry['x-source'] !== 'observed') continue;
+    for (const section of entry.scope ?? []) {
+      const id = `${section}.${key}`;
+      const sample = evidence?.samples?.[id];
+      if (!sample || evidence?.observed[id] !== entry.repeat) continue;
+      const [a, b] = sample.pair;
+      const base = { ...sample.base };
+      let input: string | string[];
+      let values: string[];
+      if (entry.repeat === 'last-wins') {
+        delete base[key];
+        input = b;
+        values = [b];
+      } else if (entry.repeat === 'append-empty-resets' || entry.repeat === 'keyed-last-wins') {
+        if (entry.repeat === 'keyed-last-wins' && !sample.replacement) continue;
+        values = entry.repeat === 'append-empty-resets' ? [a, '', b] : [a, b, sample.replacement as string];
+        // If the probe's setup contains the same key, keep that assignment in the array too.
+        input = Object.hasOwn(base, key) ? [base[key], ...values] : values;
+      } else continue;
+      probes.push({ input: { [section]: { ...base, [key]: input } }, output: probeText(section, key, values, base) });
+    }
+  }
+  return schemaExamples(schema, probes);
+}
+
 // `source` is quadlet.go, `docs` maps a unit type (or `quadlet`) to markdown, `options` an option name to its file.
 export async function convert(
   source: string,
@@ -259,7 +290,7 @@ export async function convert(
   const schemas = Object.fromEntries(present.map(type => [type, unitSchema(type)]));
   const formats: Record<string, Format> = {};
   const file = new URL(`./repeat/${encodeURIComponent(version)}.json`, import.meta.url);
-  const evidence = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined;
+  const evidence: Evidence | undefined = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined;
   if (evidence && evidence.version !== version) throw new Error(`Wrong Quadlet release in ${file}`);
   const observed: Record<string, string> = evidence?.observed ?? {};
   for (const type of present) {
@@ -284,11 +315,12 @@ export async function convert(
         }
       }
     }
-    formats[type] = {
+    const format = {
       syntax: 'quadlet',
       upstream: { url: `https://github.com/${REPOSITORY}/tree/${version}`, version },
       keys,
     };
+    formats[type] = { ...format, examples: schema => examples(schema, format, evidence) };
   }
   return { schemas, formats };
 }

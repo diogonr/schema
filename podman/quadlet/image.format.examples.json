@@ -1,0 +1,4 @@
+{"examples":[
+{"input":{"Image":{"Image":"localhost/second"}},"output":"[Image]\nImage=localhost/second\n"},
+{"input":{"Image":{"Image":"localhost/base","ImageTag":"localhost/second"}},"output":"[Image]\nImage=localhost/base\nImageTag=localhost/second\n"}
+]}

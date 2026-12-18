@@ -4,24 +4,19 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { BASE, type ProbeSample, probeText, REPLACEMENT } from '../../generate/podman/probes.ts';
 
 const quadlet = '/usr/libexec/podman/quadlet';
 const version = `v${execFileSync(quadlet, ['-version'], { encoding: 'utf8' }).trim()}`;
 const observed: Record<string, string> = {};
-const base: Record<string, string> = {
-  Container: 'Image=localhost/base',
-  Build: 'File=/tmp/Containerfile\nImageTag=localhost/base',
-  Kube: 'Yaml=/tmp/base.yml',
-  Image: 'Image=localhost/base',
-};
+const samples: Record<string, ProbeSample> = {};
 
 function probe(section: string, key: string, a: string, b: string, keyed = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quadlet-'));
   if (key === 'ImageTag' && section === 'Image')
     fs.writeFileSync(path.join(dir, 'client.container'), '[Container]\nImage=probe.image\n');
   const commands = (...values: string[]) => {
-    const lines = [`[${section}]`, base[section] || '', ...values.map(value => `${key}=${value}`)];
-    fs.writeFileSync(path.join(dir, `probe.${section.toLowerCase()}`), `${lines.join('\n')}\n`);
+    fs.writeFileSync(path.join(dir, `probe.${section.toLowerCase()}`), probeText(section, key, values));
     return (
       execFileSync(quadlet, ['-dryrun'], {
         env: { ...process.env, QUADLET_UNIT_DIRS: dir },
@@ -38,13 +33,15 @@ function probe(section: string, key: string, a: string, b: string, keyed = false
     const reset = commands(a, '', b);
     assert.ok(!reset.includes(a) && reset.includes(b), reset);
     if (keyed) {
-      const replaced = commands(a, b, 'A=updated');
+      const replaced = commands(a, b, REPLACEMENT);
       assert.ok(
-        both.includes(a) && !replaced.includes(a) && replaced.includes('A=updated') && replaced.includes(b),
+        both.includes(a) && !replaced.includes(a) && replaced.includes(REPLACEMENT) && replaced.includes(b),
         replaced,
       );
     }
-    observed[`${section}.${key}`] = keyed ? 'keyed-last-wins' : both.includes(a) ? 'append-empty-resets' : 'last-wins';
+    const id = `${section}.${key}`;
+    observed[id] = keyed ? 'keyed-last-wins' : both.includes(a) ? 'append-empty-resets' : 'last-wins';
+    samples[id] = { pair: [a, b], base: BASE[section] ?? {}, ...(keyed && { replacement: REPLACEMENT }) };
   } finally {
     fs.rmSync(dir, { recursive: true });
   }
@@ -62,4 +59,4 @@ probe('Container', 'EnvironmentFile', '/tmp/first.env', '/tmp/second.env');
 probe('Container', 'Mount', 'type=bind,source=/tmp/first,dst=/first', 'type=bind,source=/tmp/second,dst=/second');
 probe('Network', 'Options', 'A=first', 'B=second', true);
 probe('Volume', 'Label', 'A=first', 'B=second', true);
-console.log(JSON.stringify({ version, observed }, null, 2));
+console.log(JSON.stringify({ version, observed, samples }, null, 2));

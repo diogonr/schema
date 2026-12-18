@@ -18,5 +18,156 @@
     "Container.Mount": "append-empty-resets",
     "Network.Options": "keyed-last-wins",
     "Volume.Label": "keyed-last-wins"
+  },
+  "samples": {
+    "Container.Volume": {
+      "pair": [
+        "/tmp/first:/first",
+        "/tmp/second:/second"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Container.HostName": {
+      "pair": [
+        "firsthost",
+        "secondhost"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Pod.Volume": {
+      "pair": [
+        "/tmp/first:/first",
+        "/tmp/second:/second"
+      ],
+      "base": {}
+    },
+    "Pod.HostName": {
+      "pair": [
+        "firsthost",
+        "secondhost"
+      ],
+      "base": {}
+    },
+    "Container.PublishPort": {
+      "pair": [
+        "8011:81",
+        "8022:82"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Pod.PublishPort": {
+      "pair": [
+        "8011:81",
+        "8022:82"
+      ],
+      "base": {}
+    },
+    "Kube.PublishPort": {
+      "pair": [
+        "8011:81",
+        "8022:82"
+      ],
+      "base": {
+        "Yaml": "/tmp/base.yml"
+      }
+    },
+    "Container.Environment": {
+      "pair": [
+        "A=first",
+        "B=second"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      },
+      "replacement": "A=updated"
+    },
+    "Build.Environment": {
+      "pair": [
+        "A=first",
+        "B=second"
+      ],
+      "base": {
+        "File": "/tmp/Containerfile",
+        "ImageTag": "localhost/base"
+      },
+      "replacement": "A=updated"
+    },
+    "Container.Image": {
+      "pair": [
+        "localhost/first",
+        "localhost/second"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Image.Image": {
+      "pair": [
+        "localhost/first",
+        "localhost/second"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Build.ImageTag": {
+      "pair": [
+        "localhost/first",
+        "localhost/second"
+      ],
+      "base": {
+        "File": "/tmp/Containerfile",
+        "ImageTag": "localhost/base"
+      }
+    },
+    "Image.ImageTag": {
+      "pair": [
+        "localhost/first",
+        "localhost/second"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Container.EnvironmentFile": {
+      "pair": [
+        "/tmp/first.env",
+        "/tmp/second.env"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Container.Mount": {
+      "pair": [
+        "type=bind,source=/tmp/first,dst=/first",
+        "type=bind,source=/tmp/second,dst=/second"
+      ],
+      "base": {
+        "Image": "localhost/base"
+      }
+    },
+    "Network.Options": {
+      "pair": [
+        "A=first",
+        "B=second"
+      ],
+      "base": {},
+      "replacement": "A=updated"
+    },
+    "Volume.Label": {
+      "pair": [
+        "A=first",
+        "B=second"
+      ],
+      "base": {},
+      "replacement": "A=updated"
+    }
   }
 }

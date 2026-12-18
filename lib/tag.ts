@@ -20,10 +20,10 @@ const schemaFiles = (directory: string) =>
     .filter(file => SCHEMA.test(file))
     .sort();
 
-// What a tag is compared on: the schemas and their format files.
-const PUBLISHED = /\.(schema|format)\.json$/;
+// What a tag is compared on: the schemas, formats and format examples.
+const PUBLISHED = /\.(schema|format|format\.examples)\.json$/;
 
-// Whether a tag holds the schemas and format files of `directory`, their `$id` aside.
+// Whether a tag holds the schemas, formats and format examples of `directory`, their `$id` aside.
 // `run` is git, replaceable in tests.
 type Git = (args: string[], env?: NodeJS.ProcessEnv) => string;
 

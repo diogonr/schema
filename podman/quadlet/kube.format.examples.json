@@ -1,0 +1,3 @@
+{"examples":[
+{"input":{"Kube":{"Yaml":"/tmp/base.yml","PublishPort":["8011:81","","8022:82"]}},"output":"[Kube]\nYaml=/tmp/base.yml\nPublishPort=8011:81\nPublishPort=\nPublishPort=8022:82\n"}
+]}

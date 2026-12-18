@@ -115,14 +115,24 @@ key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `
 `command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). `openssh/sshd_config` has one, its rules shown by `sshd -T` of the release, built in a container, where it can show them and read from `servconf.c` where it cannot (`node test/oracle/sshd.ts` checks it against this machine's sshd), and so does each
 systemd unit type, its rules shown by a running systemd where it can show them.
 
+Some formats also have `NAME.format.examples.json`, listed in the same `metadata.json` and served beside the format
+file at the same release URL. Each entry of its `examples` array contains an `input` in the schema's JSON view and
+an `output` string with the exact native text a writer should emit, including line endings and empty assignments.
+A writer can use these as fixtures, comparing its output for each input byte for byte. The examples are generated from the
+OpenSSH, systemd and Quadlet oracle recordings of the release, for each directive with an observed rule and a
+sample expressible in its JSON schema. Native output reuses the probes' lines; single-valued directives emit their
+winning value. The checks validate inputs against the published schema and the directive names and scopes in the
+format. The output is a configuration fragment; probes may require additional setup to run upstream. Source-only
+rules and structure probes without JSON values (such as Match and Include) have no examples.
+
 `node test/oracle/pg_hba.ts` checks `postgres/pg_hba` against the server itself: it puts many records into the
 `pg_hba.conf` of a PostgreSQL in Docker and compares what `pg_hba_file_rules` rejects with what the schema does.
 
 Quadlet formats cover container, volume, network, kube, pod, image and build units. They describe the unit's own
 section and `[Quadlet]`. For sections passed through to systemd, see the service format. In a disposable Linux
 container with Podman installed, `node test/oracle/quadlet.ts` prints the release and the rules shown by
-`quadlet -dryrun`. Save that output in `generate/podman/repeat/VERSION.json`. Other rules come from the lookup
-methods in `quadlet.go`. Only observed last-wins keys lose the array form.
+`quadlet -dryrun`. Save that output, including its probe samples, in `generate/podman/repeat/VERSION.json`.
+Other rules come from the lookup methods in `quadlet.go`. Only observed last-wins keys lose the array form.
 
 The systemd unit types (`service`, `socket`, `mount`, …) have one too. An ini file's keys stand
 under sections, which `scope` names. systemd's rules come from systemd itself:

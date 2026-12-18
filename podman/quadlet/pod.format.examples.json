@@ -1,0 +1,5 @@
+{"examples":[
+{"input":{"Pod":{"HostName":["firsthost","","secondhost"]}},"output":"[Pod]\nHostName=firsthost\nHostName=\nHostName=secondhost\n"},
+{"input":{"Pod":{"PublishPort":["8011:81","","8022:82"]}},"output":"[Pod]\nPublishPort=8011:81\nPublishPort=\nPublishPort=8022:82\n"},
+{"input":{"Pod":{"Volume":["/tmp/first:/first","","/tmp/second:/second"]}},"output":"[Pod]\nVolume=/tmp/first:/first\nVolume=\nVolume=/tmp/second:/second\n"}
+]}

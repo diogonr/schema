@@ -754,14 +754,20 @@ const generator = defineGenerator({
     const schemas = schemasOf(groups, pages, read);
     for (const file of [...read.used].sort()) checked.record(file);
     const table = await unitTables(groups.core, code['src/shared/install.c']);
-    const decided = rules(table, await observed(version, table, schemas), read);
+    const seen = await observed(version, table, schemas);
+    const decided = rules(table, seen, read);
     const formats = unitFormats(version, table, decided, pages, schemas);
     const kept = narrow(schemas, formats);
     if (kept.length)
       console.log(`systemd ${version}: one value by the source's reading only, kept an array:\n  ${kept.join('\n  ')}`);
     return {
       schemas,
-      formats,
+      formats: Object.fromEntries(
+        Object.entries(formats).map(([name, format]) => [
+          name,
+          { ...format, examples: (schema: Schema) => oracle.examples(schema, format, seen) },
+        ]),
+      ),
       // A table may gain its file before its section does, as .oomrule did after oomd.conf.
       promised: present
         .filter(([file, spec]) => schemas[file] || !(spec.group === 'oomd' && spec.main === 'Rule'))
