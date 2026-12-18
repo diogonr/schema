@@ -3,17 +3,41 @@
   "version": "v6.2.1",
   "source": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
   "generator": {
-    "revision": "297158cf79d27780d8af3b44827f6e91f9a6efa889245ae56474124a60a2c0b1",
+    "revision": "54876f15bebabb68880f3ee29516a8772820a81e6f174eff495a6cf8a6a7d1f2",
     "method": "quadlet.go"
   },
   "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/cmd/podman/common/completion.go",
+      "sha256": "fec904a3d406ec084c96e79ca14b6066523ea54b401642d81590a147b3894253"
+    },
     {
       "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/docs/source/markdown/podman-systemd.unit.5.md",
       "sha256": "0d35fd3358a5d052a2d13f1edff3cca39587103ead920cab35fe4a61115b7051"
     },
     {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/libpod/define/config.go",
+      "sha256": "0106a597a1731c6f9478e0fbfd2db1e7a8f7e5c0504afb17b27e45f93dc4e84a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/libpod/define/exit_code_propagation.go",
+      "sha256": "59a0526bf9b7aea714406c800f86d1833114ca246ee48bc63dd6378bbe53caf5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/libpod/define/healthchecks.go",
+      "sha256": "0a2125e57f2915d4315566b1e95c9b7b8b6eac973ba35c96bd1629db55f2a8a5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/autoupdate/autoupdate.go",
+      "sha256": "b1b0940495866cbcaff35a2f291a2305e8fbe0127beb8cbad9e1e6a071ed8cb2"
+    },
+    {
       "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
       "sha256": "e65af8bd1dd78239d011c32ef5351c783b2fb777006fc27c5b95160b0c83ce39"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/containers/podman/v6.2.1/vendor/go.podman.io/common/libnetwork/types/const.go",
+      "sha256": "619be777ffbd8bc1b0a2c3aa4b98d90fb15aba08f7e9ff43e7be93a5715f2cd0"
     }
   ],
   "coverage": {
