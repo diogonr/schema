@@ -263,7 +263,8 @@
         "v1.103.48": "https://raw.githubusercontent.com/diogonr/schemas/2a7eaa13828ebcf4bb2bb05345130e9fdf39cd3ecd19ab486737eefc17583bd9/policies.schema.json",
         "v1.103.49": "https://raw.githubusercontent.com/diogonr/schemas/6141dca8d9b3ca7a94f4747ccd8f38fc9c723b3fc8f31ea7fc2e5c942500d7d9/policies.schema.json",
         "v1.103.50": "https://raw.githubusercontent.com/diogonr/schemas/4ebc5be655ffe9bfaa37ac8166da9eb0b92a1bedb9f7c6c36cfc984335b048be/policies.schema.json",
-        "v1.104.1": "https://raw.githubusercontent.com/diogonr/schemas/1c0961cf41af1192242bfb8ac214154989b591aa969240871da5f70b6ce8f1d2/policies.schema.json"
+        "v1.104.1": "https://raw.githubusercontent.com/diogonr/schemas/1c0961cf41af1192242bfb8ac214154989b591aa969240871da5f70b6ce8f1d2/policies.schema.json",
+        "v1.104.2": "https://raw.githubusercontent.com/diogonr/schemas/8dd1e09386a02c42bc60184903b830b233de04d79743959cbd44c0b29140ec2a/policies.schema.json"
       }
     },
     {
