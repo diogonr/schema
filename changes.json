@@ -1,0 +1,1 @@
+{"previous":"litellm/v1.113.6","schemas":{"config.schema.json":{"added":["/general_settings/bill_all_guardrail_entries_on_failure","/general_settings/parse_request_body_like_route","/guardrails/*[]/litellm_params/full_request_metadata"],"removed":[],"deprecated":[],"modified":[],"breaking":[]}},"grown":[],"removedSchemas":[]}
