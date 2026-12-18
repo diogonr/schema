@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/versions.schema.json",
+  "versions": [
+    {
+      "version": "v6.2.1",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/6fe80823e533a6bdfa4836ec6e72239ec0959038447fd724aed916333623a516/"
+    },
+    {
+      "version": "v5.8.11",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/0767c9dc428cabf4402af7ade9c00a840c7924174591c09030e3078036251508/"
+    }
+  ]
+}
