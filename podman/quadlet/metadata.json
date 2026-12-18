@@ -3,7 +3,7 @@
   "version": "v6.2.1",
   "source": "https://raw.githubusercontent.com/containers/podman/v6.2.1/pkg/systemd/quadlet/quadlet.go",
   "generator": {
-    "revision": "598b8f64bf5702409a581d22d688a35eb9e310fdc67e52c1a23600406b42a928",
+    "revision": "297158cf79d27780d8af3b44827f6e91f9a6efa889245ae56474124a60a2c0b1",
     "method": "quadlet.go"
   },
   "sources": [
@@ -157,6 +157,5 @@
       ],
       "view": "{section: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/podman/quadlet/versions.json"
+  }
 }

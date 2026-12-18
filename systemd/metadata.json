@@ -3,7 +3,7 @@
   "version": "v262.2",
   "source": "https://github.com/systemd/systemd/tree/v262.2",
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "297158cf79d27780d8af3b44827f6e91f9a6efa889245ae56474124a60a2c0b1",
     "method": "parser tables and manuals"
   },
   "sources": [
@@ -1393,6 +1393,5 @@
       ],
       "view": "{section: {key: value}}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/systemd/versions.json"
+  }
 }

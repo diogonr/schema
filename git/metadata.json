@@ -3,26 +3,26 @@
   "version": "v2.56.1",
   "source": "https://github.com/git/git/tree/v2.56.1",
   "details": {
-    "delta": "0.23.0",
+    "delta": "0.24.0",
     "commit": "03b41523c576f26ad34085378717a0c1b287470f",
     "keys": {
-      "source": 744,
-      "typed": 746,
+      "source": 750,
+      "typed": 752,
       "enums": 77
     }
   },
   "generator": {
-    "revision": "b6431bb5be0aba67a2f67a1dcc2e6e26e8fcd0cb9f69d00eca7c2f75c4a06352",
+    "revision": "297158cf79d27780d8af3b44827f6e91f9a6efa889245ae56474124a60a2c0b1",
     "method": "documentation"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/dandavison/delta/0.23.0/src/cli.rs",
-      "sha256": "36f88cbda81d80f7c8a17a2e98491c960f3251b60df81929bd0c77046613452a"
+      "url": "https://raw.githubusercontent.com/dandavison/delta/0.24.0/src/cli.rs",
+      "sha256": "25dbc977bd0ca5325b2827c0c753ec3f0c0473f99bb1b0b838776a28879ff93f"
     },
     {
-      "url": "https://raw.githubusercontent.com/dandavison/delta/0.23.0/src/options/set.rs",
-      "sha256": "77ad0f54bdec79deb6c7f80857e47ae992c9f1ed1944b9efed025881f7cfd54d"
+      "url": "https://raw.githubusercontent.com/dandavison/delta/0.24.0/src/options/set.rs",
+      "sha256": "9a064ee6d46e34198ce9f9946d863648ac3ab3ab77037c6a38b050e55d94511e"
     },
     {
       "url": "https://raw.githubusercontent.com/git/git/v2.56.1/Documentation/config/add.adoc",
@@ -919,7 +919,7 @@
   ],
   "coverage": {
     "config": {
-      "properties": 785,
+      "properties": 791,
       "untyped": 83,
       "undescribed": 0,
       "open": 1
@@ -942,6 +942,5 @@
       ],
       "view": "{section.key: value}"
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/git/versions.json"
+  }
 }
