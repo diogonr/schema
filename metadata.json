@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
+  "version": "v1.31.7",
+  "source": "https://raw.githubusercontent.com/temporalio/temporal/v1.31.7/common/dynamicconfig/constants.go",
+  "generator": {
+    "revision": "54876f15bebabb68880f3ee29516a8772820a81e6f174eff495a6cf8a6a7d1f2",
+    "method": "constants.go"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/temporalio/temporal/v1.31.7/LICENSE",
+      "sha256": "6aab9afd99ceb1dcaf6a0d91386b46baef9bce17ae4006044e0f231e31430b69"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/temporalio/temporal/v1.31.7/common/dynamicconfig/constants.go",
+      "sha256": "790fe884470d6c7f9112eeddc6bdac0c9c8eef03e03e55d1423bf8886f7852e2"
+    }
+  ],
+  "coverage": {
+    "dynamicconfig": {
+      "properties": 601,
+      "untyped": 1,
+      "undescribed": 17,
+      "open": 12
+    }
+  },
+  "files": [
+    "UPSTREAM-LICENSE.txt",
+    "dynamicconfig.lean.schema.json",
+    "dynamicconfig.nested.schema.json",
+    "dynamicconfig.schema.json"
+  ],
+  "prerelease": false,
+  "app": "temporal",
+  "schemas": {
+    "dynamicconfig": {
+      "format": "yaml",
+      "filenames": [
+        "**/dynamicconfig/*.yaml"
+      ]
+    }
+  }
+}
