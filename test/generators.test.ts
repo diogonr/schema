@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Ajv } from 'ajv';
+import { choices } from '../generate/podman/choices.ts';
 import { nest, type Schema } from '../lib/emit.ts';
 import { minimize } from '../lib/minimize.ts';
 import { generator } from './load.ts';
@@ -268,6 +269,77 @@ func convert() {
   assert.deepEqual(keys.Image, { repeat: 'last-wins', scope: ['Container'], 'x-source': 'source', 'x-value': 'image' });
   assert.equal(properties.Image.anyOf[1].type, 'array');
   assert.deepEqual(properties.ReadOnly.anyOf[0], { type: 'boolean' });
+});
+test('quadlet: reads the value sets of keys Podman takes from a closed list', async () => {
+  const files = new Map([
+    ['go.mod', 'module github.com/containers/podman/v6\n'],
+    [
+      'cmd/podman/common/completion.go',
+      `package common
+import (
+\t"github.com/containers/podman/v6/libpod/define"
+\t"go.podman.io/common/libnetwork/types"
+)
+func AutocompletePullOption() ([]string, int) {
+\tpullOptions := []string{"always", "missing", "never", "newer"}
+\treturn pullOptions, 0
+}
+func AutocompleteLogDriver() ([]string, int) {
+\tlogDrivers := []string{define.JournaldLogging, define.NoLogging}
+\tlogDrivers = append(logDrivers, define.PassthroughLogging)
+\treturn logDrivers, 0
+}
+func AutocompleteHealthOnFailure() ([]string, int) { return define.SupportedHealthCheckOnFailureActions, 0 }
+func AutocompleteNetworkIPAMDriver() ([]string, int) {
+\treturn []string{types.HostLocalIPAMDriver, types.DHCPIPAMDriver}, 0
+}
+func AutocompleteCgroupMode() ([]string, int) { return []string{"enabled", "split"}, 0 }
+func AutocompleteImageVolume() ([]string, int) { return []string{"anonymous", "ignore"}, 0 }
+`,
+    ],
+    [
+      'libpod/define/config.go',
+      'package define\nconst (\n\tJournaldLogging = "journald"\n\tNoLogging = "none"\n\tPassthroughLogging = "passthrough"\n)\n',
+    ],
+    [
+      'libpod/define/healthchecks.go',
+      'package define\nconst strNone = "none"\nvar SupportedHealthCheckOnFailureActions = []string{strNone, "kill"}\n',
+    ],
+    [
+      'libpod/define/exit_code_propagation.go',
+      'package define\nconst (\n\tstrKubeECPNone = "none"\n\tstrKubeECPAll = "all"\n\tstrKubeECPAny = "any"\n)\n',
+    ],
+    [
+      'pkg/autoupdate/autoupdate.go',
+      'package autoupdate\ntype Policy string\nconst (\n\tPolicyDefault Policy = "disabled"\n\tPolicyRegistryImage = "registry"\n\tPolicyLocalImage = "local"\n)\n',
+    ],
+    [
+      'vendor/go.podman.io/common/libnetwork/types/const.go',
+      'package types\nconst (\n\tHostLocalIPAMDriver = "host-local"\n\tDHCPIPAMDriver = "dhcp"\n)\n',
+    ],
+  ]);
+  const recorded: string[] = [];
+  const read = await choices({
+    files: include => new Map([...files].filter(([file]) => (typeof include === 'function' ? include(file) : true))),
+    record: file => recorded.push(file),
+  });
+  assert.deepEqual(read['Build.Pull'], ['always', 'missing', 'never', 'newer']);
+  assert.deepEqual(read['Kube.LogDriver'], ['journald', 'none', 'passthrough']);
+  assert.deepEqual(read['Container.HealthOnFailure'], ['none', 'kill']);
+  assert.deepEqual(read['Network.IPAMDriver'], ['host-local', 'dhcp']);
+  assert.deepEqual(read['Container.AutoUpdate'], ['disabled', 'registry', 'local']);
+  assert.deepEqual(read['Kube.ExitCodePropagation'], ['none', 'all', 'any']);
+  assert.ok(recorded.includes('vendor/go.podman.io/common/libnetwork/types/const.go'));
+  const { schemas } = await quadlet.convert(
+    'const (\n\tKeyPull = "Pull"\n)\nvar groupsInfo = map[string]*GroupInfo{\n\tContainerGroup: {\n\t\tSupportedKeys: map[string]bool{\n\t\t\tKeyPull: true,\n\t\t},\n\t},\n}\n',
+    {},
+    {},
+    '',
+    read,
+  );
+  assert.deepEqual(schemas.container.properties.Container.properties.Pull.anyOf[0], {
+    enum: ['always', 'missing', 'never', 'newer'],
+  });
 });
 test('sysctl: reads headings and networking entries, with per-interface patterns', () => {
   const { properties, patternProperties } = sysctl.convert({
