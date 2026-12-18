@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { examplesFor } from '../generate/format-examples.ts';
 import * as sshdOracle from '../generate/openssh/oracle.ts';
+import type { Evidence } from '../generate/podman/probes.ts';
+import * as quadletOracle from '../generate/podman/quadlet.ts';
+import * as systemdOracle from '../generate/systemd/oracle.ts';
 import { emit } from '../lib/emit.ts';
 import { verifyExamples, verifyFormat } from '../lib/format.ts';
 import { holds } from '../lib/tag.ts';
@@ -31,7 +33,17 @@ test('format: published examples follow their schema and format and are listed i
   const companions: string[] = [];
   for (const file of files) {
     const format = load(path.join(ROOT, file));
-    const expected = examplesFor(path.basename(file, '.format.json'), format);
+    const schema = load(path.join(ROOT, file.replace(/\.format\.json$/, '.schema.json')));
+    const version = format.upstream.version;
+    const recordFile = (directory: string) => path.join(ROOT, 'generate', directory, `${version}.json`);
+    const record = (directory: string) => load(recordFile(directory));
+    const quadletRecord = recordFile('podman/repeat');
+    const expected =
+      format.syntax === 'openssh'
+        ? sshdOracle.examples(schema, format.keys, record('openssh/observed').observed)
+        : format.syntax === 'systemd'
+          ? systemdOracle.examples(schema, format, record('systemd/repeat').observed)
+          : quadletOracle.examples(schema, format, fs.existsSync(quadletRecord) ? load(quadletRecord) : undefined);
     const companion = file.replace(/\.format\.json$/, '.format.examples.json');
     if (!expected.length) {
       assert.ok(!fs.existsSync(path.join(ROOT, companion)), companion);
@@ -40,7 +52,6 @@ test('format: published examples follow their schema and format and are listed i
     companions.push(companion);
     const document = load(path.join(ROOT, companion));
     assert.deepEqual(document, { examples: expected }, companion);
-    const schema = load(path.join(ROOT, file.replace(/\.format\.json$/, '.schema.json')));
     verifyExamples(document, format, schema, companion);
     assert.ok(load(path.join(ROOT, path.dirname(file), 'metadata.json')).files.includes(path.basename(companion)));
   }
@@ -61,8 +72,8 @@ test('format: examples refuse invalid values, unknown directives and wrong secti
       Unit: { type: 'object', properties: { Description: { type: 'string' } } },
     },
   };
-  const format = { keys: { ExecStart: { repeat: 'append', scope: ['Service'] } } };
-  const check = (input: unknown, output: unknown = 'ExecStart=/bin/true\n') =>
+  const format = { syntax: 'systemd', keys: { ExecStart: { repeat: 'append', scope: ['Service'] } } };
+  const check = (input: unknown, output: unknown = '[Service]\nExecStart=/bin/true\n') =>
     verifyExamples({ examples: [{ input, output }] }, format, schema, 'example');
   check({ Service: { ExecStart: '/bin/true' } });
   assert.throws(() => check({ Service: { ExecStart: 1 } }), /must be string/);
@@ -71,15 +82,128 @@ test('format: examples refuse invalid values, unknown directives and wrong secti
   assert.throws(() => check({ ExecStart: 'x' }), /no format rule/);
   assert.throws(() => check({ Service: { ExecStart: '/bin/true' } }, ''), /native output string/);
   assert.throws(() => check({ Service: { ExecStart: '/bin/true' } }, 'ExecStart=/bin/true'), /newline/);
+  assert.throws(
+    () => check({ Service: { ExecStart: '/bin/true' } }, 'ExecStart=/bin/true\n'),
+    /missing output section/,
+  );
 });
 
-test('format: writer examples require the observed rule and join', () => {
-  const format = load(path.join(ROOT, 'openssh/sshd_config.format.json'));
-  assert.equal(examplesFor('sshd_config', format).length, 2);
-  format.keys.Port['x-source'] = 'source';
-  assert.equal(examplesFor('sshd_config', format).length, 1);
-  format.keys.AuthorizedKeysFile.join = ',';
-  assert.equal(examplesFor('sshd_config', format).length, 0);
+// Independent native byte expectations using synthetic observations. They stay stable as release recordings change.
+const string = { type: 'string' };
+const array = { type: 'array', items: string };
+const object = (properties: Record<string, unknown>) => ({ type: 'object', properties });
+const schemaOf = (properties: Record<string, unknown>) => ({
+  $schema: 'http://json-schema.org/draft-07/schema#',
+  ...object(properties),
+});
+const rule = (repeat: string, scope?: string) => ({ repeat, 'x-source': 'observed', ...(scope && { scope: [scope] }) });
+const upstream = { url: 'u', version: 'v' };
+
+test('openssh: examples keep joined words, repeated lines and the named probe in native order', () => {
+  const schema = schemaOf({
+    AuthorizedKeysFile: array,
+    Port: { type: 'array', items: { type: 'integer' } },
+    Subsystem: array,
+  });
+  const keys = {
+    AuthorizedKeysFile: { ...rule('first-wins'), join: ' ' },
+    Port: rule('append'),
+    Subsystem: rule('keyed-first-wins'),
+  };
+  const seen = {
+    AuthorizedKeysFile: { repeat: 'first-wins', join: ' ', pair: ['/a', '/b'] },
+    Port: { repeat: 'append', pair: ['2222', '2223'] },
+    Subsystem: { repeat: 'keyed-first-wins', pair: ['/bin/a', '/bin/b'] },
+  };
+  assert.deepEqual(sshdOracle.examples(schema, keys, seen), [
+    { input: { AuthorizedKeysFile: ['/a', '/b'] }, output: 'AuthorizedKeysFile /a /b\n' },
+    { input: { Port: [2222, 2223] }, output: 'Port 2222\nPort 2223\n' },
+    {
+      input: { Subsystem: ['x /bin/a', 'x /bin/b', 'y /bin/b'] },
+      output: 'Subsystem x /bin/a\nSubsystem x /bin/b\nSubsystem y /bin/b\n',
+    },
+  ]);
+  keys.Port['x-source'] = 'source';
+  keys.AuthorizedKeysFile.join = ',';
+  assert.equal(sshdOracle.examples(schema, keys, seen).length, 1);
+});
+
+test('systemd: examples keep exact section headers, reset lines, keyed replacements and winning scalars', () => {
+  const schema = schemaOf({
+    Service: object({
+      ExecStart: array,
+      Environment: array,
+      Type: string,
+      Toggle: { type: 'boolean' },
+      Number: { type: 'integer' },
+    }),
+  });
+  const format = {
+    syntax: 'systemd',
+    upstream,
+    keys: {
+      ExecStart: rule('append-empty-resets', 'Service'),
+      Environment: rule('keyed-last-wins', 'Service'),
+      Type: rule('last-wins', 'Service'),
+      Toggle: rule('last-wins', 'Service'),
+      Number: rule('append-empty-resets', 'Service'),
+    },
+  };
+  const seen: Record<string, systemdOracle.Observed> = {
+    'Service.ExecStart': { repeat: 'append', resets: true, pair: ['/bin/a', '/bin/b'] },
+    'Service.Environment': { repeat: 'append', resets: true, keyed: 'last-wins', pair: ['A=1', 'B=2'] },
+    'Service.Type': { repeat: 'last-wins', pair: ['simple', 'oneshot'] },
+    'Service.Toggle': { repeat: 'last-wins', pair: ['yes', 'no'] },
+    'Service.Number': { repeat: 'append', resets: true, pair: ['1', '2'] },
+  };
+  assert.deepEqual(systemdOracle.examples(schema, format, seen), [
+    { input: { Service: { Environment: ['A=1', 'A=2'] } }, output: '[Service]\nEnvironment=A=1\nEnvironment=A=2\n' },
+    {
+      input: { Service: { ExecStart: ['/bin/a', '', '/bin/b'] } },
+      output: '[Service]\nExecStart=/bin/a\nExecStart=\nExecStart=/bin/b\n',
+    },
+    { input: { Service: { Toggle: false } }, output: '[Service]\nToggle=no\n' },
+    { input: { Service: { Type: 'oneshot' } }, output: '[Service]\nType=oneshot\n' },
+  ]);
+});
+
+test('quadlet: examples preserve the recorded setup, reset order and keyed replacement', () => {
+  const schema = schemaOf({ Container: object({ Image: string, Volume: array, Environment: array }) });
+  const format = {
+    syntax: 'quadlet',
+    upstream,
+    keys: {
+      Image: rule('last-wins', 'Container'),
+      Volume: rule('append-empty-resets', 'Container'),
+      Environment: rule('keyed-last-wins', 'Container'),
+    },
+  };
+  const base = { Image: 'localhost/base' };
+  const evidence: Evidence = {
+    version: 'v',
+    observed: {
+      'Container.Image': 'last-wins',
+      'Container.Volume': 'append-empty-resets',
+      'Container.Environment': 'keyed-last-wins',
+    },
+    samples: {
+      'Container.Image': { pair: ['localhost/a', 'localhost/b'], base },
+      'Container.Volume': { pair: ['/a:/a', '/b:/b'], base },
+      'Container.Environment': { pair: ['A=1', 'B=2'], base, replacement: 'A=3' },
+    },
+  };
+  assert.deepEqual(quadletOracle.examples(schema, format, evidence), [
+    {
+      input: { Container: { Image: 'localhost/base', Environment: ['A=1', 'B=2', 'A=3'] } },
+      output: '[Container]\nImage=localhost/base\nEnvironment=A=1\nEnvironment=B=2\nEnvironment=A=3\n',
+    },
+    { input: { Container: { Image: 'localhost/b' } }, output: '[Container]\nImage=localhost/b\n' },
+    {
+      input: { Container: { Image: 'localhost/base', Volume: ['/a:/a', '', '/b:/b'] } },
+      output: '[Container]\nImage=localhost/base\nVolume=/a:/a\nVolume=\nVolume=/b:/b\n',
+    },
+  ]);
+  assert.deepEqual(quadletOracle.examples(schema, format, { version: 'v', observed: evidence.observed }), []);
 });
 
 test('format: refuses an unknown word and a key the schema does not have', () => {
@@ -108,7 +232,7 @@ test('format: emit writes the format file beside its schema and lists it', () =>
         syntax: 's',
         upstream,
         keys: { A: { repeat: 'append' } },
-        examples: [{ input: { A: ['a', 'b'] }, output: 'A=a\nA=b\n' }],
+        examples: () => [{ input: { A: ['a', 'b'] }, output: 'A=a\nA=b\n' }],
       },
     },
     version: '1',

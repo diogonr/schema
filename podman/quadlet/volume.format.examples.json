@@ -1,0 +1,3 @@
+{"examples":[
+{"input":{"Volume":{"Label":["A=first","B=second","A=updated"]}},"output":"[Volume]\nLabel=A=first\nLabel=B=second\nLabel=A=updated\n"}
+]}

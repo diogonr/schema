@@ -65,6 +65,10 @@ export interface FormatExample {
   output: string;
 }
 
+// Like the release index, keep each generated example on one line for readable diffs.
+export const serializeExamples = (examples: FormatExample[]) =>
+  `{"examples":[\n${examples.map(example => JSON.stringify(example)).join(',\n')}\n]}\n`;
+
 // Check the examples against the published schema and the format's actual directive names and sections.
 export function verifyExamples(document: unknown, format: Schema, schema: Schema, name: string): void {
   if (!isObject(document) || !Array.isArray(document.examples) || !document.examples.length)
@@ -85,14 +89,26 @@ export function verifyExamples(document: unknown, format: Schema, schema: Schema
       )
         throw new Error(`${at}: expected an input object and native output string ending in a newline`);
       if (!validate(example.input)) throw new Error(`${at}: ${ajv.errorsText(validate.errors)}`);
+      const lines = example.output.split('\n');
+      const ini = ['systemd', 'quadlet'].includes(format.syntax);
       for (const [key, value] of Object.entries(example.input)) {
-        if (has(key) && known(schema, key)) continue;
+        if (has(key) && known(schema, key)) {
+          if (format.syntax === 'openssh' && !lines.some(line => line.startsWith(`${key} `)))
+            throw new Error(`${at}: missing output directive ${key}`);
+          continue;
+        }
         const section = sectionOf(schema, key);
         if (!section || !isObject(value) || !Object.keys(value).length)
           throw new Error(`${at}: no format rule for ${key}`);
         for (const directive of Object.keys(value)) {
           if (!has(directive) || !format.keys[directive].scope?.includes(key) || !known(section, directive))
             throw new Error(`${at}: no format rule for ${key}.${directive}`);
+        }
+        if (ini) {
+          if (!lines.includes(`[${key}]`)) throw new Error(`${at}: missing output section [${key}]`);
+          for (const directive of Object.keys(value))
+            if (!lines.some(line => line.startsWith(`${directive}=`)))
+              throw new Error(`${at}: missing output directive ${key}.${directive}`);
         }
       }
     }
@@ -106,7 +122,7 @@ export interface Format {
   syntax: string;
   upstream: { url: string; version: string };
   keys: Schema;
-  examples?: FormatExample[];
+  examples?: (schema: Schema) => FormatExample[];
 }
 
 // A format document, its keys sorted as the schema sorts them.

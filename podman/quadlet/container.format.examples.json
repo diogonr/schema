@@ -1,17 +1,9 @@
-{
-  "examples": [
-    {
-      "input": {
-        "Container": {
-          "Image": "localhost/base",
-          "Volume": [
-            "/tmp/first:/first",
-            "",
-            "/tmp/second:/second"
-          ]
-        }
-      },
-      "output": "[Container]\nImage=localhost/base\nVolume=/tmp/first:/first\nVolume=\nVolume=/tmp/second:/second\n"
-    }
-  ]
-}
+{"examples":[
+{"input":{"Container":{"Image":"localhost/base","Environment":["A=first","B=second","A=updated"]}},"output":"[Container]\nImage=localhost/base\nEnvironment=A=first\nEnvironment=B=second\nEnvironment=A=updated\n"},
+{"input":{"Container":{"Image":"localhost/base","EnvironmentFile":["/tmp/first.env","","/tmp/second.env"]}},"output":"[Container]\nImage=localhost/base\nEnvironmentFile=/tmp/first.env\nEnvironmentFile=\nEnvironmentFile=/tmp/second.env\n"},
+{"input":{"Container":{"Image":"localhost/base","HostName":"secondhost"}},"output":"[Container]\nImage=localhost/base\nHostName=secondhost\n"},
+{"input":{"Container":{"Image":"localhost/second"}},"output":"[Container]\nImage=localhost/second\n"},
+{"input":{"Container":{"Image":"localhost/base","Mount":["type=bind,source=/tmp/first,dst=/first","","type=bind,source=/tmp/second,dst=/second"]}},"output":"[Container]\nImage=localhost/base\nMount=type=bind,source=/tmp/first,dst=/first\nMount=\nMount=type=bind,source=/tmp/second,dst=/second\n"},
+{"input":{"Container":{"Image":"localhost/base","PublishPort":["8011:81","","8022:82"]}},"output":"[Container]\nImage=localhost/base\nPublishPort=8011:81\nPublishPort=\nPublishPort=8022:82\n"},
+{"input":{"Container":{"Image":"localhost/base","Volume":["/tmp/first:/first","","/tmp/second:/second"]}},"output":"[Container]\nImage=localhost/base\nVolume=/tmp/first:/first\nVolume=\nVolume=/tmp/second:/second\n"}
+]}

@@ -7,6 +7,7 @@
       "!**/*.schema.json",
       "!**/*.format.json",
       "!**/*.format.examples.json",
+      "!generate/podman/repeat/*.json",
       "!**/metadata.json",
       "!**/changes.json",
       "!**/versions.json",

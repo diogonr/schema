@@ -8,7 +8,6 @@ import { type Context, cli, defineGenerator, type Output } from '../lib/generato
 import { document, ini, many } from '../lib/shape.ts';
 import { githubReleases, numeric } from '../lib/versions.ts';
 import { type Element, parse } from '../lib/xml.ts';
-import { examplesFor } from './format-examples.ts';
 import * as oracle from './systemd/oracle.ts';
 import { type Reader, reader, tableItems } from './systemd/parsers.ts';
 
@@ -755,7 +754,8 @@ const generator = defineGenerator({
     const schemas = schemasOf(groups, pages, read);
     for (const file of [...read.used].sort()) checked.record(file);
     const table = await unitTables(groups.core, code['src/shared/install.c']);
-    const decided = rules(table, await observed(version, table, schemas), read);
+    const seen = await observed(version, table, schemas);
+    const decided = rules(table, seen, read);
     const formats = unitFormats(version, table, decided, pages, schemas);
     const kept = narrow(schemas, formats);
     if (kept.length)
@@ -763,7 +763,10 @@ const generator = defineGenerator({
     return {
       schemas,
       formats: Object.fromEntries(
-        Object.entries(formats).map(([name, format]) => [name, { ...format, examples: examplesFor(name, format) }]),
+        Object.entries(formats).map(([name, format]) => [
+          name,
+          { ...format, examples: (schema: Schema) => oracle.examples(schema, format, seen) },
+        ]),
       ),
       // A table may gain its file before its section does, as .oomrule did after oomd.conf.
       promised: present

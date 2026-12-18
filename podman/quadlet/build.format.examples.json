@@ -1,0 +1,4 @@
+{"examples":[
+{"input":{"Build":{"File":"/tmp/Containerfile","ImageTag":"localhost/base","Environment":["A=first","B=second","A=updated"]}},"output":"[Build]\nFile=/tmp/Containerfile\nImageTag=localhost/base\nEnvironment=A=first\nEnvironment=B=second\nEnvironment=A=updated\n"},
+{"input":{"Build":{"File":"/tmp/Containerfile","ImageTag":["localhost/base","localhost/first","","localhost/second"]}},"output":"[Build]\nFile=/tmp/Containerfile\nImageTag=localhost/base\nImageTag=localhost/first\nImageTag=\nImageTag=localhost/second\n"}
+]}

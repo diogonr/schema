@@ -1,0 +1,3 @@
+{"examples":[
+{"input":{"Network":{"Options":["A=first","B=second","A=updated"]}},"output":"[Network]\nOptions=A=first\nOptions=B=second\nOptions=A=updated\n"}
+]}

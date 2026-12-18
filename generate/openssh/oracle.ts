@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { Schema } from '../../lib/emit.ts';
+import type { FormatExample } from '../../lib/format.ts';
+import { schemaExamples } from '../format-examples.ts';
 
 const IMAGE = 'schemas-openssh';
 // The release, built from its tag over a distribution's OpenSSL.
@@ -439,9 +441,39 @@ export async function decide(
   keys: Record<string, Rule>,
   schema: Schema,
   record: string,
-): Promise<Record<string, Rule>> {
-  const { keys: out, contradicted } = confirm(keys, (await observed(version, schema, record)).observed);
+): Promise<{ keys: Record<string, Rule>; seen: Record<string, Seen> }> {
+  const { observed: seen } = await observed(version, schema, record);
+  const { keys: out, contradicted } = confirm(keys, seen);
   for (const [keyword, change] of Object.entries(contradicted))
     console.log(`openssh ${version}: sshd -T shows ${keyword} otherwise than servconf.c: ${change}`);
-  return out;
+  return { keys: out, seen };
+}
+
+// Use the very lines that observe() tried. Single-valued directives have only their winning value in the JSON view.
+export function examples(schema: Schema, keys: Record<string, Rule>, seen: Record<string, Seen>): FormatExample[] {
+  const probes: FormatExample[] = [];
+  for (const name of Object.keys(keys).sort()) {
+    const rule = keys[name];
+    const shown = seen[name];
+    if (rule['x-source'] !== 'observed' || !shown?.pair || shown.repeat !== rule.repeat || shown.join !== rule.join)
+      continue;
+    const [a, b] = shown.pair;
+    let input: string | string[];
+    let lines: string[];
+    if (rule.repeat === 'keyed-first-wins' && NAMED.has(name)) {
+      input = [`x ${a}`, `x ${b}`, `y ${b}`];
+      lines = [line(name, a), line(name, b), line(name, b, 'y')];
+    } else if (rule.repeat === 'append') {
+      input = [a, b];
+      lines = [line(name, a), line(name, b)];
+    } else if (rule.join) {
+      input = [a, b];
+      lines = [line(name, `${a}${rule.join}${b}`)];
+    } else if (rule.repeat === 'first-wins' || rule.repeat === 'last-wins') {
+      input = rule.repeat === 'first-wins' ? a : b;
+      lines = [line(name, input)];
+    } else continue;
+    probes.push({ input: { [name]: input }, output: `${lines.join('\n')}\n` });
+  }
+  return schemaExamples(schema, probes);
 }

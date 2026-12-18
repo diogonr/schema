@@ -7,7 +7,6 @@ import { cli, defineGenerator } from '../lib/generator.ts';
 import { deprecated, document, many, sorted } from '../lib/shape.ts';
 import { args, children, contains, defines, match, matches, type Node, parse, string, table } from '../lib/source.ts';
 import { tags, type Versioning } from '../lib/versions.ts';
-import { examplesFor } from './format-examples.ts';
 import * as oracle from './openssh/oracle.ts';
 
 const REPOSITORY = 'openssh/openssh-portable';
@@ -552,12 +551,12 @@ const generator = defineGenerator({
     const ssh = await read(files.ssh, files.sshPage, 'ssh_config');
     // sshd -T decides sshd's rules where it shows them; ssh_config's wait for an oracle of their own.
     const record = path.join(import.meta.dirname, 'openssh/observed', `${release.version}.json`);
-    const keys = await oracle.decide(release.version, sshd.keys, sshd.schema, record);
+    const { keys, seen } = await oracle.decide(release.version, sshd.keys, sshd.schema, record);
     const upstream = { url: `https://github.com/${REPOSITORY}/tree/${ref}`, version: release.version };
     const format = { syntax: 'openssh', upstream, keys };
     return {
       schemas: { sshd_config: sshd.schema, ssh_config: ssh.schema },
-      formats: { sshd_config: { ...format, examples: examplesFor('sshd_config', format) } },
+      formats: { sshd_config: { ...format, examples: schema => oracle.examples(schema, keys, seen) } },
     };
   },
   // A schema is evidently incomplete when it has too few keywords, enums or descriptions.
