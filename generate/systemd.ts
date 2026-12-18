@@ -8,6 +8,7 @@ import { type Context, cli, defineGenerator, type Output } from '../lib/generato
 import { document, ini, many } from '../lib/shape.ts';
 import { githubReleases, numeric } from '../lib/versions.ts';
 import { type Element, parse } from '../lib/xml.ts';
+import { examplesFor } from './format-examples.ts';
 import * as oracle from './systemd/oracle.ts';
 import { type Reader, reader, tableItems } from './systemd/parsers.ts';
 
@@ -761,7 +762,9 @@ const generator = defineGenerator({
       console.log(`systemd ${version}: one value by the source's reading only, kept an array:\n  ${kept.join('\n  ')}`);
     return {
       schemas,
-      formats,
+      formats: Object.fromEntries(
+        Object.entries(formats).map(([name, format]) => [name, { ...format, examples: examplesFor(name, format) }]),
+      ),
       // A table may gain its file before its section does, as .oomrule did after oomd.conf.
       promised: present
         .filter(([file, spec]) => schemas[file] || !(spec.group === 'oomd' && spec.main === 'Rule'))

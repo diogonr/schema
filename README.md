@@ -115,6 +115,14 @@ key how repeated lines combine (`repeat`: `first-wins`, `last-wins`, `append`, `
 `command`) and where it is documented (`x-docs`). It follows [`format.schema.json`](format.schema.json). `openssh/sshd_config` has one, its rules shown by `sshd -T` of the release, built in a container, where it can show them and read from `servconf.c` where it cannot (`node test/oracle/sshd.ts` checks it against this machine's sshd), and so does each
 systemd unit type, its rules shown by a running systemd where it can show them.
 
+Some formats also have `NAME.format.examples.json`, listed in the same `metadata.json` and served beside the format
+file at the same release URL. Each entry of its `examples` array contains an `input` in the schema's JSON view and
+an `output` string with the exact native text a writer should emit, including line endings and empty assignments.
+A writer can use these as fixtures, comparing its output for each input byte for byte. The cases come from the
+OpenSSH, systemd and Quadlet oracle probes; a generator includes a case when the demonstrated rule is observed in
+the release. The checks validate inputs against the published schema and the directive names and scopes in the format.
+Examples currently cover a few directives; Match blocks, quoting and token expansion have no writer examples.
+
 `node test/oracle/pg_hba.ts` checks `postgres/pg_hba` against the server itself: it puts many records into the
 `pg_hba.conf` of a PostgreSQL in Docker and compares what `pg_hba_file_rules` rejects with what the schema does.
 

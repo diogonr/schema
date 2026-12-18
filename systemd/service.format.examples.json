@@ -1,0 +1,27 @@
+{
+  "examples": [
+    {
+      "input": {
+        "Service": {
+          "ExecStart": [
+            "/bin/true a",
+            "",
+            "/bin/true b"
+          ]
+        }
+      },
+      "output": "[Service]\nExecStart=/bin/true a\nExecStart=\nExecStart=/bin/true b\n"
+    },
+    {
+      "input": {
+        "Service": {
+          "Environment": [
+            "A=1",
+            "A=2"
+          ]
+        }
+      },
+      "output": "[Service]\nEnvironment=A=1\nEnvironment=A=2\n"
+    }
+  ]
+}

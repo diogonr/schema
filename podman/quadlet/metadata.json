@@ -72,6 +72,7 @@
     "build.format.json",
     "build.lean.schema.json",
     "build.schema.json",
+    "container.format.examples.json",
     "container.format.json",
     "container.lean.schema.json",
     "container.schema.json",

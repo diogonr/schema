@@ -5,6 +5,8 @@ import path from 'node:path';
 import { Ajv, type ValidateFunction } from 'ajv';
 import { RAW } from './catalog.ts';
 import type { Schema } from './emit.ts';
+import { isObject } from './minimize.ts';
+import { schemastore } from './verify.ts';
 
 const SCHEMA = path.join(import.meta.dirname, '../format.schema.json');
 let compiled: ValidateFunction | undefined;
@@ -57,11 +59,54 @@ function verifyFormat(format: Schema, schema: Schema, name = 'format') {
   if (unknown.length) throw new Error(`${name}: keys the schema does not have: ${unknown.join(', ')}`);
 }
 
+// A JSON view and the exact native text a writer should produce (including the final newline).
+export interface FormatExample {
+  input: Record<string, unknown>;
+  output: string;
+}
+
+// Check the examples against the published schema and the format's actual directive names and sections.
+export function verifyExamples(document: unknown, format: Schema, schema: Schema, name: string): void {
+  if (!isObject(document) || !Array.isArray(document.examples) || !document.examples.length)
+    throw new Error(`${name}: expected a nonempty examples array`);
+  const ajv = schemastore(String(schema.$schema).replace(/#$/, ''));
+  const validate = ajv.compile(schema);
+  const has = (key: string) => Object.hasOwn(format.keys, key);
+  try {
+    for (const [index, example] of document.examples.entries()) {
+      const at = `${name} example ${index + 1}`;
+      if (
+        !isObject(example) ||
+        !isObject(example.input) ||
+        !Object.keys(example.input).length ||
+        typeof example.output !== 'string' ||
+        !example.output.trim() ||
+        !example.output.endsWith('\n')
+      )
+        throw new Error(`${at}: expected an input object and native output string ending in a newline`);
+      if (!validate(example.input)) throw new Error(`${at}: ${ajv.errorsText(validate.errors)}`);
+      for (const [key, value] of Object.entries(example.input)) {
+        if (has(key) && known(schema, key)) continue;
+        const section = sectionOf(schema, key);
+        if (!section || !isObject(value) || !Object.keys(value).length)
+          throw new Error(`${at}: no format rule for ${key}`);
+        for (const directive of Object.keys(value)) {
+          if (!has(directive) || !format.keys[directive].scope?.includes(key) || !known(section, directive))
+            throw new Error(`${at}: no format rule for ${key}.${directive}`);
+        }
+      }
+    }
+  } finally {
+    ajv.removeSchema(schema);
+  }
+}
+
 // What a generator gives for a format file: the release the rules were read from, and the keys.
 export interface Format {
   syntax: string;
   upstream: { url: string; version: string };
   keys: Schema;
+  examples?: FormatExample[];
 }
 
 // A format document, its keys sorted as the schema sorts them.

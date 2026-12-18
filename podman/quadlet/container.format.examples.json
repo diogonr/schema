@@ -1,0 +1,17 @@
+{
+  "examples": [
+    {
+      "input": {
+        "Container": {
+          "Image": "localhost/base",
+          "Volume": [
+            "/tmp/first:/first",
+            "",
+            "/tmp/second:/second"
+          ]
+        }
+      },
+      "output": "[Container]\nImage=localhost/base\nVolume=/tmp/first:/first\nVolume=\nVolume=/tmp/second:/second\n"
+    }
+  ]
+}

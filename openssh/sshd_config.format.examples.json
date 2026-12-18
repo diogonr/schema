@@ -1,0 +1,22 @@
+{
+  "examples": [
+    {
+      "input": {
+        "Port": [
+          2222,
+          2223
+        ]
+      },
+      "output": "Port 2222\nPort 2223\n"
+    },
+    {
+      "input": {
+        "AuthorizedKeysFile": [
+          "/a",
+          "/b"
+        ]
+      },
+      "output": "AuthorizedKeysFile /a /b\n"
+    }
+  ]
+}

@@ -45,6 +45,7 @@
   "files": [
     "ssh_config.lean.schema.json",
     "ssh_config.schema.json",
+    "sshd_config.format.examples.json",
     "sshd_config.format.json",
     "sshd_config.lean.schema.json",
     "sshd_config.schema.json"

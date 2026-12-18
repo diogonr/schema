@@ -6,6 +6,7 @@ import type { Format } from '../../lib/format.ts';
 import { type Context, cli, defineGenerator, type Expectation } from '../../lib/generator.ts';
 import { match, matches, type Node, parse, string } from '../../lib/source.ts';
 import { githubReleases, semverVersioning } from '../../lib/versions.ts';
+import { examplesFor } from '../format-examples.ts';
 
 const REPOSITORY = 'containers/podman';
 // Unit type to the fewest keys its section may have.
@@ -284,11 +285,12 @@ export async function convert(
         }
       }
     }
-    formats[type] = {
+    const format = {
       syntax: 'quadlet',
       upstream: { url: `https://github.com/${REPOSITORY}/tree/${version}`, version },
       keys,
     };
+    formats[type] = { ...format, examples: examplesFor(type, format) };
   }
   return { schemas, formats };
 }

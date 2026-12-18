@@ -1143,6 +1143,7 @@
     "scope.format.json",
     "scope.lean.schema.json",
     "scope.schema.json",
+    "service.format.examples.json",
     "service.format.json",
     "service.lean.schema.json",
     "service.schema.json",

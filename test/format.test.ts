@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { examplesFor } from '../generate/format-examples.ts';
 import * as sshdOracle from '../generate/openssh/oracle.ts';
 import { emit } from '../lib/emit.ts';
-import { verifyFormat } from '../lib/format.ts';
+import { verifyExamples, verifyFormat } from '../lib/format.ts';
 import { holds } from '../lib/tag.ts';
 import { generator } from './load.ts';
 
@@ -23,6 +24,62 @@ test('format: every format file follows format.schema.json and names only keys i
     // The release lists it.
     assert.ok(load(path.join(ROOT, path.dirname(file), 'metadata.json')).files.includes(path.basename(file)), file);
   }
+});
+
+test('format: published examples follow their schema and format and are listed in metadata', () => {
+  const files = fs.globSync(['*/*.format.json', '*/*/*.format.json'], { cwd: ROOT, exclude: ['node_modules/**'] });
+  const companions: string[] = [];
+  for (const file of files) {
+    const format = load(path.join(ROOT, file));
+    const expected = examplesFor(path.basename(file, '.format.json'), format);
+    const companion = file.replace(/\.format\.json$/, '.format.examples.json');
+    if (!expected.length) {
+      assert.ok(!fs.existsSync(path.join(ROOT, companion)), companion);
+      continue;
+    }
+    companions.push(companion);
+    const document = load(path.join(ROOT, companion));
+    assert.deepEqual(document, { examples: expected }, companion);
+    const schema = load(path.join(ROOT, file.replace(/\.format\.json$/, '.schema.json')));
+    verifyExamples(document, format, schema, companion);
+    assert.ok(load(path.join(ROOT, path.dirname(file), 'metadata.json')).files.includes(path.basename(companion)));
+  }
+  assert.deepEqual(
+    fs
+      .globSync(['*/*.format.examples.json', '*/*/*.format.examples.json'], { cwd: ROOT, exclude: ['node_modules/**'] })
+      .sort(),
+    companions.sort(),
+  );
+});
+
+test('format: examples refuse invalid values, unknown directives and wrong sections', () => {
+  const schema = {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    type: 'object',
+    properties: {
+      Service: { type: 'object', properties: { ExecStart: { type: 'string' } } },
+      Unit: { type: 'object', properties: { Description: { type: 'string' } } },
+    },
+  };
+  const format = { keys: { ExecStart: { repeat: 'append', scope: ['Service'] } } };
+  const check = (input: unknown, output: unknown = 'ExecStart=/bin/true\n') =>
+    verifyExamples({ examples: [{ input, output }] }, format, schema, 'example');
+  check({ Service: { ExecStart: '/bin/true' } });
+  assert.throws(() => check({ Service: { ExecStart: 1 } }), /must be string/);
+  assert.throws(() => check({ Service: { Unknown: 'x' } }), /Service.Unknown/);
+  assert.throws(() => check({ Unit: { ExecStart: 'x' } }), /Unit.ExecStart/);
+  assert.throws(() => check({ ExecStart: 'x' }), /no format rule/);
+  assert.throws(() => check({ Service: { ExecStart: '/bin/true' } }, ''), /native output string/);
+  assert.throws(() => check({ Service: { ExecStart: '/bin/true' } }, 'ExecStart=/bin/true'), /newline/);
+});
+
+test('format: writer examples require the observed rule and join', () => {
+  const format = load(path.join(ROOT, 'openssh/sshd_config.format.json'));
+  assert.equal(examplesFor('sshd_config', format).length, 2);
+  format.keys.Port['x-source'] = 'source';
+  assert.equal(examplesFor('sshd_config', format).length, 1);
+  format.keys.AuthorizedKeysFile.join = ',';
+  assert.equal(examplesFor('sshd_config', format).length, 0);
 });
 
 test('format: refuses an unknown word and a key the schema does not have', () => {
@@ -44,9 +101,24 @@ test('format: emit writes the format file beside its schema and lists it', () =>
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'format-'));
   const schemas = { x: { $schema: 'http://json-schema.org/draft-07/schema#', type: 'object', properties: { A: {} } } };
   const upstream = { url: 'u', version: '1' };
-  emit(out, { schemas, formats: { x: { syntax: 's', upstream, keys: { A: { repeat: 'append' } } } }, version: '1' });
+  emit(out, {
+    schemas,
+    formats: {
+      x: {
+        syntax: 's',
+        upstream,
+        keys: { A: { repeat: 'append' } },
+        examples: [{ input: { A: ['a', 'b'] }, output: 'A=a\nA=b\n' }],
+      },
+    },
+    version: '1',
+  });
   assert.deepEqual(load(path.join(out, 'x.format.json')).keys, { A: { repeat: 'append' } });
   assert.ok(load(path.join(out, 'metadata.json')).files.includes('x.format.json'));
+  assert.deepEqual(load(path.join(out, 'x.format.examples.json')), {
+    examples: [{ input: { A: ['a', 'b'] }, output: 'A=a\nA=b\n' }],
+  });
+  assert.ok(load(path.join(out, 'metadata.json')).files.includes('x.format.examples.json'));
   assert.throws(
     () => emit(out, { schemas, formats: { x: { syntax: 's', upstream, keys: { B: { repeat: 'append' } } } } }),
     /B/,
@@ -303,12 +375,18 @@ test('format: a release whose format file changed is not the one its tag holds',
   const files: Record<string, string> = {
     'x.schema.json': '{"type":"object"}',
     'x.format.json': '{"keys":{"A":{"repeat":"append"}}}',
+    'x.format.examples.json': '{"examples":[{"input":{"A":"a"},"output":"A=a"}]}',
   };
   for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(directory, file), text);
   const tagged = { ...files };
   const run = ([command, ...args]: string[]) =>
     command === 'ls-tree' ? Object.keys(tagged).join('\n') : tagged[args[0].slice(args[0].indexOf(':') + 1)];
   assert.ok(holds('app/1', directory, run));
+  tagged['x.format.examples.json'] = '{"examples":[]}';
+  assert.ok(!holds('app/1', directory, run));
+  delete tagged['x.format.examples.json'];
+  assert.ok(!holds('app/1', directory, run));
+  tagged['x.format.examples.json'] = files['x.format.examples.json'];
   tagged['x.format.json'] = '{"keys":{"A":{"repeat":"first-wins"}}}';
   assert.ok(!holds('app/1', directory, run));
   delete tagged['x.format.json'];

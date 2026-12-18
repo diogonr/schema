@@ -6,6 +6,7 @@
       "**",
       "!**/*.schema.json",
       "!**/*.format.json",
+      "!**/*.format.examples.json",
       "!**/metadata.json",
       "!**/changes.json",
       "!**/versions.json",
