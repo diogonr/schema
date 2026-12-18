@@ -7,6 +7,7 @@ import { type Context, cli, defineGenerator, type Expectation } from '../../lib/
 import { match, matches, type Node, parse, string } from '../../lib/source.ts';
 import { githubReleases, semverVersioning } from '../../lib/versions.ts';
 import { schemaExamples } from '../format-examples.ts';
+import { CHOICE_PATHS, choices } from './choices.ts';
 import { type Evidence, probeText } from './probes.ts';
 
 const REPOSITORY = 'containers/podman';
@@ -211,10 +212,17 @@ function keyType(name: string, key: string, types: Map<string, string>): string 
 }
 
 // The schema of the Quadlet section `name`, its keys described by `described`.
-function section(name: string, described: Map<string, string>, { sections, types, deprecated }: Parsed): Schema {
+// `chosen` holds the values of the keys Podman reads as one of a closed set, by `Section.Key`.
+function section(
+  name: string,
+  described: Map<string, string>,
+  { sections, types, deprecated }: Parsed,
+  chosen: Record<string, string[]> = {},
+): Schema {
   const property = (key: string): Schema => {
     const type = keyType(name, key, types);
-    const value = type === 'unsigned' ? { type: 'integer', minimum: 0 } : { type };
+    const listed = chosen[`${name}.${key}`];
+    const value = listed ? { enum: listed } : type === 'unsigned' ? { type: 'integer', minimum: 0 } : { type };
     const description = described.get(key);
     return {
       anyOf: [value, { type: 'array', items: value }],
@@ -265,6 +273,7 @@ export async function convert(
   docs: Partial<Record<Type | 'quadlet', string>> = {},
   options: Record<string, string> = {},
   version = '',
+  chosen: Record<string, string[]> = {},
 ) {
   const parsed = await keys(source);
   const { sections } = parsed;
@@ -278,7 +287,7 @@ export async function convert(
       additionalProperties: false,
       patternProperties: EXTENSION,
       properties: {
-        [name]: section(name, describe(docs[type] || '', options, type), parsed),
+        [name]: section(name, describe(docs[type] || '', options, type), parsed, chosen),
         ...(sections.has('Quadlet') && { Quadlet: section('Quadlet', shared, parsed) }),
         Unit: SYSTEMD_SECTION,
         Service: SYSTEMD_SECTION,
@@ -357,7 +366,8 @@ const generator = defineGenerator({
         [...names].map(async name => [name, await context.download(context.raw(`${MARKDOWN}/options/${name}.md`))]),
       ),
     );
-    return convert(quadlet, docs, options, context.release.version);
+    const chosen = await choices(context.checkout(CHOICE_PATHS));
+    return convert(quadlet, docs, options, context.release.version, chosen);
   },
   expect: Object.fromEntries(
     Object.entries(TYPES).map(([type, keys]): [string, Expectation] => [
