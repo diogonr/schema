@@ -7,9 +7,19 @@
       "url": "https://raw.githubusercontent.com/diogonr/schemas/2edfb93e01c985d85c16eba795240faf9f5804af2a3068605c81c3a82c859c9a/"
     },
     {
+      "version": "v1.32.4",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/c760feaa9c02d65764ab746362e77ea4e53d25febef909b4c9cb367fff2f8c67/"
+    },
+    {
       "version": "v1.32.3",
       "prerelease": false,
       "url": "https://raw.githubusercontent.com/diogonr/schemas/94fe9de594630a9b059bfafc2bbb5f9e8cc5e9d5bcb8a8809aac59359b19aa9f/"
+    },
+    {
+      "version": "v1.31.7",
+      "prerelease": false,
+      "url": "https://raw.githubusercontent.com/diogonr/schemas/395fbfa11ab4c86fded1337aee960b8bfb45a1cc34010630e822db4f5735eb3a/"
     },
     {
       "version": "v1.31.6",
