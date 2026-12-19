@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
   "syntax": "systemd",
   "upstream": {
-    "url": "https://github.com/systemd/systemd/tree/v262.2",
-    "version": "v262.2"
+    "url": "https://github.com/systemd/systemd/tree/v262.3",
+    "version": "v262.3"
   },
   "keys": {
     "ActivatingConcurrencyMax": {

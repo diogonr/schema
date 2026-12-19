@@ -1,19 +1,19 @@
 {
   "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/metadata.schema.json",
-  "version": "1.151.0",
+  "version": "1.151.1",
   "platform": "linux",
   "arch": "x64",
-  "source": "https://github.com/microsoft/vscode/tree/1.151.0",
+  "source": "https://github.com/microsoft/vscode/tree/1.151.1",
   "details": {
     "thirdPartyExtensions": false
   },
   "generator": {
-    "revision": "54876f15bebabb68880f3ee29516a8772820a81e6f174eff495a6cf8a6a7d1f2",
+    "revision": "ca351dfed5c20873324f70ae92534c629b2eb22ffdd2c8287f8f2821bcd39df4",
     "method": "settings registry of a running VS Code"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/microsoft/vscode/1.151.0/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/microsoft/vscode/1.151.1/LICENSE.txt",
       "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
     }
   ],
@@ -85,6 +85,5 @@
         "**/.vscode/settings.json"
       ]
     }
-  },
-  "versions": "https://raw.githubusercontent.com/diogonr/schemas/main/vscode/versions.json"
+  }
 }
