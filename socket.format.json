@@ -1,0 +1,4695 @@
+{
+  "$schema": "https://raw.githubusercontent.com/diogonr/schemas/main/format.schema.json",
+  "syntax": "systemd",
+  "upstream": {
+    "url": "https://github.com/systemd/systemd/tree/v262.3",
+    "version": "v262.3"
+  },
+  "keys": {
+    "Accept": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Accept="
+    },
+    "AcceptFileDescriptors": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#AcceptFileDescriptors=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "After": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#After=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "Alias": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Install"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Alias=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "AllowIsolate": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AllowIsolate=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "AllowedCPUs": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#AllowedCPUs=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "AllowedMemoryNodes": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#AllowedMemoryNodes=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "Also": {
+      "repeat": "append",
+      "x-source": "source",
+      "scope": [
+        "Install"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Also=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "AmbientCapabilities": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#AmbientCapabilities=",
+      "x-since": [
+        "v229"
+      ]
+    },
+    "AppArmorProfile": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#AppArmorProfile=",
+      "x-since": [
+        "v210"
+      ]
+    },
+    "AssertACPower": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertACPower=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertArchitecture": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertArchitecture=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertCPUFeature": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertCPUFeature=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertCPUPressure": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertCPUPressure=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertCPUs": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertCPUs=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertCapability": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertCapability=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertControlGroupController": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertControlGroupController=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertCredential": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertCredential=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertDirectoryNotEmpty": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertDirectoryNotEmpty=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertEnvironment": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertEnvironment=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertFileIsExecutable": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertFileIsExecutable=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertFileNotEmpty": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertFileNotEmpty=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertFirstBoot": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertFirstBoot=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertFraction": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertFraction=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertGroup": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertGroup=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertHost": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertHost=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertIOPressure": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertIOPressure=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertKernelCommandLine": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertKernelCommandLine=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertKernelModuleLoaded": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertKernelModuleLoaded=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertKernelVersion": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertKernelVersion=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertMachineTag": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertMachineTag=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertMemory": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertMemory=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertMemoryPressure": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertMemoryPressure=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertNeedsUpdate": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertNeedsUpdate=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertOSRelease": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertOSRelease=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathExists": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathExists=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathExistsGlob": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathExistsGlob=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathIsDirectory": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathIsDirectory=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathIsEncrypted": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathIsEncrypted=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathIsMountPoint": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathIsMountPoint=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathIsReadWrite": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathIsReadWrite=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathIsSocket": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathIsSocket=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertPathIsSymbolicLink": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#AssertPathIsSymbolicLink=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertSecurity": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertSecurity=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertUser": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertUser=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertVersion": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertVersion=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "AssertVirtualization": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#AssertVirtualization=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "BPFDelegateAttachments": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#BPFDelegateAttachments=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "BPFDelegateCommands": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#BPFDelegateCommands=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "BPFDelegateMaps": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#BPFDelegateMaps=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "BPFDelegatePrograms": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#BPFDelegatePrograms=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "BPFProgram": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#BPFProgram=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "Backlog": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Backlog="
+    },
+    "Before": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Before=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "BindIPv6Only": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#BindIPv6Only="
+    },
+    "BindLogSockets": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#BindLogSockets=",
+      "x-since": [
+        "v257"
+      ]
+    },
+    "BindNetworkInterface": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#BindNetworkInterface=",
+      "x-since": [
+        "v260"
+      ]
+    },
+    "BindPaths": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#BindPaths=",
+      "x-since": [
+        "v233"
+      ]
+    },
+    "BindReadOnlyPaths": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#BindReadOnlyPaths=",
+      "x-since": [
+        "v233"
+      ]
+    },
+    "BindTo": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit"
+    },
+    "BindToDevice": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#BindToDevice="
+    },
+    "BindsTo": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#BindsTo=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "BlockIOAccounting": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "BlockIODeviceWeight": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "BlockIOReadBandwidth": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "BlockIOWeight": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "BlockIOWriteBandwidth": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "Broadcast": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Broadcast="
+    },
+    "CPUAccounting": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "CPUAffinity": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CPUAffinity="
+    },
+    "CPUPressureThresholdSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#CPUPressureThresholdSec=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "CPUPressureWatch": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#CPUPressureWatch=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "CPUQuota": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#CPUQuota=",
+      "x-since": [
+        "v213"
+      ]
+    },
+    "CPUQuotaPeriodSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#CPUQuotaPeriodSec=",
+      "x-since": [
+        "v242"
+      ]
+    },
+    "CPUSchedulingPolicy": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CPUSchedulingPolicy="
+    },
+    "CPUSchedulingPriority": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CPUSchedulingPriority="
+    },
+    "CPUSchedulingResetOnFork": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CPUSchedulingResetOnFork="
+    },
+    "CPUSetPartition": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#CPUSetPartition=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "CPUShares": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "CPUWeight": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#CPUWeight=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "CacheDirectory": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CacheDirectory=",
+      "x-since": [
+        "v211"
+      ]
+    },
+    "CacheDirectoryAccounting": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CacheDirectoryAccounting=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "CacheDirectoryMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CacheDirectoryMode=",
+      "x-since": [
+        "v234"
+      ]
+    },
+    "CacheDirectoryQuota": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CacheDirectoryQuota=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "Capabilities": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "CapabilityBoundingSet": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CapabilityBoundingSet="
+    },
+    "CollectMode": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#CollectMode=",
+      "x-since": [
+        "v236"
+      ]
+    },
+    "ConditionACPower": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionACPower=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionArchitecture": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionArchitecture=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "ConditionCPUFeature": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionCPUFeature=",
+      "x-since": [
+        "v248"
+      ]
+    },
+    "ConditionCPUPressure": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionCPUPressure=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "ConditionCPUs": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionCPUs=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionCapability": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionCapability=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionControlGroupController": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionControlGroupController=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionCredential": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionCredential=",
+      "x-since": [
+        "v252"
+      ]
+    },
+    "ConditionDirectoryNotEmpty": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionDirectoryNotEmpty=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionEnvironment": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionEnvironment=",
+      "x-since": [
+        "v246"
+      ]
+    },
+    "ConditionFileIsExecutable": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionFileIsExecutable=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionFileNotEmpty": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionFileNotEmpty=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionFirmware": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionFirmware=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "ConditionFirstBoot": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionFirstBoot=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionFraction": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionFraction=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "ConditionGroup": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionGroup=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionHost": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionHost=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionIOPressure": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionIOPressure=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "ConditionKernelCommandLine": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionKernelCommandLine=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionKernelModuleLoaded": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionKernelModuleLoaded=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "ConditionKernelVersion": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionKernelVersion=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionMachineTag": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionMachineTag=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "ConditionMemory": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionMemory=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionMemoryPressure": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionMemoryPressure=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "ConditionNeedsUpdate": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionNeedsUpdate=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionOSRelease": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionOSRelease=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "ConditionPathExists": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathExists=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionPathExistsGlob": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathExistsGlob=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionPathIsDirectory": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathIsDirectory=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionPathIsEncrypted": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathIsEncrypted=",
+      "x-since": [
+        "v246"
+      ]
+    },
+    "ConditionPathIsMountPoint": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathIsMountPoint=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionPathIsReadWrite": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathIsReadWrite=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionPathIsSocket": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathIsSocket=",
+      "x-since": [
+        "v260"
+      ]
+    },
+    "ConditionPathIsSymbolicLink": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#ConditionPathIsSymbolicLink=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionSecurity": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionSecurity=",
+      "x-since": [
+        "v255"
+      ]
+    },
+    "ConditionUser": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionUser=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConditionVersion": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionVersion=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "ConditionVirtualization": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#ConditionVirtualization=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ConfigurationDirectory": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ConfigurationDirectory=",
+      "x-since": [
+        "v211"
+      ]
+    },
+    "ConfigurationDirectoryMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ConfigurationDirectoryMode=",
+      "x-since": [
+        "v234"
+      ]
+    },
+    "Conflicts": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Conflicts=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "CoredumpFilter": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#CoredumpFilter=",
+      "x-since": [
+        "v246"
+      ]
+    },
+    "CoredumpReceive": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#CoredumpReceive=",
+      "x-since": [
+        "v255"
+      ]
+    },
+    "DefaultDependencies": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#DefaultDependencies=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "DefaultInstance": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Install"
+      ],
+      "x-docs": "systemd.unit(5)#DefaultInstance=",
+      "x-since": [
+        "v215"
+      ]
+    },
+    "DefaultMemoryLow": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "DefaultMemoryMin": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "DefaultStartupMemoryLow": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "DeferAcceptSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#DeferAcceptSec=",
+      "x-since": [
+        "v216"
+      ]
+    },
+    "DeferTrigger": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#DeferTrigger=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "DeferTriggerMaxSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#DeferTriggerMaxSec=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "Delegate": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#Delegate=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "DelegateNamespaces": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#DelegateNamespaces=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "DelegateSubgroup": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#DelegateSubgroup=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "Description": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#Description=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "DeviceAllow": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#DeviceAllow=",
+      "x-since": [
+        "v208"
+      ]
+    },
+    "DevicePolicy": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#DevicePolicy=",
+      "x-since": [
+        "v208"
+      ]
+    },
+    "DirectoryMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#DirectoryMode="
+    },
+    "DisableControllers": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#DisableControllers=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "Documentation": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#Documentation=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "DynamicUser": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#DynamicUser=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "Environment": {
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#Environment="
+    },
+    "EnvironmentFile": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#EnvironmentFile="
+    },
+    "ExecPaths": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#ExecPaths=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "ExecSearchPath": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ExecSearchPath=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "ExecStartPost": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "command",
+      "x-docs": "systemd.socket(5)#ExecStartPost="
+    },
+    "ExecStartPre": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "command",
+      "x-docs": "systemd.socket(5)#ExecStartPre="
+    },
+    "ExecStopPost": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "command",
+      "x-docs": "systemd.socket(5)#ExecStopPost="
+    },
+    "ExecStopPre": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "command",
+      "x-docs": "systemd.socket(5)#ExecStopPre="
+    },
+    "ExtensionDirectories": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#ExtensionDirectories=",
+      "x-since": [
+        "v251"
+      ]
+    },
+    "ExtensionImagePolicy": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ExtensionImagePolicy=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "ExtensionImages": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ExtensionImages=",
+      "x-since": [
+        "v248"
+      ]
+    },
+    "FailureAction": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#FailureAction=",
+      "x-since": [
+        "v236"
+      ]
+    },
+    "FailureActionExitStatus": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#FailureActionExitStatus=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "FileDescriptorName": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#FileDescriptorName=",
+      "x-since": [
+        "v227"
+      ]
+    },
+    "FinalKillSignal": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.kill(5)#FinalKillSignal=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "FlushPending": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#FlushPending=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "FreeBind": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#FreeBind="
+    },
+    "Group": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#Group="
+    },
+    "IOAccounting": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOAccounting=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "IODeviceLatencyTargetSec": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IODeviceLatencyTargetSec=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "IODeviceWeight": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IODeviceWeight=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "IOPressureThresholdSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOPressureThresholdSec=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "IOPressureWatch": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOPressureWatch=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "IOReadBandwidthMax": {
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOReadBandwidthMax=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "IOReadIOPSMax": {
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOReadIOPSMax=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "IOSchedulingClass": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#IOSchedulingClass="
+    },
+    "IOSchedulingPriority": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#IOSchedulingPriority="
+    },
+    "IOWeight": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOWeight=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "IOWriteBandwidthMax": {
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOWriteBandwidthMax=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "IOWriteIOPSMax": {
+      "repeat": "keyed-last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IOWriteIOPSMax=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "IPAccounting": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IPAccounting=",
+      "x-since": [
+        "v235"
+      ]
+    },
+    "IPAddressAllow": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IPAddressAllow=",
+      "x-since": [
+        "v235"
+      ]
+    },
+    "IPAddressDeny": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IPAddressDeny=",
+      "x-since": [
+        "v235"
+      ]
+    },
+    "IPCNamespacePath": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#IPCNamespacePath=",
+      "x-since": [
+        "v248"
+      ]
+    },
+    "IPEgressFilterPath": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IPEgressFilterPath=",
+      "x-since": [
+        "v243"
+      ]
+    },
+    "IPIngressFilterPath": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#IPIngressFilterPath=",
+      "x-since": [
+        "v243"
+      ]
+    },
+    "IPTOS": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#IPTOS="
+    },
+    "IPTTL": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#IPTTL="
+    },
+    "IgnoreOnIsolate": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#IgnoreOnIsolate=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "IgnoreOnSnapshot": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Unit"
+      ]
+    },
+    "IgnoreSIGPIPE": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#IgnoreSIGPIPE="
+    },
+    "ImportCredential": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ImportCredential=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "InaccessibleDirectories": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path"
+    },
+    "InaccessiblePaths": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#InaccessiblePaths=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "JobRunningTimeoutSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#JobRunningTimeoutSec=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "JobTimeoutAction": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#JobTimeoutAction=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "JobTimeoutRebootArgument": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#JobTimeoutRebootArgument=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "JobTimeoutSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#JobTimeoutSec=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "JoinsNamespaceOf": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#JoinsNamespaceOf=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "KeepAlive": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#KeepAlive="
+    },
+    "KeepAliveIntervalSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#KeepAliveIntervalSec=",
+      "x-since": [
+        "v216"
+      ]
+    },
+    "KeepAliveProbes": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#KeepAliveProbes=",
+      "x-since": [
+        "v216"
+      ]
+    },
+    "KeepAliveTimeSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#KeepAliveTimeSec=",
+      "x-since": [
+        "v216"
+      ]
+    },
+    "KeyringMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#KeyringMode=",
+      "x-since": [
+        "v235"
+      ]
+    },
+    "KillMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.kill(5)#KillMode=",
+      "x-since": [
+        "v187"
+      ]
+    },
+    "KillSignal": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.kill(5)#KillSignal=",
+      "x-since": [
+        "v187"
+      ]
+    },
+    "LimitAS": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitAS="
+    },
+    "LimitCORE": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitCORE="
+    },
+    "LimitCPU": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitCPU="
+    },
+    "LimitDATA": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitDATA="
+    },
+    "LimitFSIZE": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitFSIZE="
+    },
+    "LimitLOCKS": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitLOCKS="
+    },
+    "LimitMEMLOCK": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitMEMLOCK="
+    },
+    "LimitMSGQUEUE": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitMSGQUEUE="
+    },
+    "LimitNICE": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitNICE="
+    },
+    "LimitNOFILE": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitNOFILE="
+    },
+    "LimitNPROC": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitNPROC="
+    },
+    "LimitRSS": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitRSS="
+    },
+    "LimitRTPRIO": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitRTPRIO="
+    },
+    "LimitRTTIME": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitRTTIME="
+    },
+    "LimitSIGPENDING": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitSIGPENDING="
+    },
+    "LimitSTACK": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LimitSTACK="
+    },
+    "ListenDatagram": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenDatagram="
+    },
+    "ListenFIFO": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenFIFO="
+    },
+    "ListenMessageQueue": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenMessageQueue="
+    },
+    "ListenNetlink": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenNetlink="
+    },
+    "ListenSequentialPacket": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenSequentialPacket="
+    },
+    "ListenSpecial": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenSpecial="
+    },
+    "ListenStream": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenStream="
+    },
+    "ListenUSBFunction": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ListenUSBFunction=",
+      "x-since": [
+        "v227"
+      ]
+    },
+    "LoadCredential": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LoadCredential=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "LoadCredentialEncrypted": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LoadCredentialEncrypted=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "LockPersonality": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LockPersonality=",
+      "x-since": [
+        "v235"
+      ]
+    },
+    "LogExtraFields": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogExtraFields=",
+      "x-since": [
+        "v236"
+      ]
+    },
+    "LogFilterPatterns": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogFilterPatterns=",
+      "x-since": [
+        "v253"
+      ]
+    },
+    "LogLevelMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogLevelMax=",
+      "x-since": [
+        "v236"
+      ]
+    },
+    "LogNamespace": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogNamespace=",
+      "x-since": [
+        "v245"
+      ]
+    },
+    "LogRateLimitBurst": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogRateLimitBurst=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "LogRateLimitIntervalSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogRateLimitIntervalSec=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "LogsDirectory": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogsDirectory=",
+      "x-since": [
+        "v211"
+      ]
+    },
+    "LogsDirectoryAccounting": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogsDirectoryAccounting=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "LogsDirectoryMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogsDirectoryMode=",
+      "x-since": [
+        "v234"
+      ]
+    },
+    "LogsDirectoryQuota": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#LogsDirectoryQuota=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "ManagedOOMMemoryPressure": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#ManagedOOMMemoryPressure=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "ManagedOOMMemoryPressureDurationSec": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#ManagedOOMMemoryPressureDurationSec=",
+      "x-since": [
+        "v257"
+      ]
+    },
+    "ManagedOOMMemoryPressureLimit": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#ManagedOOMMemoryPressureLimit=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "ManagedOOMPreference": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#ManagedOOMPreference=",
+      "x-since": [
+        "v248"
+      ]
+    },
+    "ManagedOOMSwap": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#ManagedOOMSwap=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "Mark": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Mark="
+    },
+    "MaxConnections": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#MaxConnections="
+    },
+    "MaxConnectionsPerSource": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#MaxConnectionsPerSource=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "MemoryAccounting": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryAccounting=",
+      "x-since": [
+        "v208"
+      ]
+    },
+    "MemoryDenyWriteExecute": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#MemoryDenyWriteExecute=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "MemoryHigh": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryHigh=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "MemoryKSM": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#MemoryKSM=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "MemoryLimit": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "MemoryLow": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryLow=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "MemoryMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryMax=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "MemoryMin": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryMin=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "MemoryPressureThresholdSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryPressureThresholdSec=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "MemoryPressureWatch": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryPressureWatch=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "MemorySwapMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemorySwapMax=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "MemoryTHP": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#MemoryTHP=",
+      "x-since": [
+        "v260"
+      ]
+    },
+    "MemoryZSwapMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryZSwapMax=",
+      "x-since": [
+        "v253"
+      ]
+    },
+    "MemoryZSwapWriteback": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#MemoryZSwapWriteback=",
+      "x-since": [
+        "v256"
+      ]
+    },
+    "MessageQueueMaxMessages": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#MessageQueueMaxMessages="
+    },
+    "MessageQueueMessageSize": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#MessageQueueMessageSize="
+    },
+    "MountAPIVFS": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#MountAPIVFS=",
+      "x-since": [
+        "v233"
+      ]
+    },
+    "MountFlags": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#MountFlags="
+    },
+    "MountImagePolicy": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#MountImagePolicy=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "MountImages": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#MountImages=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "NFTSet": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#NFTSet=",
+      "x-since": [
+        "v255"
+      ]
+    },
+    "NUMAMask": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#NUMAMask=",
+      "x-since": [
+        "v243"
+      ]
+    },
+    "NUMAPolicy": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#NUMAPolicy=",
+      "x-since": [
+        "v243"
+      ]
+    },
+    "NetClass": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "NetworkNamespacePath": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#NetworkNamespacePath=",
+      "x-since": [
+        "v242"
+      ]
+    },
+    "Nice": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#Nice="
+    },
+    "NoDelay": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#NoDelay=",
+      "x-since": [
+        "v216"
+      ]
+    },
+    "NoExecPaths": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#NoExecPaths=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "NoNewPrivileges": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#NoNewPrivileges=",
+      "x-since": [
+        "v187"
+      ]
+    },
+    "OOMRules": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#OOMRules=",
+      "x-since": [
+        "v261"
+      ]
+    },
+    "OOMScoreAdjust": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#OOMScoreAdjust="
+    },
+    "OnFailure": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#OnFailure=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "OnFailureIsolate": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ]
+    },
+    "OnFailureJobMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#OnFailureJobMode=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "OnSuccess": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#OnSuccess=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "OnSuccessJobMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#OnSuccessJobMode=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "PAMName": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PAMName="
+    },
+    "PartOf": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#PartOf=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "PassCredentials": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PassCredentials="
+    },
+    "PassEnvironment": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PassEnvironment=",
+      "x-since": [
+        "v228"
+      ]
+    },
+    "PassFileDescriptorsToExec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PassFileDescriptorsToExec=",
+      "x-since": [
+        "v256"
+      ]
+    },
+    "PassPIDFD": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PassPIDFD=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "PassPacketInfo": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PassPacketInfo=",
+      "x-since": [
+        "v246"
+      ]
+    },
+    "PassSecurity": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PassSecurity="
+    },
+    "Personality": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#Personality=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "PipeSize": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PipeSize="
+    },
+    "PollLimitBurst": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PollLimitBurst=",
+      "x-since": [
+        "v255"
+      ]
+    },
+    "PollLimitIntervalSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#PollLimitIntervalSec=",
+      "x-since": [
+        "v255"
+      ]
+    },
+    "Priority": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Priority="
+    },
+    "PrivateBPF": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivateBPF=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "PrivateDevices": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivateDevices=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "PrivateIPC": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivateIPC=",
+      "x-since": [
+        "v248"
+      ]
+    },
+    "PrivateMounts": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivateMounts=",
+      "x-since": [
+        "v239"
+      ]
+    },
+    "PrivateNetwork": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivateNetwork="
+    },
+    "PrivatePIDs": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivatePIDs=",
+      "x-since": [
+        "v257"
+      ]
+    },
+    "PrivateTmp": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivateTmp="
+    },
+    "PrivateUsers": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#PrivateUsers=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "ProcSubset": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProcSubset=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "PropagateReloadFrom": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit"
+    },
+    "PropagateReloadTo": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit"
+    },
+    "PropagatesReloadTo": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#PropagatesReloadTo=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "PropagatesStopTo": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#PropagatesStopTo=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "ProtectClock": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectClock=",
+      "x-since": [
+        "v245"
+      ]
+    },
+    "ProtectControlGroups": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectControlGroups=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "ProtectHome": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectHome=",
+      "x-since": [
+        "v214"
+      ]
+    },
+    "ProtectHostname": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectHostname=",
+      "x-since": [
+        "v242"
+      ]
+    },
+    "ProtectKernelLogs": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectKernelLogs=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "ProtectKernelModules": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectKernelModules=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "ProtectKernelTunables": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectKernelTunables=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "ProtectProc": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectProc=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "ProtectSystem": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#ProtectSystem=",
+      "x-since": [
+        "v214"
+      ]
+    },
+    "ReadOnlyDirectories": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path"
+    },
+    "ReadOnlyPaths": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#ReadOnlyPaths=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "ReadWriteDirectories": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path"
+    },
+    "ReadWritePaths": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#ReadWritePaths=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "RebootArgument": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#RebootArgument=",
+      "x-since": [
+        "v229"
+      ]
+    },
+    "ReceiveBuffer": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ReceiveBuffer="
+    },
+    "RefuseManualStart": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#RefuseManualStart=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "RefuseManualStop": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#RefuseManualStop=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "ReloadPropagatedFrom": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#ReloadPropagatedFrom=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "RemoveIPC": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RemoveIPC=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "RemoveOnStop": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#RemoveOnStop=",
+      "x-since": [
+        "v214"
+      ]
+    },
+    "RequiredBy": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Install"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#RequiredBy=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "Requires": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Requires=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "RequiresMountsFor": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#RequiresMountsFor=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "RequiresOverridable": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit"
+    },
+    "Requisite": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Requisite=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "RequisiteOverridable": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit"
+    },
+    "RestartKillSignal": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.kill(5)#RestartKillSignal=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "RestrictAddressFamilies": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RestrictAddressFamilies=",
+      "x-since": [
+        "v211"
+      ]
+    },
+    "RestrictFileSystems": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RestrictFileSystems=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "RestrictNamespaces": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RestrictNamespaces=",
+      "x-since": [
+        "v233"
+      ]
+    },
+    "RestrictNetworkInterfaces": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#RestrictNetworkInterfaces=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "RestrictRealtime": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RestrictRealtime=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "RestrictSUIDSGID": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RestrictSUIDSGID=",
+      "x-since": [
+        "v242"
+      ]
+    },
+    "ReusePort": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#ReusePort=",
+      "x-since": [
+        "v206"
+      ]
+    },
+    "RootDirectory": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#RootDirectory="
+    },
+    "RootEphemeral": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RootEphemeral=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "RootHash": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RootHash=",
+      "x-since": [
+        "v246"
+      ]
+    },
+    "RootHashSignature": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RootHashSignature=",
+      "x-since": [
+        "v246"
+      ]
+    },
+    "RootImage": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#RootImage=",
+      "x-since": [
+        "v233"
+      ]
+    },
+    "RootImageOptions": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RootImageOptions=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "RootImagePolicy": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RootImagePolicy=",
+      "x-since": [
+        "v254"
+      ]
+    },
+    "RootMStack": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#RootMStack=",
+      "x-since": [
+        "v260"
+      ]
+    },
+    "RootVerity": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#RootVerity=",
+      "x-since": [
+        "v246"
+      ]
+    },
+    "RuntimeDirectory": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RuntimeDirectory=",
+      "x-since": [
+        "v211"
+      ]
+    },
+    "RuntimeDirectoryMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RuntimeDirectoryMode=",
+      "x-since": [
+        "v234"
+      ]
+    },
+    "RuntimeDirectoryPreserve": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#RuntimeDirectoryPreserve=",
+      "x-since": [
+        "v235"
+      ]
+    },
+    "SELinuxContext": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SELinuxContext=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "SELinuxContextFromNet": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SELinuxContextFromNet=",
+      "x-since": [
+        "v217"
+      ]
+    },
+    "SecureBits": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SecureBits="
+    },
+    "SendBuffer": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SendBuffer="
+    },
+    "SendSIGHUP": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.kill(5)#SendSIGHUP=",
+      "x-since": [
+        "v207"
+      ]
+    },
+    "SendSIGKILL": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.kill(5)#SendSIGKILL=",
+      "x-since": [
+        "v187"
+      ]
+    },
+    "Service": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.socket(5)#Service="
+    },
+    "SetCredential": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SetCredential=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "SetCredentialEncrypted": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SetCredentialEncrypted=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "SetLoginEnvironment": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SetLoginEnvironment=",
+      "x-since": [
+        "v255"
+      ]
+    },
+    "Slice": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.resource-control(5)#Slice=",
+      "x-since": [
+        "v208"
+      ]
+    },
+    "SmackLabel": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SmackLabel=",
+      "x-since": [
+        "v196"
+      ]
+    },
+    "SmackLabelIPIn": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SmackLabelIPIn=",
+      "x-since": [
+        "v196"
+      ]
+    },
+    "SmackLabelIPOut": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SmackLabelIPOut=",
+      "x-since": [
+        "v196"
+      ]
+    },
+    "SmackProcessLabel": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SmackProcessLabel=",
+      "x-since": [
+        "v218"
+      ]
+    },
+    "SocketBindAllow": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#SocketBindAllow=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "SocketBindDeny": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#SocketBindDeny=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "SocketGroup": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SocketGroup=",
+      "x-since": [
+        "v214"
+      ]
+    },
+    "SocketMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SocketMode="
+    },
+    "SocketProtocol": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SocketProtocol=",
+      "x-since": [
+        "v229"
+      ]
+    },
+    "SocketUser": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#SocketUser=",
+      "x-since": [
+        "v214"
+      ]
+    },
+    "SourcePath": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#SourcePath=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "StandardError": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StandardError="
+    },
+    "StandardInput": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StandardInput="
+    },
+    "StandardInputData": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StandardInputData=",
+      "x-since": [
+        "v236"
+      ]
+    },
+    "StandardInputText": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StandardInputText=",
+      "x-since": [
+        "v236"
+      ]
+    },
+    "StandardOutput": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StandardOutput="
+    },
+    "StartLimitAction": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#StartLimitAction=",
+      "x-since": [
+        "v229"
+      ]
+    },
+    "StartLimitBurst": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#StartLimitBurst=",
+      "x-since": [
+        "v229"
+      ]
+    },
+    "StartLimitInterval": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ]
+    },
+    "StartLimitIntervalSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#StartLimitIntervalSec=",
+      "x-since": [
+        "v229"
+      ]
+    },
+    "StartupAllowedCPUs": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupAllowedCPUs=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "StartupAllowedMemoryNodes": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupAllowedMemoryNodes=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "StartupBlockIOWeight": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "StartupCPUShares": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ]
+    },
+    "StartupCPUWeight": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupCPUWeight=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "StartupIOWeight": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupIOWeight=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "StartupMemoryHigh": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupMemoryHigh=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "StartupMemoryLow": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupMemoryLow=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "StartupMemoryMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupMemoryMax=",
+      "x-since": [
+        "v231"
+      ]
+    },
+    "StartupMemorySwapMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupMemorySwapMax=",
+      "x-since": [
+        "v232"
+      ]
+    },
+    "StartupMemoryZSwapMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#StartupMemoryZSwapMax=",
+      "x-since": [
+        "v253"
+      ]
+    },
+    "StateDirectory": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StateDirectory=",
+      "x-since": [
+        "v211"
+      ]
+    },
+    "StateDirectoryAccounting": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StateDirectoryAccounting=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "StateDirectoryMode": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StateDirectoryMode=",
+      "x-since": [
+        "v234"
+      ]
+    },
+    "StateDirectoryQuota": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#StateDirectoryQuota=",
+      "x-since": [
+        "v258"
+      ]
+    },
+    "StopPropagatedFrom": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#StopPropagatedFrom=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "StopWhenUnneeded": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#StopWhenUnneeded=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "SuccessAction": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#SuccessAction=",
+      "x-since": [
+        "v236"
+      ]
+    },
+    "SuccessActionExitStatus": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#SuccessActionExitStatus=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "SupplementaryGroups": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SupplementaryGroups="
+    },
+    "SurviveFinalKillSignal": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-docs": "systemd.unit(5)#SurviveFinalKillSignal=",
+      "x-since": [
+        "v255"
+      ]
+    },
+    "Symlinks": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.socket(5)#Symlinks=",
+      "x-since": [
+        "v214"
+      ]
+    },
+    "SyslogFacility": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SyslogFacility="
+    },
+    "SyslogIdentifier": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SyslogIdentifier="
+    },
+    "SyslogLevel": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SyslogLevel="
+    },
+    "SyslogLevelPrefix": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SyslogLevelPrefix="
+    },
+    "SystemCallArchitectures": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SystemCallArchitectures=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "SystemCallErrorNumber": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SystemCallErrorNumber=",
+      "x-since": [
+        "v209"
+      ]
+    },
+    "SystemCallFilter": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SystemCallFilter=",
+      "x-since": [
+        "v187"
+      ]
+    },
+    "SystemCallLog": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#SystemCallLog=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "TCPCongestion": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#TCPCongestion="
+    },
+    "TTYColumns": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TTYColumns=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "TTYPath": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#TTYPath="
+    },
+    "TTYReset": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TTYReset="
+    },
+    "TTYRows": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TTYRows=",
+      "x-since": [
+        "v250"
+      ]
+    },
+    "TTYVHangup": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TTYVHangup="
+    },
+    "TTYVTDisallocate": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TTYVTDisallocate="
+    },
+    "TasksAccounting": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#TasksAccounting=",
+      "x-since": [
+        "v227"
+      ]
+    },
+    "TasksMax": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.resource-control(5)#TasksMax=",
+      "x-since": [
+        "v227"
+      ]
+    },
+    "TemporaryFileSystem": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TemporaryFileSystem=",
+      "x-since": [
+        "v238"
+      ]
+    },
+    "TimeoutCleanSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TimeoutCleanSec=",
+      "x-since": [
+        "v244"
+      ]
+    },
+    "TimeoutSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#TimeoutSec="
+    },
+    "TimerSlackNSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#TimerSlackNSec="
+    },
+    "Timestamping": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Timestamping=",
+      "x-since": [
+        "v247"
+      ]
+    },
+    "Transparent": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Transparent="
+    },
+    "TriggerLimitBurst": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#TriggerLimitBurst=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "TriggerLimitIntervalSec": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#TriggerLimitIntervalSec=",
+      "x-since": [
+        "v230"
+      ]
+    },
+    "UMask": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#UMask="
+    },
+    "UnsetEnvironment": {
+      "repeat": "append-empty-resets",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#UnsetEnvironment=",
+      "x-since": [
+        "v235"
+      ]
+    },
+    "UpheldBy": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Install"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#UpheldBy=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "Upholds": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Upholds=",
+      "x-since": [
+        "v249"
+      ]
+    },
+    "User": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#User="
+    },
+    "UserNamespacePath": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#UserNamespacePath=",
+      "x-since": [
+        "v259"
+      ]
+    },
+    "UtmpIdentifier": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#UtmpIdentifier="
+    },
+    "UtmpMode": {
+      "repeat": "last-wins",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.exec(5)#UtmpMode=",
+      "x-since": [
+        "v225"
+      ]
+    },
+    "WantedBy": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Install"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#WantedBy=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "Wants": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "unit",
+      "x-docs": "systemd.unit(5)#Wants=",
+      "x-since": [
+        "v201"
+      ]
+    },
+    "WantsMountsFor": {
+      "repeat": "append",
+      "x-source": "observed",
+      "scope": [
+        "Unit"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.unit(5)#WantsMountsFor=",
+      "x-since": [
+        "v256"
+      ]
+    },
+    "WatchdogSignal": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.kill(5)#WatchdogSignal=",
+      "x-since": [
+        "v240"
+      ]
+    },
+    "WorkingDirectory": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-value": "path",
+      "x-docs": "systemd.exec(5)#WorkingDirectory="
+    },
+    "Writable": {
+      "repeat": "last-wins",
+      "x-source": "observed",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#Writable=",
+      "x-since": [
+        "v227"
+      ]
+    },
+    "XAttrAccept": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#XAttrAccept=",
+      "x-since": [
+        "v262"
+      ]
+    },
+    "XAttrEntryPoint": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#XAttrEntryPoint=",
+      "x-since": [
+        "v262"
+      ]
+    },
+    "XAttrListen": {
+      "repeat": "append-empty-resets",
+      "x-source": "source",
+      "scope": [
+        "Socket"
+      ],
+      "x-docs": "systemd.socket(5)#XAttrListen=",
+      "x-since": [
+        "v262"
+      ]
+    }
+  }
+}
